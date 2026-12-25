@@ -100,7 +100,7 @@ In short: sorting, filtering, library membership and collections; pinned sources
 
 **Status:** Current: built on the branch `beta-5` since 2026-12-25 and being checked; not released, no date. **Plan and state:** [BETA-5.md](roadmap/releases/BETA-5.md).
 
-What Beta 4's testers report; the Fire TV's faults (B-251, B-288, B-289); asking for the home network on Android (B-290); three small faults on Android; and downloads that can be shared, exported and handled several at once. Added on 2026-12-25: settings by subject, a tighter sidebar with menus for pinned places, a toolbar of icons for libraries, and Linux under niri. Not begun: B-290, and the speed of downloads.
+What Beta 4's testers report; the Fire TV's faults (B-251, B-288, B-289); asking for the home network on Android (B-290); three small faults on Android; and downloads that can be shared, exported and handled several at once. Added on 2026-12-25: settings by subject, a tighter sidebar with menus for pinned places, a toolbar of icons for libraries, and Linux under niri. Also part of it, and designed but not built: a graphical installer for Linux ([Reflux Setup](release/LINUX-SETUP.md)). Not begun: B-290, and the speed of downloads.
 
 ## Release candidates
 

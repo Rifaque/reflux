@@ -106,7 +106,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [PLAY-22](../../releases/BETA-5.md#play-22-hold-for-double-speed-phone-and-tablet) | Hold for double speed | Implemented, needs refinement | Approved for Beta 5 | P1 | M | Beta 5 |
 | [PLAY-23](../../releases/BETA-5.md#play-23-a-jump-shows-what-it-did) | A jump shows what it did | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
 | [PLAY-24](../../releases/BETA-5.md#play-24-dividers-in-the-players-lists) | Dividers in the player's lists | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
-| [B-294](../../releases/BETA-5.md#b-294-a-click-on-the-player-makes-reflux-the-active-window-desktop) | A click on the player makes Reflux the active window (desktop) | In progress | Approved for Beta 5 | P1 | S | Beta 5 |
+| [B-294](../../releases/BETA-5.md#b-294-a-click-on-the-player-makes-reflux-the-active-window-desktop) | A click on the player makes Reflux the active window (desktop) | Implemented and verified | Approved for Beta 5 | P1 | S | Beta 5 |
 | [SUB-01](#sub-01-subtitle-background) | Subtitle background | Implemented and verified | Approved | P2 | S | 6 / 5 |
 | [SUB-02](#sub-02-subtitle-size) | Subtitle size | Implemented, needs refinement | Approved | P2 | S | 6 / 5 |
 | [SUB-03](#sub-03-subtitle-position-delay-and-kinds) | Subtitle position, delay and kinds | Partially implemented | Approved | P1 | S | 6 / 5 |
@@ -176,6 +176,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [LINUX-01](#linux-01-lasting-sign-ins-without-a-secret-service) | Lasting sign-ins without a Secret Service | Partially implemented | Approved | P2 | L | 7 / 12 |
 | [LINUX-02](#linux-02-flatpak-evaluation) | Flatpak evaluation | Implemented and verified | Approved | P3 | L | 0 / 12 |
 | [LINUX-03](#linux-03-8bitdo-controllers-on-linux) | 8BitDo controllers on Linux | Implemented, needs refinement | Approved | P1 | S | 10 / 12 |
+| [LINUX-04](../../releases/BETA-5.md#linux-04-reflux-setup-for-linux) | Reflux Setup for Linux | Missing | Approved for Beta 5 | P0 | XL | Beta 5 |
 | [UX-01](#ux-01-sidebar-that-collapses-as-one-movement) | Sidebar that collapses as one movement | Implemented and verified | Approved | P1 | M | 2 / 14 |
 | [UX-02](#ux-02-marking-as-watched) | Marking as watched | Implemented and verified | Approved | P1 | M | 2 / 14 |
 | [UX-03](#ux-03-adding-to-and-removing-from-favourites) | Adding to and removing from favourites | Implemented and verified | Approved | P1 | S | 2 / 14 |

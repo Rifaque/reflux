@@ -2381,3 +2381,19 @@ What was weighed:
 ## 2026-12-25 — Beta 5: the episodes are the page; the room beside them is gone
 
 Beta 4 put the season's and the show's facts in a column beside the episodes from 1280 dp (DETAIL-06). The column ended after a few rows and left the rest of that side empty, and the show's facts in it repeated the page's header. The episodes now have the page's width: larger stills, words held to a readable measure, and two to four side by side where each keeps at least 640 dp. The season's own facts are a line above the list. This replaces AC-DETAIL-06-2 to 06-4; DETAIL-7 holds the new criteria.
+
+## 2026-12-25 — Beta 5: Linux has Reflux Setup, and two downloads
+
+**Decided by the developer.** Installing Reflux on Linux is to be as plain as on Windows. Design, evidence and what is open: [LINUX-SETUP.md](../release/LINUX-SETUP.md). Nothing of it is built yet.
+
+- **Reflux Setup for Linux is part of Beta 5** (LINUX-04), and Beta 5 is not released without it. Beta 5 may take longer for it.
+- **Two official Linux downloads:** `reflux-<version>-linux-x64-setup.AppImage`, first and recommended, and `reflux-<version>-linux-x64.tar.gz` for whoever installs by hand. The `.deb`, the RPM, the Arch package and the Flatpak are retired as downloads, after Setup has been verified and not before. This replaces, for Beta 5 on, the formats chosen in RC 1 Part 8 and Beta 4 (D-102 for the Flatpak). Published releases keep their files.
+- **Nobody is moved silently.** Setup never writes over or removes a Reflux that a package manager or Flatpak owns; it says who owns it and how to change over.
+- **It looks like the Windows setup:** the same pages, words, colours and pictures, in Compose, which Reflux already uses. Compose gives Linux screen readers nothing (B-281); Setup is therefore usable by keyboard alone and from a command line, and is not called accessible to screen readers.
+- **It installs for the person who runs it,** without a password, into `~/.local/opt/reflux`. The library and settings stay where they are, through updates and removal, unless the person asks separately for their removal.
+- **Setup may ask for the system's password for one thing at a time,** through the desktop's own prompt, to have the package manager install what is missing. Its window never runs as root and it adds no repository. Reflux itself still runs no package manager and asks for no elevation (UPD-04 stands).
+- **An ordinary window** with the system's title bar, so that GNOME, KDE and tiling compositors each treat it as any other.
+- **The font** is Selawik if it fits, otherwise Manrope. Segoe UI may not be redistributed.
+- **The website opens on the visitor's platform** and never guesses a distribution.
+- **Only what was tested is named as supported.** x86-64 only.
+- **The look is approved before the installation is built.**

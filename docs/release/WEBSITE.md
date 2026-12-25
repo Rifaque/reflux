@@ -126,6 +126,10 @@ No version, address, or checksum is typed into a page; the site is not a second 
 - **Download** is a row per platform: its state (Available, Beta testing, In progress, Planned or Unsupported; from the release data and `release/stores.json`), what it needs, its action, and its install guide. Windows and Linux list each file of the GitHub release with its size, architecture, requirements, install steps and SHA-256, and `SHA256SUMS` (Windows: the installer first when the record has one, then the zip, with the SmartScreen notice unless the record says the files are signed); store platforms show the store or the beta, never a file. The row of the platform the browser is on says so; nothing is hidden by it. The Linux guide says that Reflux adds its own desktop entry (B-102) once Beta 3 is out.
 - **The GPL's text** is written to `public/license.txt` from `LICENSE` at build time (`scripts/release-data.mjs`; ignored by Git), so the License page links to it rather than carrying 36 KB in the script.
 
+### Get Reflux from Beta 5 (planned, not built)
+
+LINUX-04 changes the Download page: it opens on the visitor's platform, tells Android TV and Fire TV apart where the browser says so, and offers Linux two files, Reflux Setup first and the archive beneath it. The entries for the retired packages leave in the same change ([LINUX-SETUP.md, "On the website"](LINUX-SETUP.md#on-the-website)). Published only with the developer's approval.
+
 ## Search (M8)
 
 The site is built to be read correctly by search engines and to be useful to whoever arrives from one. Nothing here promises a ranking.

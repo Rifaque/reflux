@@ -1,6 +1,6 @@
 # Beta 5: scope and criteria
 
-**Built on `beta-5`, being checked; not released.** A release between Beta 4 and RC 1. No date and no version number yet: the source still says `0.9.0-beta.4`. The developer opened the work on 2026-12-25 and added workstreams 10 to 20. What is shown, and what is still owed, is under [State on 2026-12-25](#state-on-2026-12-25).
+**Built on `beta-5`, being checked; not released.** A release between Beta 4 and RC 1. No date and no version number yet: the source still says `0.9.0-beta.4`. The developer opened the work on 2026-12-25 and added workstreams 10 to 21. What is shown, and what is still owed, is under [State on 2026-12-25](#state-on-2026-12-25).
 
 The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), the feature in [FEATURE-INVENTORY.md](../v1-completion/stage-1/FEATURE-INVENTORY.md#down-10-share-export-and-manage-several-downloads).
 
@@ -30,6 +30,7 @@ Fixes and the feature are separate branches and separate commits. Fixes come fir
 | 18 | Recently Added is never nearly empty | Improvement | HOME-13 | — |
 | 19 | The episodes of a show | Improvement | DETAIL-7: the page's room is used | — |
 | 20 | Sources and pinned places | Improvement | SRC-13: one hierarchy of text, one rhythm of space | — |
+| 21 | Reflux Setup for Linux | Feature | LINUX-04: one graphical installer, two official Linux downloads, and a Get Reflux page that opens on the visitor's platform ([design](../../release/LINUX-SETUP.md)) | The look approved by the developer before the installation is built |
 
 Also owed since Beta 4: a 5 GB copy with the screen off (AC-DOWN-01-1), and the Fire TV cases not tried ([VERIFICATION.md](../../verification/VERIFICATION.md)).
 
@@ -135,6 +136,24 @@ Replaces LIB-09 and LIB-10 as far as making collections goes.
 - **AC-SRC-13-2** Everything that could be done there before still can, by pointer, touch, keyboard and remote.
 - **AC-SRC-13-3** Nothing is cut off or overlaps at phone, tablet, desktop and television sizes, or at the largest text.
 
+### LINUX-04 Reflux Setup for Linux
+
+Part of Beta 5, and Beta 5 is not released without it (the developer, 2026-12-25). Design, open risks and phases: [LINUX-SETUP.md](../../release/LINUX-SETUP.md). **Nothing is built yet.**
+
+- **AC-LINUX-04-1** The official Linux downloads are the Setup AppImage and the `.tar.gz`, each with its checksum and attestation. The other formats are gone from the page and the workflow, and older releases are untouched.
+- **AC-LINUX-04-2** On each desktop named as supported, the file as a browser saved it opens Setup, by the steps shown beside the download and no others.
+- **AC-LINUX-04-3** Without FUSE, without XWayland, on another processor or an older glibc, Setup starts another way or says why not.
+- **AC-LINUX-04-4** Welcome, Install Reflux and Installing match the Windows captures in layout, colour and words at 100, 150 and 200 %, and the developer has approved them.
+- **AC-LINUX-04-5** Installed for one person without a password, Reflux is found by its name in the desktop's launcher, with its icon, and starts from there: seen on the desktop, not read from a file.
+- **AC-LINUX-04-6** New, update, again, older, cancelled, full drive, and Setup killed at each step: afterwards either the old Reflux or the new one works, and the library is byte for byte what it was.
+- **AC-LINUX-04-7** Beside a `.deb`, RPM, Arch package, Flatpak, AppImage or archive already there, no file of theirs is changed, and Setup says what to do.
+- **AC-LINUX-04-8** Uninstalled, nothing of Reflux is left but the library and settings; these go only by a separate choice that is confirmed.
+- **AC-LINUX-04-9** A missing libmpv is named, and installed by the system's own package manager after the system's own prompt. Refused, nothing has changed.
+- **AC-LINUX-04-10** Each page is done with the keyboard alone, and the same is done from a command line.
+- **AC-LINUX-04-11** In a window, tiled, narrow, at a fractional scale and moved to another screen, on GNOME, KDE Plasma and at least one tiling compositor, nothing is cut off or out of reach.
+- **AC-LINUX-04-12** Get Reflux opens on the visitor's platform, says when it does not know, and leaves every platform one click away.
+- **AC-LINUX-04-13** Reflux from Beta 4, installed in each of the retired ways, leads to a page that says how to change over.
+
 ## B-290: the decision that is asked for
 
 **Pending; nothing is built.** Today Reflux targets Android 16 (36), runs from Android 8 (26), and does not declare the local network permission.
@@ -189,6 +208,7 @@ Risks: a file system that refuses files over 4 GB; an application that cannot ta
 | 15 Controllers on Linux (B-293) | Fixed; shown in a Linux VM with controllers the kernel reports, and in the real window there | A controller in the hand on a Linux computer |
 | 16 The player's controls | PLAY-18 to PLAY-24 built, with their tests; the remote's part shown on the Fire TV Stick, whose volume over HDMI is the television's, so that no volume is offered there. B-294: [the tracker](../../BETA-BUG-TRACKER.md) | Volume by finger and the hold for 2× on a phone and a tablet |
 | 17 to 20 | In progress | [Their criteria](#added-on-2026-12-25-what-the-developer-found-in-use) |
+| 21 Reflux Setup for Linux | Designed, not built ([LINUX-SETUP.md](../../release/LINUX-SETUP.md)) | The prototype, its approval, and everything after it |
 
 ### The feature: what is shown
 
@@ -248,3 +268,4 @@ Not run for this state: the Ubuntu and CachyOS virtual machines, the tests that 
 4. The regression pass: update from Beta 4 **from every build a store has published**, library and downloads kept; B-287's cases (Reflux left, Wi-Fi cut, opened again) with the signed build; playback, subtitles, search and profiles.
 5. The signed build is updated through the stores on the phone, the tablet and the Fire TV Stick. A test build does not stand for it.
 6. Known issues, patch notes and the website agree with the tracker.
+7. Reflux Setup for Linux meets [its criteria](#linux-04-reflux-setup-for-linux), with the evidence in [VERIFICATION.md](../../verification/VERIFICATION.md).
