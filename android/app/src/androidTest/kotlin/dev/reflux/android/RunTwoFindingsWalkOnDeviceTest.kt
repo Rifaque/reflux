@@ -31,6 +31,7 @@ import java.io.File
 class RunTwoFindingsWalkOnDeviceTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val context get() = instrumentation.targetContext
+    private val television get() = context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
     private val environment get() = (context.applicationContext as RefluxApplication).environment
     private lateinit var directory: File
     private lateinit var folder: DocumentTreeSource
@@ -336,6 +337,9 @@ class RunTwoFindingsWalkOnDeviceTest {
     private fun idOf(title: String, show: Boolean) =
         (if (show) environment.library.shows() else environment.library.movies()).first { it.item.title == title }.item.id
 
+    /** Whether focus is in an open field, whose name is its button's. */
+    private fun inAField() = focusNode()?.let { it.isEditable || it.className == "android.widget.EditText" } == true
+
     private fun keyModality() {
         val keyed = setOf(dev.reflux.core.input.InputModality.KEYBOARD, dev.reflux.core.input.InputModality.DIRECTIONAL)
         repeat(4) { attempt ->
@@ -451,6 +455,8 @@ class RunTwoFindingsWalkOnDeviceTest {
         runBlocking { environment.pipeline.refresh(folder.descriptor.id) }
         start()
         keyModality()
+        // One device throughout: arrows are a keyboard's away from a television, and OK is a remote's, for which every card is larger.
+        val open = if (television) KeyEvent.KEYCODE_DPAD_CENTER else KeyEvent.KEYCODE_ENTER
         val wrong = mutableListOf<String>()
         var rows = 0
         for (row in 1..12) {
@@ -471,7 +477,7 @@ class RunTwoFindingsWalkOnDeviceTest {
                     Thread.sleep(700)
                     val card = focusedCard()
                     val place = focusBounds()
-                    key(KeyEvent.KEYCODE_DPAD_CENTER, 1_800)
+                    key(open, 1_800)
                     assertTrue(app.navigator.current is Destination.Details, "$card opened, was ${app.navigator.current}")
                     key(KeyEvent.KEYCODE_BACK, 2_000)
                     assertEquals(Destination.Home, app.navigator.current)
@@ -577,6 +583,8 @@ class RunTwoFindingsWalkOnDeviceTest {
         val rail = railRect()
         keyModality()
         goTo(Destination.Settings, rail)
+        // A remote's page starts on its first row by itself (B-293); a keyboard's first arrow goes to it.
+        if (app.input.modality == dev.reflux.core.input.InputModality.DIRECTIONAL) until("Settings to start on its first category") { focusedWords().startsWith("Appearance") }
         pressUntilOn("Appearance", KeyEvent.KEYCODE_DPAD_DOWN, 4)
         shot("b5-settings")
         // The rows there are, read on the way down, since the page shows only some of them at a time; then up to the first again.
@@ -621,7 +629,7 @@ class RunTwoFindingsWalkOnDeviceTest {
         shot("b5-toolbar")
         key(KeyEvent.KEYCODE_DPAD_CENTER, 1_200)
         shot("b5-find-open")
-        repeat(3) { if (app.navigator.current == Destination.Movies && !focusedWords().startsWith("Find on this page")) key(KeyEvent.KEYCODE_BACK, 900) }
+        repeat(3) { if (app.navigator.current == Destination.Movies && (!focusedWords().startsWith("Find on this page") || inAField())) key(KeyEvent.KEYCODE_BACK, 900) }
         assertEquals(Destination.Movies, app.navigator.current, "Back closes the field, not the page")
         assertTrue(focusedWords().startsWith("Find on this page"), "focus is on the magnifier again; it is on \"${focusedWords()}\"")
 

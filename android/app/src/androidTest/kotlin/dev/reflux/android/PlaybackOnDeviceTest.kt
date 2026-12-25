@@ -60,7 +60,7 @@ class PlaybackOnDeviceTest {
     @Test
     fun aFilmPausesWhenAnotherTakesTheSoundAndPlayTakesItBack() {
         // HyperOS can let several applications sound at once; it then tells none of them that another began (seen on a Pad 7).
-        assumeTrue("the viewer lets several applications sound at once", shell("settings get system key_ignore_music_focus_req") != "1")
+        assumeTrue("the viewer lets several applications sound at once", shell("settings get global key_ignore_music_focus_req").trim() != "1")
         val world = world("focus")
         val player = player(world)
         player.load(PlaybackRequest(PlaybackTarget(world.tree.open(world.clip("clip.mp4").path)), "Clip"))

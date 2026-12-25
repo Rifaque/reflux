@@ -168,6 +168,8 @@ class ControllerNavigationOnDeviceTest {
         dpad(hatX = 1f); path += focused()
         val moved = focused()
         assertNotNull(moved, "focus kept: $path")
+        // Back to the left, where the newest film begins its row (Recently Added has at least eight, HOME-13).
+        repeat(2) { dpad(hatX = -1f); path += focused() }
         // A chooses what has focus: from Home's cards or rows it goes somewhere.
         val before = app.navigator.current to app.quickView
         val trail = mutableListOf(focused())
@@ -259,7 +261,9 @@ class ControllerNavigationOnDeviceTest {
         dpad(hatY = 1f)
         val second = assertNotNull(focused(), "the next")
         dpad(hatY = -1f)
-        assertEquals(first, focused(), "back to the first")
+        // Where it stands may be a pixel off as the lift settles.
+        fun row(said: String?) = said?.substringBeforeLast(" at ")
+        assertEquals(row(first), row(focused()), "back to the first")
         // Held for 900 ms: one move, then repeats from 420 ms, every 110 ms.
         val end = SystemClock.uptimeMillis() + 900
         while (SystemClock.uptimeMillis() < end) {
@@ -269,7 +273,7 @@ class ControllerNavigationOnDeviceTest {
         joystick()
         Thread.sleep(300)
         val atRelease = focused()
-        assertTrue(atRelease != first && atRelease != second, "a held stick repeated: from $first it is on $atRelease")
+        assertTrue(row(atRelease) != row(first) && row(atRelease) != row(second), "a held stick repeated: from $first it is on $atRelease")
         Thread.sleep(1_000)
         assertEquals(atRelease, focused(), "let go, it moved no further")
     }

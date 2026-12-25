@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.UiAutomation
 import android.content.Intent
 import android.graphics.Bitmap
+import android.provider.Settings
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -117,6 +118,8 @@ class PhoneCriteriaOnDeviceTest {
     @Test
     fun anOpenDescriptionStaysOpenWhenTheDeviceIsTurned() {
         assumeTrue("a phone's list", context.resources.configuration.smallestScreenWidthDp < 600 && !context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK))
+        // Read before the test turns it: a phone whose own setting keeps it upright would, unfrozen, follow its sensor for the rest of the run.
+        val turns = Settings.System.getInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 1) == 1
         val server = DescribedShow()
         var activity: Activity? = null
         try {
@@ -141,7 +144,7 @@ class PhoneCriteriaOnDeviceTest {
             Thread.sleep(1_000)
             assertEquals("Shown in full", reached().stateDescription?.toString(), "and upright again")
         } finally {
-            instrumentation.uiAutomation.setRotation(UiAutomation.ROTATION_UNFREEZE)
+            instrumentation.uiAutomation.setRotation(if (turns) UiAutomation.ROTATION_UNFREEZE else UiAutomation.ROTATION_FREEZE_0)
             instrumentation.runOnMainSync { activity?.finish() }
             environment.library.removeSource(server.descriptor.id)
         }
