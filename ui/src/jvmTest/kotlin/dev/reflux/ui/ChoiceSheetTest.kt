@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import dev.reflux.core.input.InputSignal
@@ -54,7 +55,8 @@ class ChoiceSheetTest {
         await("the page") { onAllNodes(pageList).fetchSemanticsNodes().isNotEmpty() }
         onNode(pageList).performScrollToNode(hasContentDescription("More for 1. Pilot"))
         waitForIdle()
-        onNodeWithContentDescription("More for 1. Pilot").performClick()
+        // A finger, as on a phone: a click here would be a mouse's that never moved, and the header, smaller for a mouse, takes the button from under it.
+        onNodeWithContentDescription("More for 1. Pilot").performTouchInput { click() }
         await("the sheet") { sheets() == 1 }
     }
 
@@ -71,6 +73,20 @@ class ChoiceSheetTest {
         runOnIdle { app.dispatch(SemanticAction.BACK) }
         await("the sheet to close on Back") { sheets() == 0 }
         assertEquals(Destination.Details(show), app.navigator.current, "Back closed the sheet, not the page")
+    }
+
+    /** A mouse at a phone's page: it moves first, the page answers it, and then it presses. */
+    @Test
+    fun aMouseThatComesToTheButtonOpensTheSheetToo() = screen(world, FakePlatform(), 360, 780) { app ->
+        runOnIdle { app.onSignal(InputSignal.Touch) }
+        runOnIdle { app.navigator.open(Destination.Details(show)) }
+        await("the page") { onAllNodes(pageList).fetchSemanticsNodes().isNotEmpty() }
+        onNode(pageList).performScrollToNode(hasContentDescription("More for 1. Pilot"))
+        waitForIdle()
+        runOnIdle { app.onSignal(InputSignal.PointerMove(30f, 0f)) }
+        waitForIdle()
+        onNodeWithContentDescription("More for 1. Pilot").performMouseInput { click() }
+        await("the sheet") { sheets() == 1 }
     }
 
     @Test
@@ -107,7 +123,7 @@ class ChoiceSheetTest {
         onRoot().performTouchInput { click(Offset(180f, 60f)) }
         await("the sheet to close on a tap outside") { sheets() == 0 }
         // Opened, closed, and opened again before it has gone: one sheet, open.
-        onNodeWithContentDescription("More for 1. Pilot").performClick()
+        onNodeWithContentDescription("More for 1. Pilot").performTouchInput { click() }
         await("the sheet") { sheets() == 1 }
         mainClock.autoAdvance = false
         runOnIdle { app.dispatch(SemanticAction.BACK) }
