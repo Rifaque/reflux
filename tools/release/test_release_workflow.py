@@ -227,6 +227,8 @@ class Workflow(unittest.TestCase):
             done = self.candidate(version, "refs/heads/beta-4")
             self.assertNotEqual(done.returncode, 0, version)
             self.assertIn("beta-4 builds betas", done.stdout)
+        self.assertEqual(self.candidate("0.9.0-beta.5", "refs/heads/beta-5").returncode, 0)
+        self.assertIn("beta-5 builds betas", self.candidate("1.0.0-rc.1", "refs/heads/beta-5").stdout)
 
     def test_no_other_branch_builds_a_candidate(self):
         for ref in ("refs/heads/feature", "refs/heads/rc-2", "refs/heads/hotfix/1.0.1", "refs/tags/v1.0.0-rc.1", "refs/pull/1/merge"):
@@ -301,7 +303,7 @@ class Workflow(unittest.TestCase):
                            UPLOAD_KEY="eA==", STORE_PASSWORD="p", KEY_ALIAS="a", KEY_PASSWORD="p")
             self.assertEqual(0, done.returncode, done.stderr)
             self.assertEqual(android == "true", "--android-only" in done.stdout)
-            self.assertEqual(0 if android == "true" else 8, done.stdout.count("--add build/linux/"))
+            self.assertEqual(0 if android == "true" else 2, done.stdout.count("--add build/linux/"))
             self.assertIn("--tag v1" if tag else "--candidate", done.stdout)
             self.assertEqual([], [p.name for p in d.iterdir() if p.is_file()], "the key and the signing file are removed")
 

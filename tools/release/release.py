@@ -18,13 +18,7 @@ build
       reflux-<version>-android.aab         Google Play bundle
       reflux-<version>-windows-x64.zip     or reflux-<version>-linux-x64.tar.gz, as this machine builds
       reflux-<version>-windows-x64-setup.exe  on Windows, the installer with that zip's contents (kind "setup")
-      reflux-<version>-linux-amd64.deb     with --add, the Ubuntu package with the Linux archive's contents (kind "deb")
-      reflux-<version>-linux-x86_64.rpm    with --add, the RPM made from the Linux archive (kind "rpm")
-      reflux-<version>-linux-x86_64.pkg.tar.zst  with --add, the Arch package made from it (kind "pacman")
-      reflux-<version>-linux-x64-setup.AppImage  with --add, Reflux Setup for Linux, made from it (kind "setup")
-      reflux-<version>-linux-x86_64.AppImage     with --add, the AppImage made from it (kind "appimage")
-      reflux-<version>-linux-x86_64.flatpak      with --add, the Flatpak bundle made from it (kind "flatpak"), and
-      reflux-<version>-flatpak-libmpv-source.tar.xz  beside it, the source of the libraries the Flatpak compiles
+      reflux-<version>-linux-x64-setup.AppImage  with --add, Reflux Setup for Linux, made from the Linux archive (kind "setup")
       SHA256SUMS                           sha256sum format; lists only the files of the public GitHub release
       manifest.json                        release identity and every artifact (platform, arch, size, SHA-256,
                                            and "distribution": "github-release" or "store")
@@ -32,8 +26,8 @@ build
 
     On Windows it needs the pinned Inno Setup compiler for the installer: REFLUX_ISCC (tools/release/inno_setup.py).
 
-    --add includes an artifact built elsewhere (the Linux archive, the Ubuntu package, the RPM, the Arch package, the
-    AppImage, the Flatpak and its source from the release workflow's Linux jobs), checked against the same commit.
+    --add includes an artifact built elsewhere (the Linux archive and Reflux Setup, from the release workflow's Linux job),
+    checked against the same commit. verify still knows the Linux packages of releases up to 0.9.0-beta.4.
     --android-only builds and signs the APK and the bundle alone, for the stores: the same checks, nothing for a desktop,
     and a manifest that says so ("scope": "android-only"). It takes no tag and no --add, and what it makes is refused by
     verify without --android-only, by stage-public and by publish-record, so it cannot become a GitHub release. The desktop's
@@ -301,28 +295,17 @@ def build(args) -> int:
         add(bundle, "reflux-%s-libmpv-source.tar.xz" % version, "source", "any", "source", {"of": "libmpv-2.dll in the Windows archive"})
     for extra in args.add or []:
         path = pathlib.Path(extra)
-        if path.name == flatpak_source_name(version):
-            require_same_commit(path, commit)
-            add(path, path.name, "source", "any", "source", {"of": "the libraries compiled into the Flatpak"})
-            continue
         if path.name == linux_setup_name(version):
             require_same_commit(path, commit)
             add(path, path.name, "linux", "x64", "setup", {"signed": False, "depends": "libmpv.so.2"})
             continue
-        m = (re.match(r"reflux-(.+)-(linux|windows)-x64\.(tar\.gz|zip)$", path.name) or re.match(r"reflux-(.+)-(linux)-amd64\.(deb)$", path.name)
-             or re.match(r"reflux-(.+)-(linux)-x86_64\.(rpm|pkg\.tar\.zst|AppImage|flatpak)$", path.name))
+        m = re.match(r"reflux-(.+)-(linux|windows)-x64\.(tar\.gz|zip)$", path.name)
         if not m or m.group(1) != version:
-            sys.exit("--add %s is not a desktop archive or package of %s" % (path.name, version))
+            # Reflux has two Linux downloads, the archive and Setup (DECISIONS.md, 2026-12-25). The checks of `verify` still know the
+            # packages that releases up to 0.9.0-beta.4 have.
+            sys.exit("--add %s is not a desktop archive or Reflux Setup of %s" % (path.name, version))
         require_same_commit(path, commit)
-        extra_fields = {"signed": False} if m.group(2) == "windows" else {}
-        kind = m.group(3)
-        if kind == "deb":
-            extra_fields = {"package": DEB_PACKAGE, "packageVersion": info["linuxVersion"], "depends": "libmpv2"}
-        if kind in LINUX_PACKAGES:
-            kind = LINUX_PACKAGES[kind]["kind"]
-            extra_fields = {"package": LINUX_PACKAGES[m.group(3)]["package"], "packageVersion": LINUX_PACKAGES[m.group(3)]["version"](version),
-                            "depends": LINUX_PACKAGES[m.group(3)]["depends"]}
-        add(path, path.name, m.group(2), "x64", kind, extra_fields)
+        add(path, path.name, m.group(2), "x64", m.group(3), {"signed": False} if m.group(2) == "windows" else {})
 
     finished = datetime.datetime.now(datetime.timezone.utc)
     manifest = {
@@ -709,8 +692,8 @@ def release_notes(version: str, body: str, unreleased: bool = False) -> str:
         heading, "", body, "",
         "## Install", "",
         "- Windows: download and run `reflux-%s-windows-x64-setup.exe`, or extract the zip and run Reflux.exe; both are the same app." % version,
-        "- Linux: on Ubuntu 26.04, download `reflux-%s-linux-amd64.deb` and run `sudo apt install ./reflux-%s-linux-amd64.deb`; on other distributions, download the archive and follow %s/docs/getting-started (all downloads: %s/download)." % (version, version, SITE, SITE),
-        "- Linux, any distribution: `chmod +x reflux-%s-linux-x86_64.AppImage && ./reflux-%s-linux-x86_64.AppImage` (uses your distribution's libmpv), or `flatpak install --user ./reflux-%s-linux-x86_64.flatpak`." % (version, version, version),
+        "- Linux: download `reflux-%s-linux-x64-setup.AppImage`, allow it to run (in its Properties, or `chmod +x`), and open it: it is Reflux Setup. Or extract `reflux-%s-linux-x64.tar.gz` and run `bin/Reflux`. How, step by step: %s/docs/getting-started." % (version, version, SITE),
+        "- Linux, if you installed an earlier beta's `.deb`, RPM, Arch package, Flatpak or AppImage: those are no longer made. Reflux Setup says what it finds and what to do; your library is not touched.",
         "- Android, Google TV, and Fire TV: from Google Play and the Amazon Appstore; this release has no Android file. See %s/download." % SITE,
         "- The Windows installer and archive are not code-signed, so Windows may warn before they run. `reflux-%s-libmpv-source.tar.xz` is the complete source of the libmpv inside it." % version, "",
         "## Verify what you downloaded", "",

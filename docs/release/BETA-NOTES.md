@@ -13,6 +13,7 @@ What's new in each beta, written for the people testing it. The complete list of
 - **Downloads you can take along.** Choose several, export them to a folder, or share them with another app on Android. The copies in Reflux stay where they are.
 - **Your places in the sidebar** stand apart, with a menu of their own and artwork from their own titles.
 - **Sort, filter and find** are three icons on a library's page.
+- **Reflux Setup for Linux:** one file that installs, updates and removes Reflux in a window. It and the archive are now the only Linux downloads.
 - **Linux with niri:** Reflux takes the size and scale it is given.
 - **The player's controls** have a calmer order, a volume you can see, and a sign on the timeline for every jump. On a phone or a tablet, draw a finger up or down the right half of the picture for the volume, and hold the picture for double speed.
 - **A controller on Linux** acts once for each press, with Steam running too.
@@ -34,7 +35,9 @@ What's new in each beta, written for the people testing it. The complete list of
 ### Known issues
 
 - **Several apps with sound at once** (some Xiaomi tablets): with that setting on, the tablet does not tell Reflux that another app began to play, so the film goes on.
-- **Android 17:** if you had one of the first builds of Beta 4 and Reflux cannot find your server at home, allow it once: Android's Settings, Apps, Reflux, Permissions, Nearby devices.
+- **Android 17:** if you had one of the first builds of Beta 4, Android may still block your home network. Reflux now says so and opens its settings page: Permissions, Nearby devices, Allow, once.
+- **Linux, from a Beta 4 Flatpak:** its library is in the Flatpak's own folder and is not brought over; Reflux from Setup starts with a new one.
+- **Linux under niri:** a new window takes keys only after the first click in it.
 - Export is not offered on Fire TV, which has no folder picker.
 - A Fire TV Stick on HDMI has no volume of its own to set, so the player offers none there: the remote's volume keys work as before.
 - Subtitle files kept beside a film are not exported with it.

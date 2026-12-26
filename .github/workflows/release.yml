@@ -3,7 +3,7 @@ name: Release
 # Modes (docs/release/RELEASE.md, "Release system"):
 #
 # - Rehearsal, on every push: the release built from the pushed commit exactly as a release is (Reflux's Windows libmpv
-#   from source, the Android APK and bundle, the Windows archive and installer, the Linux archive and Ubuntu package, the libmpv source
+#   from source, the Android APK and bundle, the Windows archive and installer, the Linux archive and Reflux Setup, the libmpv source
 #   bundle, SHA256SUMS, the manifest), the Android packages signed by a throwaway key made in the runner whose
 #   certificate says it is not for distribution. Every artifact gets GitHub's signed build provenance, verified in the same job against this
 #   repository, this workflow, and this commit. Nothing is tagged, released, or kept: no app binary is uploaded.
@@ -12,7 +12,7 @@ name: Release
 #   verified, and attested, and reach the stores as this run's artifacts, never the public release), which a separate
 #   job downloads and verifies on another operating system. Publishing the draft, and uploading to the stores, are
 #   people's decisions, made after the release checklist.
-# - Candidate, run by hand on beta-3 or main (on beta-4 for a beta's version only, and on rc-1 for a release candidate's) with `candidate`: the
+# - Candidate, run by hand on beta-3 or main (on beta-4 and beta-5 for a beta's version only, and on rc-1 for a release candidate's) with `candidate`: the
 #   release build of that branch's head, signed with the upload key and attested, before any tag exists. Its files are kept as this run's artifacts and nowhere else: nothing
 #   is tagged, drafted or published.
 # - Android-only candidate, a candidate with `android_only` as well: the same job, key, checks and branches, for the Android
@@ -99,7 +99,7 @@ jobs:
           retention-days: 1
 
   linux:
-    name: Linux archive and packages
+    name: Linux archive and Reflux Setup
     if: ${{ !inputs.candidate_run && !inputs.android_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -125,40 +125,22 @@ jobs:
           REFLUX_TRAKT_CLIENT_ID: ${{ vars.REFLUX_TRAKT_CLIENT_ID }}
         run: |
           [ -n "${REFLUX_TRAKT_CLIENT_ID// /}" ] || { echo "::error::a release needs the repository variable REFLUX_TRAKT_CLIENT_ID (Trakt's production Client ID; docs/release/RELEASE.md, \"Metadata provider\")"; exit 1; }
-      # The Ubuntu package (packageLinuxDeb) is the archive's contents made a .deb by dpkg-deb under fakeroot.
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fakeroot
       # A rehearsal goes to no one, so it may carry the placeholder update keys; a release or a candidate never may
       # (docs/release/UPDATES.md, "The key").
-      - run: ./gradlew --no-configuration-cache releaseInfo :desktop:app:packageDesktopArchive :desktop:app:packageLinuxDeb -Preflux.android=false ${{ inputs.tag == '' && !inputs.candidate && '-Preflux.allowPlaceholderUpdateKey=true' || '' }}
+      - run: ./gradlew --no-configuration-cache releaseInfo :desktop:app:packageDesktopArchive -Preflux.android=false ${{ inputs.tag == '' && !inputs.candidate && '-Preflux.allowPlaceholderUpdateKey=true' || '' }}
         env:
           REFLUX_TRAKT_CLIENT_ID: ${{ (inputs.tag != '' || inputs.candidate) && vars.REFLUX_TRAKT_CLIENT_ID || '' }}
-      # The RPM and the Arch package (RC 1 Part 8, docs/release/LINUX-PACKAGES.md): made from that archive, unchanged, each
-      # by its distribution's own tool in a container pinned by digest. Nothing is rebuilt from source.
-      - name: The RPM and the Arch package, from the archive
+      # The archive as its instructions say, with only the distribution's libmpv, in one disposable container per family.
+      - name: The archive, extracted and started (Ubuntu 24.04, Fedora 45, Arch containers)
         run: |
           release=desktop/app/build/release
           archive=$(basename "$(ls "$release"/*.tar.gz)")
-          docker run --rm -v "$PWD:/src:ro" -v "$PWD/$release:/out" fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c \
-            bash /src/tools/packaging/linux/build-rpm.sh "/out/$archive" /out
-          docker run --rm -v "$PWD:/src:ro" -v "$PWD/$release:/out" archlinux@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899 \
-            bash /src/tools/packaging/linux/build-arch.sh "/out/$archive" /out
-      # Each package's whole life, as root inside a disposable container (one per family; the full matrix is
-      # tools/packaging/linux/qualify.sh): install from the distribution's repositories, verify, start on Xvfb with libmpv
-      # loaded, upgrade, downgrade, reinstall, remove, purge, and nothing left behind.
-      - name: Install, upgrade and remove each package (Ubuntu 24.04, Fedora 45, Arch containers)
-        run: |
-          mkdir -p "$RUNNER_TEMP/qualify"
-          cp desktop/app/build/release/*.tar.gz desktop/app/build/release/*.deb "$RUNNER_TEMP/qualify/"
-          bash tools/packaging/linux/qualify.sh "$RUNNER_TEMP/qualify" "ubuntu-24.04 fedora-45 arch"
-      # The AppImage and the Flatpak (docs/release/LINUX-PACKAGES.md): from that same archive, so neither skips a check the
-      # desktop build makes. The AppImage's runtime is pinned by SHA-256 in its script; the Flatpak's sources in its
-      # manifest, its runtime by branch (26.08). Each is then started, and the Flatpak installed and removed.
-      - run: sudo apt-get install -y -qq squashfs-tools flatpak flatpak-builder xvfb xauth dbus-x11 libmpv2
-      - name: The AppImage, from the archive
-        run: |
-          release=desktop/app/build/release
-          bash tools/packaging/linux/build-appimage.sh "$(ls "$release"/*.tar.gz)" "$release"
-          bash tools/packaging/linux/smoke-portable.sh appimage "$release"/*-linux-x86_64.AppImage
+          for row in "deb ubuntu:24.04" "rpm fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c" \
+                     "arch archlinux@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899"; do
+            docker run --rm -v "$PWD:/src:ro" -v "$PWD/$release:/pkgs:ro" "${row#* }" \
+              bash /src/tools/packaging/linux/portable.sh "${row%% *}" "/pkgs/$archive"
+          done
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools xvfb xauth dbus-x11 libmpv2
       # Reflux Setup (docs/release/LINUX-SETUP.md): the same archive, started as the installer. Its whole life for one person on this runner,
       # and the package it makes for everyone, with the package manager it is for, in one container per family.
       - name: Reflux Setup, from the archive
@@ -171,19 +153,12 @@ jobs:
                        archlinux@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899; do
             docker run --rm -v "$PWD:/src:ro" -v "$PWD/$release:/p:ro" "$image" bash /src/tools/packaging/linux/setup-packages.sh "/p/$setup"
           done
-      - name: The Flatpak, from the archive
-        run: |
-          release=desktop/app/build/release
-          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          REFLUX_FLATPAK_INSTALL_DEPS=1 bash tools/packaging/linux/build-flatpak.sh "$(ls "$release"/*.tar.gz)" "$release"
-          bash tools/packaging/linux/smoke-portable.sh flatpak "$release"/*.flatpak
       - run: |
           mkdir out
-          for f in desktop/app/build/release/*.tar.gz desktop/app/build/release/*.deb desktop/app/build/release/*.rpm desktop/app/build/release/*.pkg.tar.zst \
-                   desktop/app/build/release/*.AppImage desktop/app/build/release/*.flatpak desktop/app/build/release/*-flatpak-libmpv-source.tar.xz; do
+          for f in desktop/app/build/release/*.tar.gz desktop/app/build/release/*-linux-x64-setup.AppImage; do
             cp "$f" out/; cp build/release/release-info.json "out/$(basename "$f").release-info.json"
           done
-          (cd out && sha256sum ./*.tar.gz ./*.deb ./*.rpm ./*.pkg.tar.zst ./*.AppImage ./*.flatpak ./*.tar.xz | tee SHA256SUMS)
+          (cd out && sha256sum ./*.tar.gz ./*.AppImage | tee SHA256SUMS)
       # A rehearsal attests the archive where it was built and checks the attestation here; a release attests it with
       # the rest of the release.
       - name: Build provenance (rehearsal)
@@ -192,18 +167,13 @@ jobs:
         with:
           subject-path: |
             out/*.tar.gz
-            out/*.deb
-            out/*.rpm
-            out/*.pkg.tar.zst
             out/*.AppImage
-            out/*.flatpak
-            out/*.tar.xz
       - name: Verify the provenance (rehearsal)
         if: inputs.tag == '' && !inputs.candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for f in out/*.tar.gz out/*.deb out/*.rpm out/*.pkg.tar.zst out/*.AppImage out/*.flatpak out/*.tar.xz; do
+          for f in out/*.tar.gz out/*.AppImage; do
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA"
           done
@@ -296,18 +266,18 @@ jobs:
         run: |
           test -z "$TAG$RUN" || { echo "a candidate is built without a tag"; exit 1; }
           version=$(sed -n 's/^reflux.version=//p' gradle.properties)
-          # beta-4 builds betas only (0.9.0-beta.N) and rc-1 release candidates only (1.0.0-rc.N); beta-3 and main, any version.
+          # beta-4 and beta-5 build betas only (0.9.0-beta.N) and rc-1 release candidates only (1.0.0-rc.N); beta-3 and main, any version.
           case "$GITHUB_REF" in
             refs/heads/beta-3|refs/heads/main) ;;
-            refs/heads/beta-4) case "$version" in *-beta.[0-9]*) ;; *) echo "beta-4 builds betas, not $version"; exit 1;; esac;;
+            refs/heads/beta-4|refs/heads/beta-5) case "$version" in *-beta.[0-9]*) ;; *) echo "${GITHUB_REF##*/} builds betas, not $version"; exit 1;; esac;;
             refs/heads/rc-1) case "$version" in *-rc.[0-9]*) ;; *) echo "rc-1 builds release candidates, not $version"; exit 1;; esac;;
-            *) echo "a candidate is built from beta-3, main, (a beta) beta-4 or (a release candidate) rc-1, not $GITHUB_REF"; exit 1;;
+            *) echo "a candidate is built from beta-3, main, (a beta) beta-4 or beta-5, or (a release candidate) rc-1, not $GITHUB_REF"; exit 1;;
           esac
           further=no
           if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
             step() { sed -n 's/^reflux.android.versionCodeStep=//p' | tr -d '\r'; }
             now=$(step < gradle.properties); was=$(git show "v$version:gradle.properties" | step)
-            if [ "$ANDROID_ONLY" = true ] && [ "$GITHUB_REF" = refs/heads/beta-4 ] && [ "${now:-0}" -gt "${was:-0}" ]; then
+            if [ "$ANDROID_ONLY" = true ] && [[ "$GITHUB_REF" == refs/heads/beta-[45] ]] && [ "${now:-0}" -gt "${was:-0}" ]; then
               further=yes
               echo "v$version exists already; this is its next Android package, step ${now:-0} after ${was:-0}"
             else
@@ -341,8 +311,7 @@ jobs:
           if [ "$ANDROID_ONLY" = true ]; then
             as+=(--android-only)
           else
-            as+=(--add build/linux/*.tar.gz --add build/linux/*.deb --add build/linux/*.rpm --add build/linux/*.pkg.tar.zst \
-              --add build/linux/*-linux-x86_64.AppImage --add build/linux/*-linux-x64-setup.AppImage --add build/linux/*.flatpak --add build/linux/*-flatpak-libmpv-source.tar.xz)
+            as+=(--add build/linux/*.tar.gz --add build/linux/*-linux-x64-setup.AppImage)
           fi
           python -I tools/release/release.py build --signing-env "$RUNNER_TEMP/signing.env" --out out "${as[@]}"
           rm -f "$key" "$RUNNER_TEMP/signing.env"
@@ -408,18 +377,14 @@ jobs:
             out/*.zip
             out/*.exe
             out/*.tar.xz
-      # A release also carries the Linux archive and the Linux packages built in the job above.
-      - name: Build provenance for the Linux archive and package (release)
+      # A release also carries the Linux archive and Reflux Setup built in the job above.
+      - name: Build provenance for the Linux archive and Setup (release)
         if: (inputs.tag != '' || inputs.candidate) && !inputs.android_only
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             out/*.tar.gz
-            out/*.deb
-            out/*.rpm
-            out/*.pkg.tar.zst
             out/*.AppImage
-            out/*.flatpak
       - name: Verify the provenance against this repository, workflow, and commit
         shell: bash
         env:
