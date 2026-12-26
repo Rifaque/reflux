@@ -15,7 +15,7 @@ Reorganised on 2026-12-13 ([the scope](decisions/DECISIONS.md#2026-12-13--10-abs
 Reflux is a **beta**. **`0.9.0-beta.5` is the newest published build**, since 2026-12-26:
 
 - **Windows and Linux:** a public GitHub pre-release, linked from the website (`641bd198`).
-- **Google Play, closed testing (Alpha):** 90038 was sent for review on 2026-12-27, for Closed testing - Alpha. Testers have 90037 (Beta 4) until it is approved and published.
+- **Google Play, closed testing (Alpha):** 90038 since 2026-12-27, on Closed testing - Alpha, for invited testers.
 - **Fire TV, Amazon Live App Testing:** 90038 since 2026-12-27, in Live App Test 1, for invited testers.
 - Neither store has a public listing. `0.9.0-beta.4` (2026-12-24) came before it ([its record](history/BETA-4.md)).
 

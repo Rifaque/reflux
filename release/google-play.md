@@ -25,7 +25,8 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 **State on 2026-12-27** (times IST):
 
 - **Uploaded** by the developer to a release on Closed testing - Alpha: 90038, the signed bundle of candidate run 51975036596. No device loses support (11,744 phones, 6,671 tablets, 3,102 TVs). One warning, about native debug symbols, as before.
-- **Sent for review** at about 00:03. Managed publishing is on: once approved, it has to be published by hand.
+- **Sent for review** at about 00:03. Managed publishing is on.
+- **Approved** by about 00:53, and **published** at 00:54: "Available to selected testers", 178 countries / regions, full rollout. Production is untouched.
 
 **Track:** Closed testing - Alpha, the same testers. Production is not touched. The steps are Beta 4's (below), with the bundle of the promoted candidate.
 

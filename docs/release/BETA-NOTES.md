@@ -4,7 +4,7 @@ What's new in each beta, written for the people testing it. The complete list of
 
 ## Beta 5 (`0.9.0-beta.5`, 26 December 2026)
 
-**Windows and Linux** are on the website's [Download page](https://reflux.rsxdevelops.dev/download) (a GitHub pre-release). **Google Play:** 90038 was sent for review on 2026-12-27, for Closed testing - Alpha. Testers have 90037 (Beta 4) until it is approved and published. **Fire TV:** 90038 since 2026-12-27, in Live App Test 1, for invited testers. How to install, the known problems by platform and how to report one: [the guide for testers](https://github.com/Rifaque/reflux/blob/main/docs/release/BETA-5-TESTER-GUIDE.md).
+**Windows and Linux** are on the website's [Download page](https://reflux.rsxdevelops.dev/download) (a GitHub pre-release). **Google Play:** 90038 since 2026-12-27, on Closed testing - Alpha, for invited testers. **Fire TV:** 90038 since 2026-12-27, in Live App Test 1, for invited testers. How to install, the known problems by platform and how to report one: [the guide for testers](https://github.com/Rifaque/reflux/blob/main/docs/release/BETA-5-TESTER-GUIDE.md).
 
 ### Highlights
 
