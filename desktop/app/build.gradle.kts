@@ -1,14 +1,17 @@
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
-import javax.imageio.ImageIO
-import java.security.MessageDigest
 import java.io.File
+import java.io.OutputStream
+import java.security.DigestInputStream
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.Properties
-import javax.inject.Inject
-import org.gradle.process.ExecOperations
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
+import javax.imageio.ImageIO
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -367,9 +370,16 @@ abstract class PackageWindowsInstaller : DefaultTask() {
         val manifest = temporaryDir.resolve("install-manifest.txt")
         names += "install-manifest.txt"
         manifest.writeText((listOf("# The files Reflux's setup put in this folder. An update replaces these and leaves anything else alone.") + names).joinToString("\r\n", postfix = "\r\n"))
+        // What each of them is, for a repair to compare with. Setup keeps it to itself: it is not installed.
+        val sums = temporaryDir.resolve("install-sums.txt")
+        sums.writeText((names - "install-manifest.txt").joinToString("\r\n", postfix = "\r\n") { name ->
+            val digest = MessageDigest.getInstance("SHA-256")
+            unpacked.resolve(name).inputStream().use { from -> DigestInputStream(from, digest).copyTo(OutputStream.nullOutputStream()) }
+            HexFormat.of().formatHex(digest.digest()) + "  " + name
+        })
         val target = installer.get().asFile.apply { parentFile.mkdirs(); delete() }
         val given = definitions.get() + mapOf(
-            "InnoVersion" to innoVersion.get(), "SourceDir" to unpacked.path, "SourceBytes" to bytes.toString(), "Manifest" to manifest.path,
+            "InnoVersion" to innoVersion.get(), "SourceDir" to unpacked.path, "SourceBytes" to bytes.toString(), "Manifest" to manifest.path, "Sums" to sums.path,
             "PackagingDir" to packaging.get().asFile.path, "OutputDir" to target.parentFile.path, "OutputName" to target.nameWithoutExtension,
         )
         execute.exec { commandLine(listOf(iscc.path, "/Qp") + given.map { (key, value) -> "/D$key=$value" } + packaging.get().asFile.resolve("windows/reflux.iss").path) }

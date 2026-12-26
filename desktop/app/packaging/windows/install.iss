@@ -13,7 +13,14 @@ const
 var
   Mode: Integer;
   OldFolder, OldVersion: String;
-  MovedAside, Finished: Boolean;
+  MovedAside, Finished, Repairing: Boolean;
+  // What was chosen, in the window or with /OPERATION=: update, repair, reinstall, or nothing said (install, or whatever fits).
+  Operation: String;
+  // The files a repair found missing or changed, by their place in the folder, in lower case.
+  Wrong: TStringList;
+  Told: Integer;
+  // The title of the page that is shown while Setup looks before it writes, and stays where it cannot go on.
+  ProblemTitle, FailWords: TNewStaticText;
 
 function CreateFileW(Name: String; Access, Share: Cardinal; Security: NativeInt; Disposition, Flags: Cardinal; Template: NativeInt): NativeInt; external 'CreateFileW@kernel32.dll stdcall';
 function CloseHandle(Handle: NativeInt): LongBool; external 'CloseHandle@kernel32.dll stdcall';
@@ -64,7 +71,7 @@ begin
     Result := 'Reflux is already installed in ' + OldFolder + '. Uninstall it first to move it; your library stays.'
   else if FileExists(Folder) then
     Result := 'That is a file. Choose a folder.'
-  else if DirExists(Folder) and not IsRefluxFolder(Folder) and not IsEmptyFolder(Folder) then
+  else if DirExists(Folder) and not IsRefluxFolder(Folder) and not IsEmptyFolder(Folder) and (OldFolder = '') then
     Result := 'That folder has other files in it. Choose an empty folder, or a new one.';
 end;
 
@@ -92,16 +99,37 @@ begin
     InUse(AddBackslash(Folder) + 'app\resources\libmpv-2.dll');
 end;
 
-function InitializeSetup: Boolean;
+// What is here and what came of it, for the script that runs Setup in a terminal (tools/install/install.ps1): lines of name=value
+// in the file /REPORT= names. Without one, nothing is written.
+procedure Report(const Name, Value: String);
+var
+  Path: String;
+begin
+  Path := ExpandConstant('{param:REPORT|}');
+  if Path <> '' then SaveStringToFile(Path, Utf8Encode(Name + '=' + Value) + #13#10, True);
+end;
+
+// The uninstaller Windows runs for Reflux: its entry has it in quotation marks, with /LOG after it.
+function Uninstaller: String;
+begin
+  if not RegQueryStringValue(HKCU, UNINSTALL_KEY, 'UninstallString', Result) then Result := '';
+  if Copy(Result, 1, 1) = '"' then begin
+    Delete(Result, 1, 1);
+    if Pos('"', Result) > 0 then Result := Copy(Result, 1, Pos('"', Result) - 1);
+  end;
+end;
+
+// Finds out what is installed, and how its version compares with this one.
+procedure FindInstalled;
 var
   Installed, Mine: Int64;
   Number, OldExe: String;
 begin
-  Result := True;
   Mode := MODE_NEW;
   if not RegQueryStringValue(HKCU, UNINSTALL_KEY, 'Inno Setup: App Path', OldFolder) then exit;
   OldFolder := RemoveBackslashUnlessRoot(OldFolder);
-  if not IsRefluxFolder(OldFolder) then begin
+  // One whose list was lost is still Reflux's own folder: Windows says so, and its uninstaller is there. A repair puts all of it back.
+  if not IsRefluxFolder(OldFolder) and not FileExists(Uninstaller) then begin
     Log('The Reflux that was in ' + OldFolder + ' is not there any more');
     OldFolder := '';
     exit;
@@ -117,8 +145,28 @@ begin
     if ComparePackedVersion(Mine, Installed) = 0 then Mode := MODE_AGAIN
     else if ComparePackedVersion(Mine, Installed) < 0 then Mode := MODE_OLDER;
     Log('Installed in ' + OldFolder + ': ' + OldVersion + ' (' + Number + '); this is {#AppVersion} ({#PackageVersion}); mode ' + IntToStr(Mode));
-  end else
+  end else if CompareText(OldVersion, '{#AppVersion}') = 0 then
+    Mode := MODE_AGAIN   // its program is missing or broken, and Windows remembers which version it was
+  else
     Log('The version of the Reflux in ' + OldFolder + ' cannot be read; treated as an update');
+end;
+
+function InitializeSetup: Boolean;
+begin
+  Result := True;
+  FindInstalled;
+  Operation := Lowercase(ExpandConstant('{param:OPERATION|}'));
+  case Mode of
+    MODE_NEW: Report('state', 'new');
+    MODE_UPDATE: Report('state', 'update');
+    MODE_AGAIN: Report('state', 'same');
+  else
+    Report('state', 'older');
+  end;
+  Report('version', '{#AppVersion}');
+  Report('installed', OldVersion);
+  Report('folder', OldFolder);
+  Result := Operation <> 'status';
 end;
 
 function OlderAllowed: Boolean;
@@ -242,19 +290,81 @@ begin
     Log('Some files of the previous Reflux could not be deleted from ' + AddBackslash(Folder) + ASIDE);
 end;
 
+// Compares what is installed with what this Setup carries. Only with the same version is that a repair.
+procedure FindWrong(const Folder: String);
+var
+  Lines: TArrayOfString;
+  N: Integer;
+  Name, Sum: String;
+begin
+  Wrong := TStringList.Create;
+  ExtractTemporaryFile('install-sums.txt');
+  LoadStringsFromFile(ExpandConstant('{tmp}\install-sums.txt'), Lines);
+  for N := 0 to GetArrayLength(Lines) - 1 do begin
+    Name := Copy(Lines[N], 67, Length(Lines[N]));
+    if Name = '' then continue;
+    Sum := '';
+    try
+      if FileExists(AddBackslash(Folder) + Name) then Sum := GetSHA256OfFile(AddBackslash(Folder) + Name);
+    except
+      Log('Cannot read ' + Name + ': ' + GetExceptionMessage);
+    end;
+    if CompareText(Sum, Copy(Lines[N], 1, 64)) <> 0 then begin
+      Log('Missing or changed: ' + Name);
+      Wrong.Add(Lowercase(Name));
+    end;
+  end;
+  Report('wrong', IntToStr(Wrong.Count));
+end;
+
+// Asked for each file: a repair writes only the ones that are wrong.
+function IsWanted: Boolean;
+var
+  Name: String;
+begin
+  Result := True;
+  if not Repairing then exit;
+  Name := Lowercase(CurrentFilename);
+  StringChangeEx(Name, '{app}\', '', True);
+  Result := Wrong.IndexOf(Name) >= 0;
+end;
+
+// Why what was asked for cannot be done to what is here; nothing where it can.
+function OperationProblem: String;
+begin
+  Result := '';
+  if (Operation <> '') and (Operation <> 'update') and (Operation <> 'repair') and (Operation <> 'reinstall') and (Operation <> 'install') then
+    Result := 'Setup does not know the operation "' + Operation + '".'
+  else if (Mode = MODE_NEW) and (Operation <> '') and (Operation <> 'install') then
+    Result := 'Reflux is not installed here.'
+  else if WizardSilent and (Operation = 'update') and (Mode = MODE_AGAIN) then
+    Result := 'Reflux {#AppVersion} is installed already. There is nothing to update.'
+  else if WizardSilent and (Operation = 'install') and (Mode <> MODE_NEW) then
+    Result := 'Reflux ' + OldVersion + ' is installed already. Choose to update, repair, reinstall or uninstall it. Nothing was changed.';
+end;
+
 // The last word before anything is written, for a setup with windows and a silent one alike.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
-  Folder: String;
+  Folder, NotDone: String;
 begin
-  Result := '';
+  NotDone := ProblemTitle.Caption;
+  ProblemTitle.Caption := 'Getting ready';
+  if (Operation = 'repair') and (Mode = MODE_AGAIN) then ProblemTitle.Caption := 'Checking every file';
+  FailWords.Caption := ' ';
+  WizardForm.Update;
   Folder := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
-  if WizardSilent and (Mode = MODE_OLDER) and not OlderAllowed then
+  Result := OperationProblem;
+  if (Result = '') and WizardSilent and (Mode = MODE_OLDER) and not OlderAllowed then
     Result := 'Reflux ' + OldVersion + ' is installed, and this is an older one ({#AppVersion}), which may not open the newer one''s library. Nothing was changed. To install it anyway, add /ALLOWDOWNGRADE.';
   if Result = '' then Result := FolderProblem(Folder);
   if (Result = '') and RefluxIsOpen(Folder) then
     Result := 'Reflux is open. Close it, then run setup again. Nothing was changed.';
-  if Result = '' then begin
+  // One that an interrupted update left in pieces is not repaired but put there whole, which is what setting aside is for.
+  Repairing := (Result = '') and (Operation = 'repair') and (Mode = MODE_AGAIN) and not DirExists(AddBackslash(Folder) + ASIDE);
+  if Repairing then
+    FindWrong(Folder)
+  else if Result = '' then begin
     Result := SetAside(Folder);
     if Result <> '' then begin
       PutBack(Folder);
@@ -262,7 +372,11 @@ begin
       Result := 'A file of the installed Reflux can''t be replaced (' + Result + '). Close anything that is using it and try again. Nothing was changed.';
     end;
   end;
-  if Result <> '' then Log('Not installing: ' + Result);
+  if Result <> '' then begin
+    ProblemTitle.Caption := NotDone;
+    Log('Not installing: ' + Result);
+    Report('problem', Result);
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -270,6 +384,7 @@ begin
   if CurStep = ssPostInstall then begin
     Finished := True;
     DropAside(ExpandConstant('{app}'));
+    Report('done', ExpandConstant('{app}'));
   end;
 end;
 

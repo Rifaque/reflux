@@ -109,9 +109,10 @@ Name: "desktopicon"; Description: "Add a desktop shortcut"; Flags: unchecked
 ; The wizard's backgrounds before everything else, so that its window does not wait for the rest to be unpacked.
 Source: "{#PackagingDir}\windows\assets\page-*.png"; Flags: dontcopy
 Source: "{#PackagingDir}\windows\assets\hero-*.png"; Flags: dontcopy
+Source: "{#Sums}"; DestName: "install-sums.txt"; Flags: dontcopy
 ; The list first, so that a computer that stops halfway still has the names of everything that may have been put there.
 Source: "{#Manifest}"; DestDir: "{app}"; DestName: "{#ManifestName}"; Flags: ignoreversion touch
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs touch
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs touch; Check: IsWanted
 
 [Icons]
 ; No AppUserModelID: the app sets none, so Windows knows it by its executable, and a pin, its window, and these are one.

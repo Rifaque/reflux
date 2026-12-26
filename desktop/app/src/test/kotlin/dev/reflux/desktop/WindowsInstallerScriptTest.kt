@@ -20,4 +20,21 @@ class WindowsInstallerScriptTest {
         assertTrue("if $olderOnWelcome and not WizardSilent then WizardForm.ActiveControl := WizardForm.CancelButton;" in pages, "Cancel has focus there")
         assertTrue("WizardForm.NextButton.Caption := '&Install anyway';" in pages, "the way on is still offered, named for what it does")
     }
+
+    /** What the website's command asks Setup for is what Setup knows, and both read Windows' entry for the uninstaller, which has /LOG after its path. */
+    @Test
+    fun theCommandAndSetupSpeakOfTheSameOperations() {
+        val setup = File("packaging/windows/install.iss").readText()
+        val command = File("../../tools/install/install.ps1").readText()
+        for (task in listOf("install", "update", "repair", "reinstall")) {
+            assertTrue("(Operation <> '$task')" in setup, "Setup knows $task")
+            assertTrue("$task = 'I" in command || "$task = 'U" in command || "$task = 'R" in command, "the command runs $task")
+        }
+        for (name in listOf("state", "version", "installed", "folder", "wrong", "progress", "problem", "done")) {
+            assertTrue("Report('$name'," in setup || "Report('$name'," in pages, "Setup reports $name")
+        }
+        assertTrue("Copy(Result, 1, Pos('\"', Result) - 1)" in setup)
+        assertTrue("-replace '^\"([^\"]*)\".*$', '\$1'" in command)
+        for (button in listOf("&Repair", "Rein&stall", "U&ninstall")) assertTrue("NewButton('$button'" in pages, button)
+    }
 }

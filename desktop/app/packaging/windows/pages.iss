@@ -4,9 +4,11 @@
 var
   Heroes, Plains: TArrayOfGraphic;
   OpenPage: TWizardPage;
-  OpenWords, FolderWords, SpaceWords, CountWords, FailWords: TNewStaticText;
+  OpenWords, FolderWords, SpaceWords, CountWords: TNewStaticText;
   StartMenuSwitch, DesktopSwitch: TNewCheckBox;
-  OpenButton, CloseButton: TNewButton;
+  OpenButton, CloseButton, RepairButton, ReinstallButton, UninstallButton: TNewButton;
+  InstallingTitle, FinishedWords: TNewStaticText;
+  Chosen: String;
   Shown: Boolean;
 
 function Pictures(const Stem: String): TArrayOfGraphic;
@@ -71,6 +73,9 @@ begin
   Left := Place(OpenButton, Left);
   Left := Place(WizardForm.NextButton, Left);
   Left := Place(CloseButton, Left);
+  Left := Place(RepairButton, Left);
+  Left := Place(ReinstallButton, Left);
+  Left := Place(UninstallButton, Left);
   Left := Place(WizardForm.BackButton, Left);
   Left := Place(WizardForm.CancelButton, Left);
 end;
@@ -112,6 +117,27 @@ end;
 procedure CloseClicked(Sender: TObject);
 begin
   WizardForm.NextButton.OnClick(WizardForm.NextButton);
+end;
+
+procedure RepairClicked(Sender: TObject);
+begin
+  Chosen := 'repair';
+  WizardForm.NextButton.OnClick(WizardForm.NextButton);
+end;
+
+procedure ReinstallClicked(Sender: TObject);
+begin
+  Chosen := 'reinstall';
+  WizardForm.NextButton.OnClick(WizardForm.NextButton);
+end;
+
+// Reflux's own uninstaller, the one in Windows' settings: it asks first, and says what stays.
+procedure UninstallClicked(Sender: TObject);
+var
+  Code: Integer;
+begin
+  if Exec(Uninstaller, '', '', SW_SHOWNORMAL, ewNoWait, Code) then WizardForm.Close
+  else MsgBox('The uninstaller could not be started. Uninstall Reflux in Windows Settings, under Apps.', mbError, MB_OK);
 end;
 
 function NewButton(const Caption: String; Clicked: TNotifyEvent): TNewButton;
@@ -156,7 +182,7 @@ begin
     end;
     MODE_AGAIN: begin
       Title := Headline(WizardForm.WelcomePage, 150, 'Reflux is already'#13#10'installed', 30);
-      Words := Say(WizardForm.WelcomePage, 56, 0, 344, 'This is the version you have. Install it again to put its files back as they were; your library and settings stay as they are.', 'Segoe UI', 11, TEXT_SECONDARY);
+      Words := Say(WizardForm.WelcomePage, 56, 0, 344, 'This is the version you have. Repair puts back files that are missing or changed; Reinstall replaces them all. Your library and settings stay as they are.', 'Segoe UI', 11, TEXT_SECONDARY);
     end;
   else
     Title := Headline(WizardForm.WelcomePage, 150, 'This is an'#13#10'older Reflux', 30);
@@ -225,13 +251,9 @@ begin
 end;
 
 procedure BuildInstalling;
-var
-  Words: String;
 begin
   WizardForm.FilenameLabel.Visible := False;
-  Words := 'Installing Reflux';
-  if Mode = MODE_UPDATE then Words := 'Updating Reflux';
-  Headline(WizardForm.InstallingPage, 150, Words, 30);
+  InstallingTitle := Headline(WizardForm.InstallingPage, 150, 'Reinstalling Reflux', 30);
   WizardForm.StatusLabel.AutoSize := False;
   if Styled then WizardForm.StatusLabel.StyleElements := [seClient, seBorder];
   WizardForm.StatusLabel.Font.Name := 'Segoe UI';
@@ -245,14 +267,10 @@ begin
 end;
 
 procedure BuildProblem;
-var
-  Words: String;
 begin
   WizardForm.PreparingErrorBitmapImage.Visible := False;
   WizardForm.PreparingLabel.Visible := False;
-  Words := 'Reflux wasn''t installed';
-  if Mode = MODE_UPDATE then Words := 'Reflux wasn''t updated';
-  Headline(WizardForm.PreparingPage, 150, Words, 30);
+  ProblemTitle := Headline(WizardForm.PreparingPage, 150, 'Reflux wasn''t reinstalled', 30);
   FailWords := Say(WizardForm.PreparingPage, 56, 218, 560, ' ', 'Segoe UI', 11, TEXT_SECONDARY);
   FailWords.Height := U(160);
 end;
@@ -271,6 +289,31 @@ begin
   if Mode <> MODE_NEW then Words.Caption := 'Version {#AppVersion}. Your library and settings are as you left them.';
   Words.Top := Title.Top + Title.Height + U(16);
   Words.AdjustHeight;
+  FinishedWords := Words;
+end;
+
+// The pages after the first say what was chosen there.
+procedure SayOperation;
+begin
+  if Operation = 'repair' then begin
+    InstallingTitle.Caption := 'Repairing Reflux';
+    ProblemTitle.Caption := 'Reflux wasn''t repaired';
+  end else if Operation = 'reinstall' then begin
+    InstallingTitle.Caption := 'Reinstalling Reflux';
+    ProblemTitle.Caption := 'Reflux wasn''t reinstalled';
+  end else if Mode = MODE_UPDATE then begin
+    InstallingTitle.Caption := 'Updating Reflux';
+    ProblemTitle.Caption := 'Reflux wasn''t updated';
+  end else begin
+    InstallingTitle.Caption := 'Installing Reflux';
+    ProblemTitle.Caption := 'Reflux wasn''t installed';
+  end;
+  if Repairing then begin
+    if Wrong.Count = 0 then FinishedWords.Caption := 'Every file is as it should be. Your library and settings are as you left them.'
+    else if Wrong.Count = 1 then FinishedWords.Caption := '1 file was missing or changed, and is right again. Your library and settings are as you left them.'
+    else FinishedWords.Caption := IntToStr(Wrong.Count) + ' files were missing or changed, and are right again. Your library and settings are as you left them.';
+    FinishedWords.AdjustHeight;
+  end;
 end;
 
 procedure InitializeWizard;
@@ -288,6 +331,9 @@ begin
   Full(WizardForm.InnerNotebook);
   OpenButton := NewButton('&Open Reflux', @OpenClicked);
   CloseButton := NewButton('&Close', @CloseClicked);
+  RepairButton := NewButton('&Repair', @RepairClicked);
+  ReinstallButton := NewButton('Rein&stall', @ReinstallClicked);
+  UninstallButton := NewButton('U&ninstall', @UninstallClicked);
   BuildWelcome;
   BuildFolder;
   BuildOpen;
@@ -299,8 +345,11 @@ begin
   OpenButton.TabOrder := 1;
   WizardForm.NextButton.TabOrder := 2;
   CloseButton.TabOrder := 3;
-  WizardForm.BackButton.TabOrder := 4;
-  WizardForm.CancelButton.TabOrder := 5;
+  RepairButton.TabOrder := 4;
+  ReinstallButton.TabOrder := 5;
+  UninstallButton.TabOrder := 6;
+  WizardForm.BackButton.TabOrder := 7;
+  WizardForm.CancelButton.TabOrder := 8;
   WizardForm.DirEdit.TabOrder := 0;
   WizardForm.DirBrowseButton.TabOrder := 1;
   StartMenuSwitch.TabOrder := 2;
@@ -328,6 +377,12 @@ var
 begin
   Result := True;
   if WizardSilent then exit;
+  if CurPageID = wpWelcome then begin
+    // The main button is Update, or over the same version Repair.
+    Operation := Chosen;
+    if (Operation = '') and (Mode = MODE_AGAIN) then Operation := 'repair';
+    Chosen := '';
+  end;
   if CurPageID = wpSelectDir then begin
     Problem := FolderProblem(WizardForm.DirEdit.Text);
     if Problem <> '' then begin
@@ -350,6 +405,10 @@ begin
   if MaxProgress <= 0 then exit;
   Part := CurProgress;
   CountWords.Caption := IntToStr(Round(Part * 100 / MaxProgress)) + ' %';
+  if Round(Part * 100 / MaxProgress) >= Told + 5 then begin
+    Told := Round(Part * 100 / MaxProgress);
+    Report('progress', IntToStr(Told));
+  end;
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
@@ -361,6 +420,10 @@ begin
     end;
     UpdateSpace;
   end;
+  SayOperation;
+  RepairButton.Visible := (CurPageID = wpWelcome) and (Mode = MODE_UPDATE);
+  ReinstallButton.Visible := (CurPageID = wpWelcome) and ((Mode = MODE_UPDATE) or (Mode = MODE_AGAIN));
+  UninstallButton.Visible := (CurPageID = wpWelcome) and (Mode <> MODE_NEW);
   Background((CurPageID = wpWelcome) or (CurPageID = wpFinished));
   if (CurPageID = wpWelcome) or (CurPageID = wpSelectDir) or (CurPageID = OpenPage.ID) then WizardForm.NextButton.Visible := True;
   // Over a newer Reflux, going on is the step that may leave the library unopenable: Enter cancels there, and Install
@@ -373,7 +436,7 @@ begin
       case Mode of
         MODE_NEW: WizardForm.NextButton.Caption := '&Continue';
         MODE_UPDATE: WizardForm.NextButton.Caption := '&Update';
-        MODE_AGAIN: WizardForm.NextButton.Caption := '&Install again';
+        MODE_AGAIN: WizardForm.NextButton.Caption := '&Repair';
       else
         WizardForm.NextButton.Caption := '&Install anyway';
       end;
@@ -404,6 +467,9 @@ begin
   Dress(WizardForm.NextButton, LOOK_PRIMARY);
   Dress(OpenButton, LOOK_PRIMARY);
   Dress(CloseButton, LOOK_QUIET);
+  Dress(RepairButton, LOOK_QUIET);
+  Dress(ReinstallButton, LOOK_QUIET);
+  Dress(UninstallButton, LOOK_QUIET);
   Dress(WizardForm.BackButton, LOOK_QUIET);
   Dress(WizardForm.CancelButton, LOOK_QUIET);
   Dress(WizardForm.DirBrowseButton, LOOK_QUIET);
