@@ -2,7 +2,7 @@
 
 The plan and design of Reflux's graphical installer for Linux: Beta 5's workstream 21 ([scope and criteria](../roadmap/releases/BETA-5.md#linux-04-reflux-setup-for-linux)).
 
-**Status (2026-12-25): built on `feat/b5-linux-setup`; not merged, not released.** The developer approved the look and the installation's work that day. What has been seen where: [What has been shown](#what-has-been-shown). Anything not named there is not claimed.
+**Status (2026-12-26): built, in `beta-5`; not released.** The developer approved the look and the installation's work on 2026-12-25. What was seen where: [What has been shown](#what-has-been-shown). Anything not named there is not claimed.
 
 ## What is offered
 
@@ -13,7 +13,7 @@ The developer decided on 2026-12-25 that Reflux has two official Linux downloads
 | `reflux-<version>-linux-x64-setup.AppImage` | Everyone: opened, it is Reflux Setup |
 | `reflux-<version>-linux-x64.tar.gz` | Whoever installs by hand, and systems Setup does not suit |
 
-The `.deb`, the RPM, the Arch package and the Flatpak are retired as downloads once Setup is verified. The portable AppImage of Beta 4 goes too, since only these two remain. Until then the release workflow keeps building all of them.
+The `.deb`, the RPM, the Arch package, the Flatpak and the portable AppImage of Beta 4 are retired as downloads: the release workflow no longer builds them. What builds them is still in the repository until the developer has decided on [what is lost without them](#what-is-lost-without-the-packages).
 
 ## The Windows installer it follows
 
@@ -188,9 +188,9 @@ Setup looks for each kind before it offers anything, and never writes over files
 | Build | `tools/packaging/linux/build-appimage.sh ARCHIVE OUT setup`, with the pinned runtime | Built |
 | `release.py` | The new name, `kind: "setup"` with `platform: "linux"`, and its format check | Built |
 | Updates | An install kind for Setup, whose notice says to open the newer file | Built |
-| Tests in `release.yml` | `setup.sh`, the whole life for one person on the runner; `setup-packages.sh`, the package for everyone in Ubuntu, Fedora and Arch containers | Written; has not run there yet |
+| Tests in `release.yml` | `setup.sh`, the whole life for one person on the runner; `setup-packages.sh`, the package for everyone in Ubuntu, Fedora and Arch containers | Run there, passed (2026-12-26) |
 | Checksums and attestation | The same steps, for the two files | Built |
-| Retiring | The `.deb`, RPM, Arch, Flatpak and AppImage steps, and what `release.py` requires of them | Phase 7, after Setup has passed. Published releases are not touched |
+| Retiring | The `.deb`, RPM, Arch, Flatpak and AppImage steps are out of the workflow, and `release.py` refuses to add them. Published releases are not touched | Done |
 
 ## Phases
 
@@ -203,7 +203,16 @@ Setup looks for each kind before it offers anything, and never writes over files
 | 6 | Website | Built, not published |
 | 7 | Desktops, security review, retiring the old formats, release | Under way |
 
-@SHOWN@
+## What has been shown
+
+Every system below is a virtual machine or a container on x86-64. **No physical Linux computer has run Setup.** The runs are in [VERIFICATION.md](../verification/VERIFICATION.md#beta-5-reflux-setup-on-linux-2026-12-26).
+
+| Where | Kind | Shown |
+| --- | --- | --- |
+| Ubuntu 26.04, Fedora 45, Arch Linux | Containers | `setup-packages.sh`, 45 checks each, no failure: the package made for everyone, installed, put back and removed by APT, DNF and Pacman; then the whole life for one person, killed at five moments among it |
+| Ubuntu 24.04 (WSL2), and CI's runner | VM | `setup.sh`: the whole life for one person, with FUSE |
+| Fedora 45, KDE Plasma on Wayland | VM, QEMU | The file as a browser saves it opens by a double click, then Launch and Continue. By keyboard alone: libmpv refused, then installed by DNF; installed; found in the launcher and started; uninstalled there, the library byte for byte as before. Whole at 100, 150 and 200 % |
+
 ## What has to be tested where
 
 A container shows packages and files, never a desktop. A virtual machine is never physical.

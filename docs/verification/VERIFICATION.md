@@ -2934,3 +2934,18 @@ The prototype of `7185f032`, which installs nothing, in an Arch root with softwa
 | Release rehearsal, `43d564e8` and `d21997e1` | Every package | Passed; nothing published |
 
 `PinsUiTest.aShortWindowScrollsToEveryPinAndAPhoneHasThemAcrossTheTop` failed once on the Windows machine while a virtual machine was busy, and passed in the next four runs (B-257 records the same on hosted Windows).
+
+## Beta 5: Reflux Setup on Linux (2026-12-26)
+
+`beta-5` at `8c875e50` to `504a4f79`; Setup as built from it, 96.6 MB, with the version the source declares (`0.9.0-beta.4`). All in virtual machines and containers on the Windows machine: nothing here is a physical Linux computer.
+
+- **Containers** (`tools/packaging/linux/setup-packages.sh`): Ubuntu 26.04.1, Fedora 45 and Arch, 45 checks each, 0 failures. Root runs the package manager there; the question for a password is shown on a desktop only.
+- **WSL2, Ubuntu 24.04** (`setup.sh`): 0 failures. The same two scripts passed in the Release workflow on `895d0904` (job "Linux archive and Reflux Setup").
+- **KDE Plasma, Fedora 45** (QEMU, 1920 × 1080, Wayland, Setup through XWayland), driven by the machine's own keyboard and pointer:
+  - The file with mode 644 in Downloads, double-clicked in Dolphin: "Would you like to launch this file?", Launch; "This will start the program", Continue; Setup opens.
+  - libmpv missing: the page names `dnf install -y mpv-libs`; the system's question names the same command. Refused: "libmpv wasn't installed", and nothing had been written. Asked again and allowed: installed, and Reflux after it.
+  - "Reflux" typed in the launcher shows Reflux and Uninstall Reflux with their icon; Enter starts it. Over the open Reflux, `--install` refuses and changes nothing.
+  - Uninstall Reflux from the launcher: Cancel is the button that Enter presses. Uninstalled, only the library is left, 7 files with the same SHA-256.
+  - Two faults found and fixed on the way ([B-299](../BETA-BUG-TRACKER.md#b-299-linux-reflux-setups-page-was-cut-at-the-bottom-under-kde-and-stayed-small-on-a-scaled-desktop)); looked at again at 100, 150 and 200 %.
+- **Fire TV Stick 4K Plus** (physical, 2026-12-25, application code `4fb55edf`): two full passes, each 53 tests: 39 passed, 14 skipped by their own conditions, 0 failed.
+- **Website:** 106 tests, the build, `check-dist` and `check-links` passed.

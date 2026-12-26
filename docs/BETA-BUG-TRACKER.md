@@ -5943,9 +5943,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 
 - **Who is left:** Android 17, with 90035 or 90036 installed at some time. The way round is the switch above, once; Android calls the permission "Nearby devices".
 - **The way round, on Google Play's Reflux (phone, physical, 2026-12-25):** Settings, Apps, Reflux, Permissions, Nearby devices, Allow. The share that had answered nothing was then added, and three films were downloaded from it. The permission stays allowed.
-- **In Beta 5:** Reflux says why and asks for the permission itself ([BETA-5.md](roadmap/releases/BETA-5.md)).
+- **In Beta 5 (built 2026-12-26):** where a home address does not answer on Android 17, Reflux says that Android may be keeping it from the home network, and a button opens its page in Android's settings. Android does not tell an application with target 36 of the refusal, so the words say "may". No permission is declared or asked for, and the target is unchanged ([the ways](roadmap/releases/BETA-5.md#b-290-the-decision-that-is-asked-for)). Shown by `LocalNetworkAccessTest` and `SourcesUiTest`, which first failed: a screen reader could not find the button, fixed in `583127e3`.
+- **Still owed:** a phone with Android 17, updated from 90036 and 90037 with the refusal recorded.
 - **Why it was missed:** the copy that showed the fix was newly installed, not updated from a build with the declaration.
-- **Status:** Open; fixed for new installations and updates from Beta 3, not for updates from 90035 and 90036; the rest deferred to Beta 5 · **Last updated:** 2026-12-25
+- **Status:** Open; fixed for new installations and updates from Beta 3, not for updates from 90035 and 90036; for those, Beta 5 says what to do, not yet seen on a phone · **Last updated:** 2026-12-26
 
 ### B-291: Linux: under niri, Reflux keeps a size of its own and is drawn too large
 
@@ -6031,4 +6032,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not known:** whether it is so with niri on a physical computer. KWin and Mutter, headless, give the keyboard at once.
 - **Status:** Open · **Last updated:** 2026-12-25
 
-The next free ID is B-299.
+### B-299: Linux: Reflux Setup's page was cut at the bottom under KDE, and stayed small on a scaled desktop
+
+- **Kind:** Bug, layout; never released · **Platforms:** Linux, KDE Plasma (Fedora 45, **VM**) · **Priority:** High
+- **Found:** 2026-12-26, in the walk of Setup on a desktop.
+- **The page cut:** the last line of Install Reflux stood half behind the buttons. Java guesses a frame until the window manager has told it, and took the difference (30 of 540) from the page. The window now grows by what the settled page lacks (`frameShare`, `SetupPagesTest`).
+- **The scale:** at 150 and 200 % the page stayed at 100 %. The desktop's scale was read after Compose had started, which sets the property that means a scale was chosen by hand. It is read before, as Reflux does.
+- **Shown:** the same page whole at 100, 150 and 200 % in the same desktop. At 200 % on 1920 × 1080 there are 540 points for window, title bar and panel, so the page scrolls and its buttons stay in sight.
+- **Status:** Verified (Linux VM), in `4f364fb4` and `504a4f79` · **Last updated:** 2026-12-26
+
+The next free ID is B-300.

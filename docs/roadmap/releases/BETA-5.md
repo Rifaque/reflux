@@ -1,6 +1,6 @@
 # Beta 5: scope and criteria
 
-**Built on `beta-5`, being checked; not released.** A release between Beta 4 and RC 1. No date and no version number yet: the source still says `0.9.0-beta.4`. The developer opened the work on 2026-12-25 and added workstreams 10 to 21. What is shown, and what is still owed, is under [State on 2026-12-25](#state-on-2026-12-25).
+**Built on `beta-5`, being checked; not released.** A release between Beta 4 and RC 1. No date and no version number yet: the source still says `0.9.0-beta.4`. The developer opened the work on 2026-12-25 and added workstreams 10 to 21. What is shown, and what is still owed, is under [State](#state).
 
 The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), the feature in [FEATURE-INVENTORY.md](../../product/FEATURES.md#down-10-share-export-and-manage-several-downloads).
 
@@ -157,7 +157,7 @@ Part of Beta 5, and Beta 5 is not released without it (the developer, 2026-12-25
 
 ## B-290: the decision that is asked for
 
-**Pending; nothing is built.** Today Reflux targets Android 16 (36), runs from Android 8 (26), and does not declare the local network permission.
+**Way B is built (2026-12-26);** when target 37 comes is still the developer's decision. Reflux targets Android 16 (36), runs from Android 8 (26), and does not declare the local network permission.
 
 What Android says ([local network permission](https://developer.android.com/privacy-and-security/local-network-permission), [changes for apps that target Android 17](https://developer.android.com/about/versions/17/behavior-changes-17), read 2026-12-25):
 
@@ -189,13 +189,15 @@ The criteria are AC-DOWN-10-1 to 10-12. What holds for all of them:
 
 Risks: a file system that refuses files over 4 GB; an application that cannot take what is shared; a drive pulled out during an export; Fire OS without a file picker. Each is looked at before the screens are designed.
 
-## State on 2026-12-25
+## State
+
+As of 2026-12-26.
 
 | Workstream | State | Still owed |
 | --- | --- | --- |
 | 1 Testers' reports | None received | — |
 | 2 B-251 | Fixed; the criterion is met on the Fire TV Stick: 20 of 20 for each of five films, in two full passes of the final build of that day (`9a5b30c7`) | A receiver; a television's own menu; the Google TV emulator; headphones on a phone |
-| 3 B-290 | **Not started.** The way round stays documented: Permissions, Nearby devices, Allow | [The decision](#b-290-the-decision-that-is-asked-for), and a phone with Android 17 |
+| 3 B-290 | Built, by way B: a home address that does not answer on Android 17 says that Android may be keeping Reflux from the home network, and opens Reflux's page in Android's settings. The target stays 36; no permission is added | A phone with Android 17; target 37, as work of its own |
 | 4 B-288, B-289 | Fixed; both criteria met on the Fire TV Stick | — |
 | 5 B-283, B-284, B-285 | B-283: 50 of 50 on the Nothing Phone (2a), where it was seen, on the Fire TV Stick and on an emulator; what had looked like it in the walk was B-295, fixed. B-284 and B-285 fixed, B-284 shown on the phone and the Pad 7 | B-285 on a phone: a film cut short, and one that is gone |
 | 6 and 7 DOWN-10 | Built on every platform | [Below](#the-feature-what-is-shown) |
@@ -209,7 +211,7 @@ Risks: a file system that refuses files over 4 GB; an application that cannot ta
 | 15 Controllers on Linux (B-293) | Fixed; shown in a Linux VM with controllers the kernel reports, and in the real window there | A controller in the hand on a Linux computer |
 | 16 The player's controls | PLAY-18 to PLAY-24 built, with their tests; the remote's part shown on the Fire TV Stick, whose volume over HDMI is the television's, so that no volume is offered there; the finger's part (volume, 2× held) on the phone and the Pad 7. B-294 fixed: [the tracker](../../BETA-BUG-TRACKER.md) | — |
 | 17 to 20 | Built, with their tests ([criteria](#added-on-2026-12-25-what-the-developer-found-in-use)). Collections walked by controller in a Linux VM | A look by the developer, in a real library |
-| 21 Reflux Setup for Linux | Designed, not built ([LINUX-SETUP.md](../../release/LINUX-SETUP.md)) | The prototype, its approval, and everything after it |
+| 21 Reflux Setup for Linux | Built; the two downloads are the only Linux files the workflow makes ([what was shown](../../release/LINUX-SETUP.md#what-has-been-shown)) | A physical Linux computer; the open decisions there |
 
 ### The feature: what is shown
 
@@ -245,14 +247,14 @@ Shown there by the instrumented suite on 2026-12-25 ([the record](../../verifica
 13. Downloads: choose several by touch, and delete them; the largest text.
 14. The find field with the system's keyboard, and with a controller.
 15. B-287's cases again: Reflux left during a download, with and without a VPN.
-16. B-290 on Android 17, once it is decided.
+16. B-290 on Android 17: the words, the button, and the same address added once allowed.
 17. The volume by finger along the picture's right half, beside the system's own gestures at the edges; holding the picture for 2×, and the speed given back.
 
 ### Readiness, against the gates
 
 | Gate | State |
 | --- | --- |
-| 1 Every fix meets its line | Open: B-290 is not started and not yet deferred by the developer |
+| 1 Every fix meets its line | Open: B-290 is built and not yet seen on a phone with Android 17 |
 | 2 The feature's criteria | Open: 10-3 and 10-12 were not looked at by hand |
 | 3 CI | Open: on `d21997e1` every job passed but one Ubuntu shard whose package mirror did not answer; rerun. The release commit does not exist yet |
 | 4 The regression pass from every published build | Not begun |
