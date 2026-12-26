@@ -28,7 +28,9 @@ import javax.swing.SwingUtilities
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Reflux Setup for Linux (LINUX-04, docs/release/LINUX-SETUP.md): `Reflux --setup`, which is how the Setup AppImage starts the Reflux in it.
@@ -88,10 +90,12 @@ internal object SetupMain {
             ) {
                 LaunchedEffect(Unit) {
                     window.minimumSize = Dimension((360 * scale).toInt(), (320 * scale).toInt())
-                    // The size asked for is the page's; the frame, where there is one, is known only once the window is up.
+                    flow.start()
+                    // The size asked for is the page's. The frame, where there is one, is known only some time after the window is up:
+                    // asked for at once under KWin, it was none, and the title bar took its height from the page.
+                    withTimeoutOrNull(1_500) { while (window.insets.top == 0) delay(25) }
                     val frame = window.insets
                     window.setSize(window.width + frame.left + frame.right, window.height + frame.top + frame.bottom)
-                    flow.start()
                     LinuxDisplayScale.settle { }
                 }
                 val browse: () -> Unit = {
