@@ -44,7 +44,7 @@ class SettingsTest {
         awaitText("Appearance")
     }
 
-    /** The settings there were before the page had groups (HOUSEHOLD-AND-PERSONALISATION-RESEARCH.md, section 12): each is in the one list. */
+    /** The settings there were before the page had groups (docs/product/SETTINGS.md): each is in the one list. */
     @Test
     fun everySettingHasItsPlaceAndItsNameFindsItFirst() = screen(populated(), everything()) { app ->
         open(app)

@@ -44,7 +44,12 @@ class SetupFlowTest {
         val engine = SetupEngine(places, isOpen = { open }, starts = { null })
         return SetupFlow(
             engine, places, image(version), version, computer, others = { others }, library = SetupLibrary.of(computer) { pkexec }, libraryWorks = { libmpv },
-            packages = packages, runAsked = { ran.add(it); if (answer?.first == 0) libmpv = true; answer }, removing = removing, desktopHasIcons = true, work = { it() }, ui = { it() }, close = { closed++ },
+            packages = packages, runAsked = {
+                ran.add(it)
+                if (answer?.first == 0) libmpv = true
+                answer
+            },
+            removing = removing, desktopHasIcons = true, work = { it() }, ui = { it() }, close = { closed++ },
             openReflux = { opened.add(it) }, copyText = { copied += it }, space = { "Needs about 190 MB. 57 GB free." },
         ).also { it.start() }
     }
@@ -53,7 +58,11 @@ class SetupFlowTest {
         assertEquals(page to title, view.page to view.title.replace('\n', ' '), view.words)
     }
 
-    private fun installed(version: String = "0.9.0-beta.5") = flow(version).also { it.actions.goOn(); if (it.view.page == SetupPage.FOLDER) it.actions.goOn(); it.on(SetupPage.READY, "Reflux is ready") }
+    private fun installed(version: String = "0.9.0-beta.5") = flow(version).also {
+        it.actions.goOn()
+        if (it.view.page == SetupPage.FOLDER) it.actions.goOn()
+        it.on(SetupPage.READY, "Reflux is ready")
+    }
 
     @Test
     fun aNewRefluxIsInstalledAndOpened() {

@@ -146,8 +146,9 @@ internal class SetupEngine(
             reached("old one aside")
             rename(job.fresh, folder)
             reached("new one in place")
+        } catch (e: StoppedDead) {
+            throw e
         } catch (e: Exception) {
-            if (e is StoppedDead) throw e
             runCatching { recover() }.onFailure(e::addSuppressed)
             throw when (e) {
                 is SetupProblem, is SetupCancelled -> e
@@ -407,7 +408,13 @@ internal class SetupEngine(
         private fun sum(file: Path): String {
             val digest = MessageDigest.getInstance("SHA-256")
             val buffer = ByteArray(256 * 1024)
-            Files.newInputStream(file).use { input -> while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) } }
+            Files.newInputStream(file).use { input ->
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    digest.update(buffer, 0, n)
+                }
+            }
             return hex(digest)
         }
 

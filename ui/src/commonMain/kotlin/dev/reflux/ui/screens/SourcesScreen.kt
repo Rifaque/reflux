@@ -722,8 +722,9 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
         }
         if (setup.homeNetworkClosed) {
             item(key = "home-network") {
-                Column(Modifier.fillMaxWidth().padding(top = 4.dp).announces(LocalNetworkAccess.MAYBE_REFUSED), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(LocalNetworkAccess.MAYBE_REFUSED, color = RefluxColors.contentPrimary)
+                Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Said on its own: around the button too, a screen reader would not find the button.
+                    Text(LocalNetworkAccess.MAYBE_REFUSED, Modifier.announces(LocalNetworkAccess.MAYBE_REFUSED), color = RefluxColors.contentPrimary)
                     Button("Open Android's settings", { app.platform.openApplicationSettings() }, style = ButtonStyle.QUIET, icon = Icon.SETTINGS)
                 }
             }

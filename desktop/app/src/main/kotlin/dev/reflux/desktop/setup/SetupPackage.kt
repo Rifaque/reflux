@@ -57,7 +57,14 @@ internal enum class SetupPackage(val manager: String, private val program: Strin
             Files.newOutputStream(file).buffered(1 shl 16).use { out ->
                 val whole = files.sumOf { it.size }.coerceAtLeast(1)
                 var done = 0L
-                write(files.map { item -> item.copy(read = { if (cancelled()) throw SetupCancelled(); progress(done.toFloat() / whole); done += item.size }) }, version, out)
+                val watched = files.map { item ->
+                    item.copy(read = {
+                        if (cancelled()) throw SetupCancelled()
+                        progress(done.toFloat() / whole)
+                        done += item.size
+                    })
+                }
+                write(watched, version, out)
             }
             file.toFile().setReadable(true, false)
             return file
