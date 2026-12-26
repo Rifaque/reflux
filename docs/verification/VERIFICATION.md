@@ -2954,3 +2954,13 @@ The prototype of `7185f032`, which installs nothing, in an Arch root with softwa
 - Started outside the desktop's session (over SSH), the system could not ask for a password; Setup said so and changed nothing.
 - **Fire TV Stick 4K Plus** (physical, 2026-12-25, application code `4fb55edf`): two full passes, each 53 tests: 39 passed, 14 skipped by their own conditions, 0 failed.
 - **Website:** 106 tests, the build, `check-dist` and `check-links` passed.
+
+### A film cut short (B-285), 2026-12-26
+
+| Device | Result |
+| --- | --- |
+| Phone emulator (Android 16), before the second fix | FAIL: a cut MKV was called gone (`ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE`) |
+| Phone emulator (Android 16), after it | `PlaybackOnDeviceTest`: 6 passed, 3 skipped (not a television, no Jellyfin server named, the decoder list not readable). The cut film again, as MKV and MP4: passed |
+| Fire TV Stick 4K Plus (physical), after it | 3 of 3: a cut MKV and MP4 incomplete, a missing file gone, playing and seeking to the end |
+| A physical phone; a cut film on a network share | Not run |
+

@@ -4,7 +4,7 @@ How Reflux is packaged for Linux, how to install each package, what each needs, 
 
 **Nothing on this page is published yet.** The packages are built and tested by the release workflow, and reach users only when a release is published. The AppImage and the Flatpak are Beta 4's additions.
 
-**From Beta 5 there are two official Linux downloads:** Reflux Setup and the `.tar.gz` archive (the developer, 2026-12-25; [the plan](LINUX-SETUP.md)). The other files on this page are retired once Setup has been verified. Until then they are built and tested as described here, and whoever installed one keeps it.
+**From Beta 5 there are two official Linux downloads:** Reflux Setup and the `.tar.gz` archive (the developer, 2026-12-25; [the plan](LINUX-SETUP.md)). Setup was shown on seven desktops on 2026-12-26, so the other files on this page are not part of Beta 5's downloads. Whoever installed one keeps it, and Setup takes over an RPM, a `.deb` or an Arch package through its own manager. Their build scripts stay until the developer has decided about the Flatpak.
 
 ## The files
 

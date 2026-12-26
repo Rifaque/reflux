@@ -199,7 +199,7 @@ As of 2026-12-26.
 | 2 B-251 | Fixed; the criterion is met on the Fire TV Stick: 20 of 20 for each of five films, in two full passes of the final build of that day (`9a5b30c7`) | A receiver; a television's own menu; the Google TV emulator; headphones on a phone |
 | 3 B-290 | Built, by way B: a home address that does not answer on Android 17 says that Android may be keeping Reflux from the home network, and opens Reflux's page in Android's settings. The target stays 36; no permission is added | A phone with Android 17; target 37, as work of its own |
 | 4 B-288, B-289 | Fixed; both criteria met on the Fire TV Stick | — |
-| 5 B-283, B-284, B-285 | B-283: 50 of 50 on the Nothing Phone (2a), where it was seen, on the Fire TV Stick and on an emulator; what had looked like it in the walk was B-295, fixed. B-284 and B-285 fixed, B-284 shown on the phone and the Pad 7 | B-285 on a phone: a film cut short, and one that is gone |
+| 5 B-283, B-284, B-285 | B-283: 50 of 50 on the Nothing Phone (2a), where it was seen, on the Fire TV Stick and on an emulator; what had looked like it in the walk was B-295, fixed. B-284 and B-285 fixed, B-284 shown on the phone and the Pad 7, B-285 on the Fire TV Stick and the phone emulator | B-285 on a phone: a film cut short, and one that is gone |
 | 6 and 7 DOWN-10 | Built on every platform | [Below](#the-feature-what-is-shown) |
 | 8 Speed of downloads | **Not started**: nothing was measured | A measurement |
 | 9 Playback by touch | **Not started**: no list | The developer's list |

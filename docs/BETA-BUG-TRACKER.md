@@ -5868,8 +5868,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What happens:** playback stops at once with "This file couldn't be opened. It may have been moved or deleted, or its drive or share was disconnected." Try again and Back to library work. The file is there; it is incomplete.
 - **Cause:** the file ends while the reader asks for more. The engine reports that as a reading error like any other, and Reflux gave them all the same words.
 - **Fix (`b12e6fc0`):** a file that was read to its end and is shorter than it says is called incomplete. One that is gone is still called gone.
-- **Tests:** `Media3FailureTest`; `PlaybackOnDeviceTest.aMissingFileIsSaidToBeUnreachable` on the Fire TV Stick.
-- **Status:** Fixed (automated); a cut file on a phone outstanding · **Last updated:** 2026-12-25
+- **Second fix (2026-12-26):** a real cut film was still called gone when its own index lies past the cut: the engine then reports a reading position out of range, and a server answers 416, not an early end. Both are now incomplete. Found by playing a cut film on the phone emulator; the first fix had been tested only with a made-up error.
+- **Tests:** `Media3FailureTest`; `PlaybackOnDeviceTest.aFileCutShortIsSaidToBeIncomplete` (an MKV and an MP4, each cut to a third) and `aMissingFileIsSaidToBeUnreachable`, on the phone emulator (Android 16) and the Fire TV Stick (physical).
+- **Status:** Fixed; shown on the Fire TV Stick (physical) and the phone emulator, a physical phone and a cut film on a share outstanding · **Last updated:** 2026-12-26
 
 ### B-286: On a phone, why a version cannot be played is cut off
 

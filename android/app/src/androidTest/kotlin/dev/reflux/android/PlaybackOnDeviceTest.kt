@@ -240,6 +240,21 @@ class PlaybackOnDeviceTest {
         assertNotNull(failed.error)
     }
 
+    /** A download or a copy that stopped early (B-285): the file is there, so it is not called gone. */
+    @Test
+    fun aFileCutShortIsSaidToBeIncomplete() {
+        val world = world("cut")
+        for (name in listOf("chapters.mkv", "clip.mp4")) {
+            val file = File(world.directory, name)
+            InstrumentationRegistry.getInstrumentation().context.assets.open(name).use { input -> file.writeBytes(input.readBytes().let { it.copyOf(it.size / 3) }) }
+            val player = player(world)
+            player.load(PlaybackRequest(PlaybackTarget(android.net.Uri.fromFile(file).toString()), "Cut"))
+            val failed = player.await("$name to stop", 60_000) { it.status == PlayerStatus.ERROR || it.status == PlayerStatus.ENDED }
+            assertEquals(PlaybackFailure.INCOMPLETE, failed.failure, "$name: $failed")
+            player.close()
+        }
+    }
+
     @Test
     fun watchingOnTheDeviceMovesTheWorksProgressAndPlaybackResumesThere() = runBlocking {
         val world = world("resume")

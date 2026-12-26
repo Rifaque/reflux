@@ -23,6 +23,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
+import androidx.media3.datasource.DataSourceException
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlaybackException
@@ -681,6 +682,8 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
                 causes.any { it is SampleQueueMappingException } -> PlaybackFailure.UNKNOWN
                 // The extractor asked for more of the film and the file had ended: everything was reached, and it is cut short (B-285).
                 errorCode == PlaybackException.ERROR_CODE_IO_UNSPECIFIED && causes.any { it is java.io.EOFException } -> PlaybackFailure.INCOMPLETE
+                // The film's own index points past the file's end; a server says the same with 416.
+                causes.any { it is DataSourceException && it.reason == PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE } -> PlaybackFailure.INCOMPLETE
                 else -> failureOf(errorCode)
             }
         }

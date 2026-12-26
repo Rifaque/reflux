@@ -25,6 +25,10 @@ class Media3FailureTest {
         val cut = java.io.IOException("Unexpected end", java.io.EOFException())
         assertEquals(PlaybackFailure.INCOMPLETE, Media3Player.failureOf(java.io.EOFException(), PlaybackException.ERROR_CODE_IO_UNSPECIFIED))
         assertEquals(PlaybackFailure.INCOMPLETE, Media3Player.failureOf(cut, PlaybackException.ERROR_CODE_IO_UNSPECIFIED))
+        // Its index points past the end: the file's own reader says so, or a server's 416 does, inside a bad status.
+        val past = androidx.media3.datasource.DataSourceException(PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE)
+        assertEquals(PlaybackFailure.INCOMPLETE, Media3Player.failureOf(past, PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE))
+        assertEquals(PlaybackFailure.INCOMPLETE, Media3Player.failureOf(java.io.IOException("416", past), PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS))
         // The same exception from a connection that broke is the network's, and is said as before.
         assertEquals(PlaybackFailure.UNREACHABLE, Media3Player.failureOf(java.io.EOFException(), PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED))
     }
