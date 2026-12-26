@@ -2412,6 +2412,16 @@ The developer approved the installation's work on 2026-12-25, with installing fo
 - **Fedora's and Arch's read-only relatives get the installation for one person only.**
 - **The formats retired as downloads keep a way on:** where a release has no file for a package, Reflux says how to go over to Setup.
 
+## 2026-12-26 — Beta 5: Setup in a window and in a terminal, on Linux and Windows
+
+The developer added this to Beta 5: Reflux is installed by a window or by one command, on both systems, and either can update, repair, reinstall and uninstall it.
+
+- **One implementation on each system.** The commands' scripts (`tools/install/install.sh`, `install.ps1`) only check the computer, fetch the published Setup over HTTPS, hold it to its SHA-256 and run it. What is installed, and what is done about it, is Setup's: on Linux the engine behind its window, on Windows the same Inno Setup file, run without its pages. Windows' uninstaller is the one Windows Settings runs.
+- **Nothing is replaced unasked.** Over an existing Reflux the command asks, with Update as Enter's answer; with nobody at the terminal it names the four and changes nothing. Uninstalling needs `--yes` (`-Yes`), or the word typed.
+- **What the four mean.** Update: only to a newer version. Repair: the files that are missing or changed, found by SHA-256, and the menu entries. Reinstall: every file. With a newer Setup, Repair and Reinstall bring its version, since another version's files cannot be put back. Uninstall: Reflux and its shortcuts; the library, settings and downloads stay, and neither way can delete them.
+- **The scripts are the website's**, filled in by its build from the newest published record, so the command and the download page can only offer the same file. A release without Setup on both systems has no command.
+- **Linux: never as root.** For everyone it asks the package manager, through `sudo` in a terminal and `pkexec` in the window. **Windows: for one person only**, as before, without an administrator.
+
 <a id="beta-4-programme"></a>
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

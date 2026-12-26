@@ -51,6 +51,8 @@ What changes for people using Reflux, version by version. The rules for versions
 ### Platforms & Installation
 
 - Linux: Reflux Setup installs, updates and removes Reflux in a window, for you alone or, through your distribution's package manager, for everyone. Your library, settings and downloads are never touched.
+- Linux and Windows: one command from the website installs Reflux in a terminal. Run again, it updates, repairs, reinstalls or uninstalls, and asks first.
+- Reflux Setup can repair and reinstall. Repair puts back only what is missing or changed.
 - Linux: the downloads are now Reflux Setup and the archive. The `.deb`, RPM, Arch package, Flatpak and portable AppImage of Beta 4 are no longer made; Setup says what to do about the one you have.
 - Android 17: where a server or share at home does not answer, Reflux says that Android may be blocking the home network and opens the right settings page.
 - Linux with niri: Reflux follows the size it is given, down to a third of a screen, and is drawn at the display's own scale.

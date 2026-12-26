@@ -116,6 +116,8 @@ No version, address, or checksum is typed into a page; the site is not a second 
 
 **Download routing:** Android and Google TV → Google Play; Fire TV → Amazon Appstore; Windows and Linux → the official GitHub release (the zip or tar.gz, the libmpv source beside the Windows zip, `SHA256SUMS`, `manifest.json`, `provenance.intoto.json`). Android packages are never offered from the site. A desktop platform is offered only when a record has its archive, otherwise it says "No public build yet". With nothing published, each section says so.
 
+<a id="the-install-commands"></a>**The install commands:** `/install.sh` and `/install.ps1` are `tools/install/` with the newest record's version, addresses, sizes and SHA-256 written in by `scripts/install-scripts.mjs`, which refuses a value of another shape. They exist, and Download and the install guides show the commands, only for a release that has Reflux Setup on both systems (Beta 5 on). `vercel.json` serves them as plain text that no cache keeps. `check-dist` holds them to the record.
+
 **Release gating:** nothing about a version is on the site until its record is in `release/published/`. `src/released.js` reads the records (`beta3Out`, `beta4Out`); Beta 4's features, known issues (from the changelog), documentation and privacy lines wait for `0.9.0-beta.4.json` in the same way. Beta 3's features, roadmap stage, timeline step, documentation, and changed known issues wait for it, the Windows installer's button and instructions for its artifact, and the release notes for their version. Adding `0.9.0-beta.3.json` and building is the whole switch. The build also needs `reflux.version` at that version or newer, and CHANGELOG.md's dated heading for it: both are the release's own commits. To rehearse it, copy the repository to a temporary folder, change those two files and add a made-up record there, and run the build and the checks (done 2026-12-02: all pass, but `check-links`, whose release addresses do not exist yet). A dry run never goes in the repository.
 
 **Tests of the data step** set `RELEASE_PUBLISHED_DIR` (another folder of records) and `RELEASE_DATA_OUT` (another output file); they are for the tests only and are never set in a deployed build (the project has no environment variables).
@@ -128,7 +130,7 @@ No version, address, or checksum is typed into a page; the site is not a second 
 
 ### Get Reflux from Beta 5 (planned, not built)
 
-LINUX-04 changes the Download page: it opens on the visitor's platform, tells Android TV and Fire TV apart where the browser says so, and offers Linux two files, Reflux Setup first and the archive beneath it. The entries for the retired packages leave in the same change ([LINUX-SETUP.md, "On the website"](LINUX-SETUP.md#on-the-website)). Published only with the developer's approval.
+LINUX-04 changes the Download page: it opens on the visitor's platform, tells Android TV and Fire TV apart where the browser says so, and offers Linux two files, Reflux Setup first and the archive beneath it, with [the install command](#the-install-commands) between them; Windows has its own command beside Setup. The entries for the retired packages leave in the same change ([LINUX-SETUP.md, "On the website"](LINUX-SETUP.md#on-the-website)). Published only with the developer's approval.
 
 ## Search (M8)
 

@@ -1,6 +1,6 @@
 # Beta 5: scope and criteria
 
-**Built on `beta-5`, being checked; not released.** A release between Beta 4 and RC 1. No date and no version number yet: the source still says `0.9.0-beta.4`. The developer opened the work on 2026-12-25 and added workstreams 10 to 21. What is shown, and what is still owed, is under [State](#state).
+**Built on `beta-5`, being checked; not released.** A release between Beta 4 and RC 1. No date and no version number yet: the source still says `0.9.0-beta.4`. The developer opened the work on 2026-12-25 and added workstreams 10 to 22. What is shown, and what is still owed, is under [State](#state).
 
 The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), the feature in [FEATURE-INVENTORY.md](../../product/FEATURES.md#down-10-share-export-and-manage-several-downloads).
 
@@ -31,6 +31,7 @@ Fixes and the feature are separate commits on `beta-5`. Fixes come first and can
 | 19 | The episodes of a show | Improvement | DETAIL-7: the page's room is used | — |
 | 20 | Sources and pinned places | Improvement | SRC-13: one hierarchy of text, one rhythm of space | — |
 | 21 | Reflux Setup for Linux | Feature | LINUX-04: one graphical installer, two official Linux downloads, and a Get Reflux page that opens on the visitor's platform ([design](../../release/LINUX-SETUP.md)) | The look approved by the developer before the installation is built |
+| 22 | Setup in a window and a terminal, Linux and Windows | Feature | SETUP-01: install, update, repair, reinstall and uninstall, the same by window and by one command | 21 |
 
 Also owed since Beta 4: a 5 GB copy with the screen off (AC-DOWN-01-1), and the Fire TV cases not tried ([VERIFICATION.md](../../verification/VERIFICATION.md)).
 
@@ -155,6 +156,18 @@ Part of Beta 5, and Beta 5 is not released without it (the developer, 2026-12-25
 - **AC-LINUX-04-14** For everyone, chosen and not proposed, the system's package manager installs a package Setup made, after the system's own question; it owns every file, updates it and removes it. Refused, or where there is no such manager, nothing has changed and installing for one person is still offered.
 - **AC-LINUX-04-13** Reflux from Beta 4, installed in each of the retired ways, leads to a page that says how to change over.
 
+### SETUP-01 Setup in a window and in a terminal, on Linux and Windows
+
+Added by the developer on 2026-12-26 ([decision](../../decisions/DECISIONS.md)). What was shown: [Linux](../../release/LINUX-SETUP.md#parity), [Windows](../../verification/VERIFICATION.md#beta-5-setup-in-a-window-and-a-terminal-2026-12-26).
+
+- **AC-SETUP-01-1** On Linux and on Windows, one command from the website installs Reflux without a file downloaded by hand; on Linux without a desktop.
+- **AC-SETUP-01-2** Over an existing Reflux, the window and the command both offer Update (first), Repair, Reinstall and Uninstall, and replace nothing unasked.
+- **AC-SETUP-01-3** Each of the four can be named as an argument and then asks nothing, but for uninstalling, which needs a yes.
+- **AC-SETUP-01-4** Repair puts back what is missing or changed, the program and the list of files among it. The library, settings and downloads are the same bytes after all four.
+- **AC-SETUP-01-5** Another file than the published one is not opened; without a network, with an unknown argument, or stopped in the middle, Reflux is as it was or is put right by the next run.
+- **AC-SETUP-01-6** The window and the command run the same Setup, and no operation is written twice.
+- **AC-SETUP-01-7** The website shows, for Linux, Setup, the command and the `.tar.gz`; for Windows, Setup, the command and the zip. Nothing of it appears before a release that has them.
+
 ## B-290: the decision that is asked for
 
 **Way B is built (2026-12-26);** when target 37 comes is still the developer's decision. Reflux targets Android 16 (36), runs from Android 8 (26), and does not declare the local network permission.
@@ -212,6 +225,7 @@ As of 2026-12-26.
 | 16 The player's controls | PLAY-18 to PLAY-24 built, with their tests; the remote's part shown on the Fire TV Stick, whose volume over HDMI is the television's, so that no volume is offered there; the finger's part (volume, 2× held) on the phone and the Pad 7. B-294 fixed: [the tracker](../../BETA-BUG-TRACKER.md) | — |
 | 17 to 20 | Built, with their tests ([criteria](#added-on-2026-12-25-what-the-developer-found-in-use)). Collections walked by controller in a Linux VM | A look by the developer, in a real library |
 | 21 Reflux Setup for Linux | Built; the two downloads are the only Linux files the workflow makes ([what was shown](../../release/LINUX-SETUP.md#what-has-been-shown)) | A physical Linux computer; the open decisions there |
+| 22 Setup in a window and a terminal | Built. The command's whole life shown on Windows 11 (VM), Ubuntu 24.04 (WSL2), and Ubuntu 26.04, Fedora 45 and Arch (containers); the window's on Windows 11 and Ubuntu 26.04 (VMs) ([record](../../release/LINUX-SETUP.md#parity)) | The Linux window's four for everyone, with a password; the published addresses, which come with the release; [B-300](../../BETA-BUG-TRACKER.md#b-300-linux-reflux-crashed-once-in-skias-text-code-as-it-was-told-to-quit) |
 
 ### The feature: what is shown
 

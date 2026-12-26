@@ -120,6 +120,14 @@ A switch on the folder's page, off at first and shown only where there is a way:
 - A package of the same manager already there is updated, or put back, by that manager when asked. A newer one is not replaced by an older one.
 - Not offered on read-only systems, nor by Zypper: neither was tried.
 
+### Repair, reinstall, and the terminal
+
+Opened over a Reflux it installed, Setup offers Update (or, for the same version, Repair as the main button), Repair, Reinstall and Uninstall. `SetupEngine.repair` compares every file with Setup's own by SHA-256; if any is missing or changed, the list itself included, the whole folder is put in place again in the way above. The menu entry is written again in any case. For everyone, the package manager does the four (`SetupEveryone`).
+
+The same four in a terminal are `SetupCommand`, over the same engine: `--terminal` asks, and `--install`, `--update`, `--repair`, `--reinstall`, `--uninstall --yes` name one. `--help` lists the rest. Setup opened from a terminal without a desktop asks there.
+
+**The website's command** is `curl -fsSL https://reflux.rsxdevelops.dev/install.sh | sh`, or with `wget -qO-` where there is no curl ([the script](../../tools/install/install.sh), [how it is filled in](WEBSITE.md#the-install-commands)). It refuses root, another processor and a system without glibc; takes HTTPS only; checks the SHA-256 before anything is opened; unpacks in a folder of its own under `~/.cache`, so it needs neither FUSE nor a `/tmp` that programs may run from; and leaves nothing behind. Cut off on its way, the script does nothing. `--uninstall` uses the installed Reflux's own copy of Setup, without a download.
+
 ## Who owns the Reflux that is there
 
 Setup looks for each kind before it offers anything, and never writes over files it did not put there.
@@ -191,7 +199,7 @@ Without FUSE the file is unpacked to run (`setup.sh`, containers). Without XWayl
 | Build | `tools/packaging/linux/build-appimage.sh ARCHIVE OUT setup`, with the pinned runtime | Built |
 | `release.py` | The new name, `kind: "setup"` with `platform: "linux"`, and its format check | Built |
 | Updates | An install kind for Setup, whose notice says to open the newer file | Built |
-| Tests in `release.yml` | `setup.sh`, the whole life for one person on the runner; `setup-packages.sh`, the package for everyone in Ubuntu, Fedora and Arch containers | Run there, passed (2026-12-26) |
+| Tests in `release.yml` | `setup.sh`, the whole life for one person on the runner; `install-command.sh`, the same through the website's command; `setup-packages.sh`, the package for everyone in Ubuntu, Fedora and Arch containers | Run there, passed (2026-12-26) |
 | Checksums and attestation | The same steps, for the two files | Built |
 | Retiring | The `.deb`, RPM, Arch, Flatpak and AppImage steps are out of the workflow, and `release.py` refuses to add them. Published releases are not touched | Done |
 
@@ -212,7 +220,7 @@ Every system below is a virtual machine or a container on x86-64. **No physical 
 
 | Where | Kind | Shown |
 | --- | --- | --- |
-| Ubuntu 26.04, Fedora 45, Arch Linux | Containers | `setup-packages.sh`, 45 checks each, no failure: the package made for everyone, installed, put back and removed by APT, DNF and Pacman; then the whole life for one person, killed at five moments among it |
+| Ubuntu 26.04, Fedora 45, Arch Linux | Containers | `setup-packages.sh`, 45 checks each, no failure: the package made for everyone, installed, put back and removed by APT, DNF and Pacman; then the whole life for one person, killed at five moments among it. Again with the terminal and the command: [parity](#parity) |
 | Ubuntu 24.04 (WSL2), and CI's runner | VM | `setup.sh`: the whole life for one person, with FUSE |
 | Fedora 45, KDE Plasma on Wayland | VM, QEMU | The file as a browser saves it opens by a double click, then Launch and Continue. By keyboard alone: libmpv refused, then installed by DNF; installed; found in the launcher and started; uninstalled there, the library byte for byte as before. Whole at 100, 150 and 200 % |
 | Fedora 45, GNOME 51 | VM, QEMU | Opens once "Executable as Program" is on. Installed for everyone through GNOME's own question; found in Activities. Whole at 100, 150 and 200 % |
@@ -220,6 +228,20 @@ Every system below is a virtual machine or a container on x86-64. **No physical 
 | Fedora 45, Sway and i3 | VM, QEMU | Alone on the screen and as a third of it, by keyboard from the first moment; installed. From Sway's launcher Reflux starts |
 | Fedora 45, XFCE and MATE | VM, QEMU | Opens once allowed under Permissions; installed; found in the menu under multimedia and started |
 | Beside Beta 4's published files | The same VMs | The RPM and the `.deb`: Setup names DNF or APT as the owner, has it take the new package, and the library stays as it was. The Flatpak: named, and none of its 245 files changed. The archive's menu entry: named, and pointed at the new Reflux |
+
+<a id="parity"></a>**The window and the command do the same**, by these runs of 2026-12-26 ([VERIFICATION.md](../verification/VERIFICATION.md#beta-5-setup-in-a-window-and-a-terminal-2026-12-26)): 
+
+| | Linux, window | Linux, command | Windows, window | Windows, command |
+| --- | --- | --- | --- | --- |
+| Install | Desktops in VMs, above | WSL2 and three containers | VM | VM |
+| Update | Pressed over an older version recorded, GNOME 50, VM; Beta 4's packages, above | An older version recorded, in the same four | Pressed over the published Beta 3, VM | From the published Beta 3, VM |
+| Repair | Pressed over a changed file, GNOME 50, VM | The same four | Pressed, VM | VM |
+| Reinstall | Pressed, GNOME 50, VM | The same four | Pressed, VM | VM |
+| Uninstall | Pressed, GNOME 50, VM; desktops above | The same four | Pressed, VM | VM |
+| Stopped half-way | Tests | Killed twice, then repaired | The same Setup as the command's | Killed twice, then repaired |
+| Library kept | Same SHA-256, in VMs | Same SHA-256 | Folder left; not compared | Same SHA-256 |
+
+"Tests" are `SetupFlowTest` and `SetupEngineTest`, on real files without a desktop. Both sides run the same Setup, so what the command shows about files holds for the window. In the window, Repair, Reinstall and Uninstall were pressed for one person; for everyone they ran by command only.
 
 **Not shown, and not claimed:** Cinnamon (its shell did not start in the test machine; its file manager asks for the permission too), Hyprland, Debian, openSUSE, Mint, Manjaro and Pop!_OS desktops; Arch on a desktop; Beta 4's AppImage and Arch package beside Setup on a desktop; a window moved to a second screen; Fedora's read-only relatives. Under niri the keyboard reaches the window only after a click ([B-298](../BETA-BUG-TRACKER.md)).
 

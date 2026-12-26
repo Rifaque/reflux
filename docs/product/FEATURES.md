@@ -191,7 +191,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [LINUX-01](#linux-01-lasting-sign-ins-without-a-secret-service) | Lasting sign-ins without a Secret Service | Partially implemented | Approved | P2 | L | 7 / 12 |
 | [LINUX-02](#linux-02-flatpak-evaluation) | Flatpak evaluation | Implemented and verified | Approved | P3 | L | 0 / 12 |
 | [LINUX-03](#linux-03-8bitdo-controllers-on-linux) | 8BitDo controllers on Linux | Implemented, needs refinement | Approved | P1 | S | 10 / 12 |
-| [LINUX-04](../roadmap/releases/BETA-5.md#linux-04-reflux-setup-for-linux) | Reflux Setup for Linux | Missing | Approved for Beta 5 | P0 | XL | Beta 5 |
+| [LINUX-04](../roadmap/releases/BETA-5.md#linux-04-reflux-setup-for-linux) | Reflux Setup for Linux | Implemented, needs refinement | Approved for Beta 5 | P0 | XL | Beta 5 |
 | [UX-01](#ux-01-sidebar-that-collapses-as-one-movement) | Sidebar that collapses as one movement | Implemented and verified | Approved | P1 | M | 2 / 14 |
 | [UX-02](#ux-02-marking-as-watched) | Marking as watched | Implemented and verified | Approved | P1 | M | 2 / 14 |
 | [UX-03](#ux-03-adding-to-and-removing-from-favourites) | Adding to and removing from favourites | Implemented and verified | Approved | P1 | S | 2 / 14 |
