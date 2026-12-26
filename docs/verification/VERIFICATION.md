@@ -3029,3 +3029,24 @@ SETUP-01, on the files built from `beta-5` with this section's change (they carr
 - **Website**, built from a record like Beta 5's: `/install.sh` and `/install.ps1` served as text with the record's values, the commands on Download and in both guides, seen at 1280 and 390 wide. Built from the real records: neither exists. 111 tests pass.
 
 **Not shown:** the published addresses, which come with the release; a signed Windows file; Windows 10; Smart App Control; PowerShell 7 outside the release workflow; physical Linux.
+
+## Beta 5 release (2026-12-26)
+
+`0.9.0-beta.5`, commit `641bd1982`, tag `v0.9.0-beta.5`, candidate run 51975036596, CI run 51975037555 (every job passed). An earlier candidate (run 51971415481, `67eec8f0`) failed its own Windows check and was not used ([B-308](../BETA-BUG-TRACKER.md#b-308-the-windows-install-command-stops-with-an-error-while-setup-goes-on)). Everything below ran on the final signed files, their checksums and build provenance checked first, unless it says otherwise.
+
+| File | SHA-256 |
+| --- | --- |
+| `reflux-0.9.0-beta.5-windows-x64-setup.exe` | `ada28fa46ef0cbd8c0ddda20c837b74f1041f362f4868064a4988ecb0391eac9` |
+| `reflux-0.9.0-beta.5-windows-x64.zip` | `d71079b47f8249c01b2c82c4d08badc40308ceb3dcd3e2b25f7159b543d2f85b` |
+| `reflux-0.9.0-beta.5-linux-x64-setup.AppImage` | `c30a7bd32df47f410bf26e26b45ea0c003ac4a203be2ca60153a72b7d36bccdc` |
+| `reflux-0.9.0-beta.5-linux-x64.tar.gz` | `cb11321d5043e00502005aec64210cc319833a1069ede210971f111971e585c4` |
+| `reflux-0.9.0-beta.5-libmpv-source.tar.xz` | `53853ac9089204270fcd4db16ce6e3d5660af0f41dde765c3fb12a489d1c9bfa` |
+| `reflux-0.9.0-beta.5-android.aab` (Google Play, 90038) | `f105f107c29392094a1298b604008420881c13e07881669d6d49ab3f2f641164` |
+| `reflux-0.9.0-beta.5-android.apk` (Amazon, 90038) | `cb11e6dc7a9ee5591d6ef24c912a98a5f2063886d1c25188d1ea23476cfdf805` |
+
+- **Windows 11 Home (VM), Defender on:** `setup.ps1` 51 of 51: install, update, repair, reinstall, uninstall, stopped halfway, the library as it was. Then Beta 4's published installer, opened, and Beta 5 over it: the library stayed, copied aside before its format changed, and Reflux and the zip's `Reflux.exe` opened. Uninstalled: the program and its Start menu entry gone, the library kept.
+- **Defender and the command:** a download-and-run command given to the Run box was blocked as `SuspClickfix`. From an ordinary PowerShell window the install script ran in all 51 checks without a detection. Defender's history there also has the published Beta 3 and Beta 4 installers on 2026-12-22, as `SuspClickFix.G2`; how they were started that day was not recorded. The website now says to open PowerShell from the Start menu.
+- **Ubuntu 26.04 (VM), GNOME on Wayland:** `setup.sh` 30 of 30 and `install-command.sh` 48 of 48. A first run of `setup.sh` had one failure because Beta 4's package was still installed for everyone there, which the check does not expect. Beta 4's published `.deb` updated through Setup and APT: the library was copied aside and shown, and a film played. A Reflux from APT was refused for `--install`, and untouched.
+- **Android 16 (emulators), the signed APK over the signed Beta 4 APK:** the phone, and the tablet at 2560 × 1600 (sidebar) and 1920 × 1200 (rail): updated, opened, no crash.
+- **Not run on the Google TV emulator:** the signed APK. An `0.9.0-alpha.2` with another signature is installed there and was left alone. The debug build of the same fixes passed there on the same day (above).
+- **Not shown:** an update through Google Play or Amazon on a device; Windows 10; physical Linux; a desktop other than GNOME; a signed Windows file.
