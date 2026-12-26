@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { Out, PageHead, Row, Timeline } from '../components.jsx'
-import { desktopFile, installerFile, packageFile } from '../availability.js'
+import { desktopFile, installerFile, linuxSetupFile, packageFile } from '../availability.js'
 import { beta3Out, beta4Out, beta5Out } from '../released.js'
 import NOTES from '../generated/patch-notes.json'
 import { noteStatus, shortName } from '../patchNotes.js'
@@ -52,6 +52,7 @@ export default function Testing() {
   const windows = desktopFile(latest, 'windows')
   const linux = desktopFile(latest, 'linux')
   const setup = installerFile(latest)
+  const linuxSetup = linuxSetupFile(latest)
   return (
     <article className="page">
       <PageHead kicker="Beta" title="The Reflux beta.">
@@ -127,13 +128,20 @@ export default function Testing() {
           </Platform>
 
           <Platform id="linux" name="Linux" status="A public beta download. 64-bit x86 (x86-64), X11 or XWayland.">
-            <ol className="plain numbered small">
+            {linuxSetup ? (
+              <ol className="plain numbered small">
+                <li>Download Reflux Setup from <Link to="/download#linux">Download</Link> and check its SHA-256.</li>
+                <li>Allow it to run (<code>chmod +x</code>, or in the file’s properties) and open it. It installs Reflux, and says what is missing.</li>
+                <li>To update, open the newer Setup. It also repairs, reinstalls and uninstalls. Your library is kept.</li>
+                <li>One command in a terminal does the same, and the tar.gz runs without installing: see the <Link to="/docs/install/linux">Linux guide</Link>.</li>
+              </ol>
+            ) : <ol className="plain numbered small">
               <li>Install libmpv with your distribution's command, from the <Link to="/docs/install/linux">Linux guide</Link>.</li>
               <li>Download the tar.gz from <Link to="/download#linux">Download</Link> and check its SHA-256.</li>
               <li>Extract it (<code>tar -xzf</code>) and run <code>bin/Reflux</code> inside it. No root access is needed.</li>
               <li>To update, extract the newer archive to a new folder and delete the old one. Your library is kept.</li>
-            </ol>
-            {linux && <p className="small muted">{linux.name}.{packageFile(latest) ? ' The Download page also has a .deb, an .rpm, an Arch package, a Flatpak and an AppImage.' : ''}</p>}
+            </ol>}
+            {linux && <p className="small muted">{linuxSetup ? `${linuxSetup.name}, or ${linux.name}` : linux.name}.{packageFile(latest) ? ' The Download page also has a .deb, an .rpm, an Arch package, a Flatpak and an AppImage.' : ''}</p>}
           </Platform>
         </div>
       </section>
