@@ -49,7 +49,7 @@ export const SHOWN = {
   linux: {
     title: 'At home on your desktop.',
     lead: 'The same library and the same player as on Windows, in a window your desktop draws. It uses your distribution’s own libmpv to play.',
-    shots: ['linux-home', 'linux-player'], caption: 'Reflux on Ubuntu, in a GNOME window.',
+    shots: ['desktop-movies', 'desktop-player'], caption: 'Reflux’s desktop interface, the same on Linux and Windows.',
     does: ['Runs on X11, and on Wayland through XWayland', 'Mouse, keyboard, and Xbox or PlayStation controllers', 'Needs no root access when run from the archive'],
     later: ['Can check for a newer Reflux, off until you turn it on', 'Can add itself to your Steam library'],
     hand: 3, limits: ['What it plays follows how your distribution built libmpv: Fedora’s, for one, has no HEVC', 'x86-64 only'],
@@ -57,7 +57,7 @@ export const SHOWN = {
   android: {
     title: 'In your pocket, and on the tablet beside you.',
     lead: 'On a phone, one hand reaches everything. On a tablet the sidebar comes back and the posters spread out.',
-    shots: ['tablet-home', 'phone-home'], caption: 'Reflux on an Android tablet and phone.',
+    shots: ['tablet-home', 'phone-home'], caption: 'Reflux’s interface on a tablet and a phone.',
     does: ['Picture-in-picture where the device offers it', 'Keep films and seasons on the device for the train', 'Folders chosen with Android’s own picker, read-only'],
     later: ['Downloads carry on with Reflux closed'],
     hand: 4, limits: ['Not every phone decodes AC-3 or E-AC-3, and DTS and TrueHD were not decoded on either device tested', 'There is no APK to download: Reflux comes from Google Play only'],
@@ -65,7 +65,7 @@ export const SHOWN = {
   'android-tv': {
     title: 'Made for the other side of the room.',
     lead: 'Big posters, a bright ring around what you are on, and a menu that is always one press to the left.',
-    shots: ['tv-home', 'tv-quick-view'], caption: 'Reflux on Google TV.',
+    shots: ['tv-home', 'tv-quick-view'], caption: 'Reflux’s television interface.',
     does: ['Everything by remote: no pointer, no phone needed', 'What you are watching, and your next episodes, in the home screen’s Watch Next row', 'Its own on-screen keyboard, which suggests titles as you type'],
     later: [],
     hand: 1, limits: ['Tested on the Google TV emulator, not yet on a physical Google TV device', 'Dolby Vision is not claimed on any device'],
@@ -73,7 +73,7 @@ export const SHOWN = {
   'fire-tv': {
     title: 'The same sofa, a different stick.',
     lead: 'The television interface, tuned on a Fire TV Stick: Back closes what is open, Menu looks closer.',
-    shots: ['tv-movies', 'tv-details'], caption: 'Reflux’s television interface, which Fire TV shares. Captured on Google TV.',
+    shots: ['tv-movies', 'tv-details'], caption: 'Reflux’s television interface, the same on Fire TV and Google TV.',
     does: ['HEVC and AV1 decoded by the stick itself, to 4K', 'AC-3 and E-AC-3 sound decoded by the stick', 'Its own on-screen keyboard, which suggests titles as you type'],
     later: [],
     hand: 1, limits: ['Devices on Vega OS do not run Android apps and are not supported', 'DTS and TrueHD are not decoded by the stick; a Jellyfin server can convert the sound'],

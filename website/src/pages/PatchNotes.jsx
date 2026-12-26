@@ -28,7 +28,7 @@ function Facts({ note }) {
 
 const List = ({ items }) => <ul className="changes">{items.map((item) => <li key={item}>{item}</li>)}</ul>
 
-const SHOTS = { 'beta-4': ['desktop-home', 'phone-home'] }
+const SHOTS = { 'beta-5': ['desktop-player', 'phone-home'], 'beta-4': ['desktop-home', 'phone-home'] }
 const COUNTED = [['added', 'added'], ['changed', 'changed'], ['fixed', 'fixed']]
 const count = (groups) => (Array.isArray(groups) ? groups.reduce((n, g) => n + (g.items?.length ?? 0), 0) : 0)
 

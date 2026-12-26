@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { Out, PageHead, Row, Timeline } from '../components.jsx'
 import { desktopFile, installerFile, packageFile } from '../availability.js'
-import { beta3Out, beta4Out } from '../released.js'
+import { beta3Out, beta4Out, beta5Out } from '../released.js'
 import NOTES from '../generated/patch-notes.json'
 import { noteStatus, shortName } from '../patchNotes.js'
 import { JOIN_MAILTO, REPORT_FIELDS, REPORT_MAILTO, SUPPORT, V1_WINDOW } from '../beta.js'
@@ -99,7 +99,7 @@ export default function Testing() {
             <p className="small muted">The opt-in page only works for accounts on the tester list. Reflux is not on public Google Play yet.</p>
             {beta4Out && <p className="small">
               <strong>Android 17:</strong> if you had an earlier Beta 4 and Reflux cannot find your server at home, open Android’s Settings → Apps → Reflux →
-              Permissions → Nearby devices and choose Allow. Once is enough.
+              Permissions → Nearby devices and choose Allow. Once is enough.{beta5Out && ' Beta 5 says so itself, and opens that page.'}
             </p>}
           </Platform>
 

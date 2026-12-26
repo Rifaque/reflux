@@ -23,6 +23,7 @@ import dev.reflux.core.metadata.MetadataKind
 import dev.reflux.core.metadata.MetadataProvider
 import dev.reflux.core.metadata.MetadataQuery
 import dev.reflux.core.metadata.ProviderAttribution
+import dev.reflux.core.metadata.ProviderCollection
 import dev.reflux.core.metadata.ProviderRef
 import dev.reflux.core.metadata.RemoteArtwork
 import dev.reflux.core.metadata.SeasonMetadata
@@ -53,11 +54,9 @@ import dev.reflux.library.DownloadTransport
 import dev.reflux.library.FileDownloadStore
 import dev.reflux.library.Offline
 import dev.reflux.library.SourceConnections
-import dev.reflux.library.addToCollection
-import dev.reflux.library.createCollection
+import dev.reflux.library.collectionSummaries
 import dev.reflux.library.createProfile
 import dev.reflux.library.downloads
-import dev.reflux.library.userCollections
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.PlayerMenu
@@ -130,6 +129,7 @@ class WebsiteScreensTest {
             return WorkMetadata(
                 ref = ref, title = film.title, overview = film.overview, genres = film.genres, runtimeMinutes = film.seconds / 60,
                 releaseDate = CalendarDate(film.year, 4, 10), contentRating = null, credits = listOf(Credit(film.director, CreditRole.DIRECTOR)), artwork = artwork(film.key),
+                collection = ProviderCollection("caminandes", "Caminandes").takeIf { film.title.startsWith("Caminandes") },
             )
         }
     }
@@ -195,11 +195,6 @@ class WebsiteScreensTest {
                 world.clock += 60_000
             }
             world.library.setFavorite(id("Caminandes: Gran Dillama"), true)
-            val llamas = world.library.createCollection("Llama night")
-            world.library.addToCollection(llamas.id, id("Caminandes: Gran Dillama"))
-            world.library.addToCollection(llamas.id, id("Caminandes: Llama Drama"))
-            val short = world.library.createCollection("Friday shorts")
-            for (title in listOf("Wing It!", "Charge", "Hero")) world.library.addToCollection(short.id, id(title))
             for (name in listOf("Sam", "Robin")) world.library.createProfile(name)
         }
         val offline = Offline(
@@ -270,8 +265,8 @@ class WebsiteScreensTest {
                 page("home", "Continue Watching") { }
                 page("movies", "Glass Half") { go(Destination.Movies) }
                 page("quick-view", films[2].overview, { closeQuickView() }) { go(Destination.Movies); openQuickView(stage.id("Hero")) }
-                page("collections", "Llama night") { go(Destination.Collections) }
-                page("collection", "Friday shorts") { navigator.open(Destination.Collection(library.userCollections().first { it.name == "Friday shorts" }.id)) }
+                page("collections", "Caminandes") { go(Destination.Collections) }
+                page("collection", "Llama Drama") { navigator.open(Destination.Collection(library.collectionSummaries().first { it.collection.name == "Caminandes" }.collection.id)) }
                 for (key in listOf("charge", "wing-it", "hero", "glass-half")) {
                     val film = films.first { it.key == key }
                     page("details-$key", film.overview) { navigator.open(Destination.Details(stage.id(film.title))) }

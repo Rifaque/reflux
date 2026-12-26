@@ -4,7 +4,7 @@ import { Beta4, ScreensNote, Shot } from '../show/Shot.jsx'
 import { Choice } from '../show/Choice.jsx'
 import { TopicIndex } from './Topic.jsx'
 import { actionsFor } from '../inputs.jsx'
-import { beta4Out } from '../released.js'
+import { beta4Out, beta5Out } from '../released.js'
 
 const HALF = '(max-width: 62rem) 92vw, 48rem'
 const WIDE = '(max-width: 48rem) 92vw, (max-width: 90rem) 78vw, 68rem'
@@ -38,7 +38,7 @@ const FIND = [
   { id: 'search', label: 'Search', shot: 'desktop-search', says: 'Results as you type, from everything in the library, wherever it lives.' },
   { id: 'filter', label: 'Filter', shot: 'desktop-filter', next: true, says: 'By genre, years, watched or not, picture, and which source it is on.' },
   { id: 'sort', label: 'Sort', shot: 'desktop-sort', next: true, says: 'By title, year, date added, running time, or what you watched last.' },
-  { id: 'collections', label: 'Collections', shot: 'desktop-collection', next: true, says: 'Put films together yourself, or save a filtered page as a collection that gains the titles that fit.' },
+  { id: 'collections', label: 'Collections', shot: 'desktop-collection', next: true, says: beta5Out ? 'Your server’s collections, and the film series Reflux finds, each once and with nothing to arrange.' : 'Put films together yourself, or save a filtered page as a collection that gains the titles that fit.' },
 ]
 
 const PLAYER = [
@@ -49,7 +49,7 @@ const PLAYER = [
 ]
 
 const HOLDING = [
-  { id: 'remote', label: 'TV remote', shot: 'tv-rail', column: 1 },
+  { id: 'remote', label: 'TV remote', shot: 'tv-movies', column: 1 },
   { id: 'controller', label: 'Controller', shot: 'tv-quick-view', column: 2 },
   { id: 'keyboard', label: 'Keyboard and mouse', shot: 'desktop-quick-view', column: 3 },
   { id: 'touch', label: 'Touch', shot: 'phone-quick-view', column: 4 },
@@ -63,6 +63,13 @@ const beta4 = [
   ['New in your library', 'Notifications for new films and episodes, off until you turn them on, with quiet hours.'],
   ['Updates on a computer', 'Windows and Linux can check for a newer Reflux, off until you turn it on. You download and install it yourself.'],
   ['Steam', 'On Windows and Linux, Settings can add Reflux to your Steam library, for Big Picture mode and a Steam Deck.'],
+]
+
+/** And Beta 5, in the same way. */
+const beta5 = [
+  ['Take your downloads along', 'Export several copies to a folder of your choice, or share them with another app on Android. The copies in Reflux stay.'],
+  ['Volume and speed by finger', 'On a phone or a tablet, draw a finger up or down the right half of the picture for the volume, or hold it for double speed.'],
+  ['One Setup', 'On Windows and Linux, Reflux Setup installs, updates, repairs and removes Reflux, in a window or with one command.'],
 ]
 
 const contents = [['library', 'One library'], ['versions', 'Versions'], ['find', 'Finding things'], ['home', 'Home'], ['player', 'The player'], ['remote', 'In your hand'], ['offline', 'Offline'], ['profiles', 'Profiles']]
@@ -161,6 +168,7 @@ export default function Features() {
       <section id="also" className="also" aria-labelledby="also-title">
         <h2 id="also-title" data-reveal>And also.</h2>
         <dl className="highlights" data-reveal>
+          {beta5Out && beta5.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
           {beta4Out && beta4.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
           <div><dt>Private</dt><dd>No Reflux account, no analytics, no ads. To recognise titles Reflux can ask Trakt with the title alone, and you can turn that off. <Link to="/privacy">Privacy</Link>.</dd></div>
           <div><dt>Everywhere</dt><dd>Android phones and tablets, Android TV and Google TV, Fire TV, Windows, and Linux, laid out for each. <Link to="/platforms">Platforms</Link>.</dd></div>

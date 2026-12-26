@@ -36,7 +36,7 @@ export const FEATURES = [
     slug: 'input', title: 'Remote, controller, keyboard, and touch', short: 'Input',
     description: 'How Reflux is used with a TV remote, an Xbox or PlayStation controller, a keyboard and mouse, or a touchscreen, and its own on-screen keyboard.',
     lead: 'Nothing in Reflux needs a mouse, and nothing is a phone app stretched over a television.',
-    shots: ['tv-rail'], matrix: 'inputs',
+    shots: ['tv-movies'], matrix: 'inputs',
     sections: [
       { h: 'Laid out for what is in your hand', p: ['Pick up a controller and the interface is laid out for it at the first press, with that controller’s own symbols. TV remotes and Xbox and PlayStation controllers reach everything, with one consistent layout: Y goes to the navigation and back, the bumpers move between sections, LT hides the button hints, and the right stick moves through scenes in the player.'] },
       { h: 'Its own keyboard', p: ['Reflux has its own on-screen keyboard for remotes and controllers, which suggests titles from your library as you type.'] },

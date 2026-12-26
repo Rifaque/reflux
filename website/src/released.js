@@ -11,3 +11,7 @@ export const beta3Out = releasedIn(release.published, BETA3)
 /** Beta 4: a plan on every page until its record exists. */
 export const BETA4 = '0.9.0-beta.4'
 export const beta4Out = releasedIn(release.published, BETA4)
+
+/** Beta 5, in the same way. */
+export const BETA5 = '0.9.0-beta.5'
+export const beta5Out = releasedIn(release.published, BETA5)

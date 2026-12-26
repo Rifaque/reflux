@@ -3,7 +3,7 @@
 // data (scripts/release-data.mjs), never from here.
 
 import release from './generated/release.json'
-import { beta3Out, beta4Out } from './released.js'
+import { beta3Out, beta4Out, beta5Out } from './released.js'
 
 export const SUPPORT = 'support@rsxdevelops.dev'
 
@@ -13,14 +13,15 @@ export const TIMELINE = [
   ['Done', 'Beta 2', 'Scene previews, one controller layout everywhere, and Reflux’s own keyboard.', true],
   ...(beta3Out ? [[beta4Out ? 'Done' : 'Now', 'Beta 3', 'What testers found, fixed: a steadier player on Linux, servers noticed sooner, and easier installs.', true]] : []),
   beta4Out
-    ? ['Now', 'Beta 4', 'Pinned places, sorting and filters, new pages, and profiles for a household.', true]
+    ? [beta5Out ? 'Done' : 'Now', 'Beta 4', 'Pinned places, sorting and filters, new pages, and profiles for a household.', true]
     : ['In progress', 'Beta 4', 'Being built and tested. It is not out yet.'],
+  ...(beta5Out ? [['Now', 'Beta 5', 'Steadier films on Fire TV, clearer player controls, downloads to take along, and one Setup for Linux.', true]] : []),
   ['Planned', 'The release candidate', 'No new features: everything tested again, and only faults fixed.'],
   ['Planned', 'Reflux 1.0', 'Published once it works well on every platform and Google and Amazon have approved it.'],
 ]
 
 export const V1_WINDOW =
-  'Reflux 1.0 comes after Beta 4 and a release candidate, when everything it does works well on every platform and both stores have approved it. ' +
+  `Reflux 1.0 comes after ${beta5Out ? 'Beta 5' : 'Beta 4'} and a release candidate, when everything it does works well on every platform and both stores have approved it. ` +
   'No date is promised: it depends on what testers find and on each platform’s checks. The roadmap says what comes after.'
 
 /** A bug report's skeleton, for the e-mail link and the page alike. */

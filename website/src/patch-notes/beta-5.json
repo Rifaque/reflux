@@ -1,0 +1,258 @@
+{
+  "slug": "beta-5",
+  "name": "Reflux Beta 5",
+  "version": "0.9.0-beta.5",
+  "versionCode": 90038,
+  "builds": "90038 on Android and Fire TV, 90035 on Windows and Linux",
+  "releaseDate": null,
+  "summary": "Films that keep playing on Fire TV, clearer player controls, downloads you can export and share, and one Setup for Linux.",
+  "overview": [
+    "Beta 5 fixes what stopped films on Fire TV, gives the player a calmer order, and lets you take your downloads elsewhere.",
+    "Linux has Reflux Setup: one file that installs, updates, repairs and removes Reflux. On Windows and Linux the same can be done with one command in a terminal."
+  ],
+  "highlights": [
+    "Fire TV: a film no longer pauses by itself when the television changes its sound format.",
+    "Export several downloads to a folder, or share them with another app on Android.",
+    "Player controls in one order at every size, with a volume you can see.",
+    "Settings with a page for each subject.",
+    "Reflux Setup for Linux, and one-command installs on Windows and Linux."
+  ],
+  "added": [
+    {
+      "title": "Playback",
+      "items": [
+        "Phones and tablets: draw a finger up or down on the right half of the picture for the volume, or hold it still for double speed.",
+        "The speaker shows whether the volume is muted, low, medium or high.",
+        "With a remote or a controller, the volume is one of the player's lists, where the device has a volume of its own.",
+        "A jump shows on the timeline what it moved by, and quick jumps add up."
+      ]
+    },
+    {
+      "title": "Downloads",
+      "items": [
+        "Select several copies and export, share or remove them together.",
+        "Export copies to a folder you choose, with progress and a result for each file. Nothing is written over, and your copies stay in Reflux.",
+        "Windows and Linux: Show in folder. Android: share a copy with another app."
+      ]
+    },
+    {
+      "title": "Library and navigation",
+      "items": [
+        "A magnifier on Movies, Shows and pinned libraries opens a field that narrows the page as you type.",
+        "Each pinned place has its own menu, and can show artwork from its own titles."
+      ]
+    },
+    {
+      "title": "Installation",
+      "items": [
+        "Reflux Setup for Linux installs, updates and removes Reflux in a window, for you alone or, through your distribution's package manager, for everyone.",
+        "Linux and Windows: one command installs Reflux in a terminal. Run again, it updates, repairs, reinstalls or uninstalls, and asks first.",
+        "Reflux Setup can repair and reinstall. Your library, settings and downloads are not touched."
+      ]
+    },
+    {
+      "title": "Sources and sign-ins",
+      "items": [
+        "Android 17: when a server or share at home does not answer, Reflux says that Android may be blocking the home network and opens the right settings page.",
+        "Linux without a keyring: Sources says when an early version left a sign-in unprotected, and offers to set up a keyring or forget it."
+      ]
+    }
+  ],
+  "changed": [
+    {
+      "title": "Player",
+      "items": [
+        "The timeline has a row of its own at every size, with playback and the volume at the left beneath it, and the lists, speed and fullscreen at the right.",
+        "The volume's level opens beside the speaker instead of over the picture."
+      ]
+    },
+    {
+      "title": "Library and Home",
+      "items": [
+        "Collections come from your Jellyfin or Plex server, or are film series Reflux finds. Those you made before can be opened and removed.",
+        "Recently Added shows everything from the last seven days, and at least eight titles where your library has them.",
+        "A show's episodes use the whole page, with larger pictures.",
+        "Sort, Filter and the magnifier are three icons."
+      ]
+    },
+    {
+      "title": "Settings and navigation",
+      "items": [
+        "Settings has a page for each subject, and says what is yours and what is the device's. The settings that were on the Profile page are there too.",
+        "The desktop sidebar is tighter, with your pinned places apart from Reflux's own.",
+        "The Downloads page shows your copies first. What concerns storage is in Settings, Downloads.",
+        "Sources and the arrangement of the navigation are easier to read."
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "title": "Playback",
+      "items": [
+        "Fire TV: a film with Dolby sound no longer stands still after a jump.",
+        "Android: while paused, a jump or a change of subtitles shows the right line at once.",
+        "Android: a file that is cut short is called incomplete instead of moved or deleted.",
+        "Phones: the reason a version cannot be played is shown whole."
+      ]
+    },
+    {
+      "title": "Controllers, remotes and focus",
+      "items": [
+        "Televisions: Back from a title far along a row returns to that title, and removing a source puts the highlight on Keep.",
+        "Linux: one press of a controller is one step while Steam runs, and a stick nobody has touched no longer moves the highlight.",
+        "A page opened with a controller has something highlighted at once, on a computer too.",
+        "Windows: a click on the player makes Reflux the active window, so the next key goes to it.",
+        "The mouse wheel or a finger beside a page's rows scrolls the page."
+      ]
+    },
+    {
+      "title": "Linux and sign-ins",
+      "items": [
+        "niri: Reflux follows the size it is given and is drawn at the display's own scale.",
+        "A sign-in that an early version kept unprotected no longer leaves traces in your library's file once it is in secure storage."
+      ]
+    }
+  ],
+  "removed": [
+    "Making, renaming and filling collections by hand.",
+    "The .deb, RPM, Arch, Flatpak and portable AppImage downloads for Linux. Reflux Setup and the archive replace them, and Setup says what to do about the one you have."
+  ],
+  "platformChanges": [
+    {
+      "platform": "Android phones and tablets",
+      "items": [
+        "Volume and double speed by finger on the picture.",
+        "Share and export downloads."
+      ]
+    },
+    {
+      "platform": "Fire TV",
+      "items": [
+        "Beta 5 comes through the Amazon Appstore's test for invited testers.",
+        "Films keep playing when the television changes its sound format."
+      ]
+    },
+    {
+      "platform": "Windows",
+      "items": [
+        "Setup can repair and reinstall, and one command does the same in a terminal."
+      ]
+    },
+    {
+      "platform": "Linux",
+      "items": [
+        "Reflux Setup and the archive are the two downloads.",
+        "One command installs Reflux without a desktop."
+      ]
+    }
+  ],
+  "knownIssues": [
+    {
+      "text": "Android 17: if you had an early Beta 4, Android may still block your home network. Reflux says so and opens its settings page: Permissions, Nearby devices, Allow. Once is enough. This has not yet been checked on a phone with Android 17.",
+      "kind": "release"
+    },
+    {
+      "text": "Linux, from a Beta 4 Flatpak: its library is in the Flatpak's own folder and is not brought over. Reflux from Setup starts with a new one.",
+      "kind": "release"
+    },
+    {
+      "text": "Settings, Downloads can appear in parts, so a click or tap in its first moment can land on the row beside the one you meant.",
+      "kind": "release"
+    },
+    {
+      "text": "On Linux under niri, a new window takes keys only after the first click in it.",
+      "kind": "platform"
+    },
+    {
+      "text": "Fire TV has no folder picker, so Export is not offered there.",
+      "kind": "unsupported"
+    },
+    {
+      "text": "A Fire TV Stick on HDMI has no volume of its own, so the player offers none there. The remote's volume keys work as before.",
+      "kind": "platform"
+    },
+    {
+      "text": "Subtitle files kept beside a film are not exported with it.",
+      "kind": "release"
+    },
+    {
+      "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts. Jellyfin and Plex convert the sound when streaming.",
+      "kind": "release"
+    },
+    {
+      "text": "On Windows, Narrator cannot read Reflux; NVDA and JAWS are given every control. On Linux, Orca cannot read it.",
+      "kind": "unsupported"
+    },
+    {
+      "text": "Sound passthrough and HDR output have not been tested with a receiver or an HDR display.",
+      "kind": "release"
+    },
+    {
+      "text": "Fire TV: movement and page changes can lag, most when a direction is held.",
+      "kind": "release"
+    },
+    {
+      "text": "Fire TV: with some stereo Dolby Digital Plus sound, jumping into the last few seconds of a film can end it.",
+      "kind": "release"
+    },
+    {
+      "text": "Linux: Reflux crashed once in testing as it was closing. It has not happened again.",
+      "kind": "release"
+    },
+    {
+      "text": "Linux: a tester reported playback slowing and sound running ahead during a film. We have not been able to reproduce it.",
+      "kind": "release"
+    },
+    {
+      "text": "Windows: Reflux has crashed once while its window was being resized after a very long session. The cause is not confirmed.",
+      "kind": "release"
+    },
+    {
+      "text": "Windows: above 100% display scaling, the window can be dragged smaller than intended. Pages scroll.",
+      "kind": "release"
+    },
+    {
+      "text": "Windows: the installer and zip are not publisher-signed, so Windows may warn you.",
+      "kind": "platform"
+    },
+    {
+      "text": "Linux: Reflux Setup has been tested in virtual machines and containers, not yet on a physical computer.",
+      "kind": "platform"
+    },
+    {
+      "text": "Linux: on a computer with a 4K HDMI screen and two graphics chips, full screen dropped about one frame in 90.",
+      "kind": "platform"
+    },
+    {
+      "text": "Linux: which video formats play depends on your distribution. Some, including Fedora, leave out HEVC and other formats.",
+      "kind": "platform"
+    },
+    {
+      "text": "A 60 frames per second film on a 60 Hz display can drop a few frames a minute.",
+      "kind": "platform"
+    },
+    {
+      "text": "Android may delay background checks and notifications to save battery.",
+      "kind": "platform"
+    },
+    {
+      "text": "PlayStation DualSense controllers have not been tested on real hardware.",
+      "kind": "platform"
+    },
+    {
+      "text": "Subtitle timing cannot be adjusted on Android or Fire TV.",
+      "kind": "unsupported"
+    },
+    {
+      "text": "Reflux does not open video files from outside its library, such as through Open with.",
+      "kind": "unsupported"
+    }
+  ],
+  "compatibility": [
+    "Updating from Beta 4 keeps your library, settings and downloads.",
+    "When this version first starts, it cleans old sign-ins out of your library once. That can take a few seconds.",
+    "Android 8.0 or later.",
+    "Builds from Google Play and the Amazon Appstore are updated by their store.",
+    "Reflux Setup for Linux is for 64-bit x86 computers. Playing films needs your distribution's libmpv, which Setup offers to install."
+  ]
+}

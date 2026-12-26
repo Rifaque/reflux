@@ -1,5 +1,5 @@
 import screens from '../screens.json'
-import { beta4Out } from '../released.js'
+import { beta4Out, beta5Out } from '../released.js'
 
 const at = (name, w, ext) => `/screens/${name}-${w}.${ext}`
 
@@ -25,7 +25,7 @@ export function Shot({ name, alt, sizes = '(max-width: 48rem) 92vw, 60rem', eage
 export function ScreensNote({ children }) {
   return (
     <p className="screens-note">
-      {beta4Out ? 'The screens are Reflux Beta 4.' : 'The screens are Reflux Beta 4, which is not released yet.'} {children}
+      {beta5Out ? 'The screens are Reflux Beta 5.' : 'The screens are Reflux Beta 5, which is not released yet.'} {children}
       {' '}The films on them are Blender open movies (<a href="/credits">credits</a>); Reflux comes with no films.
     </p>
   )

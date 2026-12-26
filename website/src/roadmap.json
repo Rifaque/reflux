@@ -197,7 +197,7 @@
             "Easier audio and subtitle choice, clearer playback information, larger touch targets and one-handed use."
           ],
           "platforms": ["Mobile"],
-          "today": "Reflux has a touch player with a mini-player and picture-in-picture. It has no brightness or volume swipes."
+          "today": "Reflux has a touch player with a mini-player and picture-in-picture. Beta 5 adds the volume by finger and a hold for double speed. There is no brightness swipe."
         },
         {
           "title": "A player designed for tablets",
@@ -235,7 +235,7 @@
             "A collection is a group of separate films. It is not automatically a playlist."
           ],
           "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
-          "today": "Beta 4 adds a Collections page with film series, your own collections and smart collections."
+          "today": "Reflux has a Collections page with your server's collections and the film series it finds."
         }
       ],
       "notInScope": ["A bundle of unrelated cosmetic changes"]

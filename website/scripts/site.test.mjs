@@ -104,7 +104,7 @@ test('every screen is listed with its form, its version and its films, and every
   const { version, how, images } = JSON.parse(read('src', 'screens.json'))
   const manifest = JSON.parse(read('pilot', 'media', 'manifest.json'))
   const approved = manifest.films.map((f) => f.key)
-  assert.equal(version, '0.9.0-beta.4')
+  assert.equal(version, '0.9.0-beta.5')
   assert.deepEqual([...approved].sort(), ['charge', 'glass-half', 'gran-dillama', 'hero', 'llama-drama', 'wing-it'])
   for (const [name, s] of Object.entries(images)) {
     assert.ok(how[s.form], `${name} says how it was taken`)

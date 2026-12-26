@@ -312,20 +312,20 @@
     },
     {
       "text": "Fire TV: in tests, playback has stayed paused by itself after a start, a jump or near the end. It is not explained.",
-      "kind": "release"
+      "kind": "release", "fixedIn": "0.9.0-beta.5"
     },
     {
       "text": "Android: after a jump or a change of subtitles while paused, no subtitle shows until playback goes on.",
-      "kind": "release"
+      "kind": "release", "fixedIn": "0.9.0-beta.5"
     },
     {
       "text": "Android: a file that is cut short is said to have been moved or deleted.",
-      "kind": "release"
+      "kind": "release", "fixedIn": "0.9.0-beta.5"
     },
-    { "text": "Fire TV: going back from a title far along a row on Home can land on another card.", "kind": "release" },
+    { "text": "Fire TV: going back from a title far along a row on Home can land on another card.", "kind": "release", "fixedIn": "0.9.0-beta.5" },
     {
       "text": "Fire TV: when you remove a source, the highlight moves to Add media instead of the question. Nothing is removed until you confirm.",
-      "kind": "release"
+      "kind": "release", "fixedIn": "0.9.0-beta.5"
     },
     {
       "text": "Fire TV: movement and page changes can lag, most when a direction is held.",

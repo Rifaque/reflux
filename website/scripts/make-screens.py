@@ -3,7 +3,7 @@
     python scripts/make-screens.py <folder of captures>
 
 The folder holds out/ (WebsiteScreensTest, `./gradlew :ui:jvmTest --tests '*WebsiteScreensTest*' -Preflux.showcase=<folder>`)
-and app/ (screens of the installed application). Nothing is recoloured or drawn in: a capture is cropped to Reflux's window,
+Nothing is recoloured or drawn in: a capture is cropped to Reflux's window,
 or to the one column of a page that is a column, and scaled. The films on them, their makers and licences are in pilot/media/manifest.json.
 """
 import json
@@ -15,17 +15,15 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent.parent
 SOURCE = Path(sys.argv[1])
 OUT = HERE / "public" / "screens"
-VERSION, COMMIT = "0.9.0-beta.4", "6177ec44"
+VERSION, COMMIT = "0.9.0-beta.5", "9312a3ea"
 ALL = ["gran-dillama", "llama-drama", "charge", "glass-half", "hero", "wing-it"]
 HOW = {
-    "windows": "Reflux's desktop interface drawn at 1440 by 900 by its own tests, over a library of the six films",
-    "phone": "Reflux for Android running on an emulator, with a Jellyfin server holding the six films",
-    "tablet": "Reflux for Android running on a tablet emulator, with a Jellyfin server holding the six films",
-    "tv": "Reflux for Android running on a Google TV emulator, with a Jellyfin server holding the six films",
-    "linux": "Reflux's Flatpak running on Ubuntu 26.04 in a virtual machine, with a folder of the six films",
+    "windows": "Reflux's desktop interface, which Windows and Linux share, drawn at 1440 by 900 by its own tests, over a library of the six films",
+    "phone": "Reflux's phone interface drawn by its own tests, over a library of the six films",
+    "tablet": "Reflux's tablet interface drawn by its own tests, over a library of the six films",
+    "tv": "Reflux's television interface drawn by its own tests, over a library of the six films",
 }
-WIDTHS = {"windows": [640, 1024, 1600, 2400], "linux": [640, 1024, 1600], "tablet": [640, 1024, 1600], "tv": [640, 1024, 1600], "phone": [320, 540, 810]}
-LINUX = (67, 32, 1920, 1200)
+WIDTHS = {"windows": [640, 1024, 1600, 2400], "tablet": [640, 1024, 1600], "tv": [640, 1024, 1600], "phone": [320, 540, 810]}
 # Pages that are one narrow column in a wide window are shown by that column, in the window's own pixels.
 COLUMNS = {
     "desktop-sources": (460, 40, 1190, 440), "desktop-add": (460, 40, 1190, 560), "desktop-downloads": (460, 50, 1190, 640),
@@ -35,13 +33,13 @@ COLUMNS = {
 # name: (capture, form, what it shows, films on it)
 SCREENS = {
     "desktop-home": ("out/home-desktop", "windows", "Home on a computer: Wing It! ready to resume in the hero, and Continue Watching below it.", ["wing-it", "charge", "hero", "glass-half"]),
-    "desktop-movies": ("out/movies-desktop", "windows", "Movies on a computer: six films as posters, with Sort and Filter above them.", ALL),
+    "desktop-movies": ("out/movies-desktop", "windows", "Movies on a computer: six films as posters, with Sort, Filter and the magnifier above them.", ALL),
     "desktop-filter": ("out/filter-desktop", "windows", "The Filter panel over Movies: watched, favorites, genre, years, picture, and which source.", ALL),
     "desktop-sort": ("out/sort-desktop", "windows", "The Sort panel over Movies: title, year, date added, running time, and recently watched.", ALL),
     "desktop-search": ("out/search-desktop", "windows", "Search results for “caminandes”: two films.", ["gran-dillama", "llama-drama"]),
     "desktop-quick-view": ("out/quick-view-desktop", "windows", "Quick view of Hero, opened over the library: what it is, and Resume, without leaving the page.", ALL),
-    "desktop-collections": ("out/collections-desktop", "windows", "Collections: Llama night and Friday shorts, each made by hand.", ["gran-dillama", "wing-it"]),
-    "desktop-collection": ("out/collection-desktop", "windows", "A collection called Friday shorts, holding Charge, Hero, and Wing It!.", ["charge", "hero", "wing-it"]),
+    "desktop-collections": ("out/collections-desktop", "windows", "Collections: the Caminandes films, a series Reflux found.", ["llama-drama"]),
+    "desktop-collection": ("out/collection-desktop", "windows", "The Caminandes collection, a film series Reflux found, with its two films.", ["gran-dillama", "llama-drama"]),
     "desktop-details": ("out/details-wing-it-desktop", "windows", "The page of Wing It!, with its poster, its description, and Resume at 3 minutes.", ["wing-it"]),
     "desktop-versions": ("out/versions-desktop", "windows", "The page of Charge, with two versions: 4K HDR10 from a server, recommended for this display, and 1080p from a folder.", ["charge"]),
     "desktop-player": ("out/player-desktop", "windows", "Wing It! playing, with the player's controls along the bottom.", ["wing-it"]),
@@ -52,34 +50,28 @@ SCREENS = {
     "desktop-downloads": ("out/downloads-desktop", "windows", "Downloads: Caminandes: Gran Dillama on its way and Glass Half kept on this device.", ["gran-dillama", "glass-half"]),
     "desktop-profiles": ("out/profiles-desktop", "windows", "Who's watching: three profiles, Main, Sam, and Robin.", []),
     "desktop-home-layout": ("out/home-layout-desktop", "windows", "Choosing which rows Home shows, and in what order.", []),
-    "linux-home": ("app/linux-home", "linux", "Home in a GNOME window on Ubuntu: Hero in the hero, and six posters below it.", ALL),
-    "linux-details": ("app/linux-details", "linux", "The page of Wing It! in a GNOME window on Ubuntu.", ["wing-it"]),
-    "linux-player": ("app/linux-player", "linux", "Wing It! playing in a GNOME window on Ubuntu.", ["wing-it"]),
-    "tablet-home": ("app/tablet-home", "tablet", "Home on an Android tablet, with the sidebar beside it.", ["hero", "glass-half"]),
-    "tablet-movies": ("app/tablet-movies", "tablet", "Movies on an Android tablet.", ALL),
-    "tablet-details": ("app/tablet-details", "tablet", "The page of Charge on an Android tablet, with its versions below.", ["charge"]),
-    "phone-home": ("app/phone-home", "phone", "Home on an Android phone: a film to pick up, and Continue Watching.", ALL),
-    "phone-movies": ("app/phone-movies", "phone", "Movies on an Android phone.", ALL),
-    "phone-details": ("app/phone-details", "phone", "The page of Charge on an Android phone.", ["charge"]),
-    "phone-versions": ("app/phone-versions", "phone", "The two versions of Charge on an Android phone: 1080p, recommended for this device, and 4K HDR10.", []),
-    "phone-quick-view": ("app/phone-quickview", "phone", "Quick view of Hero on an Android phone, opened by holding its poster.", ALL),
-    "phone-search": ("app/phone-search", "phone", "Searching for “cam” on an Android phone.", ["gran-dillama", "llama-drama"]),
-    "phone-filter": ("app/phone-filter", "phone", "The Filter sheet on an Android phone.", []),
-    "phone-player": ("app/phone-player1", "phone", "Wing It! playing on an Android phone held upright.", ["wing-it"]),
-    "tv-home": ("app/tv-home", "tv", "Home on a television, with Resume in focus.", ["charge", "hero", "glass-half"]),
-    "tv-rail": ("app/tv-rail", "tv", "The menu open on a television: Home, Movies, Shows, Search, Downloads, Sources, Settings, and Profiles.", ["charge", "hero", "glass-half"]),
-    "tv-movies": ("app/tv-movies", "tv", "Movies on a television, with one poster in focus.", ALL),
-    "tv-quick-view": ("app/tv-quickview", "tv", "Quick view of Caminandes: Llama Drama on a television, opened with the remote's Menu button.", ["llama-drama"]),
-    "tv-details": ("app/tv-details-charge", "tv", "The page of Charge on a television, with Resume in focus.", ["charge"]),
-    "tv-player": ("app/tv-player", "tv", "Charge paused on a television, with its place on the timeline.", ["charge"]),
+    "tablet-home": ("out/home-tablet", "tablet", "Home on an Android tablet, with the sidebar beside it.", ["wing-it", "charge", "hero", "glass-half"]),
+    "tablet-movies": ("out/movies-tablet", "tablet", "Movies on an Android tablet.", ALL),
+    "tablet-details": ("out/details-charge-tablet", "tablet", "The page of Charge on an Android tablet, with its versions below.", ["charge"]),
+    "phone-home": ("out/home-phone", "phone", "Home on an Android phone: a film to pick up, and Continue Watching.", ALL),
+    "phone-movies": ("out/movies-phone", "phone", "Movies on an Android phone.", ALL),
+    "phone-details": ("out/details-charge-phone", "phone", "The page of Charge on an Android phone.", ["charge"]),
+    "phone-versions": ("out/versions-phone", "phone", "The two versions of Charge on an Android phone: 1080p, recommended for this device, and 4K HDR10.", []),
+    "phone-quick-view": ("out/quick-view-phone", "phone", "Quick view of Hero on an Android phone, opened by holding its poster.", ALL),
+    "phone-search": ("out/search-phone", "phone", "Searching for “cam” on an Android phone.", ["gran-dillama", "llama-drama"]),
+    "phone-filter": ("out/filter-phone", "phone", "The Filter sheet on an Android phone.", []),
+    "phone-player": ("out/player-phone", "phone", "Wing It! playing on an Android phone held upright.", ["wing-it"]),
+    "tv-home": ("out/home-tv", "tv", "Home on a television, with Resume in focus.", ["wing-it", "charge", "hero", "glass-half"]),
+    "tv-movies": ("out/movies-tv", "tv", "Movies on a television, with one poster in focus.", ALL),
+    "tv-quick-view": ("out/quick-view-tv", "tv", "Quick view of Hero on a television, opened with the remote's Menu button.", ALL),
+    "tv-details": ("out/details-charge-tv", "tv", "The page of Charge on a television, with Resume in focus.", ["charge"]),
+    "tv-player": ("out/player-tv", "tv", "Wing It! paused on a television, with its place on the timeline.", ["wing-it"]),
 }
 
 OUT.mkdir(parents=True, exist_ok=True)
 images, kept = {}, set()
 for name, (path, form, alt, films) in SCREENS.items():
     im = Image.open(SOURCE / f"{path}.png").convert("RGB")
-    if form == "linux":
-        im = im.crop(LINUX)
     if name in COLUMNS:
         im = im.crop(tuple(2 * v for v in COLUMNS[name]))
     widths = [w for w in WIDTHS[form] if w <= im.width]

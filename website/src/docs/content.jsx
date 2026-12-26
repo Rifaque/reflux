@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { desktopFile, installCommand, installerFile, linuxSetupFile, packageFile } from '../availability.js'
 import { Code, Note, Tabs } from './blocks.jsx'
-import { beta3Out, beta4Out } from '../released.js'
+import { beta3Out, beta4Out, beta5Out } from '../released.js'
 
 const latest = release.latest
 const version = latest?.version ?? release.version
@@ -362,7 +362,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <p>Open <strong>Sources</strong> and choose <strong>Add media</strong>. Pick a folder, or enter a server's or share's address. For Jellyfin, sign in with your user name and password; for Plex, your Plex account, a token, or nothing where your server allows your network. Passwords are used to sign in and are not kept.</p>
       <h2>Each source's own page</h2>
       <p>Every source, and every library of a server, has its own page under Sources with everything on it, whether or not it is in your library. So has each folder at the top of a folder or a share. Pin any of them and it has a place of its own beside Movies and Shows.</p>
-      <p>Reflux uses four words for four things. A <strong>source</strong> is a place Reflux is connected to: a server, a share, or a folder on this device. A <strong>library</strong> is what a server calls one. A <strong>folder</strong> is a folder of a source. A <strong>collection</strong> is films and shows you put together in Reflux.</p>
+      <p>Reflux uses four words for four things. A <strong>source</strong> is a place Reflux is connected to: a server, a share, or a folder on this device. A <strong>library</strong> is what a server calls one. A <strong>folder</strong> is a folder of a source. A <strong>collection</strong> is {beta5Out ? 'films that belong together: one your server has, or a film series Reflux finds' : 'films and shows you put together in Reflux'}.</p>
       <h2>Leaving something out</h2>
       <p>Switch a source, or one of its libraries, out of your library without disconnecting it. It stays under Sources, playable from its page, and what you watched is kept. Switch it back and everything returns at once, with nothing to scan.</p>
       <h2>Removing a source</h2>
@@ -383,6 +383,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <p>Progress belongs to the title, not the file: resume on any copy of the same cut, on any device that shares the source. A different cut (an extended edition) starts at the right place for it, and Reflux says so. <strong>From the start</strong> keeps your place until the new playback is under way.</p>
       <h2>Offline</h2>
       <p>Keep a film, an episode, or a season for watching without its source from its page. <strong>Downloads</strong> lists everything kept, on its way, or unfinished. {beta4Out ? 'On Android, downloads continue with Reflux closed; on a computer, while Reflux is open.' : 'Downloads continue while Reflux is open.'}</p>
+      {beta5Out && <p>Choose several copies to export, share or remove them together. <strong>Export</strong> copies them to a folder of your choice (not on Fire TV, which has no folder picker); on Android, <strong>Share</strong> hands a copy to another app. The copies in Reflux stay where they are.</p>}
     </>
   ),
 
