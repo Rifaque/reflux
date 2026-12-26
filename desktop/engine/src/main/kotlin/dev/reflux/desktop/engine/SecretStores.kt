@@ -97,7 +97,7 @@ class KeychainSeal(
 
     override fun forget(id: SourceId) = store.delete(name(id))
 
-    private companion object {
+    internal companion object {
         const val PREFIX = "keychain:v1:"
     }
 }
@@ -110,7 +110,7 @@ class KeychainSeal(
  *
  * Nothing already stored is touched. A connection an earlier version wrote into the database as it is stays there and keeps
  * working ([sealed] is true for it, so nothing moves it, rewrites it or deletes it); signing in to that source again replaces
- * it with a reference, as any new sign-in does. Once a Secret Service answers at start, [KeychainSeal] is used again, and
+ * it with a reference, as any new sign-in does. Sources says so and offers to forget it ([SourceConnections.forgetOpen]). Once a Secret Service answers at start, [KeychainSeal] is used again, and
  * moves such a connection into it as it always has.
  *
  * Not a cipher with its key beside the database: that would only look like protection.
@@ -127,6 +127,9 @@ class SessionSeal : ConfigSeal {
         if (isReference(stored)) held[stored.removePrefix(PREFIX)].orEmpty() else stored
 
     override fun sealed(stored: String): Boolean = true
+
+    /** Not one an earlier version left as it is: a reference, its own or a keyring's that does not answer now, is no secret. */
+    override fun inTheOpen(stored: String): Boolean = stored.isNotEmpty() && !isReference(stored) && !stored.startsWith(KeychainSeal.PREFIX)
 
     override fun forget(id: SourceId) {
         held.remove(id.value)

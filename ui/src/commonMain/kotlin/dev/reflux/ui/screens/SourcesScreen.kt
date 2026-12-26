@@ -176,7 +176,7 @@ internal fun SourcesScreen(app: AppState) {
     val reading by app.reading.collectAsState()
     val metadataUnreachable by app.metadataUnreachable.collectAsState()
     // Kept across a visit to a page it leads to (its libraries, signing in again), so coming back finds it open.
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
     Page {
         item(key = "heading") { QuietHeading("Sources", "Reflux only reads from these: your files are never renamed, moved, or changed.") }
         item(key = "actions") {
@@ -192,13 +192,15 @@ internal fun SourcesScreen(app: AppState) {
                 }
             }
         }
+        val open = model.rows.filter { it.keptOpen }
+        if (open.isNotEmpty()) item(key = "kept-open") { OpenSignInsNotice(app, open) }
         items(model.rows, key = { it.id.value }) { row ->
             SourceItem(
                 app,
                 row,
-                expanded = open == row.id.value,
+                expanded = expandedId == row.id.value,
                 scanning = row.id in app.checking || row.id in reading,
-                onToggle = { open = if (open == row.id.value) null else row.id.value },
+                onToggle = { expandedId = if (expandedId == row.id.value) null else row.id.value },
             )
         }
         pinnedPlaces(app)
@@ -215,6 +217,79 @@ internal fun SourcesScreen(app: AppState) {
         // Settings (Media Atmosphere, online lookups) and About live in Settings since M8 (docs/product/NAVIGATION.md, section 1).
     }
 }
+
+/**
+ * Says that sign-ins an earlier version saved lie unprotected on this computer (B-303: Linux without a keyring), and offers both
+ * ways out: a keyring, which keeps them, or forgetting them. They work until the person chooses, and the notice stays until then.
+ */
+@Composable
+private fun OpenSignInsNotice(app: AppState, rows: List<SourceRow>) {
+    var explaining by rememberSaveable { mutableStateOf(false) }
+    var forgetting by remember { mutableStateOf(false) }
+    val keep = remember { FocusRequester() }
+    val asks = remember { FocusRequester() }
+    val showsFocus = LocalLayout.current.showsFocus
+    val entry = LocalFocusEntry.current
+    var asked by remember { mutableStateOf(false) }
+    LaunchedEffect(forgetting) {
+        val answering = forgetting || asked
+        asked = forgetting
+        if (showsFocus && answering) entry.giveFocus(if (forgetting) keep else asks)
+    }
+    val one = rows.size == 1
+    val names = rows.map { it.name }.let { if (it.size == 1) it[0] else it.dropLast(1).joinToString(", ") + " and " + it.last() }
+    val caption = LocalTypography.current.caption
+    Column(
+        Modifier.fillMaxWidth().testTag(KEPT_OPEN).glass(MaterialRole.ELEVATED, Shapes.large).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (forgetting) {
+            Column(Modifier.pane("Forget the saved sign-in${if (one) "" else "s"}?"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Forget the saved sign-in${if (one) "" else "s"} for $names?", style = LocalTypography.current.bodyStrong)
+                Text(
+                    "Everything from ${if (one) "it" else "them"} stays in your library. To play from ${if (one) "it" else "them"}, sign in again, " +
+                        "each time you start Reflux for as long as there is no keyring." +
+                        if (rows.any { it.kind == ConnectionKind.SERVER }) " Reflux also asks the server to sign this device out." else "",
+                    style = caption,
+                    color = RefluxColors.contentSecondary,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button("Forget", { forgetting = false; app.forgetOpenSignIns(rows.map { it.id }) })
+                    Button("Keep", { forgetting = false }, Modifier.focusRequester(keep), style = ButtonStyle.QUIET)
+                }
+            }
+        } else {
+            Text(if (one) "A saved sign-in isn't protected" else "Some saved sign-ins aren't protected", Modifier.heading(), style = LocalTypography.current.bodyStrong)
+            Text(
+                "An earlier version of Reflux found no keyring on this computer and saved the sign-in for $names in your library as plain text. " +
+                    "Anyone who can read your files could use ${if (one) "it" else "them"}. ${if (one) "It keeps" else "They keep"} working until you choose what to do.",
+                style = caption,
+                color = RefluxColors.contentSecondary,
+            )
+            Text(copiesAdvice(rows), style = caption, color = RefluxColors.contentSecondary)
+            if (explaining) Text(KEYRING_STEPS, style = caption, color = RefluxColors.contentPrimary)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(if (explaining) "Hide the steps" else "Set up a keyring", { explaining = !explaining })
+                Button(if (one) "Forget the sign-in" else "Forget the sign-ins", { forgetting = true }, Modifier.focusRequester(asks), style = ButtonStyle.QUIET)
+            }
+        }
+    }
+}
+
+/** The notice of sign-ins kept in the open, for tests. */
+internal const val KEPT_OPEN = "kept-open"
+
+/** What neither way out reaches: a copy of the library made earlier. Only the other side can make that worthless. */
+private fun copiesAdvice(rows: List<SourceRow>): String {
+    val server = rows.any { it.kind == ConnectionKind.SERVER }
+    val share = rows.any { it.kind == ConnectionKind.SHARE }
+    val what = listOfNotNull("sign this device out on the server".takeIf { server }, "change the share's password".takeIf { share }).joinToString(" and ")
+    return "Backups of your files made earlier can still hold ${if (rows.size == 1) "it" else "them"}. To make those useless, $what, then sign in again."
+}
+
+private const val KEYRING_STEPS =
+    "Install secret-tool (libsecret-tools on Ubuntu and Debian, libsecret on Fedora and Arch), and have a keyring such as GNOME Keyring or " +
+        "KWallet running and unlocked. Then restart Reflux: it moves what it saved into the keyring, and you stay signed in."
 
 private fun iconOf(kind: ConnectionKind?): Icon = when (kind) {
     ConnectionKind.SERVER -> Icon.SERVER

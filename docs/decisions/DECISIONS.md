@@ -2422,6 +2422,13 @@ The developer added this to Beta 5: Reflux is installed by a window or by one co
 - **The scripts are the website's**, filled in by its build from the newest published record, so the command and the download page can only offer the same file. A release without Setup on both systems has no command.
 - **Linux: never as root.** For everyone it asks the package manager, through `sudo` in a terminal and `pkexec` in the window. **Windows: for one person only**, as before, without an administrator.
 
+## 2026-12-26 — Old sign-ins: no trace once moved, and a choice where there is no keyring
+
+**Decided by the developer (2026-12-26)**, for Beta 5 (B-302, B-303).
+
+- **No trace in the library's files.** Not a promise about the drive: wear levelling, snapshots, filesystems that copy on write and backups can keep old data. What the library deletes is overwritten, and every existing library is rewritten once at a start, after a checked copy of it was made. A failure never costs the library or a sign-in: it is as it was, and is tried again, in three starts at most.
+- **Linux without a keyring.** This replaces one clause of 2026-12-04 (A-09): a connection an earlier version stored in the open is still neither moved nor deleted unasked, but Sources now says so and offers a keyring or forgetting it. Forgetting asks the server to end the session, as removing a source does. The rest of that entry stands.
+
 <a id="beta-4-programme"></a>
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

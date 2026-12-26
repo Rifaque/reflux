@@ -24,6 +24,18 @@ interface LibraryFiles {
      * (`PRAGMA integrity_check`); null otherwise. Leaves nothing beside it.
      */
     fun formatIfWhole(copy: File): Long?
+
+    /**
+     * Writes [file] anew, so that nothing deleted from it is left in it, and empties its journals. In one transaction: it is done
+     * or, when this throws, not begun. The library may be open meanwhile; whoever writes to it waits.
+     */
+    fun compact(file: File)
+
+    /**
+     * Whether SQLite finds something wrong with [file], journals included. Throws when it cannot tell, such as for a file another
+     * program holds: that is no damage.
+     */
+    fun damaged(file: File): Boolean
 }
 
 /**
@@ -166,7 +178,7 @@ class LibraryBackup(
          * Folders and downloads keep where they are, which is needed and no secret; every other source keeps a connection,
          * which is either a reference, sealed, or taken out. A kind of source not named here is taken for a connection.
          */
-        private const val WITHOUT_UNSEALED =
+        internal const val WITHOUT_UNSEALED =
             "UPDATE source SET config = '' WHERE config <> '' AND type NOT IN ('local', 'android-folder', 'downloads') " +
                 "AND config NOT LIKE 'keychain:v1:%' AND config NOT LIKE 'session:v1:%' AND config NOT LIKE 'sealed:v1:%'"
     }

@@ -2976,6 +2976,17 @@ Fire TV Stick 4K Plus (physical), debug build, `DownloadSpeedOnDeviceTest` with 
 
 The two differ by less than the rounds do, so Reflux's progress records and notices cost nothing that can be measured there. It says nothing about a server or the Wi-Fi: no network was in between. The stick serves and receives at once, so a download from elsewhere has more room than this.
 
+## Beta 5: old sign-ins (2026-12-26)
+
+B-302 and B-303. Every token in these runs is made up.
+
+- **Physical, Fire TV Stick 4K Plus (Fire OS 8, Android 11), debug build:** `LibraryTracesOnDeviceTest` 4 of 4 and `LibraryBackupOnDeviceTest` 5 of 5, in databases of their own. Two made-up tokens, one deleted earlier and one still in use, are in no file after one start, and the sign-in still opens. A library made 82 MB large took 13.3 s to clean, once.
+- **Emulator, `Reflux_Phone` (Android 16):** the same 9 of 9; 82 MB in 1.2 s.
+- **Windows (physical), automated:** `LibraryTracesTest`: eleven processes told to end at a different moment of the cleaning; the test requires that at least six end in the middle, and every row was there after each. `CredentialStorageTest` and `SourcesUiTest`; the notice's pictures were looked at.
+- **Linux (WSL2, VM), a disk that is really full:** a 24 MB library with 1, 12, 25 and 45 MB free, the check for room switched off: the cleaning failed each time, the library was whole, with every row, and it was cleaned once there was room. With 70 MB free it finished.
+- **Windows (physical), the suites on the final code:** library 616 tests (1 skipped), desktop engine 120 (12 skipped: live servers, Linux only, and one more that did not run here), interface 1280 in CI's eight parts (15 skipped: measurements and website pictures, on request); detekt and Android lint passed. Part 8 of the interface suite was run twice. The first time `IdentifyUiTest.leavingChangesNothingAndAChoiceCanBeTakenBack` failed; the second time all of it passed, with nothing changed. The cause is in the test: it presses "Let Reflux identify it" without waiting for the search, whose results move the button. Its steps repeated 92 times stuck twice, both while the page was still searching; with a wait for the results, 111 times without one. The test is as it was.
+- **Not run:** the notice, and the move into GNOME Keyring or KWallet, in a real Linux desktop; the phone and the Pad 7. These runs search the files for the token; they say nothing about what a drive keeps.
+
 ## Beta 5: Setup in a window and a terminal (2026-12-26)
 
 SETUP-01, on the files built from `beta-5` with this section's change (they carry the version the source declares, `0.9.0-beta.4`). The commands ran as the website shows them, against a server on the same computer: the real address has no such script until a release has it.

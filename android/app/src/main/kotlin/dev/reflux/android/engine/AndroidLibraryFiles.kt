@@ -1,6 +1,8 @@
 package dev.reflux.android.engine
 
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDatabaseCorruptException
+import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteReadOnlyDatabaseException
 import dev.reflux.library.LibraryFiles
 import java.io.File
@@ -18,7 +20,8 @@ internal object AndroidLibraryFiles : LibraryFiles {
         open(file, SQLiteDatabase.OPEN_READWRITE).use { it.version.toLong() }
     }
 
-    override fun settled(file: File, copying: () -> Unit) = open(file, SQLiteDatabase.OPEN_READWRITE).use { database ->
+    // With write-ahead logging, as the library is opened: without it Android would first try to change the library's journal.
+    override fun settled(file: File, copying: () -> Unit) = open(file, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING).use { database ->
         database.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }
         // The write lock: what is copied is one moment of the library.
         database.beginTransactionNonExclusive()
@@ -40,7 +43,32 @@ internal object AndroidLibraryFiles : LibraryFiles {
         if (whole) database.version.toLong() else null
     }
 
+    override fun compact(file: File) = open(file, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING).use { database ->
+        database.overwriteDeleted()
+        database.execSQL("VACUUM")
+        // The first column says whether someone kept it from emptying the journal.
+        val emptied = database.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() && it.getInt(0) == 0 }
+        if (!emptied) throw SQLiteException("the journal is in use")
+        // Left by a version that kept another kind of journal. With this kind SQLite reads no other.
+        val logged = database.rawQuery("PRAGMA journal_mode", null).use { it.moveToFirst() && it.getString(0) == "wal" }
+        if (logged) File(file.path + "-journal").delete()
+        Unit
+    }
+
+    override fun damaged(file: File): Boolean = try {
+        open(file, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING).use { database ->
+            database.rawQuery("PRAGMA integrity_check", null).use { !it.moveToFirst() || it.getString(0) != "ok" }
+        }
+    } catch (_: SQLiteDatabaseCorruptException) {
+        true // also a file that is no library at all
+    }
+
     /** With a handler that does nothing about damage: the platform's own deletes the file. */
     private fun open(file: File, mode: Int): SQLiteDatabase =
         SQLiteDatabase.openDatabase(file.path, null, mode or SQLiteDatabase.NO_LOCALIZED_COLLATORS) { }
 }
+
+/** What is deleted or replaced on the connection that writes is overwritten. Set on it after write-ahead logging, which makes it anew. */
+internal fun SQLiteDatabase.overwriteDeleted() = rawQuery(OVERWRITE_DELETED, null).use { it.moveToFirst(); Unit }
+
+internal const val OVERWRITE_DELETED = "PRAGMA secure_delete = ON"

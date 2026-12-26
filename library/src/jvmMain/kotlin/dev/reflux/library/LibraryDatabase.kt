@@ -43,6 +43,7 @@ object LibraryDatabase {
      */
     fun open(file: Path, busyTimeoutMs: Int = BUSY_TIMEOUT_MS, copied: (LibraryBackup.Made) -> Unit = {}, report: (String) -> Unit = {}): RefluxDatabase {
         file.toAbsolutePath().parent?.let(Files::createDirectories)
+        traces(file, report).recover()
         LibraryBackup(file.toFile(), DesktopFiles(report)).run {
             refuseNewerThan(schemaVersion)
             beforeChangeTo(schemaVersion)?.let(copied)
@@ -52,12 +53,17 @@ object LibraryDatabase {
             setProperty("journal_mode", "WAL")
             setProperty("synchronous", "NORMAL")
             setProperty("busy_timeout", busyTimeoutMs.toString())
+            // What is deleted or replaced is overwritten, so that a connection moved to secure storage is not left in the file.
+            setProperty("secure_delete", "true")
         }
         val url = "jdbc:sqlite:${file.toAbsolutePath()}"
         // The library's own driver makes or migrates the schema in one transaction: whatever ends it, it is done or not begun.
         whileFilesAreReleased(report) { LibraryDriver(url, properties).use { bringUpToDate(it) } }
         return RefluxDatabase(LibraryDriver(url, properties))
     }
+
+    /** What takes deleted data out of the library at [file] ([eraseTraces]). */
+    fun traces(file: Path, report: (String) -> Unit = {}): LibraryTraces = LibraryTraces(file.toFile(), DesktopFiles(report), report)
 
     /** How long a write waits for another to finish: a large library's scan writes in one transaction, seconds long on a slow machine. */
     private const val BUSY_TIMEOUT_MS = 15_000
@@ -158,6 +164,28 @@ internal open class DesktopFiles(private val report: (String) -> Unit = {}) : Li
             if (connection.one("PRAGMA integrity_check") == "ok") connection.one("PRAGMA user_version")?.toLong() else null
         }
     }
+
+    override fun compact(file: File) = whileFilesAreReleased(report) {
+        connect(file.absolutePath, forWriting()).use { connection ->
+            connection.createStatement().use { it.execute("VACUUM") }
+            // The first column says whether someone kept it from emptying the journal.
+            if (connection.one("PRAGMA wal_checkpoint(TRUNCATE)") != "0") throw SQLException("the journal is in use")
+            // Left by a version that kept another kind of journal. With this kind SQLite reads no other.
+            if (connection.one("PRAGMA journal_mode") == "wal") File(file.path + "-journal").delete()
+            Unit
+        }
+    }
+
+    override fun damaged(file: File): Boolean = whileFilesAreReleased(report) {
+        try {
+            connect(file.absolutePath, forWriting()).use { it.one("PRAGMA integrity_check") != "ok" }
+        } catch (e: SQLiteException) {
+            if (e.errorCode != SQLiteErrorCode.SQLITE_CORRUPT.code && e.errorCode != SQLiteErrorCode.SQLITE_NOTADB.code) throw e
+            true
+        }
+    }
+
+    private fun forWriting() = Properties().apply { setProperty("busy_timeout", "15000"); setProperty("secure_delete", "true") }
 
     private fun connect(file: String, properties: Properties = Properties()): Connection = DriverManager.getConnection("jdbc:sqlite:$file", properties)
 

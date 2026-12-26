@@ -47,6 +47,8 @@ What changes for people using Reflux, version by version. The rules for versions
 
 - Settings has a page for each subject, and says what is yours and what is the device's. The settings that were on the Profile page are there too.
 - Dolby and DTS for a receiver are one group with an explanation.
+- A server's sign-in or a share's password that an early version kept unprotected no longer leaves traces in your library's file once it is in secure storage. Your library is cleaned once, when this version first starts, which can take a few seconds.
+- Linux without a keyring: Sources says when an early version left a sign-in unprotected, and offers to set up a keyring or forget it.
 
 ### Platforms & Installation
 

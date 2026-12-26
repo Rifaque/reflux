@@ -226,6 +226,7 @@ As of 2026-12-26.
 | 17 to 20 | Built, with their tests ([criteria](#added-on-2026-12-25-what-the-developer-found-in-use)). Collections walked by controller in a Linux VM | A look by the developer, in a real library |
 | 21 Reflux Setup for Linux | Built; the two downloads are the only Linux files the workflow makes ([what was shown](../../release/LINUX-SETUP.md#what-has-been-shown)) | A physical Linux computer; the open decisions there |
 | 22 Setup in a window and a terminal | Built. The command's whole life shown on Windows 11 (VM), Ubuntu 24.04 (WSL2), and Ubuntu 26.04, Fedora 45 and Arch (containers); the window's on Windows 11 and Ubuntu 26.04 (VMs) ([record](../../release/LINUX-SETUP.md#parity)) | The Linux window's four for everyone, with a password; the published addresses, which come with the release; [B-300](../../BETA-BUG-TRACKER.md#b-300-linux-reflux-crashed-once-in-skias-text-code-as-it-was-told-to-quit) |
+| 23 Old sign-ins ([B-302, B-303](../../BETA-BUG-TRACKER.md)) | Built, with their tests; the cleaning shown on the Fire TV Stick and the phone emulator ([record](../../verification/VERIFICATION.md#beta-5-old-sign-ins-2026-12-26)) | The notice and the move into a keyring, in a GNOME and a KDE desktop |
 
 ### The feature: what is shown
 

@@ -242,6 +242,124 @@ class CredentialStorageTest {
         assertEquals(credentials.encode(), store.entries.values.single())
     }
 
+    // B-302 and B-303: what an earlier version left in the open ---------------------------------------------------------------
+
+    /** Every file of the data folder, the journals included, that still has [text] in it. */
+    private fun holding(text: String): List<String> = data.toFile().walk().filter { it.isFile && text in it.readText(Charsets.ISO_8859_1) }.map { it.name }.toList()
+
+    /** [plaintextLibrary], with a token that was moved by a version that did not overwrite it: in the file, and in no row. */
+    private fun withATokenMovedByAnEarlierVersion(): String {
+        plaintextLibrary()
+        val old = "made-up-token-" + "0123456789".repeat(4)
+        java.sql.DriverManager.getConnection("jdbc:sqlite:${data.resolve("library.db")}").use { db ->
+            db.createStatement().use { sql ->
+                sql.execute("CREATE TABLE left_over(id INTEGER PRIMARY KEY, config TEXT)")
+                repeat(3) { sql.execute("INSERT INTO left_over VALUES($it, 'server=http://example.invalid token=$old')") }
+                sql.execute("DELETE FROM left_over WHERE id = 1")
+                sql.execute("DROP TABLE left_over")
+            }
+        }
+        // As if this library was never cleaned.
+        java.sql.DriverManager.getConnection("jdbc:sqlite:${data.resolve("library.db")}").use { db -> db.createStatement().use { it.execute("DELETE FROM setting WHERE key LIKE 'traces.%'") } }
+        assertEquals(listOf("library.db"), holding(old), "the fault: deleted, and still in the file")
+        return old
+    }
+
+    @Test
+    fun oneStartMovesTheTokenAndLeavesNoTraceOfItOrOfOlderOnes() {
+        val old = withATokenMovedByAnEarlierVersion()
+        val store = MemoryStore()
+        val environment = DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
+        assertTrue(stored(environment).config.startsWith("keychain:v1:"))
+        assertEquals(credentials.encode(), environment.connections.open(stored(environment)), "the sign-in is kept, in the store")
+        assertNotNull(environment.source(stored(environment).id))
+        assertEquals(emptyList(), holding("secret-token"))
+        assertEquals(emptyList(), holding(old))
+        assertEquals("1", environment.library.setting("traces.erased"))
+    }
+
+    @Test
+    fun withoutAKeyringTheOldSignInKeepsWorkingUntilThePersonForgetsIt() = kotlinx.coroutines.runBlocking {
+        val old = withATokenMovedByAnEarlierVersion()
+        val environment = DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        val record = stored(environment)
+        assertEquals(credentials.encode(), environment.connections.open(record), "cleaning the library does not touch it")
+        assertNotNull(environment.source(record.id))
+        assertTrue(environment.connections.keptOpen(record), "and Sources says so")
+        assertEquals(emptyList(), holding(old), "older traces go all the same")
+
+        // jf.local is no server here, so the session's end is not confirmed; forgetting does not wait for it.
+        assertEquals(dev.reflux.library.SignOut.UNCONFIRMED, environment.connections.forgetOpen(record.id)?.await())
+        val after = stored(environment)
+        assertTrue(after.signInRequired, "it asks to be signed in to again")
+        assertNull(environment.source(after.id))
+        assertFalse(environment.connections.keptOpen(after))
+        assertEquals(emptyList(), holding("secret-token"), "gone from the library, its journal and the log")
+        assertNull(environment.connections.forgetOpen(after.id), "there is nothing left to forget")
+
+        val restarted = DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        assertTrue(stored(restarted).signInRequired)
+        assertFalse(restarted.connections.keptOpen(stored(restarted)))
+    }
+
+    @Test
+    fun forgettingOneSignInTouchesNoOther() = kotlinx.coroutines.runBlocking {
+        plaintextLibrary()
+        val folder = Files.createDirectory(data.resolve("films"))
+        val other = JellyfinCredentials("http://second.invalid:8096", "srv2", "u2", "made-up-second", "dev2", "sam")
+        DesktopEnvironment(data, sealFor = { _, _ -> ConfigSeal.None }).apply {
+            library.addSource(JellyfinSource(other, HttpFetcher { HttpResult(503, ByteArray(0)) }, "Second"), other.encode())
+            addLocalFolder(folder)
+        }
+        val environment = DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        val before = environment.library.sources().associateBy { it.displayName }
+        assertEquals(setOf("RS-X1", "Second"), before.values.filter(environment.connections::keptOpen).map { it.displayName }.toSet(), "each of them, and not the folder")
+        environment.connections.forgetOpen(before.getValue("RS-X1").id)!!.await()
+        val after = environment.library.sources().associateBy { it.displayName }
+        assertEquals(before - "RS-X1", after - "RS-X1", "the other server and the folder are as they were")
+        assertNotNull(environment.source(after.getValue("Second").id), "and connected")
+        assertEquals(emptyList(), holding("secret-token"))
+    }
+
+    @Test
+    fun anAddressRemovedLeavesTheOldSignInWorkingAfterARestart() {
+        DesktopEnvironment(data, sealFor = { _, _ -> ConfigSeal.None }).apply {
+            val both = credentials.copy(alternates = listOf("http://away.invalid:8096"))
+            library.addSource(JellyfinSource(both, HttpFetcher { HttpResult(503, ByteArray(0)) }, "RS-X1"), both.encode())
+        }
+        val environment = DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        assertTrue(environment.connections.removeAddress(stored(environment).id, "http://away.invalid:8096"))
+        val restarted = DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        assertEquals(credentials.encode(), restarted.connections.open(stored(restarted)))
+        assertFalse(stored(restarted).signInRequired)
+        assertTrue(restarted.connections.keptOpen(stored(restarted)), "still said to be unprotected")
+    }
+
+    @Test
+    fun aKeyringThatComesLaterTakesTheOldSignInAndNothingIsLeft() {
+        plaintextLibrary()
+        DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        val store = MemoryStore()
+        val environment = DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
+        assertEquals(credentials.encode(), environment.connections.open(stored(environment)))
+        assertFalse(environment.connections.keptOpen(stored(environment)))
+        assertEquals(emptyList(), holding("secret-token"))
+    }
+
+    @Test
+    fun onlyAnOldSignInWithNowhereToGoIsSaidToBeUnprotected() {
+        plaintextLibrary()
+        val refusing = MemoryStore().apply { refuse = true }
+        val environment = DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(refusing, directory) })
+        assertFalse(environment.connections.keptOpen(stored(environment)), "a keyring that refuses once is asked again at the next start")
+        assertNull(environment.connections.forgetOpen(stored(environment).id))
+        val seal = SessionSeal()
+        assertFalse(seal.inTheOpen("keychain:v1:x"), "a reference into a keyring that is away is no secret")
+        assertFalse(seal.inTheOpen("session:v1:x"))
+        assertFalse(seal.inTheOpen(""))
+        assertTrue(seal.inTheOpen(credentials.encode()))
+    }
+
     @Test
     fun aSessionSealLetsGoOfARemovedSourcesConnection() {
         val seal = SessionSeal()

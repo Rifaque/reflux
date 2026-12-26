@@ -1,6 +1,7 @@
 package dev.reflux.ui.state
 
 import androidx.compose.runtime.mutableStateListOf
+import dev.reflux.library.SignOut
 import dev.reflux.library.profileSetting
 import dev.reflux.library.setProfileSetting
 import dev.reflux.library.MetadataRefresh
@@ -1139,6 +1140,28 @@ class AppState(
         platform.removeSource(id)
         watchSources()
         invalidate()
+    }
+
+    /**
+     * Forgets the sign-ins of [ids] that an earlier version left unprotected (B-303), once the person chose to. Their films stay,
+     * and each asks to be signed in to again. What is left to do by hand is said when the servers have answered, or have not.
+     */
+    fun forgetOpenSignIns(ids: List<SourceId>): Job = attempt("The saved sign-ins couldn't be forgotten.") {
+        if (!managingNow()) return@attempt notify(Problems.MANAGER_ONLY)
+        val connections = platform.connections ?: return@attempt
+        ids.forEach { stopPlayingFrom(it) }
+        val signOuts = withContext(background) { ids.mapNotNull(connections::forgetOpen) }
+        watchSources()
+        invalidate()
+        val outcomes = signOuts.map { it.await() }
+        val forgot = if (ids.size == 1) "The saved sign-in is forgotten." else "The saved sign-ins are forgotten."
+        notify(
+            when {
+                SignOut.UNCONFIRMED in outcomes -> "$forgot The server didn't confirm signing this device out. Sign it out on the server too."
+                SignOut.NONE in outcomes -> "$forgot To be safe, change the share's password too."
+                else -> forgot
+            },
+        )
     }
 
     /**

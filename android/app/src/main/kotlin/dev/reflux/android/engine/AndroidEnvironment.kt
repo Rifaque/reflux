@@ -37,6 +37,8 @@ import dev.reflux.library.HttpDownloadTransport
 import dev.reflux.library.Offline
 import dev.reflux.library.Library
 import dev.reflux.library.LibraryBackup
+import dev.reflux.library.LibraryTraces
+import dev.reflux.library.eraseTraces
 import dev.reflux.library.LibraryPipeline
 import dev.reflux.library.onlineMetadata
 import dev.reflux.library.SourceConnections
@@ -145,12 +147,15 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
 
     private val log = dataDirectory.resolve("reflux.log")
 
+    private val traces = databaseName?.let { LibraryTraces(application.getDatabasePath(it), AndroidLibraryFiles, ::report) }
+
     /**
      * [databaseName] null keeps the library in memory, for tests. A library of a newer Reflux is refused, and one whose
      * format has to change is copied first (UPD-09); without a copy it is not opened ([dev.reflux.library.LibraryBackupException]).
      */
     val library = run {
         databaseName?.let { name ->
+            traces?.recover()
             LibraryBackup(application.getDatabasePath(name), AndroidLibraryFiles).run {
                 refuseNewerThan(RefluxDatabase.Schema.version)
                 beforeChangeTo(RefluxDatabase.Schema.version)?.let { report(it.toString()) }
@@ -206,6 +211,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
             listOf(JellyfinConnector(http, deviceId, deviceName = deviceName), PlexConnector(http, deviceId, deviceName = deviceName), SmbConnector(streams), WebDavConnector(webDav)),
             report = ::report,
             seal = seal,
+            leftTheOpen = { traces?.settle() },
         )
     }
 
@@ -213,7 +219,9 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
         // Which build wrote what follows (docs/release/VERSIONING.md).
         report("Reflux ${build.label} started")
         // Whatever an earlier version stored in the open is sealed before anything else reads it.
-        connections.sealStored()
+        val moved = connections.sealStored() > 0
+        // Then what it, or an earlier version, left of them in the file goes (B-302).
+        traces?.let { library.eraseTraces(it, moved, ::report) }
         connections.migrateExcludedSections()
         // Home layouts written before HOME-12 changed the default order (D-71).
         library.migrateHomeLayouts()

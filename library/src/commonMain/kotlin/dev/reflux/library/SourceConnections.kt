@@ -73,6 +73,9 @@ interface ConfigSeal {
     /** Whether [stored] is already sealed, as opposed to kept from before sealing existed. */
     fun sealed(stored: String): Boolean
 
+    /** Whether [stored] is a connection as it is, token or password included, that anyone who can read the library can use. */
+    fun inTheOpen(stored: String): Boolean = stored.isNotEmpty() && !sealed(stored)
+
     /** Lets go of whatever was kept for [id], when the source is removed. */
     fun forget(id: SourceId) {}
 
@@ -121,6 +124,8 @@ class SourceConnections(
     signOutContext: CoroutineContext = Dispatchers.Default,
     /** How long a sign-out is given before it is left unconfirmed. */
     private val signOutWithinMs: Long = SIGN_OUT_WITHIN_MS,
+    /** Told after a connection kept in the open ([ConfigSeal.inTheOpen]) was replaced or removed, to take it out of the files too. */
+    private val leftTheOpen: () -> Unit = {},
 ) {
     private val signOuts = CoroutineScope(SupervisorJob() + signOutContext)
 
@@ -148,18 +153,49 @@ class SourceConnections(
     /**
      * Moves what was stored before sealing existed into the seal, so no secret stays in the open. Run once at
      * start. A connection the seal will not take is left as it was, working, and the problem reported: it is
-     * never thrown away.
+     * never thrown away. Returns how many were moved.
      */
-    fun sealStored() {
-        library.sources().filter { connector(it.type) != null && !seal.sealed(it.config) }.forEach { record ->
+    fun sealStored(): Int =
+        library.sources().filter { connector(it.type) != null && !seal.sealed(it.config) }.count { record ->
             val stored = try {
                 seal.seal(record.id, record.config)
             } catch (e: Exception) {
                 report("The connection of a ${record.type} source could not be moved to secure storage; it is kept as it was", e)
-                return@forEach
+                return@count false
             }
             library.queries.updateSourceConnection(record.displayName, record.locality.name, stored, record.id.value)
+            true
         }
+
+    /**
+     * Whether [record]'s sign-in lies in the library as it is because this device has nowhere secure to move it (A-09: an earlier
+     * version wrote it on a Linux desktop without a keyring). It works until the person chooses; Sources says so.
+     */
+    fun keptOpen(record: SourceRecord): Boolean = !keepsSignIns && connector(record.type) != null && seal.inTheOpen(record.config)
+
+    /**
+     * What the database stores for [record] once its connection is [config], the same sign-in with something else about it changed.
+     * One that is [keptOpen] stays so: kept for the session only, it would be gone at the next start without the person's word.
+     */
+    private fun resealed(record: SourceRecord, config: String): String = if (keptOpen(record)) config else seal.seal(record.id, config)
+
+    /**
+     * Forgets the sign-in of [id] that is [keptOpen], at the person's word: the source and everything read from it stay, and it
+     * asks to be signed in to again. The server is asked to end the session, so that a copy of the library made earlier is worth
+     * nothing either; the result says whether it did. Null when there is nothing of the kind to forget.
+     */
+    fun forgetOpen(id: SourceId): Deferred<SignOut>? {
+        val record = library.source(id)?.takeIf(::keptOpen) ?: return null
+        val departing = departing(id)
+        // A reference to nothing, as one whose keyring entry is gone.
+        val reference = seal.seal(id, "")
+        library.database.transaction {
+            library.queries.updateSourceConnection(record.displayName, record.locality.name, reference, id.value)
+            library.queries.setSourceSignInRequired(id.value)
+        }
+        registry.unregister(id)
+        leftTheOpen()
+        return signOut(departing, keeping = null)
     }
 
     /**
@@ -209,7 +245,7 @@ class SourceConnections(
             val excluded = connector.excludedSections(config).takeIf { it.isNotEmpty() } ?: continue
             val rewritten = connector.withoutExcludedSections(config) ?: continue
             val stored = try {
-                seal.seal(record.id, rewritten)
+                resealed(record, rewritten)
             } catch (e: Exception) {
                 report("A ${record.type} source's left-out libraries could not be moved to the library's choices", e)
                 continue
@@ -261,11 +297,15 @@ class SourceConnections(
      */
     fun remove(id: SourceId): Deferred<SignOut> {
         val departing = departing(id)
+        val open = isOpen(id)
         library.removeSource(id)
         registry.unregister(id)
         forget(id)
+        if (open) leftTheOpen()
         return signOut(departing, keeping = null)
     }
+
+    private fun isOpen(id: SourceId): Boolean = library.source(id)?.let { connector(it.type) != null && seal.inTheOpen(it.config) } == true
 
     /** A connection on its way out, opened while it can still be: the record and the seal are about to go. */
     private class Departing(val connector: SourceConnector, val config: String)
@@ -359,6 +399,7 @@ class SourceConnections(
         }
         // What this replaces, opened before the seal is given the new connection in its place.
         val replaced = (previous ?: existing)?.let { departing(it.id) }
+        val wasOpen = listOfNotNull(previous, existing).any { isOpen(it.id) }
         // A source the user already knows keeps the name it has; only how to reach it changes.
         val name = existing?.displayName ?: previous?.takeIf { it.type == source.descriptor.type }?.displayName ?: source.descriptor.displayName
         // Signing in again keeps the source's identity, and with it what the viewer included (the library's own state).
@@ -411,6 +452,7 @@ class SourceConnections(
             registry.unregister(replacing)
             forget(replacing)
         }
+        if (wasOpen) leftTheOpen()
         return ConnectResult.Connected(id, name, updated = existing != null || previous != null) to signOut(replaced, keeping = config)
     }
 
@@ -431,7 +473,7 @@ class SourceConnections(
         val config = runCatching { seal.open(id, record.config) }.getOrNull() ?: return false
         val fewer = connector.withoutAddress(config, address) ?: return false
         val stored = try {
-            seal.seal(id, fewer)
+            resealed(record, fewer)
         } catch (e: Exception) {
             report("Secure storage refused a ${record.type} source's connection with an address fewer", e)
             return false

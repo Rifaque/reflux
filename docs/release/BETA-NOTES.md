@@ -22,6 +22,7 @@ What's new in each beta, written for the people testing it. The complete list of
 - **Recently Added** holds everything of the last seven days, and at least eight titles where your library has them.
 - **A show's page belongs to its episodes:** larger pictures, their length, date and description, and the next one marked.
 - **Sources and pinned places** are easier to read.
+- **Sign-ins from early versions** leave no trace in your library's file once they are in secure storage. On Linux without a keyring, Sources says which are unprotected and what you can do.
 
 ### What to try
 

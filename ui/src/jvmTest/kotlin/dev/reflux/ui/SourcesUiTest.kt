@@ -199,6 +199,68 @@ class SourcesUiTest {
         }
     }
 
+    /** As a Linux desktop without a keyring keeps them: what an earlier version wrote is read as it is. */
+    private fun sessionSeal() = object : dev.reflux.library.ConfigSeal {
+        override fun seal(id: dev.reflux.core.model.SourceId, config: String) = "session:v1:${id.value}"
+        override fun open(id: dev.reflux.core.model.SourceId, stored: String) = if (stored.startsWith("session:v1:")) "" else stored
+        override fun sealed(stored: String) = true
+        override fun inTheOpen(stored: String) = stored.isNotEmpty() && !stored.startsWith("session:v1:")
+        override val keepsAcrossRestarts = false
+    }
+
+    /** B-303: a sign-in an earlier version left unprotected is said, works until the person chooses, and both ways out are offered. */
+    @Test
+    fun anUnprotectedSignInIsSaidAndForgottenOnlyWhenAsked() {
+        val (world, platform) = world(seal = sessionSeal())
+        val server = HomeServer("http://home.local:8096")
+        val id = server.descriptor.id
+        world.library.addSource(server, "address=http://home.local:8096\nuser=alex\ntoken=made-up-1")
+        world.registry.register(server)
+        screen(world, platform) { app ->
+            app.navigator.open(Destination.Sources)
+            awaitText("A saved sign-in isn't protected")
+            assertTrue(shows("saved the sign-in for Living Room"), "which one")
+            assertTrue(shows("sign this device out on the server"), "and what a backup needs")
+            save("sources-unprotected")
+            onNodeWithText("Set up a keyring").performClick()
+            awaitText("Hide the steps")
+            assertTrue(shows("libsecret-tools on Ubuntu and Debian"))
+            save("sources-unprotected-keyring")
+            onNodeWithText("Forget the sign-in").performClick()
+            awaitText("Forget the saved sign-in for Living Room?")
+            save("sources-unprotected-forget")
+            onNodeWithText("Keep").performClick()
+            awaitText("A saved sign-in isn't protected")
+            assertTrue(world.library.source(id)!!.config.contains("made-up-1"), "nothing is done until it is asked for")
+            assertTrue(HomeNetwork.signedOut.isEmpty())
+            onNodeWithText("Forget the sign-in").performClick()
+            awaitText("Forget the saved sign-in for Living Room?")
+            onNodeWithText("Forget").performClick()
+            awaitText("The saved sign-in is forgotten.")
+            assertEquals(listOf("made-up-1"), HomeNetwork.signedOut.toList(), "the server ended the session")
+            assertTrue(world.library.source(id)!!.signInRequired)
+            assertTrue(onAllNodesWithTag("kept-open").fetchSemanticsNodes().isEmpty(), "and the notice goes")
+        }
+    }
+
+    /** B-303: a server that does not answer leaves that part to the person, and says so; a protected one has no notice. */
+    @Test
+    fun whenTheServerDoesNotConfirmThePersonIsToldToSignOutThere() {
+        val (world, platform) = world(seal = sessionSeal())
+        val server = HomeServer("http://home.local:8096")
+        world.library.addSource(server, "address=http://home.local:8096\nuser=alex\ntoken=made-up-2")
+        world.registry.register(server)
+        HomeNetwork.serverUp = false
+        screen(world, platform) { app ->
+            app.navigator.open(Destination.Sources)
+            awaitText("A saved sign-in isn't protected")
+            onNodeWithText("Forget the sign-in").performClick()
+            awaitText("Forget the saved sign-in for Living Room?")
+            onNodeWithText("Forget").performClick()
+            awaitText("The saved sign-in is forgotten. The server didn't confirm signing this device out. Sign it out on the server too.")
+        }
+    }
+
     @Test
     fun aFolderIsTheFirstWayInAndAServerIsOneStepAside() {
         val (world, platform) = world(empty = true)

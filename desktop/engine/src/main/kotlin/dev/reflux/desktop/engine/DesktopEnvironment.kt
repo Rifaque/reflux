@@ -16,6 +16,7 @@ import dev.reflux.library.FileDownloadStore
 import dev.reflux.library.HttpDownloadTransport
 import dev.reflux.library.Library
 import dev.reflux.library.LibraryDatabase
+import dev.reflux.library.eraseTraces
 import dev.reflux.library.LibraryPipeline
 import dev.reflux.library.onlineMetadata
 import dev.reflux.library.Offline
@@ -99,6 +100,7 @@ class DesktopEnvironment(
 
     /** Problems worth a developer's attention, kept next to the library. */
     val diagnostics = DiagnosticLog(dataDirectory.resolve("reflux.log"))
+    private val traces = LibraryDatabase.traces(dataDirectory.resolve("library.db")) { diagnostics.record(it) }
     val library = Library(LibraryDatabase.open(dataDirectory.resolve("library.db"), copied = { diagnostics.record(it.toString()) }, report = { diagnostics.record(it) })) { System.currentTimeMillis() }
         .also { StartTrace.mark("library open") }
     // Provider pictures are fetched only while the viewer allows online lookups; what is kept is always shown.
@@ -148,12 +150,15 @@ class DesktopEnvironment(
             ),
             report = diagnostics::record,
             seal = seal,
+            leftTheOpen = traces::settle,
         )
     }
 
     init {
         // A connection an earlier version wrote into the database is moved into the credential store first.
-        connections.sealStored()
+        val moved = connections.sealStored() > 0
+        // Then what it, or an earlier version, left of them in the file goes (B-302).
+        library.eraseTraces(traces, moved) { diagnostics.record(it) }
         connections.migrateExcludedSections()
         // Home layouts written before HOME-12 changed the default order (D-71).
         library.migrateHomeLayouts()

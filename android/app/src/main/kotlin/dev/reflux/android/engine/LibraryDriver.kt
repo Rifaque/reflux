@@ -21,7 +21,10 @@ fun libraryDriver(context: Context, name: String?): AndroidSqliteDriver = Androi
     callback = object : AndroidSqliteDriver.Callback(RefluxDatabase.Schema) {
         override fun onConfigure(db: SupportSQLiteDatabase) {
             super.onConfigure(db)
-            if (name != null) db.enableWriteAheadLogging()
+            if (name == null) return
+            db.enableWriteAheadLogging()
+            // What is deleted or replaced is overwritten, so that a connection sealed later is not left in the file (B-302).
+            db.query(OVERWRITE_DELETED).use { it.moveToFirst() }
         }
     },
 )
