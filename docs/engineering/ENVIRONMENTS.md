@@ -25,7 +25,7 @@ System images: `android-36.1` `google_apis_playstore` (2.4 GB, phones and tablet
 | VM | UUID | Purpose | Size | Keep |
 | --- | --- | --- | --- | --- |
 | `Reflux-QA-Windows-11-Final` | `1dbe5c8f-1c86-4e16-90c3-d3f7f44efe71` | The maintained Windows QA VM. Its disk is independent; Beta 4's candidate was installed, updated, played and removed in it. It has no snapshot | 28 GB | Yes |
-| `Reflux-QA-Ubuntu-26.04` | `b4d98b08-ca69-41cd-ad49-069cc0ce751b` | The Linux gate (D-90): a desktop session with GNOME | 19 GB | Until Linux acceptance no longer asks for it |
+| `Reflux-QA-Ubuntu-26.04` | `b4d98b08-ca69-41cd-ad49-069cc0ce751b` | The Linux gate (D-90): a desktop session with GNOME. Shared with ExtendSpace: [check before starting it](../../CLAUDE.md#clean-up-vms-and-test-environments) | 19 GB | Until Linux acceptance no longer asks for it |
 | `ExtendSpace-QA-Ubuntu-26.04` | `28aeaf57-7e22-418f-815c-e1d0f73bbfb6` | Another project's | 11.1 GB | Left: not Reflux's |
 
 The earlier Ubuntu and CachyOS QA VMs were deleted on 2026-12-16, on purpose ([D-76](../decisions/DECISIONS.md#beta-4-programme)). `Reflux-QA-Windows-11` (`95fdd409-9976-4411-9eaa-3396a3feacf4`) and `Reflux-QA-Windows-11-B231` (`53849f1e-1edf-4e03-983f-a4f8f5deeb0a`) are no longer registered, and their folders are gone. The installation images of CachyOS (3.0 GB) and Ubuntu (6.0 GB) are kept beside the VMs, and that of Windows 11 (8.4 GB) in Downloads. The folder `Ubuntu` holds four small files of an installation that was never finished.

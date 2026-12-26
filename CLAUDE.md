@@ -71,6 +71,7 @@ Applies to VirtualBox VMs, WSL distributions and chroots, Docker containers, ima
    - **Emulators:** shut them down. Create no new AVDs; use the kept ones.
    - **Temp:** delete the `reflux-*` items your run created in `%TEMP%`.
 4. **Delete only what you created in this task.** Never remove the permanent environments below, anything belonging to ExtendSpace or another project, or anything another agent is using. If unsure who owns something, ask the developer.
+   - **`Reflux-QA-Ubuntu-26.04` is shared with ExtendSpace.** Before starting it, check that it is powered off and has no snapshot named `extendspace-tmp-*` (`VBoxManage showvminfo "Reflux-QA-Ubuntu-26.04" --machinereadable`: `VMState` and the `SnapshotName` lines). If it is running or has one, ExtendSpace is using it: stop and ask the developer. Never delete or restore those snapshots.
 5. **No broad cleanup commands** such as `docker system prune`, `docker volume prune` or `wsl --shutdown` without asking the developer. They affect other projects and running work.
 6. **A task is not done until its cleanup is.** End the final report with what was created, what was removed, what was kept and why, and the free space on C: before and after.
 
