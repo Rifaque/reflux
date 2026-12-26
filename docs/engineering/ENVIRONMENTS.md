@@ -2,7 +2,7 @@
 
 The virtual machines, emulators, WSL distributions and containers on the Windows 11 development machine that Reflux uses or that take its space: what each is for, and when it goes. The rules are in [AGENTS.md](../../AGENTS.md#development-environment-and-storage-hygiene). Sizes are what was allocated on disk, not maxima.
 
-**State of 2026-12-23.** Since the first inventory (2026-12-20) the two replaced Windows VMs are gone, 50.8 GB as measured then, and one Ubuntu QA VM was made. The system drive has 36 GB free of 1,022 GB, as before: what was freed has been taken up again, by the new VM and its installation image (25 GB), WSL's `Ubuntu` (11 GB more) and `-Final` (6 GB more), among others; Docker's disk is as large as it was. No WSL distribution or Docker resource has been removed.
+**State of 2026-12-23.** Since the first inventory (2026-12-20) the two replaced Windows VMs are gone, 50.8 GB as measured then, and one Ubuntu QA VM was made. The system drive has 36 GB free of 1,022 GB, as before: what was freed has been taken up again, by the new VM and its installation image (25 GB), WSL's `Ubuntu` (11 GB more) and `-Final` (6 GB more), among others; Docker's disk is as large as it was. What was removed since is said below.
 
 ## Android emulators (`~/.android/avd`)
 
@@ -44,5 +44,8 @@ Inside Docker (2026-12-23, listed, nothing removed; in Docker's own decimal giga
 | 581 unnamed volumes, 573 of them used by no container | 52.0 GB | Mostly other projects': of twelve looked into, nine are MongoDB and one PostgreSQL databases of September and October, two belong to test servers for media | Left: not known to be disposable |
 | 35 images | 22.4 GB | Reflux's distributions and test servers, and other projects' | Left |
 | Build cache | 23.2 GB, 16.6 GB of it reclaimable | Mixed | Left |
-| `reflux-qualify-*` (17), `reflux-libmpv-fresh`, `reflux-gradle` | 3.1 GB | Reflux: package caches, made again by the next run | Until Beta 4 is published |
+| `reflux-gradle` | 1.6 GB | Reflux: the Gradle cache of the Linux check (`tools/ci/linux-check.sh`) | Yes |
+| `reflux-libmpv-fresh` | 63 MB | Reflux: named by no script or document | Until the developer decides |
+
+The 17 `reflux-qualify-*` volumes and the SMB and WebDAV test servers were removed on 2026-12-25, Beta 4 being published; `qualify.sh` makes its volumes again when it runs.
 | `nexus*`, `n8n_data`, `docker_postgres_data` | 0.4 GB | Other projects' data | Yes |
