@@ -6,7 +6,7 @@ The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), th
 
 ## Workstreams
 
-Fixes and the feature are separate branches and separate commits. Fixes come first and can be released without the feature.
+Fixes and the feature are separate commits on `beta-5`. Fixes come first and can be released without the feature.
 
 | Order | Workstream | Kind | Holds | Depends on |
 | --- | --- | --- | --- | --- |
@@ -201,7 +201,7 @@ As of 2026-12-26.
 | 4 B-288, B-289 | Fixed; both criteria met on the Fire TV Stick | — |
 | 5 B-283, B-284, B-285 | B-283: 50 of 50 on the Nothing Phone (2a), where it was seen, on the Fire TV Stick and on an emulator; what had looked like it in the walk was B-295, fixed. B-284 and B-285 fixed, B-284 shown on the phone and the Pad 7, B-285 on the Fire TV Stick and the phone emulator | B-285 on a phone: a film cut short, and one that is gone |
 | 6 and 7 DOWN-10 | Built on every platform | [Below](#the-feature-what-is-shown) |
-| 8 Speed of downloads | **Not started**: nothing was measured | A measurement |
+| 8 Speed of downloads | Measured on the Fire TV Stick (2026-12-26): Reflux takes no longer than the barest copy of the same file ([numbers](../../verification/VERIFICATION.md#speed-of-downloads-2026-12-26)). Nothing was changed | Over a real network; a phone, a tablet and a drive |
 | 9 Playback by touch | **Not started**: no list | The developer's list |
 | 10 Settings | Built; every category opened and left by remote on the Fire TV Stick | A phone and a tablet by hand |
 | 11 Sidebar | Built; a pinned place's menu used by remote on the Fire TV Stick | A desktop by hand |

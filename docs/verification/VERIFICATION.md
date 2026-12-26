@@ -2964,3 +2964,15 @@ The prototype of `7185f032`, which installs nothing, in an Arch root with softwa
 | Fire TV Stick 4K Plus (physical), after it | 3 of 3: a cut MKV and MP4 incomplete, a missing file gone, playing and seeking to the end |
 | A physical phone; a cut film on a network share | Not run |
 
+### Speed of downloads, 2026-12-26
+
+Fire TV Stick 4K Plus (physical), debug build, `DownloadSpeedOnDeviceTest` with `-e downloadSpeedMb 150`: 150 MB over HTTP from the stick to itself, written to its storage.
+
+| Round | Plain copy | Reflux's queue |
+| --- | --- | --- |
+| 1 | 258 Mbit/s | 262 Mbit/s |
+| 2 | 288 Mbit/s | 307 Mbit/s |
+| 3 | 333 Mbit/s | 268 Mbit/s |
+
+The two differ by less than the rounds do, so Reflux's progress records and notices cost nothing that can be measured there. It says nothing about a server or the Wi-Fi: no network was in between. The stick serves and receives at once, so a download from elsewhere has more room than this.
+
