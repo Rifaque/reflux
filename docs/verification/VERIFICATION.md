@@ -2997,7 +2997,7 @@ Settings, Downloads opened with a remote's keys, and whether focus is on the pag
 
 With that build too: on `Dev-TV` every category of Settings opened and left by remote, Downloads and the find field, and the navigation by keys and by controller; on `Dev-Tablet`, at both sizes, the fresh installation by controller and the navigation; on `Dev-Phone` those two, Search, and downloads (two of its tests need a Jellyfin server and were skipped). All passed.
 
-The UI suite with this build, in eight parts on Windows: 1,288 tests, 1,272 passed, 15 skipped, one failed at the first run (`OverscrollTest`, [B-307](../BETA-BUG-TRACKER.md#b-307-a-test-of-a-row-pulled-past-its-end-fails-now-and-then-on-a-busy-computer)). That part was run again whole and passed. `detekt` and Android's lint passed.
+The UI suite with this build, in eight parts on Windows: 1,288 tests, 1,272 passed, 15 skipped, one failed (`OverscrollTest`, [B-307](../BETA-BUG-TRACKER.md#b-307-a-test-of-a-row-pulled-past-its-end-fails-now-and-then-on-a-busy-computer)). Part 8 was run again whole and failed at the same test; the cause was another test's setting left on, and with the test corrected the third whole run of the part passed (582 tests). `detekt` and Android's lint passed.
 
 `FreshInstallControllerOnDeviceTest`, corrected, passes on `Dev-Tablet` at 2560 × 1600, 1920 × 1200 and 1080 × 2400 (420 dpi, the phone's layout).
 

@@ -28,6 +28,8 @@ import androidx.compose.ui.test.center
 import androidx.compose.ui.unit.dp
 import dev.reflux.ui.components.DragOverscroll
 import dev.reflux.ui.components.overscrollGive
+import dev.reflux.ui.theme.MotionPolicy
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -38,6 +40,12 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalFoundationApi::class)
 class OverscrollTest {
+    /** With motion reduced nothing gives, and a test before this one in the same process may have left it so (B-307). */
+    @BeforeTest
+    fun motionIsNotReduced() {
+        MotionPolicy.reduced = false
+    }
+
     /** Where the last item is drawn: the pull is drawn, not laid out, so it is read from the picture (the right-most grey pixel in the row). */
     private fun androidx.compose.ui.test.ComposeUiTest.edge(): Float {
         waitForIdle()
