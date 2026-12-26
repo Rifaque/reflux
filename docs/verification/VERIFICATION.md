@@ -2992,7 +2992,12 @@ Settings, Downloads opened with a remote's keys, and whether focus is on the pag
 | Build | Fire TV Stick | `Dev-TV` | `Dev-Tablet` |
 | --- | --- | --- | --- |
 | Without the fix | 70 of 71; **the miss was 1 of 20 first openings.** Until focus was there, where it was timed: first 0.8 to 1.1 s, later 0.2 to 0.5 s | 72 of 72, 24 of them with the processor kept busy | 47 of 47 (3 of 16 whole walks missed earlier that day) |
-| With the proposed fix | 20 of 20, all first openings, 0.8 to 1.2 s. At a miss in 20 this alone would not prove the fix; `SettingsArrivalFocusTest`, where the reading is held back on purpose, fails without it and passes with it | 12 of 12 | 16 of 16 |
+| With the first form of the fix | 20 of 20, all first openings, 0.8 to 1.2 s. At a miss in 20 this alone would not prove the fix; `SettingsArrivalFocusTest`, where the reading is held back on purpose, fails without it and passes with it | 12 of 12 | 16 of 16 |
+| **With the fix as it is in Beta 5** (it also leaves a viewer who has moved in the navigation where they are) | 32 of 32, 20 of them first openings, 0.7 to 1.2 s | 24 of 24 | 16 of 16: 8 at 2560 × 1600, 8 at 1920 × 1200 |
+
+With that build too: on `Dev-TV` every category of Settings opened and left by remote, Downloads and the find field, and the navigation by keys and by controller; on `Dev-Tablet`, at both sizes, the fresh installation by controller and the navigation; on `Dev-Phone` those two, Search, and downloads (two of its tests need a Jellyfin server and were skipped). All passed.
+
+The UI suite with this build, in eight parts on Windows: 1,288 tests, 1,272 passed, 15 skipped, one failed at the first run (`OverscrollTest`, [B-307](../BETA-BUG-TRACKER.md#b-307-a-test-of-a-row-pulled-past-its-end-fails-now-and-then-on-a-busy-computer)). That part was run again whole and passed. `detekt` and Android's lint passed.
 
 `FreshInstallControllerOnDeviceTest`, corrected, passes on `Dev-Tablet` at 2560 × 1600, 1920 × 1200 and 1080 × 2400 (420 dpi, the phone's layout).
 

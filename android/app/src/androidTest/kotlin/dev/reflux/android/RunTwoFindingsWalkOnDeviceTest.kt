@@ -619,6 +619,48 @@ class RunTwoFindingsWalkOnDeviceTest {
         }
     }
 
+    /**
+     * B-304: Settings, Downloads is read before it is drawn; however long that takes, focus is on the page and not left in the
+     * navigation. Opened as a viewer going through Settings comes to it, from the category before it; `-e times` says how often.
+     */
+    @Test
+    fun aRemoteOpensDownloadsSettingsAgainAndAgain() {
+        val times = InstrumentationRegistry.getArguments().getString("times")?.toInt() ?: 5
+        val downloads = dev.reflux.ui.state.SettingsCategory.DOWNLOADS
+        val inPage = AppState::class.java.declaredMethods.first { it.name.startsWith("getFocusInPageForTest") }.apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        fun isInPage(): Boolean = (inPage.invoke(app) as? () -> Boolean)?.invoke() == true
+        start()
+        val rail = railRect()
+        keyModality()
+        val missed = mutableListOf<Int>()
+        repeat(times) { at ->
+            goTo(Destination.Settings, rail)
+            if (inRail(rail, focusBounds())) key(KeyEvent.KEYCODE_DPAD_RIGHT, 500)
+            repeat(12) { if (!focusedWords().startsWith("Appearance")) key(KeyEvent.KEYCODE_DPAD_UP, 200) }
+            pressUntilOn("Subtitles", KeyEvent.KEYCODE_DPAD_DOWN)
+            key(KeyEvent.KEYCODE_DPAD_CENTER, 1_200)
+            shot("b304-subtitles")
+            repeat(12) { if (!inRail(rail, focusBounds())) key(KeyEvent.KEYCODE_DPAD_DOWN, 180) }
+            if (inRail(rail, focusBounds())) key(KeyEvent.KEYCODE_DPAD_UP, 500)
+            key(KeyEvent.KEYCODE_BACK, 1_000)
+            pressUntilOn("Downloads", KeyEvent.KEYCODE_DPAD_DOWN)
+            // How long until focus is on the page to stay: the last moment it was not.
+            key(KeyEvent.KEYCODE_DPAD_CENTER, 0)
+            val began = SystemClock.uptimeMillis()
+            var lastOut = 0L
+            while (SystemClock.uptimeMillis() - began < 1_500) {
+                if (app.navigator.current != Destination.SettingsPage(downloads) || !isInPage()) lastOut = SystemClock.uptimeMillis() - began
+                Thread.sleep(8)
+            }
+            assertEquals(Destination.SettingsPage(downloads), app.navigator.current, "OK opens Downloads")
+            val there = focusNode() != null && !inRail(rail, focusBounds())
+            note("b304: ${at + 1}: in the page $there, after $lastOut ms, on \"${focusedWords().take(40)}\"")
+            if (!there) { missed += at + 1; if (missed.size == 1) shot("b304-missed") }
+        }
+        assertTrue(missed.isEmpty(), "focus was not on the page in ${missed.size} of $times: $missed")
+    }
+
     /** Downloads and the find field, each reached and left with a remote alone. */
     @Test
     fun aRemoteReachesDownloadsAndTheFindField() {

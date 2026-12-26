@@ -194,6 +194,15 @@ class FocusEntry {
         }
     }
 
+    /**
+     * The control [requester] is for has just been drawn. A page can name its start before that: Settings, Downloads once what is kept has
+     * been read, which can take longer than a start is waited for (B-304). Then the page starts now, unless the viewer has moved focus
+     * meanwhile: where they put it, in the navigation too, it stays. Nothing for one drawn before it was offered, as most are.
+     */
+    internal fun drawn(requester: FocusRequester, screen: Any?) {
+        if (initial[screen] === requester && (!hasFocus || unchosen)) starts++
+    }
+
     /** Takes back what [requester] offered, on whichever page it offered it; nothing another control offered. */
     internal fun withdraw(requester: FocusRequester) {
         initial.entries.removeAll { it.value === requester }
@@ -326,7 +335,23 @@ fun Modifier.initialFocus(onArrival: Boolean = false): Modifier {
             if (showsFocus && entry.screen == screen && (!entry.inChrome || entry.unchosen)) entry.choose { runCatching { requester.requestFocus() }.getOrDefault(false) }
         }
     }
-    return focusRequester(requester)
+    return focusRequester(requester).then(DrawnElement(entry, requester, screen))
+}
+
+/** Tells [FocusEntry] when the control a page starts on is there to be focused, after its [FocusRequester] is ([FocusEntry.drawn]). */
+private data class DrawnElement(private val entry: FocusEntry, private val requester: FocusRequester, private val screen: Any?) : ModifierNodeElement<DrawnNode>() {
+    override fun create() = DrawnNode(entry, requester, screen)
+    override fun update(node: DrawnNode) {
+        node.entry = entry
+        node.requester = requester
+        node.screen = screen
+    }
+}
+
+private class DrawnNode(var entry: FocusEntry, var requester: FocusRequester, var screen: Any?) : Modifier.Node() {
+    override fun onAttach() {
+        sideEffect { entry.drawn(requester, screen) }
+    }
 }
 
 /**
