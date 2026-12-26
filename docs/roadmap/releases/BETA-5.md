@@ -1,6 +1,6 @@
 # Beta 5: scope and criteria
 
-**Built on `beta-5`, being checked; not released.** A release between Beta 4 and RC 1. No date and no version number yet: the source still says `0.9.0-beta.4`. The developer opened the work on 2026-12-25 and added workstreams 10 to 22. What is shown, and what is still owed, is under [State](#state).
+**`0.9.0-beta.5`: its release was ordered on 2026-12-26** ([decision](../../decisions/DECISIONS.md)). Where each channel stands is in [BETA.md](../../release/BETA.md#builds). A release between Beta 4 and the release candidates; Android's `versionCode` is 90038. The developer opened the work on 2026-12-25 and added workstreams 10 to 22. What is shown, and what is still owed, is under [State](#state).
 
 The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), the feature in [FEATURE-INVENTORY.md](../../product/FEATURES.md#down-10-share-export-and-manage-several-downloads).
 
@@ -267,9 +267,11 @@ Shown there by the instrumented suite on 2026-12-25 ([the record](../../verifica
 
 ### Readiness, against the gates
 
+What a gate still lacks went into the release as a known limitation, by the decision of 2026-12-26. The results of the signed build are in [VERIFICATION.md](../../verification/VERIFICATION.md).
+
 | Gate | State |
 | --- | --- |
-| 1 Every fix meets its line | Open: B-290 is built and not yet seen on a phone with Android 17 |
+| 1 Every fix meets its line | Met but for B-290, which is built and not yet seen on a phone with Android 17; it is a known issue of the release |
 | 2 The feature's criteria | Open: 10-3 and 10-12 were not looked at by hand |
 | 3 CI | Open: on `d21997e1` every job passed but one Ubuntu shard whose package mirror did not answer; rerun. The release commit does not exist yet |
 | 4 The regression pass from every published build | Not begun |

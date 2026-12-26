@@ -2429,6 +2429,13 @@ The developer added this to Beta 5: Reflux is installed by a window or by one co
 - **No trace in the library's files.** Not a promise about the drive: wear levelling, snapshots, filesystems that copy on write and backups can keep old data. What the library deletes is overwritten, and every existing library is rewritten once at a start, after a checked copy of it was made. A failure never costs the library or a sign-in: it is as it was, and is tried again, in three starts at most.
 - **Linux without a keyring.** This replaces one clause of 2026-12-04 (A-09): a connection an earlier version stored in the open is still neither moved nor deleted unasked, but Sources now says so and offers a keyring or forgetting it. Forgetting asks the server to end the session, as removing a source does. The rest of that entry stands.
 
+## 2026-12-26 — Beta 5 is released; the two-day rule is Beta 6's
+
+- **`0.9.0-beta.5` is released on 2026-12-26**, for testers from 27 December: Google Play's closed test, Amazon's Live App Test, the public GitHub pre-release and the website. The developer ordered it with B-304's fix in it.
+- **What it goes out without** is a known limitation, not a gate: B-290 on a phone with Android 17, Linux on a physical computer, and what [BETA-5.md](../roadmap/releases/BETA-5.md#state) lists as owed.
+- **B-306 does not hold it up:** a click in the first moment of Settings, Downloads can meet the row beside the one meant; the change is seen at once and taken back the same way.
+- **Two days in a row without a new issue** are asked of Beta 6, a long development phase, and not of Beta 5. Beta 6's release is opened by the developer when the time comes.
+
 <a id="beta-4-programme"></a>
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

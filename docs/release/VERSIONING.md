@@ -32,7 +32,7 @@ STAGE = alpha | beta | rc        N = 1..29
 
 The alpha and beta builds share one line (`0.9.0`), and the release candidates are pre-releases of the version they lead to (`1.0.0-rc.N`, decided 2026-12-09), so every build from the first alpha to 1.0 orders correctly in both stores, in Windows Setup and in package managers: `0.9.0-beta.3` (90033) < `0.9.0-beta.4` (90035; 90034 was a signed candidate that was not published) < `1.0.0-rc.1` (1000061) < `1.0.0` (1000099).
 
-**The version in development is `0.9.0-beta.4`** (decided and ordered 2026-12-13; not released). The source declared `1.0.0-rc.1` from 2026-12-11 until then, but that version was never tagged or given to anyone outside the project, so it was not used up. Going back to the beta line is therefore not a reuse or a published downgrade. Two consequences: a private test install of `1.0.0-rc.1` must be removed before a Beta 4 build is installed over it, because its number is higher; and the changelog's `1.0.0-rc.1` section, never released, became Beta 4's. Until Beta 4 is tagged, what is made for it goes into that section, and the date in its heading is set again on the day it is released.
+**The version declared is `0.9.0-beta.5`** (ordered 2026-12-26; `versionCode` 90038 on Android, since 90035 to 90037 were Beta 4's). `0.9.0-beta.4` before it was decided on 2026-12-13 and released on 2026-12-24. The source declared `1.0.0-rc.1` from 2026-12-11 until 2026-12-13, but that version was never tagged or given to anyone outside the project, so it was not used up. Going back to the beta line is therefore not a reuse or a published downgrade. Two consequences: a private test install of `1.0.0-rc.1` must be removed before a Beta 4 build is installed over it, because its number is higher; and the changelog's `1.0.0-rc.1` section, never released, became Beta 4's. Until Beta 4 is tagged, what is made for it goes into that section, and the date in its heading is set again on the day it is released.
 
 ## SemVer rules after 1.0
 
@@ -65,6 +65,7 @@ S = 99         for a release
 | --- | --- |
 | `0.9.0-alpha.1` | 90001 |
 | `0.9.0-beta.1` | 90031 |
+| `0.9.0-beta.5` | 90035, and with the step of 3 it carries 90038 |
 | `1.0.0-rc.1` | 1000061 |
 | `1.0.0` | 1000099 |
 | `1.0.1` | 1000199 |

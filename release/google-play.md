@@ -20,6 +20,22 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - **Approved** by about 15:42 (the console's notification: "Your recent app update has been approved and is ready for you to publish"). No review identifier is shown by the console.
 - **Published** on the owner's explicit word ("Publish 1 change"): "Last published on December 2, 2026"; the release "Available to selected testers · Closed testing - Alpha · Released on Dec 2 3:43 PM · Available on 21,466 devices", rollout 100 %, 178 of 178 countries / regions, "Available to 0 users" when read. Testers reach it through the track's list and https://play.google.com/apps/testing/dev.rsxdevelops.reflux. Production is untouched.
 
+## Beta 5 (`0.9.0-beta.5`, `versionCode` 90038)
+
+**Track:** Closed testing - Alpha, the same testers. Production is not touched. The steps are Beta 4's (below), with the bundle of the promoted candidate.
+
+**What's new, en-US** (written by hand, as before):
+
+```
+• Fire TV and Android TV: films keep playing when the sound format changes
+• Player controls in one order, with a volume you can see
+• Phone and tablet: volume and double speed by finger
+• Export your downloads, or share them with another app
+• Settings with a page for each subject
+• Collections from your server, and film series Reflux finds
+• Android 17: Reflux says when the home network is blocked
+```
+
 ## Beta 4 (`0.9.0-beta.4`, `versionCode` 90035): in the closed test since 2026-12-23
 
 - **Closed testing - Alpha**, 100 %, sent for review at 12:12 IST on 23 December: the signed bundle of run 51218941057 (`8b5d6bbf…`), with the What's new below. No device is dropped. One warning, known from Beta 3: no native debug symbols.
