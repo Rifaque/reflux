@@ -237,7 +237,7 @@ Status words are the tracker's (Not Started, Investigating, In Progress, Fixed, 
 | --- | --- |
 | Implemented in source | The commit, and the code read at HEAD |
 | Automated tests passed | The test names, the command, the counts, the environment; hosted CI named with its run |
-| VM or container verified | Said as such; never physical. A container is never a desktop. A pass in the Ubuntu QA VM's desktop session (`Reflux-QA-Ubuntu-26.04`) is **Verified (Linux VM)** and satisfies an issue's Linux acceptance (DECISIONS.md, 2026-12-04); physical Linux is not required |
+| VM or container verified | Said as such; never physical. A container is never a desktop. A pass in the Ubuntu QA VM's desktop session (`Dev-Ubuntu`) is **Verified (Linux VM)** and satisfies an issue's Linux acceptance (DECISIONS.md, 2026-12-04); physical Linux is not required |
 | Emulator verified | Said as such; never physical |
 | Physical device verified | The device and build; by whom |
 | Integrated | On the development branch, with the full suite green |
@@ -274,12 +274,21 @@ Virtual machines, emulators, WSL distributions and containers take tens of gigab
 
 ### Environment ownership
 
-- Every environment is in the inventory with its purpose and the project it belongs to. One that belongs to another project is left alone.
+- Every environment is in the inventory with its purpose and the project it belongs to, or that it is shared. One that belongs to another project is left alone; the shared ones have [rules of their own](#shared-test-devices).
 - Look in the inventory and reuse what is there before creating anything.
 - A temporary environment has a stated purpose and a cleanup condition from the day it is made, and goes when that condition is met.
 - Keep one maintained Windows QA VM, and only the AVDs that the device matrix needs.
 
-**Android emulator reuse policy:** Reuse the project's existing AVDs instead of creating new ones. The standard devices are `Reflux_Phone`, `Reflux_Tablet` and `Reflux_TV`. Before creating, cloning or modifying an AVD, look at the existing inventory and get the developer's explicit approval. Use ADB display-size and density overrides, and build variants, to cover other device dimensions and release configurations where practical. Never modify or delete an AVD used by another project, especially any `ExtendSpace_*` AVD, or shared Android system images.
+### Shared test devices
+
+`Dev-Phone`, `Dev-Tablet`, `Dev-TV` (emulators), `Dev-Ubuntu` and `Dev-Windows` (VirtualBox) are shared by the projects on the development machine. No project owns them.
+
+- **Never create another AVD or VM without the developer's approval.** Cover other screens and releases with ADB size and density overrides and build variants.
+- **Emulators:** check that the device isn't running already. Start it with `-read-only -no-snapshot` unless the task must keep its changes, and name the adb serial in every command (`adb -s emulator-<port>`): a physical device is often attached too. Never wipe its data or remove another project's apps.
+- **VMs:** use one only if it is powered off and has no `*-tmp-*` snapshot (`VBoxManage showvminfo <name> --machinereadable`: `VMState` and the `SnapshotName` lines). Otherwise another task is using it: stop and ask the developer. Before starting it, take a snapshot named `reflux-tmp-<task>`. When done, copy the results out, shut it down, restore that snapshot, then delete only that snapshot.
+- **Never change or delete the starting snapshots:** "clean desktop, no media libraries" (`Dev-Ubuntu`) and "dev-baseline-2026-12-26" (`Dev-Windows`).
+- **Leave alone** `ExtendSpace_A17`, `Medium_Phone_API_36.1` (Layers) and every Android system image.
+- **Tablet layouts on `Dev-Tablet`,** which stands upright by itself (1600 × 2560): the sidebar with `wm size 2560x1600` and `wm density 320` (1280 × 800 dp), the rail with `wm size 1920x1200` and `wm density 320` (960 × 600 dp). `wm size reset` and `wm density reset` afterwards, also when a run fails.
 
 ### Before deletion
 

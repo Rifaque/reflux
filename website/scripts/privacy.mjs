@@ -8,7 +8,7 @@ export const NAMES = [
   [/Xiaomi|HyperOS|\bPad[\s_-]*7\b/i, 'a tablet model'],
   [/\b4K[\s_-]*Plus\b|\bAFTMA\w{3,}/i, 'a streaming stick model'],
   [/\bRTX[\s_-]*\d{4}\b|\bArrow Lake\b/i, 'a computer’s hardware'],
-  [/\bRS-X1\b|\brs-vm\b|Reflux-QA-/i, 'a private machine name'],
+  [/\bRS-X1\b|\brs-vm\b|Reflux-QA-|\bDev-(?:Ubuntu|Windows)\b/i, 'a private machine name'],
   [/[A-Za-z]:\\+Users\\+\w|\/(?:home|Users)\/(?!you\b|user\b)[a-z][\w.-]*\//, 'a path into someone’s home folder'],
 ]
 

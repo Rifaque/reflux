@@ -33,4 +33,4 @@ One file, `secrets.vault`, in Reflux's data folder, mode `rw-------`. Magic, ver
 
 - The developer's acceptance of this review, F-3 especially (AC-LINUX-01-3). The store is off until then.
 - The passphrase screen at start and in Settings, and the choice of when to offer the store (no Secret Service found).
-- A check of B-174 and of the vault on `Reflux-QA-Ubuntu-26.04` (a VM result, never called physical).
+- A check of B-174 and of the vault on `Dev-Ubuntu` (a VM result, never called physical).

@@ -2976,6 +2976,15 @@ Fire TV Stick 4K Plus (physical), debug build, `DownloadSpeedOnDeviceTest` with 
 
 The two differ by less than the rounds do, so Reflux's progress records and notices cost nothing that can be measured there. It says nothing about a server or the Wi-Fi: no network was in between. The stick serves and receives at once, so a download from elsewhere has more room than this.
 
+## Dev-Tablet compared with Reflux_Tablet (emulators), 2026-12-26
+
+Whether `Dev-Tablet` can stand in for `Reflux_Tablet`. Both **emulators**, Android 16, started read-only at the same time with the same debug build and cleared data, at 2560 × 1600 and at 1920 × 1200, both at 320 dpi. Twelve classes at each size: `GroupBWalk`, `PhaseOneWalk`, `PhaseTwoWalk`, `PhaseThreeWalk`, `ControllerNavigation`, `FreshInstallController`, `Stick`, `Navigation`, `RunTwoFindingsWalk`, `SystemBars`, `PlayerWalk`, `PlayerByTouch`.
+
+- **Ten classes pass on both at both sizes.** `PlayerWalk` was skipped by its own condition, and four tests of `PhaseTwoWalk` and one of `PhaseThreeWalk`, the same on both.
+- **`FreshInstallController` fails on both at both sizes,** at the same line: the walk is out of date ([B-305](../BETA-BUG-TRACKER.md#b-305-the-fresh-installations-walk-expects-the-empty-homes-buttons-one-under-the-other)).
+- **One difference, not the device's:** `aRemoteOpensAndLeavesEveryCategoryOfSettings` failed once on `Dev-Tablet` at 1920 × 1200. Repeated six times on each, it failed once on each ([B-304](../BETA-BUG-TRACKER.md#b-304-settings-downloads-opened-with-a-remote-now-and-then-leaves-focus-in-the-navigation)).
+- **Layout:** five pictures at each size (the empty Home, pinned places, a pin's mark, Movies, the Navigation page) are the same on both, pixel for pixel: the sidebar at 1280 × 800 dp, the rail at 960 × 600 dp.
+
 ## Beta 5: old sign-ins (2026-12-26)
 
 B-302 and B-303. Every token in these runs is made up.
