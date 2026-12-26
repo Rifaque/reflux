@@ -34,7 +34,7 @@ Fire TV runs Fire OS. Vega OS devices run no Android apps and are never targeted
 > **Postponed (2026-12-11).** Release publication was postponed until after Parts 8 and 9 ([decision](../docs/decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 9](../docs/history/RC1-REHEARSAL.md#part-9-never-started)). This runbook is not current authorisation: the candidate it names (run 48641121371, 2026-12-10) is not automatically the eventual candidate, and its steps are revalidated in Part 9. Nothing in it has been done.
 
 
-Nothing here is claimed as done. Uploaded, submitted, approved and published are different states, each recorded with its time. Policy facts and their sources: [STORE-AND-SIGNING-RESEARCH.md](../docs/verification/rc-1-part-5-release/STORE-AND-SIGNING-RESEARCH.md) (read 2026-12-10). Fire OS only; no Vega OS release or claim.
+Nothing here is claimed as done. Uploaded, submitted, approved and published are different states, each recorded with its time. Policy facts and their sources: [STORE-AND-SIGNING-RESEARCH.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-5-release/STORE-AND-SIGNING-RESEARCH.md) (read 2026-12-10). Fire OS only; no Vega OS release or claim.
 
 **Read in the console first (the developer's session):**
 

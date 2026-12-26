@@ -1,6 +1,6 @@
 # Lasting sign-ins on Linux without a Secret Service (LINUX-01)
 
-Status of the work, and the security review that [D-34](../roadmap/v1-completion/stage-1/DECISIONS.md) asks for before the store is turned on.
+Status of the work, and the security review that [D-34](../decisions/DECISIONS.md#beta-4-programme) asks for before the store is turned on.
 
 ## What is implemented and what is on
 

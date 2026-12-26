@@ -1,6 +1,6 @@
 # Linux packages
 
-How Reflux is packaged for Linux, how to install each package, what each needs, how to build and verify one, and what is not done yet. It was written in RC 1 Part 8 ([record](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)); the design is [LINUX-PACKAGE-ARCHITECTURE.md](LINUX-PACKAGE-ARCHITECTURE.md). The evidence-based level of each distribution is under [Distribution support levels](#distribution-support-levels). This page describes the packages. It does not promise support for a distribution.
+How Reflux is packaged for Linux, how to install each package, what each needs, how to build and verify one, and what is not done yet. It was written in RC 1 Part 8 ([record](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)); the design is [LINUX-PACKAGE-ARCHITECTURE.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/release/LINUX-PACKAGE-ARCHITECTURE.md). The evidence-based level of each distribution is under [Distribution support levels](#distribution-support-levels). This page describes the packages. It does not promise support for a distribution.
 
 **Nothing on this page is published yet.** The packages are built and tested by the release workflow, and reach users only when a release is published. The AppImage and the Flatpak are Beta 4's additions.
 
@@ -203,7 +203,7 @@ REFLUX_FLATPAK_INSTALL_DEPS=1 tools/packaging/linux/build-flatpak.sh OUT/reflux-
 
 The AppImage is byte-for-byte reproducible from the same archive. The Flatpak's commit is (the same commit from two builds in empty work folders), but `flatpak build-bundle` does not pack it into the same bytes each time, so the `.flatpak` file's checksum differs from build to build. The runtime is pinned by branch, not by commit.
 
-All three package managers' versions sort a pre-release before its release; tested with `dpkg --compare-versions`, `rpm.vercmp` and `vercmp` ([Phase 8.1](LINUX-PACKAGE-ARCHITECTURE.md#3-versions-per-format)).
+All three package managers' versions sort a pre-release before its release; tested with `dpkg --compare-versions`, `rpm.vercmp` and `vercmp` ([Phase 8.1](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/release/LINUX-PACKAGE-ARCHITECTURE.md#3-versions-per-format)).
 
 ## Qualification
 

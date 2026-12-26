@@ -1,4 +1,4 @@
-// A lab pass over the built site for what Lighthouse does not cover (docs/verification/rc-1-part-5-website/): at 320 px every
+// A lab pass over the built site for what Lighthouse does not cover (docs/release/WEBSITE.md): at 320 px every
 // route reflows without sideways scroll; every route has one visible h1; Tab reaches the skip link first and every focused
 // element shows an outline; with reduced motion nothing is left hidden. Not a conformance test: a smoke check.
 //   node scripts/check-a11y-basics.mjs   (after npm run build)

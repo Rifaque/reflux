@@ -1,23 +1,0 @@
-22:43:47.958Z  === trial t01-none: build beta3, mode none on Microsoft Windows 11 Home 10.0.26300 build 26300
-22:43:50.130Z  restarting: shutdown /r /t 0
-22:43:50.260Z  shutdown.exe returned 0
-22:45:36.495Z  === collect: trial began 22:43:47Z, this boot 22:44:19Z
-22:45:39.499Z  system 1074 User32 22:43:50.248Z: The process C:\WINDOWS\system32\shutdown.exe (REFLUX-QA-WIN11) has initiated the restart of computer REFLUX-QA-WIN11 on behalf of user REFLUX-QA-WIN11\tester for the following reason: No title for this reason could be found
-22:45:39.504Z  system 7002 Microsoft-Windows-Winlogon 22:43:51.736Z: User Logoff Notification for Customer Experience Improvement Program
-22:45:39.507Z  system 6006 EventLog 22:43:54.661Z: The Event log service was stopped.
-22:45:39.514Z  system 109 Microsoft-Windows-Kernel-Power 22:43:55.753Z: The kernel power manager has initiated a shutdown transition.
-22:45:39.520Z  system 13 Microsoft-Windows-Kernel-General 22:43:57.596Z: The operating system is shutting down at system time ‎2026‎-‎12‎-‎19T22:43:57.596949400Z.
-22:45:39.530Z  system 12 Microsoft-Windows-Kernel-General 22:44:20.346Z: The operating system started at system time ‎2026‎-‎12‎-‎19T22:44:19.500000000Z.
-22:45:39.533Z  system 12 Microsoft-Windows-Wininit 22:44:28.394Z: LSASS.exe was started as a protected process with level: 4.
-22:45:39.538Z  system 6005 EventLog 22:44:30.378Z: The Event log service was started.
-22:45:39.544Z  system 12 Microsoft-Windows-Kernel-General 12:11:15.642Z: The operating system started at system time ‎2026‎-‎12‎-‎20T12:11:14.500000000Z.
-22:45:39.552Z  system 41 Microsoft-Windows-Kernel-Power 12:11:35.499Z: The system has rebooted without cleanly shutting down first. This error could be caused if the system stopped responding, crashed, or lost power unexpectedly.
-22:45:39.555Z  system 12 Microsoft-Windows-Wininit 12:11:42.777Z: LSASS.exe was started as a protected process with level: 4.
-22:45:39.695Z  application 1001 Windows Error Reporting 22:43:53.772Z: Fault bucket , type 0 | Event Name: AppxDeploymentFailureBlue | Response: Not available
-22:45:39.701Z  application 1001 Windows Error Reporting 22:43:54.731Z: Fault bucket , type 0 | Event Name: AppxDeploymentFailureBlue | Response: Not available
-22:45:39.704Z  application 1001 Windows Error Reporting 22:43:55.786Z: Fault bucket , type 0 | Event Name: StoreAgentDownloadFailure1 | Response: Not available
-22:45:39.710Z  application 1001 Windows Error Reporting 22:44:40.225Z: Fault bucket 2164696154283688788, type 5 | Event Name: AppxDeploymentFailureBlue | Response: Not available
-22:45:39.715Z  application 1001 Windows Error Reporting 22:44:41.995Z: Fault bucket 2164696154283688788, type 5 | Event Name: AppxDeploymentFailureBlue | Response: Not available
-22:45:39.719Z  application 1001 Windows Error Reporting 22:44:49.661Z: Fault bucket 1335548496664438066, type 5 | Event Name: StoreAgentDownloadFailure1 | Response: Not available
-22:45:39.865Z  performance log: No events were found that match the specified selection criteria.
-22:45:39.981Z  collected

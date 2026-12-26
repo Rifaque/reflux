@@ -1,2 +1,0 @@
-session-01.ppm 8
-session-02.ppm 8

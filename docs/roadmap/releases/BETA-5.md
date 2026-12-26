@@ -2,7 +2,7 @@
 
 **Built on `beta-5`, being checked; not released.** A release between Beta 4 and RC 1. No date and no version number yet: the source still says `0.9.0-beta.4`. The developer opened the work on 2026-12-25 and added workstreams 10 to 21. What is shown, and what is still owed, is under [State on 2026-12-25](#state-on-2026-12-25).
 
-The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), the feature in [FEATURE-INVENTORY.md](../v1-completion/stage-1/FEATURE-INVENTORY.md#down-10-share-export-and-manage-several-downloads).
+The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), the feature in [FEATURE-INVENTORY.md](../../product/FEATURES.md#down-10-share-export-and-manage-several-downloads).
 
 ## Workstreams
 

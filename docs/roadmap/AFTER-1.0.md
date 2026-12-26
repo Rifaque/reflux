@@ -221,7 +221,7 @@ Reuse the Media Core and source abstraction; consider a separate small service f
 
 ## Against the code today
 
-Read on branch `integrate/beta-4` (`f46ef52e`) on 2026-12-22. "Built" means present in the source, not necessarily released or verified on every device; criterion states are the [register](v1-completion/BETA-4-CRITERIA-REGISTER.md)'s. Criterion families cited as "deferred" were put after Beta 4 by [D-86](v1-completion/stage-1/DECISIONS.md#decisions).
+Read on branch `integrate/beta-4` (`f46ef52e`) on 2026-12-22. "Built" means present in the source, not necessarily released or verified on every device; criterion states are the [register](../product/CRITERIA.md)'s. Criterion families cited as "deferred" were put after Beta 4 by [D-86](../decisions/DECISIONS.md#beta-4-programme).
 
 | Proposal | State | What exists, and what does not |
 | --- | --- | --- |
@@ -243,7 +243,7 @@ Read on branch `integrate/beta-4` (`f46ef52e`) on 2026-12-22. "Built" means pres
 | Surround | Partly built | Output channels are read on Android and learned on desktop ([PLAYBACK.md](../product/PLAYBACK.md)); layouts unverified on equipment |
 | Playback diagnostics | Largely built | "Playback details" in the player and the delivery evidence (`core/playback/PlaybackEvidence.kt`); reasons for a refused output are only partly given |
 | Profile selection, household profiles | Built | Who's watching, per-profile state, server accounts and PINs, guest, a managing role, sources hidden per profile. A profile's mark is its initial; no chosen avatars |
-| Kids profiles, parental controls | Not built | Content ratings are shown in details, not enforced. PROF-08 is deferred ([D-35](v1-completion/stage-1/DECISIONS.md)) |
+| Kids profiles, parental controls | Not built | Content ratings are shown in details, not enforced. PROF-08 is deferred ([D-35](../decisions/DECISIONS.md#beta-4-programme)) |
 | Per-profile preferences | Largely built | Languages, subtitle behaviour and appearance, contrast, motion, atmosphere, poster size, Home rows; no theme or accent |
 | Themes | Not built | One dark interface with no colour of its own ([DESIGN.md](../product/DESIGN.md)); more contrast is a preference |
 | NFS | Not built | SMB and WebDAV are the network protocols |
@@ -317,7 +317,7 @@ These need the developer's decision; nothing has been changed to settle them.
 | Releases after 1.0 | [ROADMAP.md](../ROADMAP.md#the-path): not planned | Proposals only |
 | 2.0 | Across your devices | Reflux Web; handoff in 1.5, themes in 1.4 |
 | Watch Together | [Not planned](../ROADMAP.md#not-planned) | Conditional 1.5 candidate |
-| Intro detection | An unassigned [research candidate](research/CANDIDATES.md) | Proposed for 1.1 |
+| Intro detection | An unassigned [research candidate](../ROADMAP.md#research-candidates) | Proposed for 1.1 |
 | Emby, DLNA, multi-part films, parental ratings | Approved for 1.0, deferred past Beta 4 by D-86 | Proposed for 1.2 and 1.4 |
 | Themes | Deferred; one visual identity | Proposed for 1.4, marketplace deferred |
 
@@ -325,4 +325,4 @@ These need the developer's decision; nothing has been changed to settle them.
 
 Useful comparisons, not specifications: Netflix (profiles, household, player), Infuse (browsing, playback), VLC (controls, compatibility), Jellyfin (integration, collections), Plex (integration, cross-device), Emby (integration, remote control), Kodi (organisation, playback). Verify current documentation and APIs before any technical claim.
 
-Other unassigned ideas, such as controller remapping, video haptics and a television mini-player, are in [CANDIDATES.md](research/CANDIDATES.md).
+Other unassigned ideas, such as controller remapping, video haptics and a television mini-player, are in [CANDIDATES.md](../ROADMAP.md#research-candidates).

@@ -64,7 +64,7 @@ The [documentation index](docs/README.md) says which document is authoritative f
 
 1. [README.md](README.md) (this file): what Reflux is, how to build it.
 2. [product/PRODUCT.md](docs/product/PRODUCT.md): the product promise, pillars and non-goals.
-3. [ROADMAP.md](docs/ROADMAP.md): where Reflux is, Beta 4, and the way to 1.0.
+3. [ROADMAP.md](docs/ROADMAP.md): where Reflux is, the current release, and the way to 1.0.
 4. [release/BETA.md](docs/release/BETA.md): the beta in progress, its gate, and its known issues.
 5. [engineering/ARCHITECTURE.md](docs/engineering/ARCHITECTURE.md): the layers and their boundaries.
 

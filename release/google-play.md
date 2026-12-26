@@ -55,7 +55,7 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 
 What follows was prepared on 2026-12-20.
 
-The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/CLOSED-TEST-ENTRY.md). The steps of the upload are Beta 3's (above), with the AAB of the candidate run on `beta-4` (an Android-only run's artifact is `android-only`, not `release`: RELEASE.md, "An Android-only candidate").
+The entry gate is [CLOSED-TEST-ENTRY.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/CLOSED-TEST-ENTRY.md). The steps of the upload are Beta 3's (above), with the AAB of the candidate run on `beta-4` (an Android-only run's artifact is `android-only`, not `release`: RELEASE.md, "An Android-only candidate").
 
 **Read first:** Dashboard, production access (applied for on 2026-12-10) and the testers opted in; whether Managed publishing is still on.
 
@@ -137,7 +137,7 @@ One device says nothing of the others: a pass on a phone does not stand for the 
 > **Postponed (2026-12-11).** Release publication was postponed until after Parts 8 and 9 ([decision](../docs/decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 9](../docs/history/RC1-REHEARSAL.md#part-9-never-started)). This runbook is not current authorisation: the candidate it names (run 48641121371, 2026-12-10) is not automatically the eventual candidate, and its steps are revalidated in Part 9. Nothing in it has been done.
 
 
-Nothing here is claimed as done. Each state (uploaded, sent for review, approved, available) is recorded separately with its time when it happens, as for Beta 3. Policy facts and their sources: [STORE-AND-SIGNING-RESEARCH.md](../docs/verification/rc-1-part-5-release/STORE-AND-SIGNING-RESEARCH.md) (read 2026-12-10); the console state is the developer's to read.
+Nothing here is claimed as done. Each state (uploaded, sent for review, approved, available) is recorded separately with its time when it happens, as for Beta 3. Policy facts and their sources: [STORE-AND-SIGNING-RESEARCH.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-5-release/STORE-AND-SIGNING-RESEARCH.md) (read 2026-12-10); the console state is the developer's to read.
 
 **Read in the console first (the developer's session; nothing is changed by reading):**
 

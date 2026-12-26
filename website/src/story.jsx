@@ -1,4 +1,4 @@
-// The exploded view of Reflux's Home (docs/roadmap/v1-completion/stage-1/WEBSITE-REDESIGN-PLAN.md, section 5; AC-WEB-04-*).
+// The exploded view of Reflux's Home (docs/release/WEBSITE.md, section 5; AC-WEB-04-*).
 // Every layer is a rectangle cut from one capture of the application (scripts/make-layers.py), so the layers placed
 // where they were cut are the capture itself. Scroll takes them apart (CSS scroll-driven animation, no script) and puts
 // them back; script only adds a small pointer parallax. Without scroll timelines, with reduced motion, or without

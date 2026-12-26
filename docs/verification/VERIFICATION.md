@@ -1,6 +1,6 @@
 # Reflux Verification Log
 
-What was run, on what, and with what result. This is history, not plan: the current product status and plan are [ROADMAP.md](../ROADMAP.md#where-reflux-is) and each release's page under [roadmap/](../roadmap/README.md); what a release still needs is [RELEASE.md](../release/RELEASE.md). Sections written before 2026-11-21 name milestones (M0 to M13) of a plan that is now archived ([BETA-1.md](../history/BETA-1.md#milestones), historical only).
+What was run, on what, and with what result. This is history, not plan: the current product status and plan are [ROADMAP.md](../ROADMAP.md#where-reflux-is) and each release's page under [roadmap/](../ROADMAP.md#status-words); what a release still needs is [RELEASE.md](../release/RELEASE.md). Sections written before 2026-11-21 name milestones (M0 to M13) of a plan that is now archived ([BETA-1.md](../history/BETA-1.md#milestones), historical only).
 
 Rules for adding to it:
 
@@ -11,7 +11,7 @@ Rules for adding to it:
 - Do not edit an old section to make it current; add a new one. Test counts in old sections are counts at that time.
 - Milestone labels are those of the day a section was written. Before 2026-11-02, "M2" means release engineering (now M6) and "M3" real-world validation (now M7); the archived [ROADMAP-M0-M13.md, "Earlier numbering"](../history/BETA-1.md#earlier-numbering) maps every one.
 
-- Sections before Beta 2 (2026-10-08 to 2026-11-17: M0 to M11, Beta 1) are in [history/verification/VERIFICATION-ALPHA-TO-BETA-1.md](../history/verification/VERIFICATION-ALPHA-TO-BETA-1.md), with their names unchanged.
+- Sections before Beta 2 (2026-10-08 to 2026-11-17: M0 to M11, Beta 1) are in [history/verification/VERIFICATION-ALPHA-TO-BETA-1.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/history/verification/VERIFICATION-ALPHA-TO-BETA-1.md), with their names unchanged.
 
 ## Phase 1 (Beta 2): reliability, security, playback, source integrity, observability (2026-11-18 to 19)
 
@@ -591,7 +591,7 @@ The owner's scoped fix before Beta 2's release (BETA-BUG-TRACKER.md, B-076). On 
 
 ## CachyOS final audit (2026-11-24)
 
-The owner's brief for a last session on the CachyOS laptop; full record in [CACHYOS-FINAL-AUDIT-LEDGER.md](CACHYOS-FINAL-AUDIT-LEDGER.md). **Environment:** physical laptop, CachyOS (kernel 7.3.5), Hyprland 0.57.2 on Wayland, Reflux through XWayland, Intel Arrow Lake iGPU + NVIDIA RTX 5060 Max-Q, libmpv from mpv 0.42.0 (VA-API hardware decoding), Temurin 21.0.13 (user-local), a GameSir G7 Pro controller (read only). No Android device, emulator or SDK; no Windows machine. Every run used copies of the owner's data or temporary libraries; Reflux's windows were kept on workspace 9.
+The owner's brief for a last session on the CachyOS laptop; full record in [CACHYOS-FINAL-AUDIT-LEDGER.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/CACHYOS-FINAL-AUDIT-LEDGER.md). **Environment:** physical laptop, CachyOS (kernel 7.3.5), Hyprland 0.57.2 on Wayland, Reflux through XWayland, Intel Arrow Lake iGPU + NVIDIA RTX 5060 Max-Q, libmpv from mpv 0.42.0 (VA-API hardware decoding), Temurin 21.0.13 (user-local), a GameSir G7 Pro controller (read only). No Android device, emulator or SDK; no Windows machine. Every run used copies of the owner's data or temporary libraries; Reflux's windows were kept on workspace 9.
 
 | What | Result |
 | --- | --- |
@@ -633,7 +633,7 @@ The owner's brief for a last session on the CachyOS laptop; full record in [CACH
 
 ### The player as one window on Linux, after the owner rejected the audit (2026-11-24)
 
-The owner found the player broken on the real CachyOS desktop (a video window without controls, a controls window with a blank background). **Environment:** the same physical laptop and Hyprland session; a test workspace on the HDMI monitor with the owner's approval (monitors recorded and restored around every run); captures limited to Reflux's own window rectangle, taken only while the test workspace was shown; the session's runtime rules neutralised. Record: [CACHYOS-FINAL-AUDIT-LEDGER.md](CACHYOS-FINAL-AUDIT-LEDGER.md), CACHY-002.
+The owner found the player broken on the real CachyOS desktop (a video window without controls, a controls window with a blank background). **Environment:** the same physical laptop and Hyprland session; a test workspace on the HDMI monitor with the owner's approval (monitors recorded and restored around every run); captures limited to Reflux's own window rectangle, taken only while the test workspace was shown; the session's runtime rules neutralised. Record: [CACHYOS-FINAL-AUDIT-LEDGER.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/CACHYOS-FINAL-AUDIT-LEDGER.md), CACHY-002.
 
 | What | Result |
 | --- | --- |
@@ -648,7 +648,7 @@ The owner found the player broken on the real CachyOS desktop (a video window wi
 
 ## Windows acceptance audit of `cachyos-final-audit` (2026-11-24)
 
-The owner's Windows-led acceptance audit of the CachyOS branch (`fec8a4a` plus this audit's fix, B-091). Every result names where it ran: **physical** devices, **emulators**, a **VM** (WSL2) and **hosted CI** are kept apart. Device serials and addresses are not recorded. The record of what was reviewed and decided is in [CACHYOS-FINAL-AUDIT-LEDGER.md](CACHYOS-FINAL-AUDIT-LEDGER.md), "Windows acceptance audit".
+The owner's Windows-led acceptance audit of the CachyOS branch (`fec8a4a` plus this audit's fix, B-091). Every result names where it ran: **physical** devices, **emulators**, a **VM** (WSL2) and **hosted CI** are kept apart. Device serials and addresses are not recorded. The record of what was reviewed and decided is in [CACHYOS-FINAL-AUDIT-LEDGER.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/CACHYOS-FINAL-AUDIT-LEDGER.md), "Windows acceptance audit".
 
 | What | Where | Result |
 | --- | --- | --- |
@@ -752,7 +752,7 @@ A covered XWayland window is presented at about one frame a second on GNOME: rea
 
 ## Documentation reorganisation: hosted CI, and the libmpv source-bundle correction (2026-11-26)
 
-`b823a74` (the reorganisation; [its report](../history/verification/DOCUMENTATION-REORGANIZATION-REPORT.md)) was pushed with the owner's approval. A correction restores four libmpv build inputs; it is prepared, not yet committed or pushed.
+`b823a74` (the reorganisation; [its report](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/history/verification/DOCUMENTATION-REORGANIZATION-REPORT.md)) was pushed with the owner's approval. A correction restores four libmpv build inputs; it is prepared, not yet committed or pushed.
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -803,7 +803,7 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | `SearchPerformanceTest`, new and old driver, one run each | Windows 11 | scan 4,643 and 4,407 ms; searches equal within noise |
 | Hosted | GitHub Actions | CI [46274683502](https://github.com/Rifaque/reflux/actions/runs/46274683502) on `7f28f7c`, attempt 1: every job and "All checks passed" green. Release rehearsal [46274683500](https://github.com/Rifaque/reflux/actions/runs/46274683500): green. |
 
-**Completion (2026-11-30, `3c18a6e`).** Records: [phase1-evidence](../history/beta-3/phase1-evidence/).
+**Completion (2026-11-30, `3c18a6e`).** Records: [phase1-evidence](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/history/beta-3/phase1-evidence).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -1055,7 +1055,7 @@ On `rc-1`, from `11a182a` to the commits in [RC1-REHEARSAL.md](../history/RC1-RE
 - The player suites, `--tests` PointerTest, DirectionalInputTest, AccessibilityTest, TelevisionTest, ScreensTest, PlayerChromeLayoutTest, PlayerM10Test, PresentationTest, MiniPlayerTest, HintsTest, TrickplayUiTest, ChromeModelTest: first run, 5 `NoClassDefFoundError`s in PointerTest and TrickplayUiTest, an environmental failure (a compile was started in the same build folder during the run), and 2 failures from tests asserting the old Episodes list (`AccessibilityTest.whatHasNoChoiceIsAListOfActions`, `TelevisionTest.theRemoteAloneDrivesThePlayer`). The two were rewritten to the browser: the "no choice" check moved to Advanced, which still has none, and the playing episode must be the one selected radio. Rerun of the four classes: PointerTest 18, TrickplayUiTest 6, AccessibilityTest 39, TelevisionTest 5, all pass; the other eight passed in the first run (DirectionalInputTest 10, ScreensTest 23, PlayerChromeLayoutTest 3, PlayerM10Test 35, PresentationTest 17, MiniPlayerTest 21, HintsTest 1, ChromeModelTest 12).
 
 **Section C (keyboard and PIN pad).**
-- `KeyboardPlacementTest` (the C1 comparison, 16 cases in both placements): passes; its table and selected renders are in PHASE-ONE-RESULT.md, section 5, and [rc-1-part-2-phase-one/](rc-1-part-2-phase-one/).
+- `KeyboardPlacementTest` (the C1 comparison, 16 cases in both placements): passes; its table and selected renders are in PHASE-ONE-RESULT.md, section 5, and [rc-1-part-2-phase-one/](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-phase-one).
 - `TypingWalkTest.theGateKeepsItsFieldAboveThePadOnEveryScreen` (B-134): with the fix taken out (negative control), it failed on the television ("the gate's field is above the pad: 350, 285, 610, 333, the pad at 201"); with it, it passes on television, desk and phone.
 - The keyboard, PIN and profile suites, `--tests` KeyboardTest, KeyboardWalkTest, AdaptiveKeyboardTest, PointerKeyboardTest, KeyboardLargeTextTest, KeyboardRendersTest, InteractionContractTest, ProfileSecurityTest, ProfilesUiTest, ProfileBoundaryTest, TypingWalkTest, KeyboardSessionTest, KeyboardLayoutsTest, SourcesUiTest: 14 classes, 89 tests, 0 failed.
 
@@ -1164,27 +1164,27 @@ The Fire TV's six failures (`ActivityRecreationOnDeviceTest`, "the activity came
 
 **D, the Windows installer (VM, `Reflux-QA-Windows-11`; not a physical machine).** The installer and the zip were built locally from `e4f6cb1` (the working tree held documentation and test changes only), with the pinned Inno Setup 7.1.1 (`tools/release/inno_setup.py`) and the pinned libmpv: `reflux-0.9.0-beta.3-windows-x64-setup.exe`, SHA-256 `7803c586491e5a0c6209cfdba9fdf963b98450256d273fdb1a9c0c5d8ccb2f28`; `reflux-0.9.0-beta.3-windows-x64.zip`, `86ed72582334801785ad4c79c2e14cfd3f3ee3fb8ac007f67f6c1afeaa199b4d`. (The Release workflow's rehearsal on `e4f6cb1`, run 47607110770, passed, but a rehearsal uploads only libmpv, not the installer.) For the upgrade check, Beta 3's published installer, SHA-256 `579f6abf9d5a094920f21ef099f5648c34e356a54db742c7245021f9329bd61c`, matching its release's SHA256SUMS. The VM: `Reflux-QA-Windows-11`, VirtualBox 7.2.22, Windows 11 Home (10.0.26300) from the developer's ISO by unattended install, 4 vCPU, 8 GB, 80 GB disk, EFI with Secure Boot, TPM 2.0, VBoxSVGA, NAT; created 2026-12-06, no other VM touched.
 
-*The VM's setup.* Windows setup hung once with a black screen for about 46 minutes after the firmware (no display mode set, four virtual CPUs busy, no disk writes); with 3D acceleration off it went on to the desktop (VM log and a screenshot kept: [00-setup-hang-3d-on.jpg](rc-1-part-2-windows-vm/00-setup-hang-3d-on.jpg)). The VM now runs with **3D acceleration off**. VirtualBox's guest control could not sign in to this guest ("The specified user was not able to logon on guest"), so the checks ran as scripts on a VirtualBox shared folder (Q:), started by typed keystrokes, with the guest's screen captured by VirtualBox (`screenshotpng`); the scripts are in [rc-1-part-2-windows-vm/scripts](rc-1-part-2-windows-vm/scripts). A live snapshot failed at the end of saving memory (`VERR_VM_UNEXPECTED_UNSTABLE_STATE`) and left the VM suspended and unresponsive to every command; its process was ended, which powers the VM off like a pulled plug. The snapshot **"clean, before Reflux"** was then taken powered off (Windows 11 Home 10.0.26300, Guest Additions 7.2.22, no Reflux). The setup ISO's three unattended files are deleted and the medium unregistered. The answer file Windows copies to `C:\Windows\Panther` inside the guest still holds the test account's password; it is a throwaway password for this VM only and is written nowhere in the repository.
+*The VM's setup.* Windows setup hung once with a black screen for about 46 minutes after the firmware (no display mode set, four virtual CPUs busy, no disk writes); with 3D acceleration off it went on to the desktop (VM log and a screenshot kept: [00-setup-hang-3d-on.jpg](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/00-setup-hang-3d-on.jpg)). The VM now runs with **3D acceleration off**. VirtualBox's guest control could not sign in to this guest ("The specified user was not able to logon on guest"), so the checks ran as scripts on a VirtualBox shared folder (Q:), started by typed keystrokes, with the guest's screen captured by VirtualBox (`screenshotpng`); the scripts are in [rc-1-part-2-windows-vm/scripts](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/scripts). A live snapshot failed at the end of saving memory (`VERR_VM_UNEXPECTED_UNSTABLE_STATE`) and left the VM suspended and unresponsive to every command; its process was ended, which powers the VM off like a pulled plug. The snapshot **"clean, before Reflux"** was then taken powered off (Windows 11 Home 10.0.26300, Guest Additions 7.2.22, no Reflux). The setup ISO's three unattended files are deleted and the medium unregistered. The answer file Windows copies to `C:\Windows\Panther` inside the guest still holds the test account's password; it is a throwaway password for this VM only and is written nowhere in the repository.
 
-*Results* (Part 4 plan, section 3; the guest's account `tester`, a standard per-user setup; evidence in [rc-1-part-2-windows-vm](rc-1-part-2-windows-vm/), logs in its `logs/`):
+*Results* (Part 4 plan, section 3; the guest's account `tester`, a standard per-user setup; evidence in [rc-1-part-2-windows-vm](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm), logs in its `logs/`):
 
 | # | Check | Result |
 | --- | --- | --- |
 | 3.1 | Fresh install | **Pass (silent):** exit 0; `%LOCALAPPDATA%\Programs\Reflux`; HKCU entry Reflux, 0.9.0-beta.3, RSX Develops; `Reflux.lnk` in the Start menu; no desktop shortcut (`logs/a.txt`, `a-install.log`). The interactive wizard was run over an installed copy (3.7, 3.9), not on a clean one: **interactive fresh install not checked** |
-| 3.2 | First launch | **Pass:** Reflux opened on its first-run page ([02](rc-1-part-2-windows-vm/02-first-launch.png)); `%LOCALAPPDATA%\Reflux
+| 3.2 | First launch | **Pass:** Reflux opened on its first-run page ([02](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/02-first-launch.png)); `%LOCALAPPDATA%\Reflux
 eflux.log` written, "Reflux 0.9.0-beta.3 (e4f6cb1, modified) started"; Settings shows "Version 0.9.0-beta.3" |
-| 3.3 | Identity | **Partial:** taskbar button with Reflux's icon ([02](rc-1-part-2-windows-vm/02-first-launch.png)); started by its path, so grouping under the Start-menu shortcut (B2-001) **not checked** |
-| 3.4 | Playback | **Partial:** a 3-minute H.264/AAC test film from the shared folder played (its counter 11 → 22 in ten seconds, [04](rc-1-part-2-windows-vm/04-playing-11s.png), [05](rc-1-part-2-windows-vm/05-playing-22s.png)); Space paused it (0:31, [06](rc-1-part-2-windows-vm/06-paused.png)); Escape docked it in the mini-player, paused ([07](rc-1-part-2-windows-vm/07-mini-player.png)). Software decoding (the VM has no GPU); the log saw a two-channel audio output, sound itself not heard; Playback details not opened |
-| 3.5 | Settings, Profile, Sources, Downloads | **Partial:** each opened by keyboard ([08](rc-1-part-2-windows-vm/08-downloads.png) to [11](rc-1-part-2-windows-vm/11-profile.png)); a folder source added through Windows' folder picker ("media · 1 movie"); Controller rumble off by default. A profile PIN and a download **not checked** |
+| 3.3 | Identity | **Partial:** taskbar button with Reflux's icon ([02](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/02-first-launch.png)); started by its path, so grouping under the Start-menu shortcut (B2-001) **not checked** |
+| 3.4 | Playback | **Partial:** a 3-minute H.264/AAC test film from the shared folder played (its counter 11 → 22 in ten seconds, [04](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/04-playing-11s.png), [05](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/05-playing-22s.png)); Space paused it (0:31, [06](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/06-paused.png)); Escape docked it in the mini-player, paused ([07](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/07-mini-player.png)). Software decoding (the VM has no GPU); the log saw a two-channel audio output, sound itself not heard; Playback details not opened |
+| 3.5 | Settings, Profile, Sources, Downloads | **Partial:** each opened by keyboard ([08](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/08-downloads.png) to [11](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/11-profile.png)); a folder source added through Windows' folder picker ("media · 1 movie"); Controller rumble off by default. A profile PIN and a download **not checked** |
 | 3.6 | Keyboard, focus, window | **Partial:** Tab and the arrows reached the first-run button, Play, and the sidebar; the focus ring whole on each. Mouse, resize, maximise and full screen **not checked** |
 | 3.7 | Upgrade | **Partial:** Beta 3's published installer (`7113a04`, started and seen in its log), then this one over it silently: exit 0, same folder, the installed files set aside in `.previous` and removed, the library kept, no questions (`logs/e.txt`, `e-over.log`). Both carry the package version 0.9.33, so Setup took this as the same version again (its mode 2), not as a newer one; **an update to a higher version not checked** |
 | 3.8 | Downgrade | **Not checked:** needs two builds of different version codes; versions change only when the developer asks |
-| 3.9 | Running Reflux | **Pass:** silently, exit 7, "Reflux is open. Close it, then run setup again. Nothing was changed." (`b-running.log`); with windows, "Reflux is open … Setup never closes it for you", and after Reflux was closed, Try again installed ([14](rc-1-part-2-windows-vm/14-wizard-reflux-is-open.jpg) to [16](rc-1-part-2-windows-vm/16-wizard-ready.jpg)). The silent uninstaller with Reflux open: exit 1, nothing removed (`logs/open-uninstall-second-pass/`) |
+| 3.9 | Running Reflux | **Pass:** silently, exit 7, "Reflux is open. Close it, then run setup again. Nothing was changed." (`b-running.log`); with windows, "Reflux is open … Setup never closes it for you", and after Reflux was closed, Try again installed ([14](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/14-wizard-reflux-is-open.jpg) to [16](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/16-wizard-ready.jpg)). The silent uninstaller with Reflux open: exit 1, nothing removed (`logs/open-uninstall-second-pass/`) |
 | 3.10 | Uninstall | **Pass (silent):** exit 0; the program folder, the HKCU entry and the Start-menu shortcut gone; `%LOCALAPPDATA%\Reflux` kept (`logs/c.txt`, `c-uninstall.log`). The interactive uninstaller's message naming the data folder **not seen** |
-| 3.11 | Reinstall | **Pass:** exit 0; Reflux started with the kept library ([12](rc-1-part-2-windows-vm/12-reinstalled-library-kept.png)) |
+| 3.11 | Reinstall | **Pass:** exit 0; Reflux started with the kept library ([12](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/12-reinstalled-library-kept.png)) |
 | 3.12 | Scaling and contrast | **Not checked** |
 
-Also seen: opened from the wizard's last page, Home was blank with "Scanning" for about 35 seconds before the library showed ([17](rc-1-part-2-windows-vm/17-opened-from-wizard-scanning.png), [18](rc-1-part-2-windows-vm/18-opened-from-wizard-library.png)); the library's folder is on a VirtualBox shared folder, and earlier launches showed the library at once. Recorded, not investigated.
+Also seen: opened from the wizard's last page, Home was blank with "Scanning" for about 35 seconds before the library showed ([17](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/17-opened-from-wizard-scanning.png), [18](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/18-opened-from-wizard-library.png)); the library's folder is on a VirtualBox shared folder, and earlier launches showed the library at once. Recorded, not investigated.
 
 **B-026 reproduced (VM).** `taskkill /im Reflux.exe`, which asks *both* Reflux processes to close, the windowless launcher too, ended the application within seconds, but its launcher stayed, without a child, for the more than six minutes it was watched (four threads, 12 MB), and it kept the installer and the uninstaller from running ("Reflux is open"; `logs/b026-first-pass/`). Alt+F4 on the window, and a close sent to the application alone, ended both processes every time (three times). See [B-026](../BETA-BUG-TRACKER.md#b-026).
 
@@ -1221,7 +1221,7 @@ Model reads, median: a 50-episode show's details 134 and 147 ms; a film's 43 and
 
 Starting point: `rc-1` at `2cbd626`, equal to `origin/rc-1`, the working tree clean but for an untracked `tools/ci/__pycache__/`. Hosted runs on `2cbd626`: CI run 47629674200 **passed** (every job, both UI matrices); its Release run 47629674197 was **cancelled** by the workflow's concurrency group when the re-run of `c31175c`'s Release (run 47629427436, attempt 2) started after it; that re-run **passed**. Each result below names its environment.
 
-**B-026, cause established and fixed (VM `Reflux-QA-Windows-11`; not a physical machine).** The VM froze once about 100 s after a headless start (guest heartbeat lost, its clock stopped; VirtualBox runs it through Hyper-V's platform, VT-x being unavailable); it did not answer an ACPI shutdown and was powered off and started again, after which it ran for the rest of the pass. Probes and scripts: [rc-1-part-2-windows-vm/scripts/b026](rc-1-part-2-windows-vm/scripts/b026); logs and screenshots: [logs/b026-cause-and-fix](rc-1-part-2-windows-vm/logs/b026-cause-and-fix). Every probe lists each `Reflux.exe` (PID, parent, path, command line, start time, threads, working set), its top-level and message-only windows with any message box's text, the installer's own in-use test on `Reflux.exe`, `jvm.dll` and `libmpv-2.dll`, and each process's exit time and code; each wait is bounded, and anything left is ended with `/f`.
+**B-026, cause established and fixed (VM `Reflux-QA-Windows-11`; not a physical machine).** The VM froze once about 100 s after a headless start (guest heartbeat lost, its clock stopped; VirtualBox runs it through Hyper-V's platform, VT-x being unavailable); it did not answer an ACPI shutdown and was powered off and started again, after which it ran for the rest of the pass. Probes and scripts: [rc-1-part-2-windows-vm/scripts/b026](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/scripts/b026); logs and screenshots: [logs/b026-cause-and-fix](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/logs/b026-cause-and-fix). Every probe lists each `Reflux.exe` (PID, parent, path, command line, start time, threads, working set), its top-level and message-only windows with any message box's text, the installer's own in-use test on `Reflux.exe`, `jvm.dll` and `libmpv-2.dll`, and each process's exit time and code; each wait is bounded, and anything left is ended with `/f`.
 
 | Way of closing (idle, installed build of `e4f6cb1`, JDK 21's launcher) | Application | Launcher |
 | --- | --- | --- |
@@ -1241,7 +1241,7 @@ Cause, from jdk21u's `WinLauncher.cpp` and the matrix: the launcher restarts its
 
 ## RC 1 Part 2, D: Windows qualification in the VM (2026-12-06)
 
-Every result here is from **`Reflux-QA-Windows-11`** (VirtualBox, Windows 11 Home 10.0.26300, a clean install restored from its "clean, before Reflux" snapshot; **a VM, not a physical machine**), driven from the host by VirtualBox's keyboard and screenshots and by scripts on the shared folder, never on the developer's desktop. The build is the installer of `2cbd626` with B-026's fix (SHA-256 `3c40f425…888d0`), and from the B-150 check on, the installer built with B-150's fix (SHA-256 `a1632c20…8804f`). Scripts: [`scripts/d2/`](rc-1-part-2-windows-vm/scripts/d2/); logs and screenshots: [`logs/d2/`](rc-1-part-2-windows-vm/logs/d2/) (screenshots scaled to 1280 wide and stored with a 256-colour palette, the high-contrast ones unchanged).
+Every result here is from **`Reflux-QA-Windows-11`** (VirtualBox, Windows 11 Home 10.0.26300, a clean install restored from its "clean, before Reflux" snapshot; **a VM, not a physical machine**), driven from the host by VirtualBox's keyboard and screenshots and by scripts on the shared folder, never on the developer's desktop. The build is the installer of `2cbd626` with B-026's fix (SHA-256 `3c40f425…888d0`), and from the B-150 check on, the installer built with B-150's fix (SHA-256 `a1632c20…8804f`). Scripts: [`scripts/d2/`](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/scripts/d2); logs and screenshots: [`logs/d2/`](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/logs/d2) (screenshots scaled to 1280 wide and stored with a 256-colour palette, the high-contrast ones unchanged).
 
 | Item | Result | Evidence |
 | --- | --- | --- |
@@ -1268,7 +1268,7 @@ Every result here is from **`Reflux-QA-Windows-11`** (VirtualBox, Windows 11 Hom
 
 ## RC 1 Part 2, D: the version-dependent installer checks (2026-12-06 to 07)
 
-**Environment:** `Reflux-QA-Windows-11` (VirtualBox 7.2.22 on Hyper-V's platform, Windows 11 Home 10.0.26300; **a VM, not a physical machine**), carried on from the section above (not restored from the snapshot: its installed Reflux and data, made in D, were the starting point). Evidence: [rc-1-part-2-windows-vm/logs/rc1q](rc-1-part-2-windows-vm/logs/rc1q) (logs, inventories, screenshots `v01` to `v16`); scripts: [scripts/rc1q](rc-1-part-2-windows-vm/scripts/rc1q).
+**Environment:** `Reflux-QA-Windows-11` (VirtualBox 7.2.22 on Hyper-V's platform, Windows 11 Home 10.0.26300; **a VM, not a physical machine**), carried on from the section above (not restored from the snapshot: its installed Reflux and data, made in D, were the starting point). Evidence: [rc-1-part-2-windows-vm/logs/rc1q](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/logs/rc1q) (logs, inventories, screenshots `v01` to `v16`); scripts: [scripts/rc1q](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/scripts/rc1q).
 
 **The qualification build (local only, never published).** The developer authorised `1.0.0-rc.1` as a temporary version for these checks only (2026-12-06; not a release candidate). Built from `rc-1` at `7ea83b3` with the build's existing override, `gradlew -Preflux.version=1.0.0-rc.1 -Preflux.iscc=<pinned Inno Setup 7.1.1> :desktop:app:packageWindowsInstaller :desktop:app:packageDesktopArchive`; `gradle.properties` unchanged (`reflux.version=0.9.0-beta.3`), no tag. Copied to the VM as `QUALIFICATION-ONLY-reflux-1.0.0-rc.1-*`.
 
@@ -1337,10 +1337,10 @@ The interactive downgrade warning's default button, "Install anyway", is filed a
 
 **Checked.** Windows 11 development machine (physical): `WindowsInstallerScriptTest` 1, pass; `:desktop:app:packageWindowsInstaller` with the pinned Inno Setup 7.1.1 compiler built `reflux-0.9.0-beta.3-windows-x64-setup.exe` (95,879,612 bytes; a local build, not a release artifact).
 
-**The packaged warning (Windows QA VM `Reflux-QA-Windows-11`, VirtualBox, Windows 11; a VM, not physical; 2026-12-07, host idle).** Restored to "clean, before Reflux"; the local `1.0.0-rc.1` qualification build installed silently (exit 0, `Reflux.exe` 1.0.61); then this build, `201a33af0ee52cd4…` (SHA-256 prefix), run interactively. Script and log: [scripts/rc1q/b154.ps1](rc-1-part-2-windows-vm/scripts/rc1q/b154.ps1), [logs/rc1q/b154.txt](rc-1-part-2-windows-vm/logs/rc1q/b154.txt).
-- The welcome page "This is an older Reflux" ("You have 1.0.0-rc.1; this is 0.9.0-beta.3 …") shows Cancel with the focus ring ([capture](rc-1-part-2-windows-vm/19-b154-older-warning-cancel-focused.jpg)): **pass**.
+**The packaged warning (Windows QA VM `Reflux-QA-Windows-11`, VirtualBox, Windows 11; a VM, not physical; 2026-12-07, host idle).** Restored to "clean, before Reflux"; the local `1.0.0-rc.1` qualification build installed silently (exit 0, `Reflux.exe` 1.0.61); then this build, `201a33af0ee52cd4…` (SHA-256 prefix), run interactively. Script and log: [scripts/rc1q/b154.ps1](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/scripts/rc1q/b154.ps1), [logs/rc1q/b154.txt](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/logs/rc1q/b154.txt).
+- The welcome page "This is an older Reflux" ("You have 1.0.0-rc.1; this is 0.9.0-beta.3 …") shows Cancel with the focus ring ([capture](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/19-b154-older-warning-cancel-focused.jpg)): **pass**.
 - Enter: Setup closed; `Reflux.exe` still 1.0.61 with the same hash: **pass**.
-- Opened again, Alt+I (Install anyway): installed; the finish page says "Version 0.9.0-beta.3. Your library and settings are as you left them." with "Open Reflux" the default ([capture](rc-1-part-2-windows-vm/20-b154-install-anyway-ready.jpg)); `Reflux.exe` 0.9.33: **pass**.
+- Opened again, Alt+I (Install anyway): installed; the finish page says "Version 0.9.0-beta.3. Your library and settings are as you left them." with "Open Reflux" the default ([capture](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-2-windows-vm/20-b154-install-anyway-ready.jpg)); `Reflux.exe` 0.9.33: **pass**.
 - 1.0.0-rc.1 installed again, then this build with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`: exit 7, `Reflux.exe` unchanged: **pass** (silent refusal unchanged).
 - The VM was shut down afterwards; its snapshot was not changed.
 
@@ -1400,7 +1400,7 @@ B-149 was not seen in either run.
 
 ## RC 1 Part 3, first session: physical Linux (2026-12-08)
 
-**Environment: physical Linux.** The developer's laptop: Ubuntu 26.04.1 LTS (kernel 7.0.0-44) on an external SSD, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Core Ultra 7 255HX, 30 GiB; Intel Arrow Lake (`i915`, Mesa 26.0.8, iHD 26.1.2, `renderD129`, the internal panel) and NVIDIA RTX 5060 Laptop (595.99.02, `renderD128`, the external display); PipeWire 1.6.2; libmpv2 0.41.0. Not a VM. The `.deb` built on the laptop from `b338c38`, then `5e2b2a2`. The record of every check, its result and its evidence is [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-3-physical-linux-qualification); the evidence is in [rc-1-part-3-linux/](rc-1-part-3-linux/).
+**Environment: physical Linux.** The developer's laptop: Ubuntu 26.04.1 LTS (kernel 7.0.0-44) on an external SSD, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Core Ultra 7 255HX, 30 GiB; Intel Arrow Lake (`i915`, Mesa 26.0.8, iHD 26.1.2, `renderD129`, the internal panel) and NVIDIA RTX 5060 Laptop (595.99.02, `renderD128`, the external display); PipeWire 1.6.2; libmpv2 0.41.0. Not a VM. The `.deb` built on the laptop from `b338c38`, then `5e2b2a2`. The record of every check, its result and its evidence is [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-3-physical-linux-qualification); the evidence is in [rc-1-part-3-linux/](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-3-linux).
 
 | What | Result |
 | --- | --- |
@@ -1440,7 +1440,7 @@ Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3
 
 ## RC 1 Part 3, final session: B-161's diagnostic and the closeout, physical Linux (2026-12-08)
 
-**Environment: physical Linux**, the same laptop; both runs automated through the window harness, 5 minutes each, full screen, C1's file; `opengl-pbo` set by a temporary, uncommitted edit and read back from the engine ([evidence](rc-1-part-3-linux/b161/)).
+**Environment: physical Linux**, the same laptop; both runs automated through the window harness, 5 minutes each, full screen, C1's file; `opengl-pbo` set by a temporary, uncommitted edit and read back from the engine ([evidence](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-3-linux/b161)).
 
 | What | Result |
 | --- | --- |
@@ -1453,7 +1453,7 @@ Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3
 
 ## RC 1 Part 4: Windows qualification (2026-12-09)
 
-**Environments, each named:** the Windows 11 development machine (**physical**; NVIDIA GeForce RTX 5060 Laptop GPU driving a 2560 × 1440 display at 59.951 Hz); the clean Windows 11 Home VM `Reflux-QA-Windows-11` (**VM**, VirtualBox, restored to "clean, before Reflux" before and after); hosted CI. The commit under test is `b185284` (version `0.9.0-beta.3`; a `1.0.0-rc.1` installer built from it in a separate worktree for upgrade and downgrade only, not published). Full results: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-4-windows-qualification); evidence: [rc-1-part-4-windows/](rc-1-part-4-windows/).
+**Environments, each named:** the Windows 11 development machine (**physical**; NVIDIA GeForce RTX 5060 Laptop GPU driving a 2560 × 1440 display at 59.951 Hz); the clean Windows 11 Home VM `Reflux-QA-Windows-11` (**VM**, VirtualBox, restored to "clean, before Reflux" before and after); hosted CI. The commit under test is `b185284` (version `0.9.0-beta.3`; a `1.0.0-rc.1` installer built from it in a separate worktree for upgrade and downgrade only, not published). Full results: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-4-windows-qualification); evidence: [rc-1-part-4-windows/](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-4-windows).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1470,7 +1470,7 @@ Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3
 
 ### RC 1 Part 4 closeout (2026-12-09)
 
-The developer's session and B-164's comparison, on `b185284`'s isolated copy (its own data folder) on the **physical** development machine; the display on the NVIDIA GPU. [Results](../history/RC1-REHEARSAL.md#part-4-windows-qualification); evidence in [rc-1-part-4-windows/b164/](rc-1-part-4-windows/b164/).
+The developer's session and B-164's comparison, on `b185284`'s isolated copy (its own data folder) on the **physical** development machine; the display on the NVIDIA GPU. [Results](../history/RC1-REHEARSAL.md#part-4-windows-qualification); evidence in [rc-1-part-4-windows/b164/](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-4-windows/b164).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1500,7 +1500,7 @@ Documentation only, on `rc-1` at `2ddf263` (clean, equal to `origin/rc-1` after 
 
 ## RC 1 Part 5, Phase 1: Linux qualification in VMs (2026-12-09 to 2026-12-10)
 
-Every Linux row is a **VM** (`Reflux-QA-Ubuntu-26.04` and `Reflux-QA-CachyOS`, VirtualBox 7.2 through Hyper-V; no physical Linux) or the CI **container**, never physical. Windows rows are the **physical** development machine. The build is `rc-1` at `1b421f5` with Phase 1's working-tree changes, which were committed with this record. The `1.0.0-rc.1` packages are qualification-only builds; the project's version stays `0.9.0-beta.3`. Results and dispositions: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness). Evidence: [rc-1-part-5-linux/](rc-1-part-5-linux/).
+Every Linux row is a **VM** (`Reflux-QA-Ubuntu-26.04` and `Reflux-QA-CachyOS`, VirtualBox 7.2 through Hyper-V; no physical Linux) or the CI **container**, never physical. Windows rows are the **physical** development machine. The build is `rc-1` at `1b421f5` with Phase 1's working-tree changes, which were committed with this record. The `1.0.0-rc.1` packages are qualification-only builds; the project's version stays `0.9.0-beta.3`. Results and dispositions: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness). Evidence: [rc-1-part-5-linux/](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-5-linux).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1543,7 +1543,7 @@ Part 5 closed as preparation and review ([closeout](../history/RC1-REHEARSAL.md#
 
 ## RC 1 Part 6: Linux qualification and stabilisation, physical Linux (2026-12-10)
 
-Every row is the **physical** laptop (Ubuntu 26.04.1 on its external SSD; Intel Arrow Lake drawing, Mesa 26.0.8; libmpv 0.41.0). **No VM ran.** Rows marked *off-screen* ran in a nested GNOME or KWin on the real GPU, with sound to a private PipeWire graph: physical hardware, but not the display path or a sound card. Rows marked *on screen* ran on the developer's real session, authorised by them for the B-159 incident. The build is `rc-1` at `692cb9f` with Part 6's changes, committed with this record; the `1.0.0-rc.1` package is a qualification-only build, and the project's version stays `0.9.0-beta.3`. Verdict: [qualification report](../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation); runs: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation); evidence: [rc-1-part-6-linux/](rc-1-part-6-linux/README.md).
+Every row is the **physical** laptop (Ubuntu 26.04.1 on its external SSD; Intel Arrow Lake drawing, Mesa 26.0.8; libmpv 0.41.0). **No VM ran.** Rows marked *off-screen* ran in a nested GNOME or KWin on the real GPU, with sound to a private PipeWire graph: physical hardware, but not the display path or a sound card. Rows marked *on screen* ran on the developer's real session, authorised by them for the B-159 incident. The build is `rc-1` at `692cb9f` with Part 6's changes, committed with this record; the `1.0.0-rc.1` package is a qualification-only build, and the project's version stays `0.9.0-beta.3`. Verdict: [qualification report](../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation); runs: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation); evidence: [rc-1-part-6-linux/](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-6-linux/README.md).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1582,7 +1582,7 @@ The Windows 11 development machine (physical; the laptop Part 6 used under Ubunt
 
 ## RC 1 Part 7, Phases 7.1 to 7.4: the candidate (2026-12-11)
 
-The `1.0.0-rc.1` candidate and its checks. Records: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline) to [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline); evidence: [rc-1-part-7-release/](rc-1-part-7-release/README.md). Nothing was published.
+The `1.0.0-rc.1` candidate and its checks. Records: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline) to [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline); evidence: [rc-1-part-7-release/](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-7-release/README.md). Nothing was published.
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1605,7 +1605,7 @@ Documentation only: no build, test run or workflow was started. Part 7 closed wi
 
 ## RC 1 Part 8: Linux packages (2026-12-11)
 
-Records: [Part 8's closeout](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) and its phase results. Evidence: [rc-1-part-8-linux/](rc-1-part-8-linux/README.md). **Every run in the first table is a container** on the Windows 11 development machine (Docker Desktop). The second table's runs are **VMs**: disposable VirtualBox guests made from official cloud images and deleted afterwards. None is physical hardware. The packages were local builds from `ff92770` plus the uncommitted Part 8 work. Nothing was published. The commits went to `origin/rc-1` by fast-forward (`e924366`, `bab2975`, and the completion commits).
+Records: [Part 8's closeout](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) and its phase results. Evidence: [rc-1-part-8-linux/](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-8-linux/README.md). **Every run in the first table is a container** on the Windows 11 development machine (Docker Desktop). The second table's runs are **VMs**: disposable VirtualBox guests made from official cloud images and deleted afterwards. None is physical hardware. The packages were local builds from `ff92770` plus the uncommitted Part 8 work. Nothing was published. The commits went to `origin/rc-1` by fast-forward (`e924366`, `bab2975`, and the completion commits).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -1622,7 +1622,7 @@ Records: [Part 8's closeout](../history/RC1-REHEARSAL.md#part-8-linux-distributi
 | Desktop session, first recorded | VM or physical | NOT STARTED at first: the QA VMs need root, which is the developer's (Phase 8.7). Run later the same day in disposable VMs, below |
 | The workflow again, `bab2975` | GitHub Actions | PASS: CI run 48783638111, 19/19; release rehearsal run 48783638181, success on attempt 3 (attempt 1 Maven Central HTTP 429, attempt 2 a Sigstore transparency-log HTTP 500; infrastructure, not the change) |
 
-Desktop qualification, 2026-12-11, in three disposable VMs (VirtualBox 7.2.22, 4 vCPU, 6 GB, VMSVGA with 3D, no sound card, so PipeWire's Dummy Output). Each ran GNOME on Wayland with automatic login; Reflux ran through XWayland. Jellyfin 12.4.0 was a throwaway container on the host, with the repository's test account. Evidence: [desktop-ubuntu-26.04](rc-1-part-8-linux/desktop-ubuntu-26.04/README.md), [desktop-fedora-45](rc-1-part-8-linux/desktop-fedora-45/README.md), [desktop-arch](rc-1-part-8-linux/desktop-arch/README.md).
+Desktop qualification, 2026-12-11, in three disposable VMs (VirtualBox 7.2.22, 4 vCPU, 6 GB, VMSVGA with 3D, no sound card, so PipeWire's Dummy Output). Each ran GNOME on Wayland with automatic login; Reflux ran through XWayland. Jellyfin 12.4.0 was a throwaway container on the host, with the repository's test account. Evidence: [desktop-ubuntu-26.04](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-8-linux/desktop-ubuntu-26.04/README.md), [desktop-fedora-45](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-8-linux/desktop-fedora-45/README.md), [desktop-arch](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-8-linux/desktop-arch/README.md).
 
 | Check | Environment (VM) | Result |
 | --- | --- | --- |
@@ -1640,7 +1640,7 @@ Desktop qualification, 2026-12-11, in three disposable VMs (VirtualBox 7.2.22, 4
 
 ## RC 1 Part 8.10: Linux sign-ins in the keyring (2026-12-12)
 
-Record: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring), with each distribution's scenarios and what the runs do not show. Evidence: [rc-1-part-8-10-keyring/](rc-1-part-8-10-keyring/). The desktops are **disposable VMs** (VirtualBox 7.2, GNOME on Wayland); no physical Linux.
+Record: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring), with each distribution's scenarios and what the runs do not show. Evidence: [rc-1-part-8-10-keyring/](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-8-10-keyring). The desktops are **disposable VMs** (VirtualBox 7.2, GNOME on Wayland); no physical Linux.
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -1676,9 +1676,9 @@ How the sections above count from here on:
 | --- | --- | --- |
 | RC 1's verification, Parts 1 to 8.10 | Results of the commits they name, under the name they were made | History. Never quoted as a result of Beta 4 |
 | Beta 4's baseline | The same results and this section, as the state before the first change | The comparison for Stage 2 |
-| Still valid | The formats, dependencies and lifecycle of packages, the licence audit, results on hardware that cannot be repeated | While what they tested is unchanged: [the list](../roadmap/v1-completion/stage-3/REGRESSION-STRATEGY.md#what-stays-valid-and-until-when) |
-| To be repeated on new code | Sources, sign-ins, library, migrations, watch state, profiles, playback, downloads, pages, input, packages, updates | [The list](../roadmap/v1-completion/stage-3/REGRESSION-STRATEGY.md#what-is-repeated) |
-| Physical qualification still owed | Phone, tablet, Fire TV, Windows for Beta 4; a Google TV device and a PlayStation controller for 1.0 | [The matrix](../roadmap/v1-completion/stage-3/PLATFORM-QUALIFICATION.md) |
+| Still valid | The formats, dependencies and lifecycle of packages, the licence audit, results on hardware that cannot be repeated | While what they tested is unchanged: [the list](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/REGRESSION-STRATEGY.md#what-stays-valid-and-until-when) |
+| To be repeated on new code | Sources, sign-ins, library, migrations, watch state, profiles, playback, downloads, pages, input, packages, updates | [The list](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/REGRESSION-STRATEGY.md#what-is-repeated) |
+| Physical qualification still owed | Phone, tablet, Fire TV, Windows for Beta 4; a Google TV device and a PlayStation controller for 1.0 | [The matrix](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/PLATFORM-QUALIFICATION.md) |
 | Qualification of `1.0.0-rc.1` | A later programme, on its own commits | Nothing here counts for it |
 
 ## Beta 4, Stage 2, Phases 0 to 2: results so far (2026-12-13)
@@ -1733,7 +1733,7 @@ What was still missing here and has been done since is in the next section.
 | --- | --- | --- |
 | Update over Beta 3 (the debug build, version code 90033, to 90034), each with the library it had | Tablet, Fire TV | PASS. Format 8 to 9; the copy is whole. Profiles, works, watch history and settings are the same in the library before, the copy and the library after (18 works and 5) |
 | Search typed over the mini-player (B-169), `PhoneSearchOnDeviceTest` | Phone | PASS: the film covers 0.250 of the screen in the player, 0.000 while typing; five results in sight |
-| `SystemBarsOnDeviceTest` (`e93ef09`): the bars after the mini-player, closing, picture-in-picture and a stopped application; no control under them on five pages | Phone, tablet | PASS: 4 and 4. Pictures: [phone](../roadmap/v1-completion/stage-2/pictures/system-bars-phone.png), [tablet](../roadmap/v1-completion/stage-2/pictures/system-bars-tablet.png) |
+| `SystemBarsOnDeviceTest` (`e93ef09`): the bars after the mini-player, closing, picture-in-picture and a stopped application; no control under them on five pages | Phone, tablet | PASS: 4 and 4. Pictures: [phone](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/pictures/system-bars-phone.png), [tablet](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/pictures/system-bars-tablet.png) |
 | `StartThreadOnDeviceTest`, `LibraryBackupOnDeviceTest` | Phone | PASS: 1 and 4 |
 | A row pulled past its start, three times | Phone | PASS: it gives, returns exactly as it was, and opens nothing |
 
@@ -1940,7 +1940,7 @@ The same session's whole-set interface run of the changes: 138 run, 1 failed (`P
 
 ## Linux master volume backend chain, 2026-12-16 (PLAY-17, D-74)
 
-- **Scope:** `5b20047a`..`cab8c812`, merged into `feat/beta-4-foundations`: libpulse through JNA, then `pactl`, `wpctl`, `amixer`, then none, chosen by probing; coverage matrix in [LINUX-VOLUME-COVERAGE.md](../roadmap/v1-completion/stage-2/run-3/LINUX-VOLUME-COVERAGE.md).
+- **Scope:** `5b20047a`..`cab8c812`, merged into `feat/beta-4-foundations`: libpulse through JNA, then `pactl`, `wpctl`, `amixer`, then none, chosen by probing; coverage matrix in [LINUX-VOLUME-COVERAGE.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/run-3/LINUX-VOLUME-COVERAGE.md).
 - **Windows host (JVM, fakes):** `./gradlew :desktop:app:test` and `:desktop:app:detekt`: exit 0; 226 tests, 47 skipped (gated and other-platform), 0 failed; `LinuxVolumeBackendsTest` 12 (order, fallback, a throwing backend, none, `wpctl` and `amixer` parsing, levels above 100 %).
 - **WSL2 Ubuntu 24.04 (a VM, not a Linux desktop session)**, WSLg's PulseAudio, default sink `RDPSink`, `-Preflux.masterVolumeTests=true`: 7 tests, 5 passed, 2 skipped. Passed: the chain chose libpulse; libpulse and `pactl` each a level and mute round trip; an outside `pactl` change seen by libpulse's events and by `pactl subscribe`; a sink at 120 % read as 100. Skipped: the `wpctl` and `amixer` round trips (neither installed there; fakes only). The sink left at 100 %, not muted.
 - **Not verified:** a real PipeWire server (WSLg runs PulseAudio), real `wpctl` and `amixer` output, a server restart or device change live, Flatpak and several distributions (reasoned from package metadata, marked in the matrix); no Docker container check (the engine was not running). Native desktop sessions deferred by schedule to Beta 4's final testing (D-76).
@@ -1967,7 +1967,7 @@ All on the Windows 11 development machine (physical). The desktop toolkit's offs
 | `:library:jvmTest` | 470 | 0 | 1 | 1 m 27 s |
 | `:desktop:app:test` | 226 | 0 | 44 | 1 m 8 s |
 
-Each of the 12 failed 3 of 3 times alone. Bisected over `f5dac112`, `1baceb78`, `4ee0cb54` and `1e6d39f9`. Classified in [RUN-3-REGRESSION-TRIAGE.md](../roadmap/v1-completion/stage-2/RUN-3-REGRESSION-TRIAGE.md):
+Each of the 12 failed 3 of 3 times alone. Bisected over `f5dac112`, `1baceb78`, `4ee0cb54` and `1e6d39f9`. Classified in [RUN-3-REGRESSION-TRIAGE.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/RUN-3-REGRESSION-TRIAGE.md):
 - three product defects, B-226 to B-228;
 - one test that waited on a navigation label;
 - seven expectations older than the solid column (D-67) or New Episodes' cards.
@@ -2134,7 +2134,7 @@ The full suite was not run again on `667c1552` itself. The sheets, the phone's D
 - **The three freezes** came after Windows had ended the session and begun its shutdown: VirtualBox lost the guest's heartbeat just after the USB controller was suspended. In two, Reflux had already closed. The VM also froze once on an idle desktop without Reflux, and three more attempts were lost to a VM that stopped answering before any restart was asked for; those were done again. All three freezes were in Beta 3 trials (of 18, against 14 others), which chance alone would give about one time in six; a link is neither shown nor excluded.
 - **Asked whether the session may end** (`WM_QUERYENDSESSION`, five starts of each build, every top-level window): all 40 answers allow it, and Reflux has closed by itself within seconds. In an earlier round on the "newer library" message, 2 of 20 Beta 3 answers read FALSE and one gave none; in each the window no longer existed afterwards.
 - **What this does not show:** the reported occurrence; a restart during playback, with an update waiting or from the Start menu; a sign-out; a physical computer.
-- **Logs and scripts:** [b-231-windows-vm/](b-231-windows-vm/).
+- **Logs and scripts:** [b-231-windows-vm/](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/b-231-windows-vm).
 
 ## Beta 4 finalisation, 2026-12-20: the phone, the tablet and the Fire TV
 

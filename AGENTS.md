@@ -15,7 +15,7 @@ Before making substantial changes:
 1. Read `README.md`.
 2. Read the relevant files under `docs/`.
 3. Check `docs/decisions/DECISIONS.md` for existing architectural decisions.
-4. Check `docs/ROADMAP.md` for product status and the version plan, and `docs/release/BETA.md` for the beta in progress. ROADMAP.md is the one source of truth for product status; the root `README.md`, "Documentation", says which document holds what.
+4. Check `docs/ROADMAP.md`, the one source of truth for product status, and the page of the release in progress. `docs/README.md` says which document holds what.
 5. Inspect the existing code before proposing a new abstraction or dependency.
 
 The repository documentation is the product and architecture specification. Keep it current as implementation evolves.
@@ -26,15 +26,19 @@ The repository documentation is the product and architecture specification. Keep
 
 Where things are recorded:
 
-- `docs/ROADMAP.md`: where Reflux is (the one statement of product status), the release sequence (Beta 4, then release candidates, then 1.0), and links to each release's plan.
-- `docs/release/BETA.md`: the beta programme: builds, scope, gates, known issues, beta operations. `docs/release/BETA-NOTES.md`: what testers read.
-- `docs/roadmap/`: each release's plan (`v1-completion/`: **the active plan, the Beta 4 Completion Programme**; `releases/`: the V1.0 criteria, V2.0, and as records RC 1 and the absorbed V1.1 to V1.5) and research (`research/`, including the unassigned candidates). Plans, not implementations; its README is the index.
-- `docs/BETA-BUG-TRACKER.md`: every issue's status and evidence, including the index of the personal issues B2-001 to B2-019.
-- `docs/verification/VERIFICATION.md`: what was run to verify work, on what, with what result. Verification logs do not go in the roadmap.
-- `docs/release/RELEASE.md`: the release process, the platform matrix, and the release checklists.
-- `docs/release/WEBSITE.md`: the website. `store-assets/`: store screenshots and graphics per release (LaunchFrame).
+- `docs/ROADMAP.md`: where Reflux is (the one statement of product status) and the way to 1.0.
+- `docs/roadmap/releases/BETA-5.md`: the current release: scope, criteria, state, what is left. `V1.0.md` beside it: the criteria of 1.0.
+- `docs/product/FEATURES.md` and `CRITERIA.md`: every feature with its criteria by ID, and how far each is shown.
+- `docs/BETA-BUG-TRACKER.md`: every issue's status and evidence.
+- `docs/verification/VERIFICATION.md`: what was run to verify work, on what, with what result.
 - `docs/decisions/DECISIONS.md`: durable product and architecture decisions.
-- `docs/history/`: archived plans, milestone records and older verification. Historical, never current.
+- `docs/release/`: the release process (`RELEASE.md`), versions, updates, Linux Setup, privacy, the website, the beta (`BETA.md`) and what testers read (`BETA-NOTES.md`).
+- `docs/engineering/ENVIRONMENTS.md`: test machines and their cleanup. `store-assets/`: store graphics per release.
+- `docs/history/`: one record per closed version. Never current. `docs/README.md` is the index of all of them.
+
+## Branches
+
+The repository has four branches, locally and on GitHub: `main` (the default), `beta-5` (current work), `beta-4` and `beta-3`. Work is committed to the one it belongs to, in the one checkout. **No other branch and no worktree is made without the developer's explicit approval**; work done side by side is divided by files. A change for `main` or an older beta is made only when the developer asks.
 
 ## Core product principles
 
@@ -165,7 +169,7 @@ Do not treat GitHub issues as the internal task queue.
 The preferred loop is:
 
 1. Read the repository and current documentation.
-2. Determine the next incomplete milestone from the roadmap.
+2. Determine what the roadmap and the release's page say is next.
 3. Make a concrete implementation plan.
 4. Implement a cohesive slice.
 5. Add or update tests.
@@ -173,7 +177,7 @@ The preferred loop is:
 7. Update documentation and decision records when architecture changes.
 8. Review the diff for unnecessary complexity.
 9. Commit with a clear message.
-10. Continue to the next logical milestone when the work is not genuinely blocked.
+10. Continue with the next piece of work when it is not genuinely blocked.
 
 Do not stop after merely writing a plan when the implementation can be completed safely.
 
@@ -305,13 +309,13 @@ Never delete an environment merely because its name looks old. If its ownership 
 
 ## Documentation discipline
 
-Update documentation when code changes invalidate or extend architectural decisions.
+Update documentation when code changes invalidate or extend it. Keep it concise and factual.
 
-Use `docs/decisions/DECISIONS.md` for durable product or architecture decisions.
-
-Use the roadmap to record milestone completion or scope changes.
-
-Keep documentation concise and factual. Do not duplicate implementation details across many files.
+- **Update the document that owns the subject before making a new one** (`docs/README.md` says which). A new one is made only for a distinct, lasting reference, and is added to that index.
+- **No progress reports, handoffs, audits or plans as files** for a run, a phase, a feature or a workstream.
+- Status is in ROADMAP.md and the release's page, decisions in DECISIONS.md, test evidence in VERIFICATION.md, release information in RELEASE.md, issues in the tracker. None of it is repeated elsewhere.
+- Raw logs, screenshots and measurements are not committed; the record says what was run and what it showed.
+- A temporary document is deleted once what is useful in it is in the right place. A closed version's plans become one page in `docs/history/`.
 
 ## Dependency discipline
 
@@ -337,12 +341,11 @@ V1 platform targets:
 
 Not V1: Vega OS (a future compatibility track) and iOS/iPadOS.
 
-The product moved from milestones to versions in Phase 4 (2026-11-21). The milestones M0 to M11 that built Reflux are complete and archived (`docs/history/BETA-1.md`, whose "Earlier numbering" maps every older name); M12's qualification and beta continue as the beta programme in `docs/release/BETA.md`, and M13 (release candidate and 1.0) is V1.0 in `docs/ROADMAP.md`. Since 2026-12-13 the active programme is **Beta 4** (`0.9.0-beta.4`): everything once planned for V1.1 to V1.5 belongs to 1.0 and is built there. Release candidates (`1.0.0-rc.N`) are a separate programme after it. Work on what ROADMAP.md says is next, and on nothing from a stage that the developer has not opened: Stage 1 (planning) changes no production code, Stage 2 implements, Stage 3 qualifies. A feature's record and criteria are in `docs/roadmap/v1-completion/stage-1/`; a recommendation there is not a decision. Records of RC 1 keep their names, dates and results. The Reflux website is release infrastructure; it is live.
+Work on what ROADMAP.md says is next: **Beta 5**, then the release candidates (`1.0.0-rc.N`, a programme of its own that the developer opens), then 1.0. A recommendation in a document is not a decision. The Reflux website is release infrastructure; it is live.
 
-### Milestone execution rules (from the 2026-11-11 rebaseline)
+### How work is run
 
-- One master prompt per milestone takes it from implementation through testing, fixes, documentation, verification, and closure; at most one follow-up, and only for a genuine blocker or an essential correction. The beta runs one prompt per beta build cycle.
-- Run the minimum validation the change needs: targeted tests locally, the full `check` on GitHub CI, device walks once per changed form factor at a milestone's end. The comprehensive cross-platform qualification is the beta's (BETA.md). Never weaken a test or an assertion to save effort; defer what is not required instead.
+- Run the least validation a change needs: targeted tests locally, the full `check` on GitHub CI, device walks once per changed form factor. Never weaken a test or an assertion to save effort; defer what is not required instead.
 
 Do not reorder foundational work merely to produce a flashy demo.
 

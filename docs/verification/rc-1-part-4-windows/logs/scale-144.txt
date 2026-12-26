@@ -1,4 +1,0 @@
-
-HKEY_CURRENT_USER\Control Panel\Desktop
-    LogPixels    REG_DWORD    0x90
-

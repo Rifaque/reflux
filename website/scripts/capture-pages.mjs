@@ -1,4 +1,4 @@
-// Full-page screenshots of chosen routes at chosen widths, for design reviews (docs/verification/rc-1-part-5-website/).
+// Full-page screenshots of chosen routes at chosen widths, for design reviews (docs/release/WEBSITE.md).
 // It serves dist/ as Vercel does, or reads a deployed address, and writes <out>/<label>/<route>-<width>.png.
 //   node scripts/capture-pages.mjs --out <dir> --label local --widths 1440,390 [--routes /,/download] [--base https://...] [--type png|jpeg]
 // Motion is reduced so every element is in its finished state; nothing here ships or is checked.

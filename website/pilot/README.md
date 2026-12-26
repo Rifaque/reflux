@@ -19,7 +19,7 @@ page and its pictures from here (`scripts/make-home.mjs`); the stylesheet and th
 
 State, 2026-12-20: `sky.html` is accepted, after a check on a real phone (below), and is Home's showcase. It is not yet part
 of the site. Next: moving it into `website/src/`, and Features, Platforms, Sources, Roadmap, Beta and Download in the same
-direction. Where the whole project stands: `docs/roadmap/v1-completion/DECEMBER-26-RESUMPTION-HANDOFF.md` on
+direction. Where the whole project stands: `docs/ROADMAP.md` on
 `feat/b4-sheets`.
 
 ## The sky direction

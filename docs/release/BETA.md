@@ -11,8 +11,9 @@ Written in Phase 4 (2026-11-21). It replaces [BETA-2.md](../history/BETA-2.md#th
 | `0.9.0-beta.1` (`versionCode` 90031, tag `v0.9.0-beta.1`, 2026-11-16) | M8 to M11: profiles, the navigation's final structure, Player 2.0, the mini-player, distribution | **Superseded** by Beta 2 (2026-11-22) and Beta 3 (2026-12-02) on Play and Amazon; its GitHub **pre-release** (Windows zip, Linux tarball) remains |
 | `0.9.0-beta.2` (`versionCode` 90032, tag `v0.9.0-beta.2` on `ff98a0d`, 2026-11-22) | Beta 2's three phases (below) and the release fixes B-076, B-078, B-079 | **Released 2026-11-22**: GitHub **pre-release** (desktop); Amazon Live App Test 1 (**Test in-progress**); Google Play closed testing: **upload pending (the owner)**, corrected 2026-12-02: the console showed 90032 live on Closed testing - Alpha, last published 2026-11-22 (release/google-play.md). Superseded on both stores' tracks by Beta 3 (2026-12-02). See [Beta 2 testing](../history/BETA-2.md#testing) |
 | `0.9.0-beta.3` (`versionCode` 90033; candidate Release run 46826961179 on `7113a04`, 2026-12-02) | The Beta 3 programme: Phases 1 to 3 (Groups A, B, C) and Phase 4's installer, website and store material ([BETA-3.md](../history/BETA-3.md#the-programme)) | **Released 2026-12-02** on the owner's word, the candidate promoted unchanged (tag `v0.9.0-beta.3` on `7113a04`, promotion run 46856456836): GitHub **pre-release** (Windows installer and zip, Linux tarball); the website offers it; Google Play **Closed testing - Alpha, published** ("Available to selected testers"); Amazon Live App Test 1, `0.9.0-beta.3` **live** ("Test in-progress", 2026-12-02). The [runbook's record](../history/BETA-3.md#release). No tester announcement (the developer's decision). **Qualified for beta distribution by the developer (2026-12-02); the Beta 3 milestone is complete** ([decision](../history/BETA-3.md#qualification-decision)); physical follow-up optional; open issues tracked |
-| `0.9.0-beta.4` | Everything made since Beta 3 in RC 1's Parts 1 to 8.10, and the [Beta 4 Completion Programme](../roadmap/v1-completion/README.md) | **Planned**: Stage 1 (planning) complete, implementation not started; no build made |
-| `1.0.0-rc.N` | Fixes only, full regression, store submissions | **Planned** after Beta 4, as [a programme of its own](../history/RC1-REHEARSAL.md#after-beta-4). The RC 1 programme of December 2026 published nothing |
+| `0.9.0-beta.4` (90035 desktop, 90036 Amazon, 90037 Google Play; tag `v0.9.0-beta.4` on `36d845f6`) | Everything made since Beta 3, and the [Beta 4 programme](../history/BETA-4.md) | **Released 2026-12-24** to testers on every channel |
+| Beta 5 (no version number yet) | [Its scope](../roadmap/releases/BETA-5.md) | Built, being verified; not released |
+| `1.0.0-rc.N` | Fixes only, full regression, store submissions | **Planned** after Beta 5, as [a programme of its own](../history/RC1-REHEARSAL.md#after-beta-4). The RC 1 programme of December 2026 published nothing |
 
 ## Known issues
 
@@ -30,7 +31,7 @@ What the beta still has to prove for the [V1.0 criteria](../roadmap/releases/V1.
 2. **Play's production access:** 12 testers opted in for 14 continuous days on an approved closed-track build ([Beta operations](#beta-operations)).
 3. **An upgrade test** from one beta to the next keeping library, profiles, and downloads (criterion 11): first possible with Beta 2 over Beta 1.
 4. **Platform decisions:** G-WIN (Windows signing; the installer exists since Beta 3), the Linux formats (the Ubuntu `.deb` is RC 1 Part 2's, for 26.04 first; the tarball stays; an RPM and an Arch package since Part 8), Watch Next certification.
-5. **Beta 4:** the larger scope, built and qualified ([its gates](../roadmap/v1-completion/stage-3/RELEASE-GATES.md)).
+5. **Beta 5:** what Beta 4's use showed, and Reflux Setup for Linux ([its gates](../roadmap/releases/BETA-5.md#gates)).
 6. **The release candidates:** a freeze, store reviews, a full regression, the website's 1.0 state ([after Beta 4](../history/RC1-REHEARSAL.md#after-beta-4)).
 
 **Exit:** no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report.

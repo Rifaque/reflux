@@ -2,7 +2,7 @@
 
 **Historical.** `0.9.0-beta.1` was the first build given to people outside the project. This is the one record of everything that led to it, 2026-10-08 to 2026-11-17: the desktop slices and alphas, the milestones M0 to M11, the start of M12 and the beta season's policy. It is not a current plan. Current status is [ROADMAP.md](../ROADMAP.md); the index of the archive is [README.md](README.md).
 
-It replaces the milestone roadmap, the M8 to M13 rebaseline, the M11 distribution plan, the launch plan and the Beta 1 entry checklist. The originals are in Git at `37ce4450`. The detailed [verification log of the period](verification/VERIFICATION-ALPHA-TO-BETA-1.md) is kept beside this file.
+It replaces the milestone roadmap, the M8 to M13 rebaseline, the M11 distribution plan, the launch plan and the Beta 1 entry checklist. The originals are in Git at `37ce4450`. The detailed [verification log of the period](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/history/verification/VERIFICATION-ALPHA-TO-BETA-1.md) is kept beside this file.
 
 ## Contents
 
@@ -115,7 +115,7 @@ The first report of the season was "the Fire TV interface looks slightly zoomed 
 
 ## Verification
 
-The full log is [VERIFICATION-ALPHA-TO-BETA-1.md](verification/VERIFICATION-ALPHA-TO-BETA-1.md). On `0.9.0-beta.1` or its tree:
+The full log is [VERIFICATION-ALPHA-TO-BETA-1.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/history/verification/VERIFICATION-ALPHA-TO-BETA-1.md). On `0.9.0-beta.1` or its tree:
 
 | What | Where | Result |
 | --- | --- | --- |
@@ -163,7 +163,7 @@ The 1.0 acceptance criteria written with the milestone roadmap (fifteen, later e
 
 ## Plans and research from the period
 
-Ideas recorded then and not commitments now; the current scope is the [Beta 4 programme](../roadmap/v1-completion/README.md).
+Ideas recorded then and not commitments now; the current scope is the [Beta 4 programme](BETA-4.md).
 
 - **V1.x candidates** (2026-11-11): casting; collections; library diagnostics; downloads with the app closed; background audio; sidecar files on Android 13+ televisions; multi-part and disc structures; Emby and DLNA; Linux credentials without a Secret Service; Plex Home user choice; a guest mode; a television mini-player; a collapsible sidebar; "Open with Reflux"; a desktop update check; signed apt and rpm repositories.
 - **Later:** a Vega OS client; 2.0's transfer and sync; recommendations and natural-language search; an integration interface for other applications (the seams: semantic actions, one playback session, the profile as identity boundary, launcher links that carry their profile); advanced picture and subtitle controls; a possible paid tier that takes nothing from 1.0 (nothing decided); iOS.

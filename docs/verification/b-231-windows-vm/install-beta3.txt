@@ -1,6 +1,0 @@
-22:42:58.476Z  Beta 3 installer sha256 579F6ABF9D5A094920F21EF099F5648C34E356A54DB742C7245021F9329BD61C
-22:43:07.170Z  setup exit 0; Reflux.exe True
-22:43:10.464Z  cfg: [Application]
-22:43:10.467Z  cfg: app.classpath=$APPDIR\app-83aea4221a0cdefb3c865873bc97460.jar
-22:43:10.468Z  cfg: app.mainclass=dev.reflux.desktop.MainKt
-22:43:10.494Z  launcher file version 0.9.33

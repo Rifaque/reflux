@@ -17,7 +17,7 @@ The `.deb`, the RPM, the Arch package and the Flatpak are retired as downloads o
 
 ## The Windows installer it follows
 
-Read from the source on `beta-5` and the captures of [RC 1 Part 4](../verification/rc-1-part-4-windows/).
+Read from the source on `beta-5` and the captures of [RC 1 Part 4](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/rc-1-part-4-windows).
 
 - **Technology:** Inno Setup 7.1.1, pinned by version, SHA-256 and publisher (`desktop/app/packaging/windows/inno-setup.properties`). It makes Windows installers only.
 - **Source:** `reflux.iss` (what is installed), `install.iss` (what it does to the computer), `pages.iss` (pages and words), `look.iss` (how the controls are painted), `assets/` (from `tools/brand/make-installer-assets.py`).

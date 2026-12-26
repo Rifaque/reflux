@@ -136,7 +136,7 @@ Where a platform offers no `Platform.offline`, nothing about downloads is shown.
 
 ## Not there yet
 
-Planned for Beta 4 ([the records DOWN-01 to DOWN-12](../roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md#down-downloads)), not built, unless a line says otherwise:
+Planned for Beta 4 ([the records DOWN-01 to DOWN-12](FEATURES.md#down-downloads)), not built, unless a line says otherwise:
 
 - Downloads on Windows and Linux do not continue with the application closed; on Android they do (see the platform boundary), not yet verified on a device.
 - A server that only offers a transcoded stream for a file is not a download source.
@@ -144,7 +144,7 @@ Planned for Beta 4 ([the records DOWN-01 to DOWN-12](../roadmap/v1-completion/st
 
 ## What the Downloads page decides, per profile
 
-Recommended in [DECISIONS.md](../roadmap/v1-completion/stage-1/DECISIONS.md) as D-25 and D-54, built along the recommendation and not yet accepted: the page keeps lists (Downloading, Waiting, Didn't finish, On this device), not a poster grid; Reflux keeps nothing ready by itself until it is switched on for a show, then three episodes ahead (up to ten); what automatic copies may take together is a tenth of the free room unless chosen; watched copies are kept unless the viewer chooses to be asked or to have watched episodes removed after a day (never a film, never anything not watched to the end by every profile that keeps or sees it).
+Recommended in [DECISIONS.md](../decisions/DECISIONS.md#beta-4-programme) as D-25 and D-54, built along the recommendation and not yet accepted: the page keeps lists (Downloading, Waiting, Didn't finish, On this device), not a poster grid; Reflux keeps nothing ready by itself until it is switched on for a show, then three episodes ahead (up to ten); what automatic copies may take together is a tenth of the free room unless chosen; watched copies are kept unless the viewer chooses to be asked or to have watched episodes removed after a day (never a film, never anything not watched to the end by every profile that keeps or sees it).
 
 - **Keeping.** A copy has keepers, the profiles that asked for it; letting go removes the file only when no one else keeps it. A private copy is seen only by those who keep it; a guest keeps nothing and sees only copies of sources open to guests. The page says who else keeps a copy only where the copy is the profile's to see.
 - **Versions and seasons.** Two kept versions of a work are one entry, "2 versions", each by quality; a show's copies are grouped by season with "3 of 4 kept" and "Remove season", which states the room it frees.

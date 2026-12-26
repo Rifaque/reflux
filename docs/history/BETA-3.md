@@ -2,7 +2,7 @@
 
 **Historical.** The work from Beta 2's release to Beta 3's qualification, 2026-11-22 to 2026-12-02: the CachyOS and Ubuntu audits, the Beta 3 remediation programme, the release, the audit after it and the qualification decision. It is not a current plan. Current status is [ROADMAP.md](../ROADMAP.md).
 
-It replaces the Beta 3 programme folder (plans, specifications, reviews, closeouts, registers, checklists, runbook, audit and decision), the CachyOS handover and Ubuntu transition procedure, the Ubuntu validation and integration reports and the testing handoff. The originals are in Git at `37ce4450`. The measurements and scripts of Phase 1 are kept in [beta-3/phase1-evidence/](beta-3/phase1-evidence/). Each issue's current state is the [tracker](../BETA-BUG-TRACKER.md), which outranks this file; each run is in [VERIFICATION.md](../verification/VERIFICATION.md).
+It replaces the Beta 3 programme folder (plans, specifications, reviews, closeouts, registers, checklists, runbook, audit and decision), the CachyOS handover and Ubuntu transition procedure, the Ubuntu validation and integration reports and the testing handoff. The originals are in Git at `37ce4450`. The measurements and scripts of Phase 1 are kept in [beta-3/phase1-evidence/](https://github.com/Rifaque/reflux/tree/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/history/beta-3/phase1-evidence). Each issue's current state is the [tracker](../BETA-BUG-TRACKER.md), which outranks this file; each run is in [VERIFICATION.md](../verification/VERIFICATION.md).
 
 ## Contents
 
@@ -29,7 +29,7 @@ Out of scope: B-056, F-003, B-027, B-038, B-040, F-005, F-004 beyond the validat
 
 ## Linux: CachyOS and Ubuntu
 
-**The CachyOS laptop** was the only physical Linux desktop Reflux had been developed and verified on. Read on 2026-11-25: CachyOS rolling, kernel 7.3.5, Hyprland 0.57.2 (Wayland, Reflux through XWayland), Noctalia 5.6.0, Dolphin; a 2560 x 1600 panel at scale 1.6 and a 2560 x 1440 monitor at 1.25; Intel Arrow Lake graphics and an NVIDIA RTX 5060; Mesa 26.3.1, intel-media-driver 26.3.5, libva 2.24.1; mpv 0.42.0, FFmpeg 9.1, PipeWire 1.6.11; Skiko drew with OpenGL on the Intel GPU, decoding `vaapi-copy`. Its audit record is [CACHYOS-FINAL-AUDIT-LEDGER.md](../verification/CACHYOS-FINAL-AUDIT-LEDGER.md).
+**The CachyOS laptop** was the only physical Linux desktop Reflux had been developed and verified on. Read on 2026-11-25: CachyOS rolling, kernel 7.3.5, Hyprland 0.57.2 (Wayland, Reflux through XWayland), Noctalia 5.6.0, Dolphin; a 2560 x 1600 panel at scale 1.6 and a 2560 x 1440 monitor at 1.25; Intel Arrow Lake graphics and an NVIDIA RTX 5060; Mesa 26.3.1, intel-media-driver 26.3.5, libva 2.24.1; mpv 0.42.0, FFmpeg 9.1, PipeWire 1.6.11; Skiko drew with OpenGL on the Intel GPU, decoding `vaapi-copy`. Its audit record is [CACHYOS-FINAL-AUDIT-LEDGER.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/verification/CACHYOS-FINAL-AUDIT-LEDGER.md).
 
 **The Linux player as it stood** (still the design): the integrated picture (`linux-mpv-gl-integrated`, B-084) renders libmpv into a texture in Skiko's OpenGL context, so picture and controls are one window; the fallback (`linux-x11-shape-fallback`) is a shaped native X window, used where Skiko does not draw with OpenGL. The log names which was used (`Video renderer: …`). Optional variables: `REFLUX_NATIVE_VIDEO_WINDOW=1` (force the fallback), `REFLUX_RENDER_HWDEC`, `REFLUX_SCALE`, `REFLUX_STARTUP_TRACE`.
 
@@ -227,7 +227,7 @@ As read on 2026-12-02: Play's 12-tester and 14-day criteria shown met and produc
 
 ## Follow-up and checklists
 
-Optional, never Beta 3 blockers, when devices are free: the Nothing Phone and Pad 7 store upgrades; Fire TV through Beta Hub; a physical Linux desktop; a controller walk; Play's 90033 statistics; B-061's upstream report ([draft](../engineering/B-061-UPSTREAM-REPORT-DRAFT.md), not submitted without approval). Each device check is an install or upgrade keeping data, then playback, resume, navigation with that device's input and the About page's version.
+Optional, never Beta 3 blockers, when devices are free: the Nothing Phone and Pad 7 store upgrades; Fire TV through Beta Hub; a physical Linux desktop; a controller walk; Play's 90033 statistics; B-061's upstream report ([draft](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/engineering/B-061-UPSTREAM-REPORT-DRAFT.md), not submitted without approval). Each device check is an install or upgrade keeping data, then playback, resume, navigation with that device's input and the About page's version.
 
 **Testing during the freeze** (2026-11-27 to 11-29): findings were entered in the tracker with device, build and reproduction; nothing was fixed until the freeze was lifted.
 
