@@ -86,17 +86,26 @@ function Invoke-RefluxInstall {
         try { $running = Start-Process -FilePath $setup -ArgumentList "/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /OPERATION=$operation /REPORT=`"$report`"$more" -PassThru }
         catch { throw "Reflux Setup could not be started: $($_.Exception.Message) Nothing was changed." }
         $said = @{}
+        # Setup writes with the file to itself, and a virus scanner may have it too, so the file can be refused for a moment (B-308).
+        # While Setup runs that is no matter: only how far it is would be shown. What it said last is read once it has ended.
+        function Read-Report([bool]$last) {
+            for ($try = 1; Test-Path -LiteralPath $report; $try++) {
+                try {
+                    $file = [IO.File]::Open($report, 'Open', 'Read', 'ReadWrite')
+                    $reader = New-Object IO.StreamReader $file, ([Text.Encoding]::UTF8)
+                    try { return $reader.ReadToEnd() -split "`r?`n" } finally { $reader.Dispose() }
+                } catch {
+                    if (-not $last) { return }
+                    if ($try -ge 50) { throw "What Reflux Setup said could not be read: $($_.Exception.GetBaseException().Message)" }
+                }
+                Start-Sleep -Milliseconds 100
+            }
+        }
         $activity = @{ install = 'Installing Reflux'; update = 'Updating Reflux'; repair = 'Repairing Reflux'; reinstall = 'Reinstalling Reflux' }[$operation]
         do {
             $ended = $running.WaitForExit(400)
-            if (Test-Path -LiteralPath $report) {
-                # Shared, since Setup is still writing it.
-                $file = [IO.File]::Open($report, 'Open', 'Read', 'ReadWrite')
-                $reader = New-Object IO.StreamReader $file, ([Text.Encoding]::UTF8)
-                try { $lines = $reader.ReadToEnd() -split "`r?`n" } finally { $reader.Dispose() }
-                foreach ($line in $lines) { $at = $line.IndexOf('='); if ($at -gt 0) { $said[$line.Substring(0, $at)] = $line.Substring($at + 1) } }
-                if ($activity -and $said.progress) { Write-Progress -Activity $activity -Status "$($said.progress) %" -PercentComplete ([Math]::Min(100, [int]$said.progress)) }
-            }
+            foreach ($line in @(Read-Report $ended)) { $at = "$line".IndexOf('='); if ($at -gt 0) { $said[$line.Substring(0, $at)] = $line.Substring($at + 1) } }
+            if ($activity -and $said.progress) { Write-Progress -Activity $activity -Status "$($said.progress) %" -PercentComplete ([Math]::Min(100, [int]$said.progress)) }
         } until ($ended)
         if ($activity) { Write-Progress -Activity $activity -Completed }
         return $said

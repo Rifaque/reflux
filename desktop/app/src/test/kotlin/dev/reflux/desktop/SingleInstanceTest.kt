@@ -52,7 +52,18 @@ class SingleInstanceTest {
 
     private fun port() = Files.readString(directory.resolve("instance")).split(' ')[0].toInt()
 
-    private fun connect() = Socket(InetAddress.getByName("127.0.0.1"), port()).apply { soTimeout = 5_000 }
+    /** Windows refuses a connection while as many wait as may; on a busy computer that is asked again, as a launch does (B-309). */
+    private fun connect(): Socket {
+        val until = System.nanoTime() + 5_000_000_000
+        while (true) {
+            try {
+                return Socket(InetAddress.getByName("127.0.0.1"), port()).apply { soTimeout = 5_000 }
+            } catch (e: java.net.ConnectException) {
+                if (System.nanoTime() > until) throw e
+                Thread.sleep(20)
+            }
+        }
+    }
 
     private fun secret() = Files.readString(directory.resolve("instance")).split(' ')[1]
 

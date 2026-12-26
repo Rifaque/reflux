@@ -21,6 +21,16 @@ class WindowsInstallerScriptTest {
         assertTrue("WizardForm.NextButton.Caption := '&Install anyway';" in pages, "the way on is still offered, named for what it does")
     }
 
+    /** B-308: the command reads the report while Setup writes it. Neither may be stopped, or lose a line, by the other having the file. */
+    @Test
+    fun theReportIsWrittenAndReadThoughTheOtherHasTheFile() {
+        val setup = File("packaging/windows/install.iss").readText().substringAfter("procedure Report(").substringBefore("\nend;")
+        assertTrue("for Attempt := 1 to 80 do begin" in setup && "then exit;" in setup && "Sleep(25);" in setup, "Setup tries a line again")
+        val command = File("../../tools/install/install.ps1").readText()
+        assertTrue("if (-not \$last) { return }" in command, "a file that is refused while Setup runs stops nothing")
+        assertTrue("Read-Report \$ended" in command, "what Setup said last is read once it has ended")
+    }
+
     /** What the website's command asks Setup for is what Setup knows, and both read Windows' entry for the uninstaller, which has /LOG after its path. */
     @Test
     fun theCommandAndSetupSpeakOfTheSameOperations() {

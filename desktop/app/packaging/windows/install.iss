@@ -101,12 +101,18 @@ end;
 
 // What is here and what came of it, for the script that runs Setup in a terminal (tools/install/install.ps1): lines of name=value
 // in the file /REPORT= names. Without one, nothing is written.
+// The command reads it meanwhile, and a file that is being read cannot be written: then it is tried again, for up to 2 s (B-308).
 procedure Report(const Name, Value: String);
 var
   Path: String;
+  Attempt: Integer;
 begin
   Path := ExpandConstant('{param:REPORT|}');
-  if Path <> '' then SaveStringToFile(Path, Utf8Encode(Name + '=' + Value) + #13#10, True);
+  if Path = '' then exit;
+  for Attempt := 1 to 80 do begin
+    if SaveStringToFile(Path, Utf8Encode(Name + '=' + Value) + #13#10, True) then exit;
+    Sleep(25);
+  end;
 end;
 
 // The uninstaller Windows runs for Reflux: its entry has it in quotation marks, with /LOG after it.
