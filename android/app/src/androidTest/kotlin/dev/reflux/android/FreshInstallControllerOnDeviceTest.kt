@@ -2,6 +2,7 @@ package dev.reflux.android
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Rect
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -107,6 +108,21 @@ class FreshInstallControllerOnDeviceTest {
         Thread.sleep(400)
     }
 
+    private fun boundsOf(words: String): Rect =
+        nodes().first { it.isFocusable && it.isVisibleToUser && it.words() == words }.let { node -> Rect().also(node::getBoundsInScreen) }
+
+    /** One press from [from] toward [to]: the empty Home's two buttons stand side by side where there is room, and one under the other on a narrow phone. */
+    private fun dpadFrom(from: String, to: String) {
+        val here = boundsOf(from)
+        val there = boundsOf(to)
+        when {
+            there.left >= here.right -> dpad(x = 1f)
+            there.right <= here.left -> dpad(x = -1f)
+            there.top >= here.bottom -> dpad(y = 1f)
+            else -> dpad(y = -1f)
+        }
+    }
+
     private fun button(keyCode: Int) {
         val now = SystemClock.uptimeMillis()
         for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
@@ -130,7 +146,7 @@ class FreshInstallControllerOnDeviceTest {
         // The D-pad's first press lands on the page's first action, and the next on the other.
         dpad(y = 1f)
         until("Choose a folder focused") { focused() == "Choose a folder" }
-        dpad(y = 1f)
+        dpadFrom("Choose a folder", "Connect a server or share")
         until("Connect a server or share focused") { focused() == "Connect a server or share" }
 
         // A opens the server form; B comes back to Home.
@@ -147,7 +163,7 @@ class FreshInstallControllerOnDeviceTest {
         until("focus back on Connect a server or share (in the form: $inForm, then $movedInForm)") { focused() == "Connect a server or share" }
 
         // A on Choose a folder opens the system's folder picker; Back returns to Reflux.
-        dpad(y = -1f)
+        dpadFrom("Connect a server or share", "Choose a folder")
         until("Choose a folder focused again") { focused() == "Choose a folder" }
         button(KeyEvent.KEYCODE_BUTTON_A)
         until("the system's folder picker", 10_000) { foreground().let { it != null && it != context.packageName } }
