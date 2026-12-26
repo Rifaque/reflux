@@ -148,6 +148,9 @@ class IdentifyUiTest {
             val corrected = (app.navigator.current as Destination.Details).itemId
 
             app.navigator.open(Destination.Identify(corrected))
+            // The button is there before the results, which move it as they arrive: they come first. Its search field already says
+            // 1984; the other film's year is only in a result.
+            await("results") { has("2021") && !has("Searching…") }
             awaitText("Let Reflux identify it")
             onNodeWithText("Let Reflux identify it").performScrollTo().performClick()
             await("the film as its files say") { app.navigator.current == Destination.Details(dune) }
