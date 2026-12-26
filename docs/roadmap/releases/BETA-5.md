@@ -275,7 +275,7 @@ What a gate still lacks went into the release as a known limitation, by the deci
 | 2 The feature's criteria | Open: 10-3 and 10-12 were not looked at by hand |
 | 3 CI | Met on the released commit `641bd198`: run 51975037555 |
 | 4 The regression pass from every published build | In part: from Beta 4's published Windows installer and Linux package, in virtual machines, the library kept. Not from the builds of Google Play and Amazon |
-| 5 The signed build through the stores | Open: the build is prepared in both stores and not submitted ([where](../../release/BETA.md#builds)); an update through them on a device has not been seen |
+| 5 The signed build through the stores | Open: the build is live in Amazon's test and in review at Google Play ([where](../../release/BETA.md#builds)); an update through them on a device has not been seen |
 | 6 Known issues, notes and website agree | Met |
 
 ## Gates
