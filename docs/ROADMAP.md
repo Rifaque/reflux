@@ -12,14 +12,14 @@ Reorganised on 2026-12-13 ([the scope](decisions/DECISIONS.md#2026-12-13--10-abs
 
 ## Where Reflux is
 
-Reflux is a **beta**. **`0.9.0-beta.4` is the newest published build**, since 2026-12-24:
+Reflux is a **beta**. **`0.9.0-beta.5` is the newest published build**, since 2026-12-26:
 
-- **Windows and Linux:** a public GitHub pre-release, linked from the website (`36d845f6`, versionCode 90035).
-- **Google Play, closed testing (Alpha):** 90037 since 2026-12-24, with the fix for B-287 and, for new installations and updates from Beta 3, for B-290; 90036 and 90035 before it.
-- **Fire TV, Amazon Live App Testing:** 90036, for invited testers.
-- Neither store has a public listing. `0.9.0-beta.3` (2026-12-02) came before it ([its qualification](history/BETA-3.md#qualification-decision)).
+- **Windows and Linux:** a public GitHub pre-release, linked from the website (`641bd198`).
+- **Google Play, closed testing (Alpha):** not submitted yet: a draft release (90038) with its notes is prepared for Closed testing - Alpha, which still has 90037 (Beta 4).
+- **Fire TV, Amazon Live App Testing:** not submitted yet: 90038 is uploaded to a draft of Live App Test 1 for Fire TV, which still runs 90036 (Beta 4).
+- Neither store has a public listing. `0.9.0-beta.4` (2026-12-24) came before it ([its record](history/BETA-4.md)).
 
-Work is on the branch `beta-5`: **Beta 5 is built and being verified; it is not released** and has no version number yet ([state](roadmap/releases/BETA-5.md#state)). The source still declares `0.9.0-beta.4`. The repository has four branches: `main`, `beta-5`, `beta-4` and `beta-3`.
+What Beta 5 went out without is in [its state](roadmap/releases/BETA-5.md#state). The next beta, Beta 6, begins when the developer opens it. The repository has four branches: `main`, `beta-5`, `beta-4` and `beta-3`.
 
 Google Play refused production access on its first request; it is asked for again after Beta 4's closed test ([google-play.md](../release/google-play.md)). Reflux is free and open source under GPL-3.0-or-later.
 
@@ -70,7 +70,7 @@ What the code does is said in other words, those of [FEATURES.md](product/FEATUR
 | Beta 2 (`0.9.0-beta.2`, 2026-11-22) | Reliability, controller and input, media experience (Phases 1–3) | **Completed** (superseded by Beta 3) |
 | Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The developer's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution ([decision](history/BETA-3.md#qualification-decision)) |
 | Beta 4 (`0.9.0-beta.4`, 2026-12-24) | The complete product: everything once planned for 1.1 to 1.5 | **Completed**: with testers ([record](history/BETA-4.md)) |
-| **[Beta 5](roadmap/releases/BETA-5.md)** | What use and testers showed: Fire TV, settings, the player, downloads to take along, Reflux Setup for Linux | **Current**: built, being verified; not released |
+| **[Beta 5](roadmap/releases/BETA-5.md)** | What use and testers showed: Fire TV, settings, the player, downloads to take along, Reflux Setup for Linux | **Released** 2026-12-26; its testing is under way |
 | [Release candidates](history/RC1-REHEARSAL.md#after-beta-4) (`1.0.0-rc.1` onward) | Freeze, full regression, stores, publication | **Planned**, a programme of its own after Beta 5 |
 | [V1.0](roadmap/releases/V1.0.md) (`1.0.0`) | The first stable release | **Committed** |
 | Releases after 1.0 | To be planned when the time comes | Not planned. [1.1](history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) to [1.5](history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) were absorbed into 1.0 on 2026-12-13 |
@@ -80,7 +80,7 @@ What the code does is said in other words, those of [FEATURES.md](product/FEATUR
 
 ## Beta 5
 
-**Status:** Current; no date. **Scope, criteria, state and what is left:** [BETA-5.md](roadmap/releases/BETA-5.md).
+**Status:** Released on 2026-12-26 as `0.9.0-beta.5`. **Scope, criteria, state and what is left:** [BETA-5.md](roadmap/releases/BETA-5.md).
 
 ## Release candidates
 

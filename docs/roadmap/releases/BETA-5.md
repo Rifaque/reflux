@@ -273,12 +273,10 @@ What a gate still lacks went into the release as a known limitation, by the deci
 | --- | --- |
 | 1 Every fix meets its line | Met but for B-290, which is built and not yet seen on a phone with Android 17; it is a known issue of the release |
 | 2 The feature's criteria | Open: 10-3 and 10-12 were not looked at by hand |
-| 3 CI | Open: on `d21997e1` every job passed but one Ubuntu shard whose package mirror did not answer; rerun. The release commit does not exist yet |
-| 4 The regression pass from every published build | Not begun |
-| 5 The signed build through the stores | Not begun: there is no signed Beta 5 build |
-| 6 Known issues, notes and website agree | Drafted: the changelog and [the notes](../../release/BETA-NOTES.md); the website's change is on the branch |
-
-Not run for this state: the Ubuntu virtual machine (the CachyOS one is gone), the packaged Windows application by hand, the Google TV emulator.
+| 3 CI | Met on the released commit `641bd198`: run 51975037555 |
+| 4 The regression pass from every published build | In part: from Beta 4's published Windows installer and Linux package, in virtual machines, the library kept. Not from the builds of Google Play and Amazon |
+| 5 The signed build through the stores | Open: the build is prepared in both stores and not submitted ([where](../../release/BETA.md#builds)); an update through them on a device has not been seen |
+| 6 Known issues, notes and website agree | Met |
 
 ## Gates
 

@@ -2,9 +2,9 @@
 
 What's new in each beta, written for the people testing it. The complete list of changes is [CHANGELOG.md](../../CHANGELOG.md) (the stores' "What's new" comes from it); the programme and its gates are [BETA.md](BETA.md); tracker IDs are kept out of these notes on purpose.
 
-## Beta 5 (draft, not released)
+## Beta 5 (`0.9.0-beta.5`, 26 December 2026)
 
-**A draft for the next beta.** Nothing below can be downloaded yet.
+**Windows and Linux** are on the website's [Download page](https://reflux.rsxdevelops.dev/download) (a GitHub pre-release). **Google Play:** Not submitted yet: a draft release (90038) with its notes is prepared for Closed testing - Alpha, which still has 90037 (Beta 4). **Fire TV:** Not submitted yet: 90038 is uploaded to a draft of Live App Test 1 for Fire TV, which still runs 90036 (Beta 4). How to install, the known problems by platform and how to report one: [the guide for testers](https://github.com/Rifaque/reflux/blob/main/docs/release/BETA-5-TESTER-GUIDE.md).
 
 ### Highlights
 

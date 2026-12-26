@@ -92,7 +92,7 @@ Off until the viewer turns it on in Settings (Updates); nothing is sent before t
 | Flatpak (`FLATPAK_ID` or `/.flatpak-info`) | Flatpak, or the person | Both cases, since the sandbox does not say which: from a repository, `flatpak update dev.rsxdevelops.reflux`; from a bundle file, download the new bundle and `flatpak install --reinstall` it |
 | A development build | Nobody | Nothing is asked or shown |
 
-**Planned for Beta 5:** Reflux Setup for Linux gets a kind of its own, and the `.deb`, RPM, Arch package, Flatpak and portable AppImage are retired ([LINUX-SETUP.md](LINUX-SETUP.md#moving-people-over)). A Reflux installed in a retired way is told that the release has no file for it, with a link to the release's page. Reflux still runs no package manager; Setup may, for a missing library, after the system's own prompt.
+**Since Beta 5** Reflux Setup for Linux has a kind of its own, and the `.deb`, RPM, Arch package, Flatpak and portable AppImage are retired ([LINUX-SETUP.md](LINUX-SETUP.md#moving-people-over)). A Reflux installed in a retired way is told that the release has no file for it, with a link to the release's page. Reflux still runs no package manager; Setup may, for a missing library, after the system's own prompt.
 
 The kind of install is read from the files around the launcher (`DesktopUpdates`): Setup leaves `unins000.exe`; a package leaves `lib/installed-by-package`, and `/etc/os-release` names the family.
 
