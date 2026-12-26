@@ -148,16 +148,19 @@ Setup looks for each kind before it offers anything, and never writes over files
 
 ## Starting it with a double click
 
-**This is the largest open risk.** A browser saves a file without permission to run, and no file can give itself that permission.
+A browser saves a file without permission to run, and no file can give itself that permission. What a double click on it does, seen on 2026-12-26:
 
-| Case | What is known | To be shown in a VM |
+| File manager | As downloaded | What opens it |
 | --- | --- | --- |
-| GNOME Files, as downloaded | Reported not to start: the file has to be allowed first, in Properties, "Executable as Program" | What Ubuntu 26.04 and Fedora 45 do |
-| KDE Dolphin, as downloaded | Has a question of its own that allows and starts a program; reports differ on AppImages | What Plasma 6 does |
-| Thunar, Nemo, Caja | Not looked at | Each |
-| Allowed to run | Expected to start on each | Each |
-| No FUSE | The runtime needs no `libfuse2`, but it does need `fusermount`. `--appimage-extract-and-run` works without | That a file manager's double click reaches the fallback, or says why not |
-| No XWayland | Compose cannot open a window | niri, Sway and Hyprland without it: a sentence on the terminal is all there is |
+| Dolphin, Plasma 6 | "Would you like to launch this file?" | Launch, then Continue |
+| Files, GNOME 51 (Fedora 45) | "Could Not Display" | Properties, "Executable as Program" |
+| Files, GNOME 50 (Ubuntu 26.04) | Nothing to be seen | The same |
+| Thunar, XFCE | Asks for a program to open it with | Properties, Permissions, "Allow this file to run as a program" |
+| Nemo | "Unknown file type" | The permission, not walked |
+
+Setup's command line also ran on Debian 11 (glibc 2.31) and CentOS 7 (2.17), in containers; its window was not tried on either.
+
+Without FUSE the file is unpacked to run (`setup.sh`, containers). Without XWayland it says so.
 
 | Way | For | Against |
 | --- | --- | --- |
@@ -165,7 +168,7 @@ Setup looks for each kind before it offers anything, and never writes over files
 | B. The same AppImage inside a small archive, which keeps the permission | GNOME opens an archive with a double click; the program in it then starts with another | Two steps for everyone; another kind of file |
 | C. A `.deb` or RPM only to start Setup | A real double click on those systems | The packages that are being retired |
 
-**Recommended: A**, with the step in a picture beside the download. No wording may promise a plain double click where it has not been seen to work.
+**Recommended: A**, and the download page says it that way: KDE first, then the step for the others. No wording promises a plain double click where it has not been seen to work.
 
 ## Windows, tiles and scales
 
@@ -201,7 +204,7 @@ Setup looks for each kind before it offers anything, and never writes over files
 | 3, 4 | Install, update, put back, cancel, recover, remove; menu entry and shortcut | Built |
 | 5 | The missing libmpv, and installing for everyone, by APT, DNF and Pacman | Built |
 | 6 | Website | Built, not published |
-| 7 | Desktops, security review, retiring the old formats, release | Under way |
+| 7 | Desktops, retiring the old formats | Done in virtual machines (2026-12-26). Release: not begun |
 
 ## What has been shown
 
@@ -212,23 +215,13 @@ Every system below is a virtual machine or a container on x86-64. **No physical 
 | Ubuntu 26.04, Fedora 45, Arch Linux | Containers | `setup-packages.sh`, 45 checks each, no failure: the package made for everyone, installed, put back and removed by APT, DNF and Pacman; then the whole life for one person, killed at five moments among it |
 | Ubuntu 24.04 (WSL2), and CI's runner | VM | `setup.sh`: the whole life for one person, with FUSE |
 | Fedora 45, KDE Plasma on Wayland | VM, QEMU | The file as a browser saves it opens by a double click, then Launch and Continue. By keyboard alone: libmpv refused, then installed by DNF; installed; found in the launcher and started; uninstalled there, the library byte for byte as before. Whole at 100, 150 and 200 % |
+| Fedora 45, GNOME 51 | VM, QEMU | Opens once "Executable as Program" is on. Installed for everyone through GNOME's own question; found in Activities. Whole at 100, 150 and 200 % |
+| Ubuntu 26.04, GNOME 50 | VM, QEMU | The same switch. libmpv by APT; installed for one person; found, started, uninstalled |
+| Fedora 45, Sway and i3 | VM, QEMU | Alone on the screen and as a third of it, by keyboard from the first moment; installed. From Sway's launcher Reflux starts |
+| Fedora 45, XFCE and MATE | VM, QEMU | Opens once allowed under Permissions; installed; found in the menu under multimedia and started |
+| Beside Beta 4's published files | The same VMs | The RPM and the `.deb`: Setup names DNF or APT as the owner, has it take the new package, and the library stays as it was. The Flatpak: named, and none of its 245 files changed. The archive's menu entry: named, and pointed at the new Reflux |
 
-## What has to be tested where
-
-A container shows packages and files, never a desktop. A virtual machine is never physical.
-
-| System | Desktop | Where | Shows |
-| --- | --- | --- | --- |
-| Ubuntu 26.04 | GNOME (Wayland) | VM, exists | The whole lifecycle, double click, launcher |
-| CachyOS | KDE Plasma, GNOME | **To be made again:** the VM of RC 1 Part 5 is gone, its installer is still there | The whole lifecycle, double click, launcher |
-| A tiling compositor | niri, headless | WSL, as for B-291: not a desktop | Tiles, size, focus |
-| Debian, Fedora, Arch | none | Containers | Files, libmpv's package, the command line |
-| Fedora | GNOME | **To be made again:** one ran the RPM in RC 1 Part 8 and is gone | Double click, launcher |
-| Linux Mint, XFCE, MATE | Cinnamon and others | **VMs are needed** | Double click, launcher |
-| Sway, Hyprland, i3 | tiling | **To be added to a VM** | Tiles, size, focus |
-| openSUSE, Manjaro, Pop!_OS | | **None** | Not claimed until tried |
-
-Only what passed is named as supported.
+**Not shown, and not claimed:** Cinnamon (its shell did not start in the test machine; its file manager asks for the permission too), Hyprland, Debian, openSUSE, Mint, Manjaro and Pop!_OS desktops; Arch on a desktop; Beta 4's AppImage and Arch package beside Setup on a desktop; a window moved to a second screen; Fedora's read-only relatives. Under niri the keyboard reaches the window only after a click ([B-298](../BETA-BUG-TRACKER.md)).
 
 ## Decisions asked of the developer
 

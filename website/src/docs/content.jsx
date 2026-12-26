@@ -130,7 +130,7 @@ export const DOC_BODIES = {
       </ul>
       {linuxSetup && <>
         <h2>Reflux Setup</h2>
-        <p>Download <code>{linuxSetup.name}</code> ({megabytes(linuxSetup.size)}). Linux keeps a downloaded program from opening until you allow it: in your file manager, open the file’s Properties and turn on “Executable as Program” or “Is executable”, then open the file. In a terminal it is:</p>
+        <p>Download <code>{linuxSetup.name}</code> ({megabytes(linuxSetup.size)}). On KDE, open the file, then choose Launch and Continue. Elsewhere, allow it first: in your file manager, open the file’s Properties and turn on “Executable as Program” (on some systems this is under Permissions, as “Allow this file to run as a program”), then open the file. In a terminal it is:</p>
         <Code>{`chmod +x ${linuxSetup.name}
 ./${linuxSetup.name}`}</Code>
         <p>It installs Reflux in <code>~/.local/opt/reflux</code>, for you only and without a password, and puts it in your applications menu. Where libmpv is missing, Setup names the package and offers to install it through your system’s package manager. On Ubuntu, Debian, Fedora, and Arch Linux it can also install Reflux for everyone on the computer, in <code>/opt/reflux</code>, as a package your package manager owns.</p>

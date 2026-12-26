@@ -44,7 +44,7 @@ const linuxFiles = linuxSetup ? [
   {
     file: linuxSetup, name: 'Reflux Setup', label: 'Download Reflux Setup',
     needs: 'For most people. It installs Reflux for you, updates it, and removes it again.',
-    how: 'Your system may keep a downloaded program from opening until you allow it. In your file manager, open the file’s Properties, turn on “Executable as Program” (or “Is executable”), then open the file. Or, in a terminal:',
+    how: 'On KDE, open the file, then choose Launch and Continue. Elsewhere, allow it first: in your file manager, open the file’s Properties and turn on “Executable as Program” (on some systems this is under Permissions, as “Allow this file to run as a program”), then open the file. Or, in a terminal:',
     command: `chmod +x ${linuxSetup.name} && ./${linuxSetup.name}`,
     update: 'Close Reflux and open the newer Reflux Setup.',
     remove: 'Right-click Reflux in your applications menu and choose Uninstall Reflux. Your library is kept.',

@@ -138,7 +138,7 @@ Replaces LIB-09 and LIB-10 as far as making collections goes.
 
 ### LINUX-04 Reflux Setup for Linux
 
-Part of Beta 5, and Beta 5 is not released without it (the developer, 2026-12-25). Design, open risks and phases: [LINUX-SETUP.md](../../release/LINUX-SETUP.md). The look was approved on 2026-12-25. What is built and what was seen where: the same page, "What has been shown".
+Part of Beta 5, and Beta 5 is not released without it (the developer, 2026-12-25). Design, open risks and phases: [LINUX-SETUP.md](../../release/LINUX-SETUP.md). The look was approved on 2026-12-25. Shown on 2026-12-26, in virtual machines, containers and tests: criteria 2, 4 to 6, 8 to 10 and 14. **In part:** 1 (the workflow makes the two files; the page and the attestation come with a release), 3 (the window on an older glibc was not tried; the command line runs from 2.17), 7 (beside the AppImage and the Arch package only in tests), 11 (not moved to another screen), 12 (built and tested, not published) and 13 (read in Beta 4's code; the page comes with the release). What is built and what was seen where: the same page, "What has been shown".
 
 - **AC-LINUX-04-1** The official Linux downloads are the Setup AppImage and the `.tar.gz`, each with its checksum and attestation. The other formats are gone from the page and the workflow, and older releases are untouched.
 - **AC-LINUX-04-2** On each desktop named as supported, the file as a browser saved it opens Setup, by the steps shown beside the download and no others.
