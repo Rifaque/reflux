@@ -70,6 +70,33 @@ object LocalNetworkAccess {
      */
     fun askAfterUpgrade(state: State, localSources: Int, askedOnce: Boolean): Boolean = state == State.ASKABLE && localSources > 0 && !askedOnce
 
+    /**
+     * Whether Android may hold a refusal of its own that Reflux cannot read: from Android 17 on, below the target that
+     * enforces the permission. The builds 90035 and 90036 declared it, and Android keeps what it recorded for them (B-290).
+     * An undeclared permission always reads as refused, so this says only that it is possible.
+     */
+    fun mayBeRefusedUnseen(deviceSdk: Int, targetSdk: Int): Boolean = deviceSdk >= ENFORCED_FROM_SDK && targetSdk < ENFORCED_FROM_SDK
+
+    /** Whether what was typed as a server's or a share's address is one on the home network. */
+    fun atHome(address: String): Boolean {
+        val host = address.trim().replace('\\', '/').substringAfter("://").trimStart('/').substringBefore('/').substringAfterLast('@').lowercase()
+            .let { if (it.startsWith("[")) it.drop(1).substringBefore(']') else if (it.count { c -> c == ':' } == 1) it.substringBefore(':') else it }
+        if (host.isEmpty()) return false
+        val octets = host.split('.').map { it.toIntOrNull() }
+        if (octets.size == 4 && octets.all { it != null }) {
+            val (a, b) = octets.map { it!! }
+            return a == 10 || (a == 192 && b == 168) || (a == 172 && b in 16..31) || (a == 169 && b == 254)
+        }
+        if (':' in host) return host.startsWith("fd") || host.startsWith("fc") || host.startsWith("fe80")
+        return host != "localhost" && ('.' !in host || HOME_NAMES.any(host::endsWith))
+    }
+
+    private val HOME_NAMES = listOf(".local", ".lan", ".home", ".internal", ".home.arpa")
+
+    /** Said where a home address did not answer and [mayBeRefusedUnseen]. */
+    const val MAYBE_REFUSED = "Android may be keeping Reflux from your home network. In Android's settings for Reflux, open Permissions, " +
+        "then Nearby devices, and choose Allow. Then connect again."
+
     /** Said before the system's question. */
     const val EXPLANATION = "Android needs your permission before Reflux can reach servers on your home network, such as a Jellyfin, Plex or file server. " +
         "Reflux uses it only to connect to the servers you add."

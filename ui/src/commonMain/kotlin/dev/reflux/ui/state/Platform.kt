@@ -178,6 +178,12 @@ interface Platform {
     /** Opens the system's notification settings for this application; false where there are none. */
     fun openNotificationSettings(): Boolean = false
 
+    /** Whether the system may be keeping Reflux from the home network without a way to see it (Android 17, B-290). */
+    val homeNetworkMayBeClosed: Boolean get() = false
+
+    /** Opens Reflux's own page in the system's settings, where its permissions are; false where there is none. */
+    fun openApplicationSettings(): Boolean = false
+
     /** Background checks and notifications of new media (BG-02 to BG-05, NOTIF-01); null where this platform has no way to run while closed. */
     val monitoring: MonitoringPlatform? get() = null
 

@@ -275,6 +275,47 @@ class SourcesUiTest {
         }
     }
 
+    /** B-290: on Android 17 a home address that does not answer may be the system's doing, so the way to its setting is offered. */
+    @Test
+    fun aHomeAddressThatDoesNotAnswerOnAndroid17LeadsToTheSystemsSetting() {
+        val (world, platform) = world()
+        platform.homeNetworkMayBeClosed = true
+        screen(world, platform) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.navigator.open(Destination.Connect(ConnectionKind.SERVER)) }
+            awaitText("Connect to Jellyfin")
+            HomeNetwork.serverUp = false
+            signIn("secret")
+            await("the reason") { shows("Nothing answered at that address.") && shows("Nearby devices") }
+            onNodeWithText("Open Android's settings").performClick()
+            await("the settings") { platform.applicationSettingsOpened == 1 }
+
+            // An address elsewhere is not the home network's, and nothing of it is said.
+            onNodeWithContentDescription("Server address").performTextReplacement("https://media.example.org")
+            onNodeWithText("Connect").performClick()
+            await("the plain reason") { shows("Nothing answered at that address.") && !shows("Nearby devices") }
+
+            // Allowed, the same address is added without a restart.
+            HomeNetwork.serverUp = true
+            signIn("secret")
+            await("the server") { world.library.sources().any { it.type == "home" } }
+        }
+    }
+
+    @Test
+    fun whereTheSystemKeepsNobodyFromTheHomeNetworkNothingIsSaidOfIt() {
+        val (world, platform) = world()
+        screen(world, platform) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.navigator.open(Destination.Connect(ConnectionKind.SERVER)) }
+            awaitText("Connect to Jellyfin")
+            HomeNetwork.serverUp = false
+            signIn("secret")
+            await("the reason") { shows("Nothing answered at that address.") }
+            assertFalse(shows("Nearby devices"))
+        }
+    }
+
     @Test
     fun aServerThatIsAwayStaysListedAndInTheLibraryAndCanBeSignedInAgain() {
         val (world, platform) = world()

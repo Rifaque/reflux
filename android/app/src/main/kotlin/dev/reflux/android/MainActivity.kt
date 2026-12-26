@@ -234,6 +234,7 @@ class MainActivity : ComponentActivity() {
             it.askNotifications = ::askForNotifications
             it.notificationsOff = { !getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled() }
             it.notificationSettings = ::openNotificationSettings
+            it.applicationSettings = { runCatching { startActivity(LocalNetworkPermission(this).settingsIntent()) }.isSuccess }
             it.browse = ::browse
             it.systemLock = SystemLock(this)
             it.haptics = AndroidDeviceHaptics(this)

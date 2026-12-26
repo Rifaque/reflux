@@ -361,6 +361,11 @@ class FakePlatform(
     val unlocks = java.util.concurrent.atomic.AtomicInteger()
     override fun unlockSignIns() { unlocks.incrementAndGet() }
 
+    /** A phone whose system may be keeping Reflux from the home network (B-290), and how often its settings were opened. */
+    override var homeNetworkMayBeClosed = false
+    var applicationSettingsOpened = 0
+    override fun openApplicationSettings(): Boolean { applicationSettingsOpened++; return true }
+
     /** How many times the experience layer asked the system for its window, and whether the system said yes. */
     var systemRequests = 0
     var systemAccepts = true

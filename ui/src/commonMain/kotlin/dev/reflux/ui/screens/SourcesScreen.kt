@@ -1,5 +1,6 @@
 package dev.reflux.ui.screens
 
+import dev.reflux.core.net.LocalNetworkAccess
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.animation.AnimatedVisibility
@@ -716,6 +717,14 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
                         Box(Modifier.padding(top = 6.dp).size(6.dp).background(RefluxColors.error, CircleShape))
                         Text(problem.orEmpty(), color = RefluxColors.contentPrimary)
                     }
+                }
+            }
+        }
+        if (setup.homeNetworkClosed) {
+            item(key = "home-network") {
+                Column(Modifier.fillMaxWidth().padding(top = 4.dp).announces(LocalNetworkAccess.MAYBE_REFUSED), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(LocalNetworkAccess.MAYBE_REFUSED, color = RefluxColors.contentPrimary)
+                    Button("Open Android's settings", { app.platform.openApplicationSettings() }, style = ButtonStyle.QUIET, icon = Icon.SETTINGS)
                 }
             }
         }

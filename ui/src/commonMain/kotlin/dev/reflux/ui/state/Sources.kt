@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.reflux.core.model.Availability
 import dev.reflux.core.model.SourceId
+import dev.reflux.core.net.LocalNetworkAccess
 import dev.reflux.core.source.ConnectionKind
 import dev.reflux.core.source.ConnectionProblem
 import dev.reflux.core.source.ConnectionRequest
@@ -185,6 +186,10 @@ class SourceSetup internal constructor(
     var problemField: Field? by mutableStateOf(null)
         private set
 
+    /** Whether a home address did not answer on a system that may be keeping Reflux from the home network: the way to its setting is offered. */
+    var homeNetworkClosed by mutableStateOf(false)
+        private set
+
     /** Counts each time the form was sent and something in it was wrong: the same mistake twice is said twice. */
     var refusals by mutableStateOf(0)
         private set
@@ -207,6 +212,7 @@ class SourceSetup internal constructor(
         connecting = true
         problem = null
         problemField = null
+        homeNetworkClosed = false
         val result = try {
             val request = ConnectionRequest(address.trim(), username.trim().ifEmpty { null }, password.ifEmpty { null })
             withContext(app.background) { connections.connect(kind, request, replacing = editing?.id, type = type?.takeIf { editing == null }) }
@@ -231,6 +237,7 @@ class SourceSetup internal constructor(
                     ConnectionProblem.INVALID_ADDRESS, ConnectionProblem.UNREACHABLE, ConnectionProblem.NOT_FOUND -> Field.ADDRESS
                     else -> null
                 }
+                homeNetworkClosed = result.problem == ConnectionProblem.UNREACHABLE && app.platform.homeNetworkMayBeClosed && LocalNetworkAccess.atHome(address)
                 refusals++
             }
         }
