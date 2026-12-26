@@ -46,6 +46,6 @@ Inside Docker (2026-12-23, listed, nothing removed; in Docker's own decimal giga
 | Build cache | 23.2 GB, 16.6 GB of it reclaimable | Mixed | Left |
 | `reflux-gradle` | 1.6 GB | Reflux: the Gradle cache of the Linux check (`tools/ci/linux-check.sh`) | Yes |
 | `reflux-libmpv-fresh` | 63 MB | Reflux: named by no script or document | Until the developer decides |
+| `nexus*`, `n8n_data`, `docker_postgres_data` | 0.4 GB | Other projects' data | Yes |
 
 The 17 `reflux-qualify-*` volumes and the SMB and WebDAV test servers were removed on 2026-12-25, Beta 4 being published; `qualify.sh` makes its volumes again when it runs.
-| `nexus*`, `n8n_data`, `docker_postgres_data` | 0.4 GB | Other projects' data | Yes |
