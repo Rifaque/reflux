@@ -62,7 +62,7 @@ object AppDirectories {
         return when {
             os.startsWith("Windows") -> Path.of(env["LOCALAPPDATA"] ?: "$home\\AppData\\Local", "Reflux")
             os.startsWith("Mac") -> Path.of(home, "Library", "Application Support", "Reflux")
-            else -> Path.of(env["XDG_DATA_HOME"] ?: "$home/.local/share", "reflux")
+            else -> Path.of(env["XDG_DATA_HOME"]?.takeIf { it.isNotBlank() } ?: "$home/.local/share", "reflux")
         }
     }
 }
