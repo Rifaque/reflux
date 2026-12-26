@@ -9,7 +9,7 @@ import { Out } from './components.jsx'
 import { Code } from './docs/blocks.jsx'
 import { Choice } from './show/Choice.jsx'
 import { Glyph } from './show/Glyph.jsx'
-import { STATES, desktopFile, desktopStateOf, installerFile, packageFile, storeState } from './availability.js'
+import { STATES, desktopFile, desktopStateOf, installerFile, linuxSetupFile, otherProcessor, packageFile, platformOf, storeState } from './availability.js'
 
 const latest = release.latest
 const play = release.stores.googlePlay
@@ -38,7 +38,23 @@ const linuxPackage = (kind, entry) => {
   const file = packageFile(latest, kind)
   return file && { file, ...entry(file.name) }
 }
-const linuxFiles = [
+const linuxSetup = linuxSetupFile(latest)
+// A release with Reflux Setup is offered as Setup and the archive (DECISIONS.md, 2026-12-25); an older record keeps the files it has.
+const linuxFiles = linuxSetup ? [
+  {
+    file: linuxSetup, name: 'Reflux Setup', label: 'Download Reflux Setup',
+    needs: 'For most people. It installs Reflux for you, updates it, and removes it again.',
+    how: 'Your system may keep a downloaded program from opening until you allow it. In your file manager, open the file’s Properties, turn on “Executable as Program” (or “Is executable”), then open the file. Or, in a terminal:',
+    command: `chmod +x ${linuxSetup.name} && ./${linuxSetup.name}`,
+    update: 'Close Reflux and open the newer Reflux Setup.',
+    remove: 'Right-click Reflux in your applications menu and choose Uninstall Reflux. Your library is kept.',
+  },
+  linuxArchive && {
+    file: linuxArchive, name: 'Archive (.tar.gz)', label: 'Download the .tar.gz',
+    needs: 'To install by hand. It uses your distribution’s own libmpv; the Linux guide has the command.',
+    command: `tar -xzf ${linuxArchive.name} && ./${linuxArchive.name.replace(/\.tar\.gz$/, '')}/bin/Reflux`,
+  },
+].filter(Boolean) : [
   linuxPackage('deb', (n) => ({ name: 'Ubuntu package (.deb)', label: 'Download the .deb', needs: 'Ubuntu 24.04 or later, or Debian 13. apt brings libmpv with it.', command: `sudo apt install ./${n}` })),
   linuxPackage('appimage', (n) => ({ name: 'AppImage', label: 'Download the AppImage', needs: 'Your distribution’s libmpv, as for the archive. The Linux guide has the command.', how: 'Make the file executable, then run it.', command: `chmod +x ${n} && ./${n}`, update: 'Download the newer AppImage, make it executable, and delete the old file.', remove: 'Delete the file. Your library is kept.' })),
   linuxPackage('flatpak', (n) => ({ name: 'Flatpak bundle', label: 'Download the Flatpak bundle', needs: 'Flatpak set up on your computer. libmpv comes inside; Flatpak may fetch the runtime it needs.', command: `flatpak install --user ./${n}`, update: 'Download the newer bundle and install it with the same command.', remove: 'flatpak uninstall --user dev.rsxdevelops.reflux removes it and keeps your library.' })),
@@ -114,17 +130,14 @@ function File({ file, name, label, needs, how, command, update, remove, first })
 
 /** The platform this browser is most likely on, known only once the script runs. Only a label: nothing is hidden by it. */
 function useHere() {
-  const [here, setHere] = useState(null)
-  useEffect(() => {
-    const ua = navigator.userAgent
-    setHere(/AFT|Silk/.test(ua) ? 'fire-tv' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Linux|X11/.test(ua) ? 'linux' : null)
-  }, [])
+  const [here, setHere] = useState({ id: null, other: false })
+  useEffect(() => setHere({ id: platformOf(navigator.userAgent), other: otherProcessor(navigator.userAgent) }), [])
   return here
 }
 
 /** Every platform to choose from, the one this browser is on first in view: where it stands, what it needs, what to do. */
 export function PlatformList() {
-  const here = useHere()
+  const { id: here, other } = useHere()
   return (
     <Choice label="Platforms" className="plats get-choice" linked start={Math.max(0, PLATFORMS.findIndex((p) => p.id === here))} items={PLATFORMS} tab={(p) => <><Glyph id={p.id} /><span>{p.name}</span></>}>
       {(p) => (
@@ -145,6 +158,7 @@ export function PlatformList() {
                 The Windows {installerFile(latest) ? 'installer and zip are' : 'zip is'} not code-signed, so Windows SmartScreen may say “Windows protected your PC”. After checking the SHA-256, choose More info, then Run anyway. Where Smart App Control is on, Windows will not open it.
               </p>
             )}
+            {p.id === 'linux' && other && <p className="notice">This computer does not seem to have a 64-bit Intel or AMD processor. Reflux for Linux is built for those only.</p>}
             {p.id === 'linux' && p.files.length === 1 && <p className="muted">Reflux {latest.version} for Linux comes as this archive only.</p>}
             {!p.files && <div className="get-action"><StoreAction platform={p} /></div>}
           </div>

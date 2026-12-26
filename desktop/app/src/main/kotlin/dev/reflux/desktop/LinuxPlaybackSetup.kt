@@ -15,6 +15,16 @@ import java.nio.file.Path
 internal object LinuxPlaybackSetup {
     /** The hint for the distribution [osRelease] (the text of `/etc/os-release`) describes. */
     fun hint(osRelease: String?): String {
+        val command = command(osRelease)
+        return if (command != null) {
+            "Playback needs libmpv from your system. Install it with: $command — then restart Reflux."
+        } else {
+            "Playback needs libmpv from your system: install your distribution's libmpv package (it is part of mpv), then restart Reflux."
+        }
+    }
+
+    /** The command that installs libmpv there, or null for a distribution that is not known. */
+    fun command(osRelease: String?): String? {
         val fields = osRelease.orEmpty().lines().mapNotNull { line ->
             line.substringBefore('=', "").trim().takeIf { it.isNotEmpty() }?.let { it to line.substringAfter('=').trim().trim('"', '\'') }
         }.toMap()
@@ -23,7 +33,7 @@ internal object LinuxPlaybackSetup {
         // A derivative's own version number says nothing of its base (Linux Mint 21 is Ubuntu 22.04): the codename
         // of the Ubuntu or Debian release beneath it does. Before Ubuntu 23.04 and Debian 12 there is no libmpv2.
         val base = (fields["UBUNTU_CODENAME"] ?: fields["VERSION_CODENAME"].takeIf { "debian" in family }).orEmpty().lowercase()
-        val command = when {
+        return when {
             base in OLD_BASES -> "sudo apt install libmpv1"
             "ubuntu" == fields["ID"] && version.majorAtMost(22) -> "sudo apt install libmpv1"
             "debian" == fields["ID"] && version.majorAtMost(11) -> "sudo apt install libmpv1"
@@ -32,11 +42,6 @@ internal object LinuxPlaybackSetup {
             "arch" in family -> "sudo pacman -S mpv"
             "opensuse" in family || "suse" in family -> "sudo zypper install libmpv2"
             else -> null
-        }
-        return if (command != null) {
-            "Playback needs libmpv from your system. Install it with: $command — then restart Reflux."
-        } else {
-            "Playback needs libmpv from your system: install your distribution's libmpv package (it is part of mpv), then restart Reflux."
         }
     }
 

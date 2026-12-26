@@ -158,7 +158,19 @@ jobs:
         run: |
           release=desktop/app/build/release
           bash tools/packaging/linux/build-appimage.sh "$(ls "$release"/*.tar.gz)" "$release"
-          bash tools/packaging/linux/smoke-portable.sh appimage "$release"/*.AppImage
+          bash tools/packaging/linux/smoke-portable.sh appimage "$release"/*-linux-x86_64.AppImage
+      # Reflux Setup (docs/release/LINUX-SETUP.md): the same archive, started as the installer. Its whole life for one person on this runner,
+      # and the package it makes for everyone, with the package manager it is for, in one container per family.
+      - name: Reflux Setup, from the archive
+        run: |
+          release=desktop/app/build/release
+          bash tools/packaging/linux/build-appimage.sh "$(ls "$release"/*.tar.gz)" "$release" setup
+          bash tools/packaging/linux/setup.sh "$release"/*-linux-x64-setup.AppImage
+          setup=$(basename "$(ls "$release"/*-linux-x64-setup.AppImage)")
+          for image in ubuntu:24.04 fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c \
+                       archlinux@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899; do
+            docker run --rm -v "$PWD:/src:ro" -v "$PWD/$release:/p:ro" "$image" bash /src/tools/packaging/linux/setup-packages.sh "/p/$setup"
+          done
       - name: The Flatpak, from the archive
         run: |
           release=desktop/app/build/release
@@ -330,7 +342,7 @@ jobs:
             as+=(--android-only)
           else
             as+=(--add build/linux/*.tar.gz --add build/linux/*.deb --add build/linux/*.rpm --add build/linux/*.pkg.tar.zst \
-              --add build/linux/*.AppImage --add build/linux/*.flatpak --add build/linux/*-flatpak-libmpv-source.tar.xz)
+              --add build/linux/*-linux-x86_64.AppImage --add build/linux/*-linux-x64-setup.AppImage --add build/linux/*.flatpak --add build/linux/*-flatpak-libmpv-source.tar.xz)
           fi
           python -I tools/release/release.py build --signing-env "$RUNNER_TEMP/signing.env" --out out "${as[@]}"
           rm -f "$key" "$RUNNER_TEMP/signing.env"

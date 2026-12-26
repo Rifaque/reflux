@@ -138,7 +138,7 @@ Replaces LIB-09 and LIB-10 as far as making collections goes.
 
 ### LINUX-04 Reflux Setup for Linux
 
-Part of Beta 5, and Beta 5 is not released without it (the developer, 2026-12-25). Design, open risks and phases: [LINUX-SETUP.md](../../release/LINUX-SETUP.md). **Nothing is built yet.**
+Part of Beta 5, and Beta 5 is not released without it (the developer, 2026-12-25). Design, open risks and phases: [LINUX-SETUP.md](../../release/LINUX-SETUP.md). The look was approved on 2026-12-25. What is built and what was seen where: the same page, "What has been shown".
 
 - **AC-LINUX-04-1** The official Linux downloads are the Setup AppImage and the `.tar.gz`, each with its checksum and attestation. The other formats are gone from the page and the workflow, and older releases are untouched.
 - **AC-LINUX-04-2** On each desktop named as supported, the file as a browser saved it opens Setup, by the steps shown beside the download and no others.
@@ -147,11 +147,12 @@ Part of Beta 5, and Beta 5 is not released without it (the developer, 2026-12-25
 - **AC-LINUX-04-5** Installed for one person without a password, Reflux is found by its name in the desktop's launcher, with its icon, and starts from there: seen on the desktop, not read from a file.
 - **AC-LINUX-04-6** New, update, again, older, cancelled, full drive, and Setup killed at each step: afterwards either the old Reflux or the new one works, and the library is byte for byte what it was.
 - **AC-LINUX-04-7** Beside a `.deb`, RPM, Arch package, Flatpak, AppImage or archive already there, no file of theirs is changed, and Setup says what to do.
-- **AC-LINUX-04-8** Uninstalled, nothing of Reflux is left but the library and settings; these go only by a separate choice that is confirmed.
+- **AC-LINUX-04-8** Uninstalled, nothing of Reflux is left but the library, settings and downloads, and Setup says where they are. It offers no way to delete them.
 - **AC-LINUX-04-9** A missing libmpv is named, and installed by the system's own package manager after the system's own prompt. Refused, nothing has changed.
 - **AC-LINUX-04-10** Each page is done with the keyboard alone, and the same is done from a command line.
 - **AC-LINUX-04-11** In a window, tiled, narrow, at a fractional scale and moved to another screen, on GNOME, KDE Plasma and at least one tiling compositor, nothing is cut off or out of reach.
 - **AC-LINUX-04-12** Get Reflux opens on the visitor's platform, says when it does not know, and leaves every platform one click away.
+- **AC-LINUX-04-14** For everyone, chosen and not proposed, the system's package manager installs a package Setup made, after the system's own question; it owns every file, updates it and removes it. Refused, or where there is no such manager, nothing has changed and installing for one person is still offered.
 - **AC-LINUX-04-13** Reflux from Beta 4, installed in each of the retired ways, leads to a page that says how to change over.
 
 ## B-290: the decision that is asked for

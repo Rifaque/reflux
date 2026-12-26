@@ -105,12 +105,14 @@ class UpdateCheckerTest {
     @Test
     fun eachLinuxFormatShowsItsOwnFileAndCommand() = runTest {
         val rpm = TestFeeds.file("rpm", "linux", "reflux-1.0.1.rpm")
-        val bytes = TestFeeds.bytes(TestFeeds.feed(TestFeeds.release("1.0.1", files = listOf(TestFeeds.file("deb", "linux", "reflux_1.0.1.deb"), rpm, TestFeeds.file("pacman", "linux", "reflux-1.0.1.pkg.tar.zst"), TestFeeds.file("tar.gz", "linux", "reflux-1.0.1.tar.gz")))))
+        val bytes = TestFeeds.bytes(TestFeeds.feed(TestFeeds.release("1.0.1", files = listOf(TestFeeds.file("deb", "linux", "reflux_1.0.1.deb"), rpm, TestFeeds.file("pacman", "linux", "reflux-1.0.1.pkg.tar.zst"), TestFeeds.file("tar.gz", "linux", "reflux-1.0.1.tar.gz"), TestFeeds.file("setup", "windows", "reflux-1.0.1-setup.exe"), TestFeeds.file("setup", "linux", "reflux-1.0.1-linux-x64-setup.AppImage")))))
         val expected = mapOf(
             InstallKind.LINUX_DEB to ("reflux_1.0.1.deb" to "sudo apt install ./reflux_1.0.1.deb"),
             InstallKind.LINUX_RPM to ("reflux-1.0.1.rpm" to "sudo dnf install ./reflux-1.0.1.rpm"),
             InstallKind.LINUX_ARCH to ("reflux-1.0.1.pkg.tar.zst" to "sudo pacman -U ./reflux-1.0.1.pkg.tar.zst"),
             InstallKind.LINUX_TARBALL to ("reflux-1.0.1.tar.gz" to null),
+            // Windows's installer is of the same kind of file, and is not this one's.
+            InstallKind.LINUX_SETUP to ("reflux-1.0.1-linux-x64-setup.AppImage" to null),
         )
         for ((install, want) in expected) {
             val offer = (checker(site(bytes), install = install).check(ReleaseChannel.STABLE, now, null) as CheckOutcome.Available).offer
@@ -176,7 +178,12 @@ class UpdateCheckerTest {
         assertTrue("repository, run: flatpak update dev.rsxdevelops.reflux" in flatpak, flatpak)
         assertTrue("bundle file instead, download reflux.flatpak" in flatpak && "flatpak install --reinstall reflux.flatpak" in flatpak, flatpak)
         assertEquals(null, InstallKind.LINUX_FLATPAK.command("reflux.flatpak"))
-        assertEquals(null, InstallKind.LINUX_APPIMAGE.withoutFile)
+        assertTrue("open" in InstallKind.LINUX_SETUP.howTo("reflux-setup.AppImage") && "keeps your library" in InstallKind.LINUX_SETUP.howTo("reflux-setup.AppImage"))
+        // A release without this format says what to do instead.
+        for (kind in listOf(InstallKind.LINUX_DEB, InstallKind.LINUX_RPM, InstallKind.LINUX_ARCH, InstallKind.LINUX_APPIMAGE)) {
+            assertTrue("Reflux Setup" in kind.withoutFile!! && "library" in kind.withoutFile!!, kind.name)
+        }
+        assertEquals(null, InstallKind.LINUX_SETUP.withoutFile)
         assertTrue("flatpak update" in InstallKind.LINUX_FLATPAK.withoutFile!!)
     }
 

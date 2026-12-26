@@ -49,6 +49,8 @@ internal object LinuxDesktopEntry {
         val folder = launcher.toAbsolutePath().parent?.parent ?: return null
         val icon = folder.resolve("lib/Reflux.png")
         if (!Files.isRegularFile(icon)) return null
+        // Reflux Setup writes the entry of what it installs, and takes it away.
+        if (Files.exists(folder.resolve("lib/${dev.reflux.desktop.setup.SetupEngine.SETUP_MARK}"))) return null
         if (Files.exists(folder.resolve("lib/$PACKAGED_MARK"))) return yieldToPackage(dataHome.resolve("applications/$LINUX_WINDOW_CLASS.desktop"))
         // An AppImage's folder is gone when it exits: the entry starts the file, with a copy of the icon that stays.
         val started = appImage?.let { Path.of(it) }
@@ -88,6 +90,23 @@ internal object LinuxDesktopEntry {
 
     /** The entry for Reflux unpacked in [folder], as `bin/install-desktop-entry` writes it; null where a menu could not start it. */
     fun entry(folder: Path): String? = entry(folder.resolve("bin/Reflux"), folder.resolve("lib/Reflux.png"))
+
+    /** The entry Reflux Setup writes for what it installed in [folder]: the same, and a way to uninstall it. */
+    fun setupEntry(folder: Path): String? = entry(folder)?.let { entry ->
+        entry + "Actions=uninstall;\n\n[Desktop Action uninstall]\nName=Uninstall Reflux\nExec=${startLine(folder)} --setup --uninstall\n"
+    }
+
+    /** Whether an entry's text starts the Reflux in [folder]. */
+    fun starts(text: String, folder: Path): Boolean = text.lineSequence().any { it == "Exec=${startLine(folder)}" }
+
+    /** The program an entry of Reflux's own starts, or null where its line is not one Reflux writes. */
+    fun program(text: String): Path? {
+        val line = text.lineSequence().firstOrNull { it.startsWith("Exec=\"") }?.removePrefix("Exec=\"")?.substringBeforeLast('"') ?: return null
+        val path = line.replace("\\\\\\\\", "\u0000").replace("\\\\", "").replace('\u0000', '\\')
+        return runCatching { Path.of(path) }.getOrNull()?.takeIf { it.isAbsolute && quote(path) == "\"$line\"" }
+    }
+
+    private fun startLine(folder: Path) = quote(folder.resolve("bin/Reflux").toString().replace(File.separatorChar, '/'))
 
     /** The entry that starts [program] and shows [icon]; null where a menu could not start it. */
     private fun entry(program: Path, icon: Path): String? {

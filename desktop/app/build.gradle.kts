@@ -27,6 +27,7 @@ dependencies {
     implementation(libs.jna)
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.compose.ui.test)
     testImplementation(project(":sources:local"))
 }
 

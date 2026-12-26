@@ -35,6 +35,7 @@ internal object DesktopUpdates {
             os.startsWith("Linux") -> {
                 if (!env("FLATPAK_ID").isNullOrBlank() || exists(Path.of("/.flatpak-info"))) return InstallKind.LINUX_FLATPAK
                 if (isAppImage(folder, env)) return InstallKind.LINUX_APPIMAGE
+                if (folder.parent?.let { exists(it.resolve("lib/${dev.reflux.desktop.setup.SetupEngine.SETUP_MARK}")) } == true) return InstallKind.LINUX_SETUP
                 // The launcher is `<image>/bin/Reflux`; a package puts its marker in `<image>/lib`.
                 val packaged = folder.parent?.let { exists(it.resolve("lib/${LinuxDesktopEntry.PACKAGED_MARK}")) } == true
                 InstallKind.linux(packaged, osRelease)

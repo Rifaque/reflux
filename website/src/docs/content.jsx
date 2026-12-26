@@ -3,7 +3,7 @@
 // (docs/verification/VERIFICATION.md). Linux package names were read from each distribution's own repositories on 2026-11-19.
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
-import { desktopFile, installerFile, packageFile } from '../availability.js'
+import { desktopFile, installerFile, linuxSetupFile, packageFile } from '../availability.js'
 import { Code, Note, Tabs } from './blocks.jsx'
 import { beta3Out, beta4Out } from '../released.js'
 
@@ -13,6 +13,7 @@ const windowsFile = desktopFile(latest, 'windows')
 const linuxFile = desktopFile(latest, 'linux')
 const setupFile = installerFile(latest)
 // The Ubuntu package: described only once a published release carries it.
+const linuxSetup = linuxSetupFile(latest)
 const debFile = packageFile(latest)
 const appImageFile = packageFile(latest, 'appimage')
 const flatpakFile = packageFile(latest, 'flatpak')
@@ -125,8 +126,25 @@ export const DOC_BODIES = {
         <li>Your distribution's libmpv, the playback engine (below){flatpakFile && '; the Flatpak carries its own'}. Without it Reflux opens and browses your library, but does not play, and says what to install.</li>
         {debFile
           ? <li>On Ubuntu 24.04 or later and Debian 13, a .deb package that brings libmpv with it{rpmFile && archFile ? '; Fedora and Arch Linux have packages of their own' : ''}. On every other distribution, {flatpakFile || appImageFile ? 'one of the files below, each with its own Java runtime' : 'a tar.gz with its own Java runtime'}.</li>
-          : <li>Reflux itself is a tar.gz with its own Java runtime.</li>}
+          : <li>{linuxSetup ? 'Reflux Setup, which installs Reflux for you, or a tar.gz to install by hand. Each has its own Java runtime.' : 'Reflux itself is a tar.gz with its own Java runtime.'}</li>}
       </ul>
+      {linuxSetup && <>
+        <h2>Reflux Setup</h2>
+        <p>Download <code>{linuxSetup.name}</code> ({megabytes(linuxSetup.size)}). Linux keeps a downloaded program from opening until you allow it: in your file manager, open the file’s Properties and turn on “Executable as Program” or “Is executable”, then open the file. In a terminal it is:</p>
+        <Code>{`chmod +x ${linuxSetup.name}
+./${linuxSetup.name}`}</Code>
+        <p>It installs Reflux in <code>~/.local/opt/reflux</code>, for you only and without a password, and puts it in your applications menu. Where libmpv is missing, Setup names the package and offers to install it through your system’s package manager. On Ubuntu, Debian, Fedora, and Arch Linux it can also install Reflux for everyone on the computer, in <code>/opt/reflux</code>, as a package your package manager owns.</p>
+        <h3>Update</h3>
+        <p>Close Reflux, download the newer Setup, and open it. Your library and settings stay as they are. If an update is cut off, open Setup again: it finishes it or puts the old Reflux back.</p>
+        <h3>Remove</h3>
+        <p>Right-click Reflux in your applications menu and choose Uninstall Reflux. Your library, settings, and downloads stay in <code>~/.local/share/reflux</code>.</p>
+        <h3>If Reflux came as a package before</h3>
+        <p>Setup never changes what another installer put there. A .deb, .rpm, or Arch package is updated by its own package manager, which Setup can ask to do it. Reflux from the Flatpak keeps a library of its own, which Setup leaves alone.</p>
+        <h3>Without a window</h3>
+        <Code>{`./${linuxSetup.name} --install
+./${linuxSetup.name} --help`}</Code>
+        <p>If Setup says it needs FUSE, run it with <code>--appimage-extract-and-run</code>.</p>
+      </>}
       {debFile && <h2>Ubuntu and Debian: the package</h2>}
       {debFile && <p>Download <code>{debFile.name}</code> ({megabytes(debFile.size)}) and install it with apt, which brings in libmpv and puts Reflux in your applications menu:</p>}
       {debFile && <Code>{`sudo apt install ./${debFile.name}`}</Code>}
@@ -149,7 +167,7 @@ flatpak run dev.rsxdevelops.reflux`}</Code>}
       {appImageFile && <Code>{`chmod +x ${appImageFile.name}
 ./${appImageFile.name}`}</Code>}
       {appImageFile && <p>To update, download the newer file and delete the old one. To remove it, delete the file, and its entry in your menu: <code>~/.local/share/applications/reflux.desktop</code>. Your library in <code>~/.local/share/reflux</code> stays.</p>}
-      {(debFile || flatpakFile || appImageFile) && <h2>Any distribution: the tar.gz</h2>}
+      {(linuxSetup || debFile || flatpakFile || appImageFile) && <h2>Any distribution: the tar.gz</h2>}
       <h2>Choose your distribution</h2>
       <Tabs
         label="Linux distribution"

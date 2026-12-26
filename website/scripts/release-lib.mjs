@@ -68,6 +68,9 @@ export const distributionOf = (a) => a.distribution ?? (a.platform === 'android'
 /** The Windows installer's name in a release that has one (from Beta 3; docs/release/WEBSITE.md, "Release data"). */
 export const installerName = (version) => `reflux-${version}-windows-x64-setup.exe`
 
+/** Reflux Setup for Linux's name in a release that has one (from Beta 5): of the installer's kind, and an AppImage. */
+export const linuxSetupName = (version) => `reflux-${version}-linux-x64-setup.AppImage`
+
 /** The Ubuntu package's name in a release that has one (from RC 1). */
 export const debName = (version) => `reflux-${version}-linux-amd64.deb`
 
@@ -111,6 +114,13 @@ export function validatePublished(entries, { version, changelogVersions = [] }) 
       const d = distributionOf(a)
       if (!DISTRIBUTIONS.includes(d)) problems.push(`${what}: distribution "${d}" is not one of ${DISTRIBUTIONS.join(', ')}`)
       if (/^(apk|aab)$/.test(a.kind) && d !== 'store') problems.push(`${what}: an Android package is never distributed from GitHub`)
+      // Reflux Setup for Linux: one name, one kind, one place, as the Windows installer.
+      if (/-setup\.appimage$/i.test(a.name ?? '') || (a.kind === 'setup' && a.platform === 'linux' && !/\.exe$/i.test(a.name ?? ''))) {
+        if (a.kind !== 'setup' || a.platform !== 'linux') problems.push(`${what}: Reflux Setup for Linux must be of kind "setup", for Linux`)
+        if (a.name !== linuxSetupName(m.version)) problems.push(`${what}: Reflux Setup for Linux must be named ${linuxSetupName(m.version)}`)
+        if (d !== 'github-release') problems.push(`${what}: Reflux Setup is distributed from GitHub only`)
+        continue
+      }
       // The Windows installer: one name, one kind, one place. An .exe under any other kind or name is a mistake, not a download.
       if (a.kind === 'setup' || /\.exe$/i.test(a.name ?? '')) {
         if (a.kind !== 'setup') problems.push(`${what}: an installer must be of kind "setup"`)
@@ -122,7 +132,7 @@ export function validatePublished(entries, { version, changelogVersions = [] }) 
     // A Linux package: one name, one kind, from GitHub, beside the Linux archive.
     const archive = m.artifacts.some((a) => a.kind === 'tar.gz' && a.platform === 'linux')
     for (const [kind, spec] of Object.entries(LINUX_PACKAGES)) {
-      for (const a of m.artifacts.filter((a) => a.kind === kind || spec.ext.test(a.name ?? ''))) {
+      for (const a of m.artifacts.filter((a) => a.kind !== 'setup' && !/-setup\.appimage$/i.test(a.name ?? '') && (a.kind === kind || spec.ext.test(a.name ?? '')))) {
         const what = `${at}: ${a.name}`
         if (a.kind !== kind) problems.push(`${what}: ${spec.a} must be of kind "${kind}"`)
         if (a.name !== spec.file(m.version)) problems.push(`${what}: ${spec.called} must be named ${spec.file(m.version)}`)
@@ -132,7 +142,10 @@ export function validatePublished(entries, { version, changelogVersions = [] }) 
       if (m.artifacts.some((a) => a.kind === kind) && !archive) problems.push(`${at}: ${spec.called} without the Linux archive`)
     }
     // The installer comes beside the archive, never instead of it: the site always offers both.
-    const setups = m.artifacts.filter((a) => a.kind === 'setup')
+    const linuxSetups = m.artifacts.filter((a) => a.kind === 'setup' && a.platform === 'linux')
+    if (linuxSetups.length > 1) problems.push(`${at}: more than one Reflux Setup for Linux`)
+    if (linuxSetups.length && !archive) problems.push(`${at}: Reflux Setup without the Linux archive`)
+    const setups = m.artifacts.filter((a) => a.kind === 'setup' && a.platform !== 'linux')
     if (setups.length > 1) problems.push(`${at}: more than one Windows installer`)
     if (setups.length && !m.artifacts.some((a) => a.kind === 'zip' && a.platform === 'windows')) problems.push(`${at}: a Windows installer without the Windows zip`)
   }

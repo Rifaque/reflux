@@ -85,6 +85,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 
 fun main(args: Array<String>) {
+    // Reflux Setup for Linux (LINUX-04): it installs this Reflux and opens no library.
+    if (dev.reflux.desktop.setup.SetupMain.wants(args)) kotlin.system.exitProcess(dev.reflux.desktop.setup.SetupMain.run(args))
     // A scheduled run (BG-03, BG-04): no window, no single-instance claim, and it ends when it has checked.
     if (dev.reflux.desktop.engine.monitor.BACKGROUND_CHECK_ARGUMENT in args) kotlin.system.exitProcess(runBackgroundCheck())
     StartupTrace.begin()
@@ -556,7 +558,7 @@ private val HiddenCursor by lazy {
  * The window and taskbar icon: the Reflux mark (design/brand) on a graphite tile lit from the top left, like the glass
  * materials. Neutral, like the interface; the same as the packaged icons and the Android launcher icon.
  */
-private object AppIcon : Painter() {
+internal object AppIcon : Painter() {
     override val intrinsicSize = Size(256f, 256f)
 
     /** The mark's outline in a 100-unit box, as tools/brand/make-brand-assets.py writes it. */

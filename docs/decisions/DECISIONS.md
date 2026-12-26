@@ -2384,16 +2384,30 @@ Beta 4 put the season's and the show's facts in a column beside the episodes fro
 
 ## 2026-12-25 — Beta 5: Linux has Reflux Setup, and two downloads
 
-**Decided by the developer.** Installing Reflux on Linux is to be as plain as on Windows. Design, evidence and what is open: [LINUX-SETUP.md](../release/LINUX-SETUP.md). Nothing of it is built yet.
+**Decided by the developer.** Installing Reflux on Linux is to be as plain as on Windows. Design, evidence and what is open: [LINUX-SETUP.md](../release/LINUX-SETUP.md).
 
 - **Reflux Setup for Linux is part of Beta 5** (LINUX-04), and Beta 5 is not released without it. Beta 5 may take longer for it.
 - **Two official Linux downloads:** `reflux-<version>-linux-x64-setup.AppImage`, first and recommended, and `reflux-<version>-linux-x64.tar.gz` for whoever installs by hand. The `.deb`, the RPM, the Arch package and the Flatpak are retired as downloads, after Setup has been verified and not before. This replaces, for Beta 5 on, the formats chosen in RC 1 Part 8 and Beta 4 (D-102 for the Flatpak). Published releases keep their files.
 - **Nobody is moved silently.** Setup never writes over or removes a Reflux that a package manager or Flatpak owns; it says who owns it and how to change over.
 - **It looks like the Windows setup:** the same pages, words, colours and pictures, in Compose, which Reflux already uses. Compose gives Linux screen readers nothing (B-281); Setup is therefore usable by keyboard alone and from a command line, and is not called accessible to screen readers.
-- **It installs for the person who runs it,** without a password, into `~/.local/opt/reflux`. The library and settings stay where they are, through updates and removal, unless the person asks separately for their removal.
+- **It installs for the person who runs it,** without a password, into `~/.local/opt/reflux`. The library and settings stay where they are, through updates and removal.
 - **Setup may ask for the system's password for one thing at a time,** through the desktop's own prompt, to have the package manager install what is missing. Its window never runs as root and it adds no repository. Reflux itself still runs no package manager and asks for no elevation (UPD-04 stands).
 - **An ordinary window** with the system's title bar, so that GNOME, KDE and tiling compositors each treat it as any other.
 - **The font** is Selawik if it fits, otherwise Manrope. Segoe UI may not be redistributed.
 - **The website opens on the visitor's platform** and never guesses a distribution.
 - **Only what was tested is named as supported.** x86-64 only.
-- **The look is approved before the installation is built.**
+- **The look is approved before the installation is built.** The developer approved the prototype on 2026-12-25.
+
+## 2026-12-25 — Beta 5: how Reflux Setup installs, for one person and for everyone
+
+The developer approved the installation's work on 2026-12-25, with installing for everyone through the system's own package managers.
+
+- **Setup never deletes the library.** The switch for it that was planned is gone: there is no question whose wrong answer loses a library, its settings or downloads. Whoever wants them gone is told the folder.
+- **The new files are made ready beside the old folder, tried, and put in its place by a rename.** They are siblings of it (`.reflux-new-…`, `.reflux-old-…`), not a folder inside it, because a folder cannot be renamed into its own place. A journal in `~/.local/share/reflux-setup` says which step was reached; the next Setup goes back or finishes by it.
+- **A file in Reflux's folder that Reflux did not put there moves on to the new folder**, and one whose name the new Reflux needs is kept under another. Files are known by the list Setup wrote, with their SHA-256.
+- **The menu entry names the icon by its path.** Copies in the icon theme would need its cache refreshed, and would be more to take away again.
+- **For everyone, Setup makes the package on the computer** (`.deb`, RPM or Arch package) and the system's package manager installs it, owns it and removes it. Setup writes nothing outside the home folder itself. The package has no scripts, so none of Setup's code runs as root. The two other ways were a folder in `/opt` that no package manager knows, and four packages inside the download.
+- **One command is asked for at a time,** fixed in Setup, shown or named before the system's own question (`pkexec`). Setup refuses to run as root.
+- **A package already there is updated only by its own manager, and only when asked.** Another manager's, a Flatpak and a copy from the archive are named and left alone. An older version is never put over a newer package.
+- **Fedora's and Arch's read-only relatives get the installation for one person only.**
+- **The formats retired as downloads keep a way on:** where a release has no file for a package, Reflux says how to go over to Setup.
