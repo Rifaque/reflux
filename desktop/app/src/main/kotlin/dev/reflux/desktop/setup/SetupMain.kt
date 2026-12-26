@@ -73,8 +73,9 @@ internal object SetupMain {
         nameTheWindowClass()
         followCompositorResizes()
         val computer = SetupComputer.read()
+        // Asked before Compose starts: it sets the property that tells of a scale the user chose, and the desktop's would then be passed over.
+        val scale = LinuxDisplayScale.extra
         application {
-            val scale = LinuxDisplayScale.extra
             val flow = androidx.compose.runtime.remember {
                 SetupFlow(
                     engine, places, payload, RefluxBuild.VERSION, computer, others = { SetupOther.find(places, engine.installed()?.folder) },
