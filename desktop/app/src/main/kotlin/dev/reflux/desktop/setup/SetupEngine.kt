@@ -80,7 +80,8 @@ internal class SetupEngine(
     fun installed(): SetupInstalled? {
         val said = read(places.record) ?: return null
         val folder = said.path("folder") ?: return null
-        if (!Files.isRegularFile(folder.resolve(MANIFEST))) return null
+        // Any of the three says that it is there, so that one that lost a file can still be repaired.
+        if (listOf(MANIFEST, "lib/$SETUP_MARK", "bin/Reflux").none { Files.isRegularFile(folder.resolve(it)) }) return null
         return SetupInstalled(
             folder, said.getProperty("version").orEmpty(),
             SetupChoices(said.getProperty("menu") == "true", said.getProperty("desktop") == "true"),
@@ -102,7 +103,7 @@ internal class SetupEngine(
             // A menu entry cannot start a program whose path has these in it.
             '%' in text || '\n' in text || '\r' in text -> "A menu can't start Reflux from a folder with % or a line break in its name."
             Files.isRegularFile(folder) -> "That is a file. Choose a folder."
-            Files.isDirectory(folder) && !Files.isRegularFile(folder.resolve(MANIFEST)) && !empty(folder) ->
+            Files.isDirectory(folder) && folder != old && !Files.isRegularFile(folder.resolve(MANIFEST)) && !empty(folder) ->
                 "That folder has other files in it. Choose an empty folder, or a new one."
             !Files.isWritable(nearest(folder.parent)) -> "You can't write to ${nearest(folder.parent)}. Choose another folder."
             else -> null
@@ -160,6 +161,34 @@ internal class SetupEngine(
         return SetupInstalled(folder, version, choices)
     }
 
+    /**
+     * Compares the installed Reflux with the one in [payload], which has to be the same version, and puts it right where a file is missing
+     * or changed: by the same way as an update, so it can be stopped as safely. Its entries are written again. Returns how many files were wrong.
+     */
+    fun repair(payload: Path, version: String, cancelled: () -> Boolean = { false }, progress: (SetupStage, Float) -> Unit = { _, _ -> }): Int {
+        recover()
+        val there = installed() ?: throw SetupProblem("Reflux Setup has not installed Reflux here.")
+        if (there.version != version) throw SetupProblem("Reflux ${there.version} is installed, and this is $version. Nothing was changed.")
+        if (real(payload) == real(there.folder)) throw SetupProblem("This is the Reflux that is installed there. Repairing needs Reflux Setup itself.")
+        val wrong = damaged(payload, there.folder)
+        if (wrong.isEmpty()) entries(there.folder, there.choices) else install(payload, version, there.folder, there.choices, cancelled, progress)
+        return wrong.size
+    }
+
+    private fun damaged(payload: Path, folder: Path): List<String> {
+        val own = listOf(MANIFEST, "lib/$SETUP_MARK").filter { !Files.isRegularFile(folder.resolve(it)) }
+        return own + filesOf(payload).filter { file ->
+            val mine = folder.resolve(name(payload, file))
+            !Files.isRegularFile(mine) || Files.isExecutable(file) != Files.isExecutable(mine) || runCatching { sum(mine) != sum(file) }.getOrDefault(true)
+        }.map { name(payload, it) }
+    }
+
+    /** Whether a program is running from [folder]. */
+    fun opened(folder: Path): Boolean = Files.exists(folder) && isOpen(folder)
+
+    /** Takes this person's scheduled check away, which would start a Reflux that is gone. */
+    fun forgetSchedule() = unschedule()
+
     /** Puts right what a Setup that was stopped left behind. Asked before anything else is done. */
     fun recover(): SetupRecovery {
         val job = read(places.journal)?.let(::job) ?: run { Files.deleteIfExists(places.journal); return SetupRecovery.NOTHING }
@@ -184,6 +213,7 @@ internal class SetupEngine(
         recover()
         val there = installed() ?: throw SetupProblem("Reflux Setup has not installed Reflux here.")
         if (isOpen(there.folder)) throw SetupProblem("Reflux is open. Close it, then try again. Nothing was changed.")
+        if (listed(there.folder).isEmpty()) throw SetupProblem("The list of Reflux's files in ${there.folder} is gone, so Setup can't tell them from yours. Repair Reflux first, then uninstall it. Nothing was changed.")
         val job = Job(SetupStage.REMOVING, there.folder, there.folder, there.folder, there.version, there.choices)
         write(job)
         remove(job)
@@ -195,7 +225,7 @@ internal class SetupEngine(
     private fun finish(job: Job) {
         write(job.copy(stage = SetupStage.FINISHING))
         reached("finishing")
-        val spent = Files.isDirectory(job.aside) && carryOver(job.aside, job.folder)
+        val spent = Files.isDirectory(job.aside) && carryOver(job.aside, job.folder, job.version)
         reached("carried over")
         entries(job.folder, job.choices)
         reached("entries written")
@@ -221,8 +251,10 @@ internal class SetupEngine(
     }
 
     /** Files in the old folder that no Setup put there are somebody's: they move to the new one. False where that cannot be told, and the old folder stays. */
-    private fun carryOver(old: Path, new: Path): Boolean {
-        val known = listed(old).toSet() + MANIFEST
+    private fun carryOver(old: Path, new: Path, version: String): Boolean {
+        // Without its list, one of the same version had the same files.
+        val same = read(places.record)?.getProperty("version") == version
+        val known = listed(old).ifEmpty { if (same) listed(new) else emptyList() }.toSet() + MANIFEST
         if (known.size == 1) { notes += "The list of the previous Reflux's files can't be read, so nothing of it was deleted. It is in $old."; return false }
         for (file in filesOf(old)) {
             val name = name(old, file)

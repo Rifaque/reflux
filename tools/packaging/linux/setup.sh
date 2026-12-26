@@ -42,8 +42,10 @@ printf '#!/bin/sh\necho aarch64\n' > "$work/other/uname"; chmod +x "$work/other/
 refuses "another processor is told so" "this one is aarch64" env -u DISPLAY -u WAYLAND_DISPLAY PATH="$work/other:$PATH" "$setup"
 refuses "without a desktop it says what to do" "--install" env -u DISPLAY -u WAYLAND_DISPLAY "$setup"
 refuses "without XWayland it says so" "XWayland" env -u DISPLAY WAYLAND_DISPLAY=nothing PATH="$work/quiet" "$setup"
-refuses "without --yes it does not uninstall" "--yes" "$setup" --uninstall --no-menu
+refuses "nothing installed, nothing to uninstall" "has not installed Reflux here" "$setup" --uninstall --yes
 check "installs for one person" "$setup" --install --desktop-shortcut
+refuses "without --yes it does not uninstall" "--yes" "$setup" --uninstall --no-menu
+refuses "nor without a desktop" "Add --yes" env -u DISPLAY -u WAYLAND_DISPLAY setsid "$setup" --uninstall
 check "every file is the one listed, and it starts" whole
 check "nothing half done is left" clean
 if command -v desktop-file-validate >/dev/null 2>&1; then check "the menu entry is valid" desktop-file-validate "$entry"; fi

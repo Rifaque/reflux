@@ -45,7 +45,14 @@ internal enum class SetupPackage(val manager: String, private val program: Strin
     protected abstract fun write(files: List<Item>, version: String, out: OutputStream)
 
     /** What is run after the system's own question, and nothing else. */
-    fun command(file: Path, again: Boolean): List<String> = listOf("/usr/bin/pkexec", program) + arguments(file.toString(), again)
+    fun command(file: Path, again: Boolean): List<String> = listOf(PKEXEC, program) + arguments(file.toString(), again)
+
+    /** Removes Reflux and nothing besides: what came with it may be somebody's by now. */
+    fun removal(): List<String> = listOf(PKEXEC, program) + when (this) {
+        APT -> listOf("remove", "-y", "reflux")
+        DNF -> listOf("remove", "-y", "--setopt=clean_requirements_on_remove=False", "reflux")
+        PACMAN -> listOf("-R", "--noconfirm", "reflux")
+    }
 
     /** Makes the package of the Reflux in [payload] in a new folder under [temp], which the package manager can read. */
     fun make(payload: Path, version: String, temp: Path = Path.of(System.getProperty("java.io.tmpdir")), cancelled: () -> Boolean = { false }, progress: (Float) -> Unit = {}): Path {
@@ -88,9 +95,13 @@ internal enum class SetupPackage(val manager: String, private val program: Strin
     companion object {
         const val FOLDER = "/opt/reflux"
 
+        /** The desktop's way of asking for a password, and the terminal's. */
+        const val PKEXEC = "/usr/bin/pkexec"
+        const val SUDO = "/usr/bin/sudo"
+
         /** The one for this computer, where its program and the system's own question are there and packages are added the ordinary way. */
-        fun of(computer: SetupComputer, exists: (String) -> Boolean = { Files.isExecutable(Path.of(it)) }): SetupPackage? =
-            entries.firstOrNull { kind -> computer.ids.any { it in kind.family } }?.takeIf { !computer.readOnly && exists(it.program) && exists("/usr/bin/pkexec") }
+        fun of(computer: SetupComputer, askers: List<String> = listOf(PKEXEC), exists: (String) -> Boolean = { Files.isExecutable(Path.of(it)) }): SetupPackage? =
+            entries.firstOrNull { kind -> computer.ids.any { it in kind.family } }?.takeIf { !computer.readOnly && exists(it.program) && askers.any(exists) }
 
         val ENTRY = """
             [Desktop Entry]

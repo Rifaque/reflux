@@ -31,11 +31,14 @@ if [ ! -e /lib64/ld-linux-x86-64.so.2 ]; then
     exit 1
 fi
 if [ "$#" = 0 ] || [ "$*" = --uninstall ]; then
-    if [ -z "${DISPLAY:-}" ]; then
+    if [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && { [ "$#" != 0 ] || { [ -t 0 ] && [ -t 1 ]; }; }; then
+        # A terminal and no desktop: Setup asks there, or says what it has to be told.
+        set -- --terminal "$@"
+    elif [ -z "${DISPLAY:-}" ]; then
         if [ -n "${WAYLAND_DISPLAY:-}" ]; then
             say "Reflux shows its window through XWayland, and this session has none. Install or turn on XWayland (on niri: xwayland-satellite), and open Setup again."
         else
-            say "There is no desktop here to show a window on. Without one: --install, --uninstall --yes, --status or --help."
+            say "There is no desktop here to show a window on. Without one: --terminal, --install, --uninstall --yes, --status or --help."
         fi
         exit 1
     fi

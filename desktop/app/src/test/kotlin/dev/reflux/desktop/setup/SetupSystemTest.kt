@@ -36,11 +36,11 @@ class SetupSystemTest {
             "ID=fedora" to SetupPackage.DNF, "ID=\"rocky\"\nID_LIKE=\"rhel centos fedora\"" to SetupPackage.DNF, "ID=cachyos\nID_LIKE=arch" to SetupPackage.PACMAN,
             "ID=opensuse-tumbleweed\nID_LIKE=\"opensuse suse\"" to null, "" to null,
         )
-        for ((text, kind) in of) assertEquals(kind, SetupPackage.of(computer(text), all), text)
+        for ((text, kind) in of) assertEquals(kind, SetupPackage.of(computer(text), exists = all), text)
         assertNull(SetupPackage.of(computer("ID=ubuntu")) { "pkexec" !in it }, "not where nobody can ask for a password")
         put("run/ostree-booted")
-        assertNull(SetupPackage.of(computer("ID=fedora"), all), "not on a system that is one image")
-        assertEquals(emptyList(), SetupLibrary.of(computer("ID=fedora"), all)!!.command)
+        assertNull(SetupPackage.of(computer("ID=fedora"), exists = all), "not on a system that is one image")
+        assertEquals(emptyList(), SetupLibrary.of(computer("ID=fedora"), exists = all)!!.command)
     }
 
     @Test

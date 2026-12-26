@@ -63,7 +63,11 @@ import kotlinx.coroutines.launch
 internal enum class SetupPage { WELCOME, FOLDER, INSTALLING, READY, SAYS, WORKING }
 
 /** The row of buttons, by what each is for; none where it is null. [leaveFirst] where going away is what most people want. */
-internal data class SetupButtons(val main: String? = null, val other: String? = null, val leave: String? = "Cancel", val leaveFirst: Boolean = false)
+internal data class SetupButtons(
+    val main: String? = null, val other: String? = null, val leave: String? = "Cancel", val leaveFirst: Boolean = false,
+    /** What else can be done from this page, between the main one and going away. */
+    val also: List<String> = emptyList(),
+)
 
 /** What the pages show. They know nothing of files: whoever holds this decides, and is told of each choice through [SetupActions]. */
 internal data class SetupView(
@@ -97,6 +101,7 @@ internal data class SetupView(
 internal data class SetupActions(
     val goOn: () -> Unit = {},
     val back: () -> Unit = {},
+    val also: (Int) -> Unit = {},
     val cancel: () -> Unit = {},
     val browse: () -> Unit = {},
     val folder: (String) -> Unit = {},
@@ -301,6 +306,7 @@ private fun Buttons(view: SetupView, actions: SetupActions, first: FocusRequeste
         // On the folder's page the field is first.
         val lead = if (view.page == SetupPage.FOLDER) Modifier else Modifier.focusRequester(first)
         if (shown.main != null) SetupButton(shown.main, actions.goOn, if (shown.leaveFirst) Modifier else lead, main = !shown.leaveFirst)
+        shown.also.forEachIndexed { at, words -> SetupButton(words, { actions.also(at) }) }
         if (shown.other != null) SetupButton(shown.other, actions.back)
         if (shown.leave != null) SetupButton(shown.leave, actions.cancel, if (shown.leaveFirst || shown.main == null) lead else Modifier, main = shown.leaveFirst)
     }

@@ -88,7 +88,7 @@ internal sealed interface SetupOther {
  */
 internal data class SetupLibrary(val packageName: String, val command: List<String>, val shown: String) {
     companion object {
-        fun of(computer: SetupComputer, exists: (String) -> Boolean = { Files.isExecutable(Path.of(it)) }): SetupLibrary? {
+        fun of(computer: SetupComputer, askers: List<String> = listOf(SetupPackage.PKEXEC), exists: (String) -> Boolean = { Files.isExecutable(Path.of(it)) }): SetupLibrary? {
             val shown = LinuxPlaybackSetup.command(computer.osRelease) ?: return null
             val name = shown.substringAfterLast(' ')
             val command = when (shown.split(' ')[1]) {
@@ -97,8 +97,8 @@ internal data class SetupLibrary(val packageName: String, val command: List<Stri
                 "pacman" -> listOf("/usr/bin/pacman", "-S", "--needed", "--noconfirm", name)
                 else -> return SetupLibrary(name, emptyList(), shown)
             }
-            val possible = !computer.readOnly && exists(command.first()) && exists("/usr/bin/pkexec")
-            return SetupLibrary(name, if (possible) listOf("/usr/bin/pkexec") + command else emptyList(), shown)
+            val possible = !computer.readOnly && exists(command.first()) && askers.any(exists)
+            return SetupLibrary(name, if (possible) listOf(SetupPackage.PKEXEC) + command else emptyList(), shown)
         }
 
         /** Loaded as Reflux loads it: a list of packages does not say whether it works. */

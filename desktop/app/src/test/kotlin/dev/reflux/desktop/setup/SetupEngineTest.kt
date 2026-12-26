@@ -4,6 +4,7 @@ import dev.reflux.desktop.LinuxDesktopEntry
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteExisting
 import kotlin.io.path.exists
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
@@ -219,6 +220,33 @@ class SetupEngineTest {
         assertEquals("film", other.resolve("a.mkv").readText())
         val listed = root.resolve("listed").createDirectories().also { it.resolve(SetupEngine.MANIFEST).writeText("00  ../films/a.mkv\n00  /etc/passwd\n00  a/../../b\n00  ok/file\n") }
         assertEquals(listOf("ok/file"), SetupEngine.listed(listed))
+    }
+
+    /** A file gone, one changed, the launcher gone, the list itself gone: each is put right, and what somebody put there stays. */
+    @Test
+    fun repairingPutsBackWhatIsWrongAndKeepsWhatIsSomebodys() {
+        put("1")
+        val payload = image("1", "lib/app/only-in-1.jar")
+        folder.resolve("mine.txt").writeText("mine")
+        assertEquals(0, engine().repair(payload, "1"))
+        places.entry.deleteExisting()
+        assertEquals(0, engine().repair(payload, "1"))
+        assertTrue(places.entry.exists(), "the menu entry is written again")
+        for ((what, wrong) in listOf(listOf("lib/app/reflux.jar") to 1, listOf("bin/Reflux", "lib/Reflux.png") to 2, listOf(SetupEngine.MANIFEST) to 1)) {
+            what.forEach { folder.resolve(it).deleteExisting() }
+            if (SetupEngine.MANIFEST in what) assertTrue("Repair" in assertFailsWith<SetupProblem> { engine().uninstall() }.message!!)
+            assertEquals(wrong, engine().repair(payload, "1"), what.toString())
+            assertEquals("mine", folder.resolve("mine.txt").readText())
+            folder.resolve("mine.txt").deleteExisting()
+            works("1")
+            folder.resolve("mine.txt").writeText("mine")
+            nothingLeft()
+        }
+        folder.resolve("lib/Reflux.png").writeText("broken")
+        assertFailsWith<SetupEngine.StoppedDead> { engine(stopAt = "old one aside").repair(payload, "1") }
+        assertEquals(1, engine().repair(payload, "1"), "stopped in the middle, the next one repairs it")
+        assertFailsWith<SetupProblem> { engine().repair(image("2"), "2") }
+        assertFailsWith<SetupProblem> { engine().repair(folder, "1") }
     }
 
     @Test

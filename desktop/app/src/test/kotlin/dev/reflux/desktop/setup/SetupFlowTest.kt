@@ -223,6 +223,56 @@ class SetupFlowTest {
         assertEquals("the library", library.resolve("library.db").toFile().readText())
     }
 
+    /** The four, from the first page: what each leaves, and that the library stays through all of them. */
+    @Test
+    fun theFourAreOnTheFirstPage() {
+        installed("0.9.0-beta.5")
+        val file = places.usualFolder.resolve("lib/Reflux.png")
+        assertEquals(listOf("Repair", "Reinstall", "Uninstall"), flow("0.9.0-rc.1").view.buttons.also)
+        val again = flow("0.9.0-beta.5")
+        assertEquals("Repair" to listOf("Reinstall", "Uninstall"), again.view.buttons.main to again.view.buttons.also, "there is nothing to update to")
+        again.actions.goOn()
+        again.on(SetupPage.READY, "Reflux is ready")
+        assertTrue("as it should be" in again.view.words, again.view.words)
+        file.writeText("broken")
+        val repair = flow("0.9.0-beta.5").also { it.actions.goOn() }
+        assertTrue("1 file was missing or changed" in repair.view.words, repair.view.words)
+        assertEquals("lib/Reflux.png of 0.9.0-beta.5", file.toFile().readText())
+        file.writeText("broken")
+        flow("0.9.0-beta.5").also { it.actions.also(0) }.on(SetupPage.READY, "Reflux is ready")
+        assertEquals("lib/Reflux.png of 0.9.0-beta.5", file.toFile().readText())
+        flow("0.9.0-rc.1").also { it.actions.also(0) }.on(SetupPage.READY, "Reflux is ready")
+        assertEquals("lib/Reflux.png of 0.9.0-rc.1", file.toFile().readText(), "over an older one, repairing brings this one")
+        val older = flow("0.9.0-beta.5")
+        assertEquals(listOf("Uninstall"), older.view.buttons.also)
+        older.actions.also(0)
+        older.on(SetupPage.SAYS, "Uninstall Reflux?")
+        assertTrue(older.view.buttons.leaveFirst)
+        older.actions.goOn()
+        older.on(SetupPage.SAYS, "Reflux is uninstalled")
+        assertEquals("the library", library.resolve("library.db").toFile().readText())
+    }
+
+    @Test
+    fun forEveryoneTheManagerDoesTheFour() {
+        packages = SetupPackage.DNF
+        others = listOf(SetupOther.Package("DNF", "sudo dnf remove reflux", "0.9.0~beta.5-1"))
+        val flow = flow("0.9.0-beta.5")
+        assertEquals("Repair" to listOf("Reinstall", "Uninstall"), flow.view.buttons.main to flow.view.buttons.also)
+        flow.actions.goOn()
+        assertEquals("reinstall", ran.last()[2])
+        val gone = flow("0.9.0-beta.5").also { it.actions.also(1) }
+        gone.on(SetupPage.SAYS, "Uninstall Reflux?")
+        answer = 126 to ""
+        gone.actions.goOn()
+        gone.on(SetupPage.SAYS, "Reflux wasn't uninstalled")
+        answer = 0 to ""
+        gone.actions.goOn()
+        gone.on(SetupPage.SAYS, "Reflux is uninstalled")
+        assertEquals(listOf("/usr/bin/pkexec", "/usr/bin/dnf", "remove", "-y", "--setopt=clean_requirements_on_remove=False", "reflux"), ran.last())
+        assertEquals(listOf("Uninstall"), flow("0.9.0-beta.4").view.buttons.also, "an older one is not put in its place")
+    }
+
     @Test
     fun rootIsRefused() {
         flow(computer = computer.copy(asRoot = true)).let {
@@ -230,7 +280,7 @@ class SetupFlowTest {
             assertTrue("without sudo" in it.view.words)
         }
         val said = mutableListOf<String>()
-        val command = SetupCommand(SetupEngine(places, starts = { null }), places, image("1.0.0"), "1.0.0", computer.copy(asRoot = true), { others }, { true }, said::add)
+        val command = SetupCommand(SetupEngine(places, starts = { null }), places, image("1.0.0"), "1.0.0", computer.copy(asRoot = true), SetupTerminal(said::add), { others }, { true })
         assertEquals(1, command.run(listOf("--install")))
     }
 
@@ -238,7 +288,7 @@ class SetupFlowTest {
     @Test
     fun theCommandLineDoesTheSame() {
         val said = mutableListOf<String>()
-        fun ask(version: String, vararg asked: String): Int { said.clear(); return SetupCommand(SetupEngine(places, isOpen = { false }, starts = { null }), places, image(version), version, computer, { others }, { false }, said::add).run(asked.toList()) }
+        fun ask(version: String, vararg asked: String): Int { said.clear(); return SetupCommand(SetupEngine(places, isOpen = { false }, starts = { null }), places, image(version), version, computer, SetupTerminal(said::add), { others }, { false }).run(asked.toList()) }
         assertEquals(0, ask("0.9.0-beta.5", "--install", "--no-menu"))
         assertTrue("libmpv2" in said.last())
         assertFalse(places.entry.exists())
@@ -274,6 +324,9 @@ class SetupFlowTest {
         views["older"] = flow("0.9.0-beta.4").view
         flow(removing = true).let { views["uninstall"] = it.view; open = false; it.actions.goOn(); views["uninstalled"] = it.view }
         others = listOf(SetupOther.Package("APT", "sudo apt remove reflux")); views["package"] = flow().view
+        packages = SetupPackage.APT
+        others = listOf(SetupOther.Package("APT", "sudo apt remove reflux", "0.9.0~beta.4")); flow().let { views["package-update"] = it.view; it.actions.also(2); views["package-uninstall"] = it.view }
+        packages = null
         others = listOf(SetupOther.Flatpak("")); views["flatpak"] = flow().view
         val shapes = listOf(Triple("100", 745 to 540, 1f), Triple("150", 1118 to 810, 1.5f), Triple("200", 1490 to 1080, 2f), Triple("narrow", 420 to 900, 1f), Triple("low", 900 to 340, 1f), Triple("small", 360 to 320, 1f), Triple("large", 1600 to 1000, 1f))
         for ((page, view) in views) for ((name, size, density) in shapes) {
