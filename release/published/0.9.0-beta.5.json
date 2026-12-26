@@ -1,0 +1,103 @@
+{
+  "schema": 2,
+  "product": "Reflux",
+  "publisher": "RSX Develops",
+  "version": "0.9.0-beta.5",
+  "versionCode": 90038,
+  "windowsVersion": "0.9.35",
+  "linuxVersion": "0.9.0~beta.5",
+  "channel": "beta",
+  "androidPackage": "dev.rsxdevelops.reflux",
+  "commit": "641bd19824d060c4b95a8168b7d4d48ca621c0a5",
+  "repository": "https://github.com/Rifaque/reflux",
+  "tag": "v0.9.0-beta.5",
+  "builtAt": "2026-12-26T16:50:42Z",
+  "builder": "github-actions",
+  "metadataProvider": {
+    "name": "trakt",
+    "clientId": "client id supplied"
+  },
+  "artifacts": [
+    {
+      "name": "reflux-0.9.0-beta.5-android.apk",
+      "platform": "android",
+      "arch": "universal",
+      "kind": "apk",
+      "size": 7542443,
+      "sha256": "cb11e6dc7a9ee5591d6ef24c912a98a5f2063886d1c25188d1ea23476cfdf805",
+      "android": {
+        "package": "dev.rsxdevelops.reflux",
+        "versionCode": 90038,
+        "versionName": "0.9.0-beta.5",
+        "targetSdk": 36,
+        "debuggable": false,
+        "signerSha256": "288c3810d9509c9732fccc333ff17813db4a73a228ca2f6773b148537c3b1370"
+      },
+      "distribution": "store"
+    },
+    {
+      "name": "reflux-0.9.0-beta.5-android.aab",
+      "platform": "android",
+      "arch": "universal",
+      "kind": "aab",
+      "size": 14014271,
+      "sha256": "f105f107c29392094a1298b604008420881c13e07881669d6d49ab3f2f641164",
+      "android": {
+        "package": "dev.rsxdevelops.reflux",
+        "versionCode": 90038,
+        "versionName": "0.9.0-beta.5"
+      },
+      "distribution": "store"
+    },
+    {
+      "name": "reflux-0.9.0-beta.5-windows-x64.zip",
+      "platform": "windows",
+      "arch": "x64",
+      "kind": "zip",
+      "size": 114928032,
+      "sha256": "d71079b47f8249c01b2c82c4d08badc40308ceb3dcd3e2b25f7159b543d2f85b",
+      "signed": false,
+      "distribution": "github-release"
+    },
+    {
+      "name": "reflux-0.9.0-beta.5-windows-x64-setup.exe",
+      "platform": "windows",
+      "arch": "x64",
+      "kind": "setup",
+      "size": 99861176,
+      "sha256": "ada28fa46ef0cbd8c0ddda20c837b74f1041f362f4868064a4988ecb0391eac9",
+      "signed": false,
+      "distribution": "github-release"
+    },
+    {
+      "name": "reflux-0.9.0-beta.5-libmpv-source.tar.xz",
+      "platform": "source",
+      "arch": "any",
+      "kind": "source",
+      "size": 62568712,
+      "sha256": "53853ac9089204270fcd4db16ce6e3d5660af0f41dde765c3fb12a489d1c9bfa",
+      "of": "libmpv-2.dll in the Windows archive",
+      "distribution": "github-release"
+    },
+    {
+      "name": "reflux-0.9.0-beta.5-linux-x64.tar.gz",
+      "platform": "linux",
+      "arch": "x64",
+      "kind": "tar.gz",
+      "size": 99976483,
+      "sha256": "cb11321d5043e00502005aec64210cc319833a1069ede210971f111971e585c4",
+      "distribution": "github-release"
+    },
+    {
+      "name": "reflux-0.9.0-beta.5-linux-x64-setup.AppImage",
+      "platform": "linux",
+      "arch": "x64",
+      "kind": "setup",
+      "size": 96709112,
+      "sha256": "c30a7bd32df47f410bf26e26b45ea0c003ac4a203be2ca60153a72b7d36bccdc",
+      "signed": false,
+      "depends": "libmpv.so.2",
+      "distribution": "github-release"
+    }
+  ]
+}
