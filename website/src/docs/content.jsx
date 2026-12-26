@@ -3,7 +3,7 @@
 // (docs/verification/VERIFICATION.md). Linux package names were read from each distribution's own repositories on 2026-11-19.
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
-import { desktopFile, installerFile, linuxSetupFile, packageFile } from '../availability.js'
+import { desktopFile, installCommand, installerFile, linuxSetupFile, packageFile } from '../availability.js'
 import { Code, Note, Tabs } from './blocks.jsx'
 import { beta3Out, beta4Out } from '../released.js'
 
@@ -37,6 +37,31 @@ const switching = beta4Out
 const megabytes = (bytes) => `${Math.round(bytes / 1048576)} MB`
 const playOptIn = release.stores.googlePlay?.testing?.url
 const ExternalLink = ({ href, children }) => <a href={href} rel="noopener noreferrer">{children}</a>
+
+/** The install command for a platform: what it is, the four operations by name, and where the script can be read. */
+const inTerminal = (platform) => {
+  const command = installCommand(latest, platform)
+  if (!command) return null
+  const linux = platform === 'linux'
+  const flag = (name) => (linux ? `--${name}` : `-${name[0].toUpperCase()}${name.slice(1)}`)
+  return (
+    <>
+      <h2 id="terminal">{linux ? 'In a terminal' : 'In PowerShell'}</h2>
+      <p>One command does the same as Reflux Setup’s window{linux && ', on a computer without a desktop too'}:</p>
+      <Code>{command.run}</Code>
+      <p>It fetches Reflux Setup {version} from Reflux’s release on GitHub, checks that its SHA-256 is the published one, and runs it in the terminal. {linux ? 'It must not run as root: Reflux is installed for you, without a password.' : 'It needs no administrator.'} The script is <a href={`/install.${linux ? 'sh' : 'ps1'}`}>{linux ? 'install.sh' : 'install.ps1'}</a>, to read before you run it.</p>
+      <p>Where Reflux is installed already, it says so and asks: Update (Enter), Repair, Reinstall, or Uninstall. To say it beforehand, as in a script of your own, name the one you mean:</p>
+      <Code>{command.with(flag('repair'))}</Code>
+      <ul className="plain">
+        <li><strong>Update</strong>, <code>{flag('update')}</code>: installs a newer version, and changes nothing where you have it already.</li>
+        <li><strong>Repair</strong>, <code>{flag('repair')}</code>: puts back files of Reflux that are missing or changed, and its menu entry.</li>
+        <li><strong>Reinstall</strong>, <code>{flag('reinstall')}</code>: replaces every file of Reflux.</li>
+        <li><strong>Uninstall</strong>, <code>{flag('uninstall')}</code> (with <code>{flag('yes')}</code>, without asking): removes Reflux and its shortcuts. Your library, settings, and downloads stay in <code>{linux ? '~/.local/share/reflux' : '%LOCALAPPDATA%\\Reflux'}</code>.</li>
+      </ul>
+      <p>{linux ? <>With <code>--everyone</code>, your package manager does it for everyone on the computer, with your password (Ubuntu, Debian, Fedora, Arch Linux). </> : null}<code>{flag('help')}</code> lists the rest.</p>
+    </>
+  )
+}
 
 /** The steps every Linux distribution shares once its playback engine is installed. */
 const linuxReflux = (
@@ -101,6 +126,7 @@ export const DOC_BODIES = {
         <li>Extract it to a folder you will keep, for example <code>Documents\Reflux</code>. {setupFile ? 'The folder is Reflux.' : 'There is no installer: the folder is Reflux.'}</li>
         <li>Open <code>Reflux.exe</code> in it. For a shortcut, right-click <code>Reflux.exe</code> and choose Send to → Desktop (create shortcut); on Windows 11 it is under Show more options.</li>
       </ol>
+      {inTerminal('windows')}
       <h2>“Windows protected your PC”</h2>
       <p>Reflux for Windows is not yet signed with a publisher certificate, so the first time you open it Windows may show this. If the download's SHA-256 matched, choose <strong>More info</strong>, then <strong>Run anyway</strong>, once.</p>
       <Note kind="warning">
@@ -140,10 +166,10 @@ export const DOC_BODIES = {
         <p>Right-click Reflux in your applications menu and choose Uninstall Reflux. Your library, settings, and downloads stay in <code>~/.local/share/reflux</code>.</p>
         <h3>If Reflux came as a package before</h3>
         <p>Setup never changes what another installer put there. A .deb, .rpm, or Arch package is updated by its own package manager, which Setup can ask to do it. Reflux from the Flatpak keeps a library of its own, which Setup leaves alone.</p>
-        <h3>Without a window</h3>
-        <Code>{`./${linuxSetup.name} --install
-./${linuxSetup.name} --help`}</Code>
+        <h3>Repair and reinstall</h3>
+        <p>Open the Setup of the version you have. Repair puts back files that are missing or changed; Reinstall replaces them all. Your library stays with both.</p>
         <p>If Setup says it needs FUSE, run it with <code>--appimage-extract-and-run</code>.</p>
+        {inTerminal('linux')}
       </>}
       {debFile && <h2>Ubuntu and Debian: the package</h2>}
       {debFile && <p>Download <code>{debFile.name}</code> ({megabytes(debFile.size)}) and install it with apt, which brings in libmpv and puts Reflux in your applications menu:</p>}

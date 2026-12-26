@@ -27,6 +27,18 @@ export const linuxSetupFile = (latest) =>
   latest?.artifacts.find((a) => a.platform === 'linux' && a.kind === 'setup' && a.distribution === 'github-release') ?? null
 
 /**
+ * The command that does in a terminal what Setup does in a window, in a release whose Setup can be asked there (from Beta 5; scripts/install-scripts.mjs):
+ * the first line, and how an operation is named after it.
+ */
+export const installCommand = (latest, platform) => {
+  if (!installerFile(latest) || !linuxSetupFile(latest)) return null
+  const at = 'https://reflux.rsxdevelops.dev/install'
+  return platform === 'linux'
+    ? { run: `curl -fsSL ${at}.sh | sh`, with: (words) => `curl -fsSL ${at}.sh | sh -s -- ${words}` }
+    : { run: `irm ${at}.ps1 | iex`, with: (words) => `$setup = irm ${at}.ps1\n& ([scriptblock]::Create($setup)) ${words}` }
+}
+
+/**
  * The platform a browser is most likely on, by what it calls itself, or null. A television is told from a phone only where it says so by name;
  * a screen's size decides nothing. A Chromebook says X11, and is no Linux desktop.
  */

@@ -3,6 +3,8 @@ dist/
 src/generated/
 public/third-party-licenses.txt
 public/license.txt
+public/install.sh
+public/install.ps1
 .vercel/
 dist-server/
 test-results/

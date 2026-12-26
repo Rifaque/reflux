@@ -9,7 +9,7 @@ import { Out } from './components.jsx'
 import { Code } from './docs/blocks.jsx'
 import { Choice } from './show/Choice.jsx'
 import { Glyph } from './show/Glyph.jsx'
-import { STATES, desktopFile, desktopStateOf, installerFile, linuxSetupFile, otherProcessor, packageFile, platformOf, storeState } from './availability.js'
+import { STATES, desktopFile, desktopStateOf, installCommand, installerFile, linuxSetupFile, otherProcessor, packageFile, platformOf, storeState } from './availability.js'
 
 const latest = release.latest
 const play = release.stores.googlePlay
@@ -24,8 +24,9 @@ export function State({ state }) {
 
 const windowsFiles = [
   installerFile(latest) && {
-    file: installerFile(latest), name: 'Installer (.exe)', label: 'Download the installer',
+    file: installerFile(latest), name: installCommand(latest, 'windows') ? 'Reflux Setup' : 'Installer (.exe)', label: installCommand(latest, 'windows') ? 'Download Reflux Setup' : 'Download the installer',
     how: 'Open it and follow its steps, then start Reflux from the Start menu. It installs for your account only and needs no administrator.',
+    ...(installCommand(latest, 'windows') && { update: 'Close Reflux and open the newer Reflux Setup. Opened again, it also repairs, reinstalls, or uninstalls.', remove: 'Uninstall Reflux in Windows Settings, under Installed apps. Your library is kept.' }),
   },
   desktopFile(latest, 'windows') && {
     file: desktopFile(latest, 'windows'), name: 'Zip', label: 'Download the zip',
@@ -43,7 +44,7 @@ const linuxSetup = linuxSetupFile(latest)
 const linuxFiles = linuxSetup ? [
   {
     file: linuxSetup, name: 'Reflux Setup', label: 'Download Reflux Setup',
-    needs: 'For most people. It installs Reflux for you, updates it, and removes it again.',
+    needs: 'For most people. It installs Reflux for you, updates it, repairs it, and removes it again.',
     how: 'On KDE, open the file, then choose Launch and Continue. Elsewhere, allow it first: in your file manager, open the file’s Properties and turn on “Executable as Program” (on some systems this is under Permissions, as “Allow this file to run as a program”), then open the file. Or, in a terminal:',
     command: `chmod +x ${linuxSetup.name} && ./${linuxSetup.name}`,
     update: 'Close Reflux and open the newer Reflux Setup.',
@@ -72,14 +73,14 @@ export const PLATFORMS = [
   {
     id: 'windows', name: 'Windows', state: desktopStateOf(latest, 'windows'), guide: '/docs/install/windows',
     needs: 'Windows 10 or 11, 64-bit (x64). The playback engine and Java runtime are included.',
-    files: windowsFiles,
+    files: windowsFiles, command: installCommand(latest, 'windows'), terminal: 'PowerShell',
     // Said until the release data says the files are signed.
     unsigned: windowsFiles.length > 0 && windowsFiles.some((f) => f.file.signed !== true),
   },
   {
     id: 'linux', name: 'Linux', state: desktopStateOf(latest, 'linux'), guide: '/docs/install/linux',
     needs: '64-bit x86 (x86-64), on X11 or XWayland.',
-    files: linuxFiles,
+    files: linuxFiles, command: installCommand(latest, 'linux'), terminal: 'a terminal',
   },
   {
     id: 'android', name: 'Android phones and tablets', state: storeState(play), guide: '/docs/install/android',
@@ -128,6 +129,18 @@ function File({ file, name, label, needs, how, command, update, remove, first })
   )
 }
 
+/** The other way in: the same Setup, in a terminal. */
+function InTerminal({ platform }) {
+  return (
+    <li className="file" id={`command-${platform.id}`}>
+      <div className="file-head"><h3>In {platform.terminal}</h3></div>
+      <p>One command, and nothing to download first{platform.id === 'linux' && '. It needs no desktop'}. It fetches Reflux Setup {latest.version} from Reflux’s release on GitHub, checks its SHA-256, and runs it there.</p>
+      <Code>{platform.command.run}</Code>
+      <p className="small">Run it again to update, repair, reinstall, or uninstall: it says what is installed and asks first. Reflux Setup and the command do the same things, and your library is kept by all of them. <Link to={`${platform.guide}#terminal`} className="more" viewTransition>More about the command</Link></p>
+    </li>
+  )
+}
+
 /** The platform this browser is most likely on, known only once the script runs. Only a label: nothing is hidden by it. */
 function useHere() {
   const [here, setHere] = useState({ id: null, other: false })
@@ -152,7 +165,7 @@ export function PlatformList() {
           </div>
           <div className="get-body">
             {p.files && p.files.length === 0 && <p className="muted">No public build yet.</p>}
-            {p.files && p.files.length > 0 && <ul className="files">{p.files.map((f, i) => <File key={f.file.name} {...f} first={i === 0} />)}</ul>}
+            {p.files && p.files.length > 0 && <ul className="files">{p.files.flatMap((f, i) => [<File key={f.file.name} {...f} first={i === 0} />, i === 0 && p.command && <InTerminal key="command" platform={p} />])}</ul>}
             {p.unsigned && (
               <p className="notice">
                 The Windows {installerFile(latest) ? 'installer and zip are' : 'zip is'} not code-signed, so Windows SmartScreen may say “Windows protected your PC”. After checking the SHA-256, choose More info, then Run anyway. Where Smart App Control is on, Windows will not open it.

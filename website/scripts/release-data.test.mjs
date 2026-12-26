@@ -1,5 +1,6 @@
 // The build step end to end, over temporary publication records (RELEASE_PUBLISHED_DIR, RELEASE_DATA_OUT): a good record
 // is presented, and a stale one stops the build. Nothing is written under release/published/.
+import { fill } from './install-scripts.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -32,9 +33,9 @@ const run = (records, { feed = null, advisories = {} } = {}) => {
   mkdirSync(advisoriesDir)
   if (feed) for (const [name, text] of Object.entries(feed)) writeFileSync(join(feedDir, name), text)
   for (const [version, a] of Object.entries(advisories)) writeFileSync(join(advisoriesDir, `${version}.json`), JSON.stringify({ version, ...a }))
-  const env = { ...process.env, RELEASE_PUBLISHED_DIR: dir, RELEASE_DATA_OUT: out, RELEASE_FEED_DIR: feedDir, RELEASE_FEED_OUT: join(dir, 'served'), RELEASE_ADVISORIES_DIR: advisoriesDir }
+  const env = { ...process.env, RELEASE_PUBLISHED_DIR: dir, RELEASE_DATA_OUT: out, RELEASE_FEED_DIR: feedDir, RELEASE_FEED_OUT: join(dir, 'served'), RELEASE_SCRIPTS_OUT: join(dir, 'scripts'), RELEASE_ADVISORIES_DIR: advisoriesDir }
   const result = spawnSync(process.execPath, [join(here, 'release-data.mjs')], { env, encoding: 'utf8' })
-  return { ...result, served: join(dir, 'served'), data: result.status === 0 ? JSON.parse(readFileSync(out, 'utf8')) : null }
+  return { ...result, served: join(dir, 'served'), scripts: join(dir, 'scripts'), data: result.status === 0 ? JSON.parse(readFileSync(out, 'utf8')) : null }
 }
 
 // A feed as release_feed.py writes it: canonical JSON (sorted keys, no space), naming the record's desktop file.
@@ -123,4 +124,39 @@ test('a record with a Windows installer is presented with it, and its notes are 
   assert.equal(r.status, 0, r.stderr)
   assert.ok(r.data.latest.artifacts.find((a) => a.kind === 'setup').url.endsWith('/' + name))
   assert.equal(r.data.changelog[0].version, released)
+})
+
+// The install commands (docs/release/WEBSITE.md, "The install commands"): there from Reflux Setup for Linux on, with this release's files and sums.
+const withSetups = () => {
+  const r = record(released)
+  const file = (name, platform, kind, sum) => ({ name: `reflux-${released}-${name}`, platform, kind, arch: 'x64', size: 104857600, sha256: sum.repeat(64), distribution: 'github-release' })
+  r.artifacts.push(file('windows-x64-setup.exe', 'windows', 'setup', '5'), file('linux-x64.tar.gz', 'linux', 'tar.gz', '6'), file('linux-x64-setup.AppImage', 'linux', 'setup', '7'))
+  return r
+}
+test('the install scripts carry the published version, addresses, sizes and sums', () => {
+  const r = run({ [`${released}.json`]: withSetups() })
+  assert.equal(r.status, 0, r.stderr)
+  for (const [name, file, sum] of [['install.sh', 'linux-x64-setup.AppImage', '7'], ['install.ps1', 'windows-x64-setup.exe', '5']]) {
+    const script = readFileSync(join(r.scripts, name), 'utf8')
+    for (const value of [released, `reflux-${released}-${file}`, `https://github.com/Rifaque/reflux/releases/download/v${released}/reflux-${released}-${file}`, '104857600', sum.repeat(64)]) assert.ok(script.includes(`'${value}'`), `${name}: ${value}`)
+    assert.doesNotMatch(script, /@[A-Z0-9_]+@/)
+    // Read by shells of every age and locale: plain letters, and Unix line ends, without which sh stops at the first line.
+    assert.match(script, /^[\n\x20-\x7e]*$/)
+    assert.doesNotMatch(script, /\bhttp:/, 'HTTPS only')
+  }
+})
+test('a release without Reflux Setup for Linux has no install scripts, and one an earlier build wrote is taken away', () => {
+  const r = run({ [`${released}.json`]: record(released) })
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(existsSync(join(r.scripts, 'install.sh')), false)
+  assert.equal(existsSync(join(r.scripts, 'install.ps1')), false)
+})
+test('an install script takes no value of another shape', () => {
+  assert.equal(fill("a='@VERSION@'", { VERSION: '1.0.0' }), "a='1.0.0'")
+  for (const [name, value] of [['VERSION', "1.0.0'; rm"], ['LINUX_URL', 'https://example.com/x'], ['LINUX_SHA256', 'abc'], ['LINUX_NAME', undefined]]) assert.throws(() => fill(`@${name}@`, { [name]: value }), /cannot be/)
+})
+test('the Windows script asks Windows for the Reflux this repository builds', () => {
+  const build = readFileSync(join(here, '..', '..', 'desktop', 'app', 'build.gradle.kts'), 'utf8')
+  const id = /windowsIdentity = "([0-9a-f-]+)"/.exec(build)[1].toUpperCase()
+  assert.ok(readFileSync(join(here, '..', '..', 'tools', 'install', 'install.ps1'), 'utf8').includes(`{${id}}_is1`))
 })

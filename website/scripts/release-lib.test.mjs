@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { existsSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { compareVersions, distributionOf, presentChangelog, presentPublished, LINUX_PACKAGES, validatePublished, validateStores } from './release-lib.mjs'
-import { STATES, availability, desktopFile, desktopStateOf, installerFile, linuxSetupFile, otherProcessor, packageFile, platformOf, storeState } from '../src/availability.js'
+import { STATES, availability, desktopFile, desktopStateOf, installCommand, installerFile, linuxSetupFile, otherProcessor, packageFile, platformOf, storeState } from '../src/availability.js'
 import { EXPLORATION, NOT_A_FOCUS, RELEASES, STATUS, disclaimer, today } from '../src/roadmap.js'
 
 const PKG = 'dev.rsxdevelops.reflux'
@@ -283,6 +283,15 @@ test('Reflux Setup for Linux is valid beside the Windows installer, and each pla
   assert.equal(packageFile(m, 'appimage'), null)
   assert.match(availability({ stores: stores(), latest: m })[4].url, /-linux-x64-setup\.AppImage$/)
   assert.equal(linuxSetupFile(presentPublished([{ record: withSetup() }])[0]), null)
+})
+
+test('the install command is there with Reflux Setup on both systems, over HTTPS and for one operation at a time', () => {
+  const [m] = presentPublished([{ record: withLinuxSetup() }])
+  assert.equal(installCommand(m, 'linux').run, 'curl -fsSL https://reflux.rsxdevelops.dev/install.sh | sh')
+  assert.equal(installCommand(m, 'linux').with('--repair'), 'curl -fsSL https://reflux.rsxdevelops.dev/install.sh | sh -s -- --repair')
+  assert.equal(installCommand(m, 'windows').run, 'irm https://reflux.rsxdevelops.dev/install.ps1 | iex')
+  assert.match(installCommand(m, 'windows').with('-Repair'), /^\$setup = irm https:\S+\n& \(\[scriptblock\]::Create\(\$setup\)\) -Repair$/)
+  assert.equal(installCommand(presentPublished([{ record: withSetup() }])[0], 'windows'), null)
 })
 
 test('Reflux Setup for Linux of another name, kind or platform, twice, or without the archive fails', () => {

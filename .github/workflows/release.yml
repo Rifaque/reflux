@@ -148,6 +148,7 @@ jobs:
           release=desktop/app/build/release
           bash tools/packaging/linux/build-appimage.sh "$(ls "$release"/*.tar.gz)" "$release" setup
           bash tools/packaging/linux/setup.sh "$release"/*-linux-x64-setup.AppImage
+          bash tools/packaging/linux/install-command.sh "$release"/*-linux-x64-setup.AppImage
           setup=$(basename "$(ls "$release"/*-linux-x64-setup.AppImage)")
           for image in ubuntu:24.04 fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c \
                        archlinux@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899; do
@@ -335,6 +336,20 @@ jobs:
         if: ${{ !inputs.android_only }}
         shell: pwsh
         run: tools/release/check_windows_lifecycle.ps1 -Archive (Get-ChildItem out -Filter 'reflux-*-windows-x64.zip' | Select-Object -First 1).FullName
+      # Reflux Setup's whole life on Windows through the website's command (tools/install/install.ps1), in both PowerShells, and
+      # an update from the newest published version before this one, by the SHA-256 in its record.
+      - name: Reflux Setup installs, updates, repairs, reinstalls and uninstalls
+        if: ${{ !inputs.android_only }}
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem out -Filter 'reflux-*-windows-x64-setup.exe' | Select-Object -First 1).FullName
+          $before = python -I tools/packaging/windows/earlier_setup.py $setup "$env:RUNNER_TEMP\earlier" | Select-Object -Last 1
+          if ($LASTEXITCODE) { exit 1 }
+          tools/packaging/windows/setup.ps1 -Setup $setup -Before $before -Disposable
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item (Join-Path $env:LOCALAPPDATA 'Reflux') -Recurse -Force
+          tools/packaging/windows/setup.ps1 -Setup $setup -Shell pwsh -Disposable
+          exit $LASTEXITCODE
       # What the draft will carry: the public files only (never the APK or AAB), checked as a downloader would, and the
       # release notes and the store "What's new" from CHANGELOG.md. A release needs the version's own section; a
       # rehearsal (an unreleased version) uses Unreleased.

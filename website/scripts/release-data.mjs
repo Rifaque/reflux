@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { readNotes } from './patch-notes.mjs'
+import { installScripts } from './install-scripts.mjs'
 import { presentChangelog, presentPublished, validatePublished, validateStores } from './release-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -76,6 +77,16 @@ if (existsSync(feedFile)) {
   mkdirSync(feedOut, { recursive: true })
   for (const name of ['releases.json', 'releases.json.sig']) writeFileSync(join(feedOut, name), readFileSync(join(feedDir, name)))
   feed = true
+}
+
+// The install commands' scripts, served from the site itself. RELEASE_SCRIPTS_OUT is for the tests.
+const scriptsOut = process.env.RELEASE_SCRIPTS_OUT ?? join(here, '..', 'public')
+const scripts = installScripts(published[0] ?? null, { 'install.sh': read('tools/install/install.sh'), 'install.ps1': read('tools/install/install.ps1') })
+mkdirSync(scriptsOut, { recursive: true })
+for (const name of ['install.sh', 'install.ps1']) {
+  // What an earlier build wrote is never served for a release that has none.
+  rmSync(join(scriptsOut, name), { force: true })
+  if (scripts[name]) writeFileSync(join(scriptsOut, name), scripts[name])
 }
 
 const stores = JSON.parse(read('release/stores.json'))
