@@ -84,18 +84,20 @@ internal object SetupMain {
                     openReflux = SetupPrograms::open, copyText = { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(it), null) }, space = ::spaceWords,
                 )
             }
-            Window(
-                onCloseRequest = { flow.actions.cancel() }, title = "Reflux Setup", icon = AppIcon,
-                state = rememberWindowState(size = DpSize((745 * scale).dp, (540 * scale).dp), position = WindowPosition.Aligned(Alignment.Center)),
-            ) {
+            val state = rememberWindowState(size = DpSize(PAGE_WIDTH * scale, PAGE_HEIGHT * scale), position = WindowPosition.Aligned(Alignment.Center))
+            Window(onCloseRequest = { flow.actions.cancel() }, title = "Reflux Setup", icon = AppIcon, state = state) {
                 LaunchedEffect(Unit) {
                     window.minimumSize = Dimension((360 * scale).toInt(), (320 * scale).toInt())
                     flow.start()
-                    // The size asked for is the page's. The frame, where there is one, is known only some time after the window is up:
-                    // asked for at once under KWin, it was none, and the title bar took its height from the page.
-                    withTimeoutOrNull(1_500) { while (window.insets.top == 0) delay(25) }
-                    val frame = window.insets
-                    window.setSize(window.width + frame.left + frame.right, window.height + frame.top + frame.bottom)
+                    // The size asked for is the page's. Java guesses the frame until the window manager has told it, and then takes the
+                    // difference from the page: what the page lacks once it has settled is added.
+                    withTimeoutOrNull(FRAME_WAIT_MS) { while (window.rootPane.height == 0) delay(FRAME_STEP_MS) }
+                    repeat(FRAME_TRIES) {
+                        delay(FRAME_STEP_MS)
+                        val width = frameShare((PAGE_WIDTH.value * scale).toInt(), window.rootPane.width)
+                        val height = frameShare((PAGE_HEIGHT.value * scale).toInt(), window.rootPane.height)
+                        if (width + height > 0) state.size = DpSize((window.width + width).dp, (window.height + height).dp)
+                    }
                     LinuxDisplayScale.settle { }
                 }
                 val browse: () -> Unit = {
@@ -127,6 +129,13 @@ internal fun spaceWords(folder: Path): String {
 }
 
 private const val NEEDS_MB = 190
+private const val FRAME_WAIT_MS = 1_500L
+private const val FRAME_STEP_MS = 100L
+private const val FRAME_TRIES = 8
+private const val FRAME_MOST = 80
+
+/** What a page of [has] pixels lacks of [wanted] because of the window's frame. More than a frame can take is a tile or a small screen, and is left so. */
+internal fun frameShare(wanted: Int, has: Int): Int = (wanted - has).takeIf { it in 1..FRAME_MOST } ?: 0
 
 /** Setup without a window. What it says goes to the terminal; 0 is done, 1 was not done and nothing has changed, 2 was not understood. */
 internal class SetupCommand(

@@ -106,8 +106,8 @@ internal data class SetupActions(
     val copyCommand: () -> Unit = {},
 )
 
-private val PAGE_WIDTH = 745.dp
-private val PAGE_HEIGHT = 540.dp
+internal val PAGE_WIDTH = 745.dp
+internal val PAGE_HEIGHT = 540.dp
 
 /** The page's shape in the window it has: its own measures at 745 x 540 and above, in the middle; less than that, it gives way. */
 private class Room(width: Dp, height: Dp) {

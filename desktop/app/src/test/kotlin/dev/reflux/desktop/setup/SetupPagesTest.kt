@@ -111,4 +111,13 @@ class SetupPagesTest {
         waitForIdle()
         onNode(hasText("Reflux keeps your library there.")).assertIsDisplayed()
     }
+
+    /** As measured under KWin: a title bar of 28 taken from the page. A tile, and a page larger than asked for, are left alone. */
+    @Test
+    fun whatTheFrameTookFromThePageIsAdded() {
+        assertEquals(30, frameShare(540, 510))
+        assertEquals(0, frameShare(540, 540))
+        assertEquals(0, frameShare(540, 1040))
+        assertEquals(0, frameShare(540, 340))
+    }
 }
