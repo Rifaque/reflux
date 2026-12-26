@@ -69,6 +69,8 @@ check "unless asked" "$setup" --install --allow-older
 for wait in 0.6 1.0 1.4 1.8 2.4; do
     setsid "$setup" --install >/dev/null 2>&1 & group=$!
     sleep "$wait"; kill -KILL -- "-$group" 2>/dev/null; wait "$group" 2>/dev/null
+    # Its lock goes with its last process, which on a busy computer takes a moment.
+    for _ in $(seq 100); do pgrep -r D,R,S -g "$group" >/dev/null || break; sleep 0.1; done
     if "$setup" --install >"$work/said" 2>&1 && whole >/dev/null 2>&1 && clean; then pass "killed after $wait s, then right again"; else fail "killed after $wait s"; tail -n 5 "$work/said"; fi
 done
 

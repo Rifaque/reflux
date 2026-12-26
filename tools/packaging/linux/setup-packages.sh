@@ -14,14 +14,14 @@ fail() { echo "FAIL $1"; failures=$((failures + 1)); }
 check() { local what=$1; shift; if "$@" >/tmp/said 2>&1; then pass "$what"; else fail "$what"; tail -n 15 /tmp/said | cut -c1-240 | sed 's/^/     /'; fi; }
 . /etc/os-release; echo "== $PRETTY_NAME"
 if command -v apt-get >/dev/null; then
-    manager=APT; export DEBIAN_FRONTEND=noninteractive; apt-get -qq update; apt-get -qq install -y xvfb xauth procps desktop-file-utils binutils sudo curl python3 bsdutils >/dev/null 2>&1
+    manager=APT; export DEBIAN_FRONTEND=noninteractive; apt-get -qq update; apt-get -qq install -y xvfb xauth procps desktop-file-utils binutils sudo curl wget python3 bsdutils >/dev/null 2>&1
     install() { apt-get install -y "$@"; }; again() { apt-get install -y --reinstall "$@"; }; owner() { dpkg -S "$1"; }; verify() { dpkg --verify reflux && [ -z "$(dpkg --verify reflux)" ]; }; remove() { apt-get remove -y reflux; }; listed() { dpkg -L reflux; }
 elif command -v dnf >/dev/null; then
     # What a removal takes along is wanted again by the next installation.
-    manager=DNF; echo keepcache=True >> /etc/dnf/dnf.conf; dnf -q install -y xorg-x11-server-Xvfb xorg-x11-xauth procps-ng desktop-file-utils findutils which sudo curl python3 util-linux-script >/dev/null 2>&1
+    manager=DNF; echo keepcache=True >> /etc/dnf/dnf.conf; dnf -q install -y xorg-x11-server-Xvfb xorg-x11-xauth procps-ng desktop-file-utils findutils which sudo curl wget python3 util-linux-script >/dev/null 2>&1
     install() { dnf install -y "$@"; }; again() { dnf reinstall -y "$@"; }; owner() { rpm -qf "$1"; }; verify() { rpm -V reflux; }; remove() { dnf remove -y reflux; }; listed() { rpm -ql reflux; }
 else
-    manager=Pacman; pacman -Syu --noconfirm --needed xorg-server-xvfb xorg-xauth procps-ng desktop-file-utils which sudo curl python util-linux >/dev/null 2>&1
+    manager=Pacman; pacman -Syu --noconfirm --needed xorg-server-xvfb xorg-xauth procps-ng desktop-file-utils which sudo curl wget python util-linux >/dev/null 2>&1
     install() { pacman -U --noconfirm "$@"; }; again() { install "$@"; }; owner() { pacman -Qo "$1"; }; verify() { pacman -Qkk reflux; }; remove() { pacman -R --noconfirm reflux; }; listed() { pacman -Qlq reflux; }
 fi
 useradd -m tester; as() { runuser -u tester -- env HOME=/home/tester APPIMAGE_EXTRACT_AND_RUN=1 "$@"; }

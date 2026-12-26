@@ -288,6 +288,7 @@ test('Reflux Setup for Linux is valid beside the Windows installer, and each pla
 test('the install command is there with Reflux Setup on both systems, over HTTPS and for one operation at a time', () => {
   const [m] = presentPublished([{ record: withLinuxSetup() }])
   assert.equal(installCommand(m, 'linux').run, 'curl -fsSL https://reflux.rsxdevelops.dev/install.sh | sh')
+  assert.equal(installCommand(m, 'linux').wget, 'wget -qO- https://reflux.rsxdevelops.dev/install.sh | sh')
   assert.equal(installCommand(m, 'linux').with('--repair'), 'curl -fsSL https://reflux.rsxdevelops.dev/install.sh | sh -s -- --repair')
   assert.equal(installCommand(m, 'windows').run, 'irm https://reflux.rsxdevelops.dev/install.ps1 | iex')
   assert.match(installCommand(m, 'windows').with('-Repair'), /^\$setup = irm https:\S+\n& \(\[scriptblock\]::Create\(\$setup\)\) -Repair$/)

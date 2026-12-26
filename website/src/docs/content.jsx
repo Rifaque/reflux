@@ -49,6 +49,7 @@ const inTerminal = (platform) => {
       <h2 id="terminal">{linux ? 'In a terminal' : 'In PowerShell'}</h2>
       <p>One command does the same as Reflux Setup’s window{linux && ', on a computer without a desktop too'}:</p>
       <Code>{command.run}</Code>
+      {command.wget && <><p>Ubuntu’s desktop comes without curl. There, use wget:</p><Code>{command.wget}</Code></>}
       <p>It fetches Reflux Setup {version} from Reflux’s release on GitHub, checks that its SHA-256 is the published one, and runs it in the terminal. {linux ? 'It must not run as root: Reflux is installed for you, without a password.' : 'It needs no administrator.'} The script is <a href={`/install.${linux ? 'sh' : 'ps1'}`}>{linux ? 'install.sh' : 'install.ps1'}</a>, to read before you run it.</p>
       <p>Where Reflux is installed already, it says so and asks: Update (Enter), Repair, Reinstall, or Uninstall. To say it beforehand, as in a script of your own, name the one you mean:</p>
       <Code>{command.with(flag('repair'))}</Code>

@@ -34,7 +34,7 @@ export const installCommand = (latest, platform) => {
   if (!installerFile(latest) || !linuxSetupFile(latest)) return null
   const at = 'https://reflux.rsxdevelops.dev/install'
   return platform === 'linux'
-    ? { run: `curl -fsSL ${at}.sh | sh`, with: (words) => `curl -fsSL ${at}.sh | sh -s -- ${words}` }
+    ? { run: `curl -fsSL ${at}.sh | sh`, wget: `wget -qO- ${at}.sh | sh`, with: (words) => `curl -fsSL ${at}.sh | sh -s -- ${words}` }
     : { run: `irm ${at}.ps1 | iex`, with: (words) => `$setup = irm ${at}.ps1\n& ([scriptblock]::Create($setup)) ${words}` }
 }
 

@@ -136,6 +136,7 @@ function InTerminal({ platform }) {
       <div className="file-head"><h3>In {platform.terminal}</h3></div>
       <p>One command, and nothing to download first{platform.id === 'linux' && '. It needs no desktop'}. It fetches Reflux Setup {latest.version} from Reflux’s release on GitHub, checks its SHA-256, and runs it there.</p>
       <Code>{platform.command.run}</Code>
+      {platform.command.wget && <><p>Ubuntu’s desktop comes without curl. There, use wget:</p><Code>{platform.command.wget}</Code></>}
       <p className="small">Run it again to update, repair, reinstall, or uninstall: it says what is installed and asks first. Reflux Setup and the command do the same things, and your library is kept by all of them. <Link to={`${platform.guide}#terminal`} className="more" viewTransition>More about the command</Link></p>
     </li>
   )

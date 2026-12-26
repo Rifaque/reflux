@@ -6,7 +6,7 @@
 #
 # install.sh is filled in for the file given, as the website's build does it, and both are served on 127.0.0.1 only, for which alone its HTTPS is
 # taken out (and left in where that is what is checked). In a home folder of its
-# own, as setup.sh. Needs curl, python3 (the server) and script (util-linux: a terminal to answer in). Run as an ordinary user; no desktop needed.
+# own, as setup.sh. Needs curl, wget, python3 (the server) and script (util-linux: a terminal to answer in). Run as an ordinary user; no desktop needed.
 set -uo pipefail
 
 file=$(readlink -f -- "$1") here=$(dirname -- "$(readlink -f -- "$0")")
@@ -38,7 +38,7 @@ sum=$(sha256sum "$file" | cut -d' ' -f1)
 fill install.sh "$base/setup.AppImage" "$sum"
 fill other.sh "$base/setup.AppImage" "$(printf '0%.0s' $(seq 64))"
 fill gone.sh "http://127.0.0.1:9/setup.AppImage" "$sum"
-sed -i "s/'=https'/'=http'/g" "$work"/www/*.sh
+sed -i "s/'=https'/'=http'/g; s/in https:\*)/in http:*)/" "$work"/www/*.sh
 fill plain.sh "$base/setup.AppImage" "$sum"
 head -c 3000 "$work/www/install.sh" > "$work/www/cut.sh"
 
@@ -62,7 +62,7 @@ refuses "an argument it does not know is refused" "Not understood: --upgrade" in
 refuses "two operations at once are refused" "Only one at a time" install.sh --repair --reinstall
 refuses "a file that is not the published one is not opened" "its SHA-256 differs" other.sh --install
 refuses "no network is said" "the download did not finish" gone.sh --install
-refuses "an address without HTTPS is refused" "the download did not finish" plain.sh --install
+refuses "an address without HTTPS is refused" "has to come over HTTPS" plain.sh --install
 for task in --update --repair --reinstall --uninstall; do refuses "$task with nothing installed is refused" "installed" install.sh "$task" --yes; done
 command cut.sh; check "a script that was cut off does nothing" nothing
 check "and nothing came of any of it" nothing
@@ -97,6 +97,7 @@ does "unless asked" "is installed in" --reinstall --allow-older
 for wait in 1.5 2.5; do
     curl -fsSL "$base/install.sh" | setsid sh -s -- --reinstall >/dev/null 2>&1 & sleep "$wait"
     pkill -KILL -f "$XDG_CACHE_HOME/reflux-install\." 2>/dev/null; wait $! 2>/dev/null
+    for _ in $(seq 100); do pgrep -r D,R,S -f "$XDG_CACHE_HOME/reflux-install\." >/dev/null || break; sleep 0.1; done
     command install.sh --repair; check "stopped after $wait s, then repaired" whole
 done
 check "the library is as it was" library
@@ -104,6 +105,16 @@ check "the library is as it was" library
 refuses "nothing is uninstalled without a yes" "Add --yes" install.sh --uninstall
 chooses "and in a terminal only for the word" "Nothing was changed." '4\nn\n'
 check "it is still there" whole
+# A computer without curl, as Ubuntu's desktop is; then one without either.
+mkdir "$work/tools"; for tool in /usr/bin/*; do ln -s "$tool" "$work/tools/" 2>/dev/null; done; rm -f "$work/tools/curl"
+wgets() { local script=$1; shift; PATH="$work/tools" wget -qO- "$base/$script" | PATH="$work/tools" setsid sh -s -- "$@" >"$work/said" 2>&1; }
+check "with wget alone, it reinstalls" wgets install.sh --reinstall; check "and it is whole, by wget" whole
+if wgets other.sh --reinstall; then fail "another file is refused, by wget"; else check "another file is refused, by wget" grep -q "SHA-256 differs" "$work/said"; fi
+if wgets gone.sh --reinstall; then fail "no network is said, by wget"; else check "no network is said, by wget" grep -q "did not finish" "$work/said"; fi
+if wgets plain.sh --reinstall; then fail "plain HTTP is refused, by wget"; else check "plain HTTP is refused, by wget" grep -q "over HTTPS" "$work/said"; fi
+rm -f "$work/tools/wget"; curl -fsSL "$base/install.sh" | PATH="$work/tools" setsid sh -s -- --reinstall >"$work/said" 2>&1
+check "with neither, it says so" grep -q "curl or wget is needed" "$work/said"; check "and nothing was changed by those" whole
+
 kill "$server"; wait "$server" 2>/dev/null; server=
 if sh "$work/www/install.sh" --uninstall --yes </dev/null >"$work/said" 2>&1; then pass "uninstalls, without a network"; else fail "uninstalls, without a network"; fi
 check "nothing of it is left" nothing

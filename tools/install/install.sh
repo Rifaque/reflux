@@ -2,6 +2,7 @@
 # Installs Reflux, updates it, repairs it, or removes it, in a terminal:
 #
 #   curl -fsSL https://reflux.rsxdevelops.dev/install.sh | sh
+#   wget -qO- https://reflux.rsxdevelops.dev/install.sh | sh      where there is no curl, as on Ubuntu
 #   curl -fsSL https://reflux.rsxdevelops.dev/install.sh | sh -s -- --help
 #
 # This script only fetches Reflux Setup from Reflux's own release, checks that it is the file that was published, and
@@ -39,7 +40,8 @@ reflux_install() {
         *" --uninstall "*) if [ -x "$installed" ] && "$installed" --setup --status </dev/null >/dev/null 2>&1; then "$installed" --setup --terminal "$@" <"$input"; return $?; fi ;;
     esac
 
-    for tool in curl sha256sum mktemp; do command -v "$tool" >/dev/null 2>&1 || stop "$tool is needed and is not installed."; done
+    for tool in sha256sum mktemp; do command -v "$tool" >/dev/null 2>&1 || stop "$tool is needed and is not installed."; done
+    command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 || stop "curl or wget is needed, and neither is installed."
 
     cache=${XDG_CACHE_HOME:-$HOME/.cache}
     mkdir -p -- "$cache" || stop "$cache can't be written to."
@@ -52,10 +54,15 @@ reflux_install() {
 
     printf 'Reflux %s, from %s\n' "$version" "$url"
     printf 'Downloading Reflux Setup (%s MB)\n' "$((size / 1048576))"
-    if [ -t 2 ]; then show=--progress-bar; else show=--silent; fi
-    # HTTPS only, wherever the download is sent on to.
-    curl --fail --location --show-error "$show" --retry 3 --connect-timeout 20 --proto '=https' --proto-redir '=https' --output "$work/$name" -- "$url" \
-        || stop "the download did not finish. Check your connection and run the command again. Nothing was changed."
+    case $url in https:*) ;; *) stop "the download has to come over HTTPS. Nothing was changed." ;; esac
+    if command -v curl >/dev/null 2>&1; then
+        if [ -t 2 ]; then show=--progress-bar; else show=--silent; fi
+        # HTTPS only, wherever the download is sent on to.
+        curl --fail --location --show-error "$show" --retry 3 --connect-timeout 20 --proto '=https' --proto-redir '=https' --output "$work/$name" -- "$url"
+    else
+        # wget cannot be held to HTTPS where it is sent on to; what arrives is held to its SHA-256 below, either way.
+        wget -q --tries=3 --timeout=20 -O "$work/$name" -- "$url"
+    fi || stop "the download did not finish. Check your connection and run the command again. Nothing was changed."
     printf '%s  %s\n' "$sha256" "$work/$name" | sha256sum -c - >/dev/null 2>&1 \
         || stop "the file that arrived is not the one Reflux published, so it was not opened (its SHA-256 differs). Nothing was changed. Run the command again; if this stays, tell us: https://reflux.rsxdevelops.dev/support"
     printf 'Checked: it is the published file (SHA-256).\n'
