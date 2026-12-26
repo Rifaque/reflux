@@ -2985,6 +2985,21 @@ Whether `Dev-Tablet` can stand in for `Reflux_Tablet`. Both **emulators**, Andro
 - **One difference, not the device's:** `aRemoteOpensAndLeavesEveryCategoryOfSettings` failed once on `Dev-Tablet` at 1920 × 1200. Repeated six times on each, it failed once on each ([B-304](../BETA-BUG-TRACKER.md#b-304-settings-downloads-opened-with-a-remote-now-and-then-leaves-focus-in-the-navigation)).
 - **Layout:** five pictures at each size (the empty Home, pinned places, a pin's mark, Movies, the Navigation page) are the same on both, pixel for pixel: the sidebar at 1280 × 800 dp, the rail at 960 × 600 dp.
 
+## B-304 and B-305 on televisions and a tablet, 2026-12-26
+
+Settings, Downloads opened with a remote's keys, and whether focus is on the page 1.5 s later. "First" is the first opening after Reflux starts. The Fire TV Stick 4K Plus is **physical** and has a real library; `Dev-TV` and `Dev-Tablet` (1920 × 1200, 320 dpi) are **emulators**, started read-only, with the walk's own films.
+
+| Build | Fire TV Stick | `Dev-TV` | `Dev-Tablet` |
+| --- | --- | --- | --- |
+| Without the fix | 70 of 71; **the miss was 1 of 20 first openings.** Until focus was there, where it was timed: first 0.8 to 1.1 s, later 0.2 to 0.5 s | 72 of 72, 24 of them with the processor kept busy | 47 of 47 (3 of 16 whole walks missed earlier that day) |
+| With the proposed fix | 20 of 20, all first openings, 0.8 to 1.2 s. At a miss in 20 this alone would not prove the fix; `SettingsArrivalFocusTest`, where the reading is held back on purpose, fails without it and passes with it | 12 of 12 | 16 of 16 |
+
+`FreshInstallControllerOnDeviceTest`, corrected, passes on `Dev-Tablet` at 2560 × 1600, 1920 × 1200 and 1080 × 2400 (420 dpi, the phone's layout).
+
+## The Windows machine's clean starting point (VM), 2026-12-26
+
+`Dev-Windows`, Windows 11 Home 26H2. The published Beta 4 was removed with its own uninstaller, pressed in its windows. Gone: the program's folder, the Start menu's shortcut, the entry in Installed apps; no task, service, start-up entry, sign-in, certificate or firewall rule of Reflux was there afterwards. Left: the library in `%LOCALAPPDATA%\Reflux`, as both of its messages say, and records Windows itself keeps (notification settings, Start's tiles, programs that ran). No fault in the uninstaller was found. After the tests' files were deleted the machine was restarted, found without Reflux files, services or tasks, and kept as the snapshot "dev-clean-2026-12-26", which was restored and started twice. One of those runs stood still at "Shutting down", as this machine now and then does; the next shut down as it should.
+
 ## Beta 5: old sign-ins (2026-12-26)
 
 B-302 and B-303. Every token in these runs is made up.

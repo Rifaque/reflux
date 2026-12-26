@@ -286,7 +286,8 @@ Virtual machines, emulators, WSL distributions and containers take tens of gigab
 - **Never create another AVD or VM without the developer's approval.** Cover other screens and releases with ADB size and density overrides and build variants.
 - **Emulators:** check that the device isn't running already. Start it with `-read-only -no-snapshot` unless the task must keep its changes, and name the adb serial in every command (`adb -s emulator-<port>`): a physical device is often attached too. Never wipe its data or remove another project's apps.
 - **VMs:** use one only if it is powered off and has no `*-tmp-*` snapshot (`VBoxManage showvminfo <name> --machinereadable`: `VMState` and the `SnapshotName` lines). Otherwise another task is using it: stop and ask the developer. Before starting it, take a snapshot named `reflux-tmp-<task>`. When done, copy the results out, shut it down, restore that snapshot, then delete only that snapshot.
-- **Never change or delete the starting snapshots:** "clean desktop, no media libraries" (`Dev-Ubuntu`) and "dev-baseline-2026-12-26" (`Dev-Windows`).
+- **Never change or delete the starting snapshots:** "clean desktop, no media libraries" (`Dev-Ubuntu`), "dev-clean-2026-12-26" and "dev-baseline-2026-12-26" (`Dev-Windows`). `Dev-Windows` starts from "dev-clean-2026-12-26"; the older one stays until the developer approves removing it.
+- **`Dev-Windows` has no Reflux in it.** For an update test, take the temporary snapshot first, then install the older version under it, and restore as always.
 - **Leave alone** `ExtendSpace_A17`, `Medium_Phone_API_36.1` (Layers) and every Android system image.
 - **Tablet layouts on `Dev-Tablet`,** which stands upright by itself (1600 × 2560): the sidebar with `wm size 2560x1600` and `wm density 320` (1280 × 800 dp), the rail with `wm size 1920x1200` and `wm density 320` (960 × 600 dp). `wm size reset` and `wm density reset` afterwards, also when a run fails.
 

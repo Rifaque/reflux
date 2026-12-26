@@ -4,7 +4,7 @@ The virtual machines, emulators, WSL distributions and containers on the Windows
 
 **Renamed on 2026-12-26, old name to new** (records from before keep the old ones; so do the AVD folders and some VM disk files, on purpose): `Reflux_Phone` → `Dev-Phone`; `Reflux_Tablet` → `Dev-Tablet`, a different AVD, formerly `ExtendSpace_Tablet`; `Reflux_TV` → `Dev-TV`; `Reflux-QA-Ubuntu-26.04` → `Dev-Ubuntu`; `Reflux-QA-Windows-11-Final` → `Dev-Windows`.
 
-**State of 2026-12-26.** The system drive has 213 GB free. There is one checkout, `Documents/Projects/reflux`, and no worktree.
+**State of 2026-12-26.** The system drive has 197 GB free. There is one checkout, `Documents/Projects/reflux`, and no worktree.
 
 ## Android emulators (`~/.android/avd`)
 
@@ -26,7 +26,7 @@ System images: `android-36.1` `google_apis_playstore` (2.4 GB, phones and tablet
 
 | VM | UUID | Purpose | Size | Keep |
 | --- | --- | --- | --- | --- |
-| `Dev-Windows` | `1dbe5c8f-1c86-4e16-90c3-d3f7f44efe71` | The maintained Windows QA VM. Its disk is independent; Beta 4's candidate was installed, updated, played and removed in it. Starting snapshot "dev-baseline-2026-12-26": as Reflux's tests left it, not a fresh installation. Looked into on 2026-12-26: Windows 11 Home 26H2 (26300.10251), the published Beta 4 installed (282 files, each as in its archive), no server sign-in found in its current library, and about 1.4 GB of leftovers from tests: `C:\click`, `b3`, `starts-home*`, `boots*` and `silent.log` in the user's folder, `Videos\films`, three installers and archives in Downloads, three spare Reflux data folders, `reflux-*` in Temp; and a shared folder `q` into Reflux's `.reflux/kept` | 27.4 GB | Yes, shared |
+| `Dev-Windows` | `1dbe5c8f-1c86-4e16-90c3-d3f7f44efe71` | The maintained Windows QA VM. Its disk is independent; Beta 4's candidate was installed, updated, played and removed in it. Starting snapshot "dev-clean-2026-12-26", the current one: Windows 11 Home 26H2 (26300.10251), no Reflux, no test data, no shared folder; started and restored to check it. "dev-baseline-2026-12-26", beneath it, is the machine as Reflux's tests had left it, with Beta 4; it stays until the developer approves removing it. For an update test, install the older version first, under a temporary snapshot. What existed only in it is in `.reflux/kept/dev-windows-2026-12-26` | 29.7 GB | Yes, shared |
 | `Dev-Ubuntu` | `b4d98b08-ca69-41cd-ad49-069cc0ce751b` | The Linux gate (D-90): a desktop session with GNOME. Starting snapshot "clean desktop, no media libraries" | 18.3 GB | Yes, shared |
 
 The earlier Ubuntu and CachyOS QA VMs were deleted on 2026-12-16, on purpose ([D-76](../decisions/DECISIONS.md#beta-4-programme)). `Reflux-QA-Windows-11` (`95fdd409-9976-4411-9eaa-3396a3feacf4`) and `Reflux-QA-Windows-11-B231` (`53849f1e-1edf-4e03-983f-a4f8f5deeb0a`) are no longer registered, and their folders are gone. The installation images of CachyOS (3.0 GB) and Ubuntu (6.0 GB) are kept beside the VMs, and that of Windows 11 (8.4 GB) in Downloads. The folder `Ubuntu` holds four small files of an installation that was never finished.
