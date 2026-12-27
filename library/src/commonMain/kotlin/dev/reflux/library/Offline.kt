@@ -85,6 +85,19 @@ class Offline(
     @Volatile
     private var running: Pair<String, Job>? = null
 
+    /** How fast the copy under way is arriving; null while none is. Kept in memory only: it says nothing after a restart. */
+    @Volatile
+    private var pace: TransferPace? = null
+
+    /** Whether a copy is arriving now. */
+    val arriving: Boolean get() = pace != null
+
+    /** How long [download] still takes at the pace it is arriving, in milliseconds; null while that cannot be said (just begun, stalled, not under way, its size not known). */
+    fun timeLeftMs(download: Download): Long? {
+        if (download.state != DownloadState.DOWNLOADING) return null
+        return download.totalBytes?.let { total -> pace?.takeIf { it.id == download.id }?.leftMs(library.now(), total) }
+    }
+
     /** Held while a copy is taken from the queue, and while one is paused or removed: neither happens in the middle of the other (B-279). */
     private val turn = Mutex()
 
@@ -752,6 +765,7 @@ class Offline(
                     sink = store.open(part, offset)
                     written = offset
                     total = totalBytes ?: total
+                    pace = TransferPace(download.id).also { it.arrived(library.now(), offset) }
                     library.queries.setDownloadProgress(written, total, library.now(), download.id)
                     setState(download.id, DownloadState.DOWNLOADING)
                 }
@@ -763,12 +777,14 @@ class Offline(
                     unsaved += length
                     if (unsaved >= PROGRESS_STEP_BYTES) {
                         unsaved = 0
+                        pace?.arrived(library.now(), written)
                         library.queries.setDownloadProgress(written, total, library.now(), download.id)
                         changed()
                     }
                 }
             })
         } finally {
+            pace = null
             withContext(kotlinx.coroutines.NonCancellable) {
                 runCatching { sink?.close() }
                 if (library.download(download.id) != null) {
@@ -843,8 +859,11 @@ class Offline(
         else -> "sub"
     }
 
-    internal companion object {
+    companion object {
+        /** With nothing arrived for this long a transfer stands still, and its time left is no longer said. */
+        const val STALLED_MS = TransferPace.STALLED_MS
+
         /** How much arrives between two records of progress: often enough to watch, rare enough not to wear the database. */
-        const val PROGRESS_STEP_BYTES = 1L * 1024 * 1024
+        internal const val PROGRESS_STEP_BYTES = 1L * 1024 * 1024
     }
 }
