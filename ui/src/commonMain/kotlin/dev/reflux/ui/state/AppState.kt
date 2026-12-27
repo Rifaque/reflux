@@ -820,7 +820,10 @@ class AppState(
                 val place = pins.indexOfFirst { it.pin.scope == scope }
                 val gone = pins.getOrNull(place)?.pin
                 changePins { it.without(scope) }
-                if (gone != null) notify("Unpinned", NoticeAction("Undo", undoes = true, takesFocus = vanishes) {
+                // The page of a pin goes with it (B-314): Home, where Undo stays too. Focus is Home's then, not the notice's.
+                val leaves = navigator.current == Destination.Pinned(scope)
+                if (leaves) go(Destination.Home)
+                if (gone != null) notify("Unpinned", NoticeAction("Undo", undoes = true, takesFocus = vanishes && !leaves) {
                     attempt("That couldn't be changed. Try again.") {
                         if (pins.size >= PinList.LIMIT) notify("${PinList.LIMIT} places can be pinned. Unpin one in Sources first.")
                         else changePins { it.with(gone, place) }
@@ -2005,9 +2008,6 @@ class AppState(
     }
 
     private fun movedInPanel(action: SemanticAction): Boolean {
-        val waits = panelWaits()
-        // A panel with nothing in it yet is no edge of anything: nothing is felt.
-        return (moveFocus?.invoke(action) ?: false).also { moved -> if (moved || !waits) feelMove(moved) }
         // A value among steps has Left and Right to itself (B-311). At its end it stays: a held Left that ran out of steps would
         // otherwise be in the navigation the next moment.
         if (action == SemanticAction.NAVIGATE_LEFT || action == SemanticAction.NAVIGATE_RIGHT) {
@@ -2017,13 +2017,16 @@ class AppState(
                 return true
             }
         }
+        val waits = panelWaits()
+        // A panel with nothing in it yet is no edge of anything: nothing is felt.
+        return (moveFocus?.invoke(action) ?: false).also { moved -> if (moved || !waits) feelMove(moved) }
     }
-
-    /** Whether a panel over the page has not got focus yet, so that a press is for it and not for what is behind (B-109). */
-    internal var panelWaits: () -> Boolean = { false }
 
     /** Steps the focused control, wired by the shell's composition: whether it had a step left, or null where it has none at all. */
     internal var stepFocused: (forward: Boolean) -> Boolean? = { null }
+
+    /** Whether a panel over the page has not got focus yet, so that a press is for it and not for what is behind (B-109). */
+    internal var panelWaits: () -> Boolean = { false }
 
     /** The focused control's contextual action, wired by the shell's composition (F-P3); false when it has none. */
     internal var focusedContext: (() -> Boolean)? = null

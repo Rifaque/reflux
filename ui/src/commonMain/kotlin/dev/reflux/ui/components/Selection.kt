@@ -3,6 +3,7 @@ package dev.reflux.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -41,9 +42,16 @@ internal class SelectionTrack {
     internal val places = mutableStateMapOf<Any, Rect>()
 }
 
-/** Says where [key] is in [track]; on the destination's outermost box, a direct child of what draws the mark. */
-internal fun Modifier.selectionPlace(track: SelectionTrack, key: Any): Modifier =
-    onPlaced { track.places[key] = Rect(it.positionInParent(), it.size.toSize()) }
+/**
+ * Says where [key] is in [track]; on the destination's outermost box, a direct child of what draws the mark. A destination that is taken
+ * out of the navigation takes its place along (B-313): the mark was drawn on where it had been. In a list that changes, each is
+ * composed under its own `key`.
+ */
+@Composable
+internal fun Modifier.selectionPlace(track: SelectionTrack, key: Any): Modifier {
+    DisposableEffect(track, key) { onDispose { track.places.remove(key) } }
+    return onPlaced { track.places[key] = Rect(it.positionInParent(), it.size.toSize()) }
+}
 
 /**
  * Draws where the viewer is, behind the destinations of [track]: a lit shape around [selected] and, with [bar], a short

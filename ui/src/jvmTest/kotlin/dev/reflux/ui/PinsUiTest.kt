@@ -114,6 +114,49 @@ class PinsUiTest {
         }
     }
 
+    /** B-314: the page of a pin goes with it. Undo brings the pin back to its place, and the viewer stays on Home. */
+    @Test
+    fun unpinningTheLibraryThatIsOpenGoesHomeAndUndoStaysThere() {
+        for (television in listOf(false, true)) {
+            val world = world().also { it.pin(films, kids) }
+            val walk: DesktopComposeUiTest.(AppState) -> Unit = { app ->
+                await("the pins") { has("Films, library of Living Room") }
+                runOnIdle { app.go(Destination.Pinned(films)) }
+                await("its films") { saysAnywhere("Ronin") }
+                // From its row's menu in the navigation, which is where a pinned library is unpinned while it is open.
+                remote(app, Key.ARROW_LEFT)
+                onAllNodes(hasContentDescription("Films, library of Living Room"))[0].performSemanticsAction(SemanticsActions.RequestFocus)
+                waitForIdle()
+                runOnIdle { app.dispatch(SemanticAction.MENU) }
+                await("its menu") { has("Change icon") }
+                onNodeWithContentDescription("Unpin").performSemanticsAction(SemanticsActions.RequestFocus)
+                remote(app, Key.DPAD_CENTER)
+                await("Home") { app.navigator.current == Destination.Home && app.pins.map { it.name } == listOf("Kids") }
+                await("nothing of it in the navigation") { !has("Films, library of Living Room") }
+                await("focus on something of Home", { focusSays() }) { focusSays() != "nothing" }
+                save(if (television) "unpin-open-TV" else "unpin-open")
+                runOnIdle { app.dispatch(dev.reflux.core.input.SemanticAction.CONTEXT) }
+                await("Films back, first") { app.pins.map { it.name } == listOf("Films", "Kids") }
+                assertEquals(Destination.Home, app.navigator.current, "Undo does not go back to its page")
+            }
+            if (television) television(world, platform(world, television = true), block = walk) else screen(world, platform(world), block = walk)
+        }
+    }
+
+    /** Another pin, or a page elsewhere, is not left. */
+    @Test
+    fun unpinningAnotherLibraryLeavesTheViewerWhereTheyAre() {
+        val world = world().also { it.pin(films, kids) }
+        screen(world, platform(world)) { app ->
+            await("the pins") { has("Kids, library of Living Room") }
+            runOnIdle { app.go(Destination.Pinned(films)) }
+            await("its films") { saysAnywhere("Ronin") }
+            runOnIdle { app.setPinned(kids, false) }
+            await("Films alone") { app.pins.map { it.name } == listOf("Films") }
+            assertEquals(Destination.Pinned(films), app.navigator.current)
+        }
+    }
+
     /** UX-06: the row that was focused goes with its pin, so focus is on Undo; and Undo puts the pin back in its place. */
     @Test
     fun anUnpinCanBeUndoneWithARemoteAndAKeyboard() {

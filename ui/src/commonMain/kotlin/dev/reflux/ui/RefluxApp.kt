@@ -1366,9 +1366,9 @@ private fun BoxScope.CompactNavigation(app: AppState) {
                 barDestinations.forEach { destination ->
                     val here = navigator.highlighted == destination
                     // A white icon in the lit pill. Shape and light, not color alone.
-                    Box(Modifier.selectionPlace(track, destination)) {
+                    androidx.compose.runtime.key(destination) { Box(Modifier.selectionPlace(track, destination)) {
                         IconButton(icon(app, destination), label(app, destination), { app.go(destination) }, size = 44.dp, width = if (rings) 52.dp else if (five) 58.dp else 64.dp, tint = tabColor(here), selected = here, role = Role.Tab, lit = false, compact = rings)
-                    }
+                    } }
                 }
             }
         }
@@ -1550,7 +1550,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                 verticalArrangement = Arrangement.spacedBy(gap),
                 horizontalAlignment = if (sidebar || open) Alignment.Start else Alignment.CenterHorizontally,
             ) {
-            for (destination in shownDestinations) {
+            for (destination in shownDestinations) androidx.compose.runtime.key(destination) {
                 // The utility area sits apart, at the foot (docs/product/NAVIGATION.md, section 1), beneath a hairline.
                 if (!compact && destination == shownDestinations.firstOrNull { it in app.navigationPlaces }) {
                     PlacesHeading(if (destination is Destination.Pinned) "Pinned" else null, if (sidebar) unfolded else ({ if (open) openness else 0f }))
@@ -1563,28 +1563,28 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                     Box(Modifier.selectionPlace(track, destination)) {
                         CompactProfileEntry(app, if (navigator.highlighted in app.utilityDestinations) Modifier.focusRequester(focus.current) else Modifier)
                     }
-                    continue
+                } else {
+                    val here = navigator.highlighted == destination
+                    val busy = destination == Destination.Downloads && downloading(app)
+                    // Once there are several viewers, the profile entry is the viewer: their name, and their initial.
+                    val viewer = app.activeProfile?.takeIf { destination == Destination.Profiles && app.profilesShown }
+                    val pinned = (destination as? Destination.Pinned)?.let { pin -> app.pins.firstOrNull { it.destination == pin } }
+                    NavigationItem(
+                        icon(app, destination),
+                        viewer?.name ?: label(app, destination),
+                        here,
+                        shown,
+                        busy,
+                        (if (here) Modifier.focusRequester(focus.current) else Modifier)
+                            .then(if (pinned != null && pinned.pin.scope == menuFrom) Modifier.returnsFocus(menuReturn) else Modifier),
+                        Modifier.selectionPlace(track, destination),
+                        viewer,
+                        unfolded = if (sidebar) unfolded else null,
+                        spoken = pinned?.spokenName(),
+                        drawn = pinned?.let { place -> { size, tint -> dev.reflux.ui.screens.PinGlyph(app, place, size, tint, marksAway = true) } },
+                        onContext = pinned?.let { place -> { if (!app.covered) { menuFrom = place.pin.scope; menuOf = place.pin.scope } } },
+                    ) { app.go(destination) }
                 }
-                val here = navigator.highlighted == destination
-                val busy = destination == Destination.Downloads && downloading(app)
-                // Once there are several viewers, the profile entry is the viewer: their name, and their initial.
-                val viewer = app.activeProfile?.takeIf { destination == Destination.Profiles && app.profilesShown }
-                val pinned = (destination as? Destination.Pinned)?.let { pin -> app.pins.firstOrNull { it.destination == pin } }
-                NavigationItem(
-                    icon(app, destination),
-                    viewer?.name ?: label(app, destination),
-                    here,
-                    shown,
-                    busy,
-                    (if (here) Modifier.focusRequester(focus.current) else Modifier)
-                        .then(if (pinned != null && pinned.pin.scope == menuFrom) Modifier.returnsFocus(menuReturn) else Modifier),
-                    Modifier.selectionPlace(track, destination),
-                    viewer,
-                    unfolded = if (sidebar) unfolded else null,
-                    spoken = pinned?.spokenName(),
-                    drawn = pinned?.let { place -> { size, tint -> dev.reflux.ui.screens.PinGlyph(app, place, size, tint, marksAway = true) } },
-                    onContext = pinned?.let { place -> { if (!app.covered) { menuFrom = place.pin.scope; menuOf = place.pin.scope } } },
-                ) { app.go(destination) }
             }
             } } }
         }
