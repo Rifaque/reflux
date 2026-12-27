@@ -85,7 +85,7 @@ class HomeRowsChosenUiTest {
             runOnIdle { app.navigator.open(Destination.HomeLayout) }
             await("the page again") { onAllNodes(hasTestTag("row:$key")).fetchSemanticsNodes().isNotEmpty() }
             sheetOf(key)
-            inSheet("Take off Home")
+            inSheet("Remove from Home")
             await("removed") { world.library.homeChoices().rows.isEmpty() }
             // Reset: everything back, and nothing kept.
             await("the sheet closed") { onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isEmpty() }
