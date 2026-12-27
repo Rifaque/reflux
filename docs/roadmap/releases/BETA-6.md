@@ -27,28 +27,28 @@ Download reliability first, then the ways a viewer gets stuck. Each is accepted 
 | 1 | [B-313](../../BETA-BUG-TRACKER.md#b-313) | Implemented (`3cab8d9a3`) | All | The mark's places | — |
 | 2 | [B-314](../../BETA-BUG-TRACKER.md#b-314) | Implemented (`3cab8d9a3`) | All | Window and television | — |
 | 46 | [B-315](../../BETA-BUG-TRACKER.md#b-315) | Implemented (`8117c53b4`) | All | The arrangement's tests | — |
-| 49 | [B-316](../../BETA-BUG-TRACKER.md#b-316) | Planned | With a controller | — | [A question](#the-players-volume-items-48-and-49) |
-| 48 | [B-317](../../BETA-BUG-TRACKER.md#b-317) | Planned | Desktop | — | — |
+| 49 | [B-316](../../BETA-BUG-TRACKER.md#b-316) | Implemented (`f3b88c265`) | With a controller | Every kind of controller, simulated; a remote unchanged | A controller in the hand, on a computer and on Android |
+| 48 | [B-317](../../BETA-BUG-TRACKER.md#b-317) | Implemented (`f3b88c265`) | Desktop | Ten windows, windowed and fullscreen; pictures looked at | — |
 
 [B-300](../../BETA-BUG-TRACKER.md#b-300) is looked into beside it.
 
 ### The player's volume: items 48 and 49
 
-Looked into on 2026-12-27; neither is built.
+Looked into, decided and built on 2026-12-27 (`f3b88c265`).
 
-**What is there.** One player for every platform. A button becomes an action in `InputMapping`, and `PlaybackSession.handle` says what it does. A controller there counts as a remote, so Down opens the options and Up takes an offered skip; Y and Menu already open the options. Over a bare picture a desktop shows a small level, and Android, while a finger moves it, an upright bar at the right. Both are in `VolumeOverlay.kt`.
+**What was there.** One player for every platform. A button becomes an action in `InputMapping`, and `PlaybackSession.handle` says what it does. A controller there counts as a remote, so Down opens the options and Up takes an offered skip; Y and Menu already open the options. Over a bare picture a desktop shows a small level, and Android, while a finger moves it, an upright bar at the right. Both are in `VolumeOverlay.kt`.
 
-| Controller, in the player | Today | Planned |
+| Controller, in the player | Before | Beta 6 |
 | --- | --- | --- |
 | D-pad and left stick, Left and Right | Seek | The same |
 | D-pad and left stick, Up and Down | Skip an intro that is offered; options | Volume up and down |
 | Y, Menu | Options | The same |
-| X | Skip an intro, a recap or credits while that is offered; otherwise nothing | **Open question** |
+| X | Skip an intro, a recap or credits while that is offered; otherwise nothing | The same |
 | Right stick, Left and Right | Scenes | The same |
 | Right stick, Up and Down | Nothing | Nothing. Kept for the brightness planned for 1.1 |
 
-- **A remote keeps today's map.** It has no Y, and many have no Menu key. The player will tell a controller from a remote by what was pressed last, as the hints do.
-- **Open question:** X is described as unused, but it takes an offered skip, and once Up is the volume it is the only button that does. Proposed: it keeps doing that while the offer is shown, and nothing else.
+- **A remote keeps today's map.** It has no Y, and many have no Menu key. The player tells a controller from a remote by what was pressed last, as the hints do.
+- **X, decided by the developer:** it keeps taking a skip while one is offered. Once Up is the volume, no other button does.
 - **In an open list** Up and Down move through the list, as today. During the scenes nothing changes.
 - **Where a device has no volume of its own** (a stick on HDMI) Up and Down do nothing.
 - **Item 48** uses Android's upright bar for the desktop's bare picture, for the wheel, the keys and a controller alike. The level in the controls stays. It keeps clear of the subtitles.
@@ -108,8 +108,8 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 45 | Home arrangement: the menu is cut off | Implemented | [B-312](../../BETA-BUG-TRACKER.md#b-312) |
 | 46 | Home arrangement: the words for taking a row off | Implemented | [B-315](../../BETA-BUG-TRACKER.md#b-315) |
 | 47 | Home without repeats, off by default. Continue Watching is exempt; an earlier row keeps the title | Planned, with B-040 | — |
-| 48 | Desktop player: the volume over a bare picture | Planned | [B-317](../../BETA-BUG-TRACKER.md#b-317) |
-| 49 | Player: a controller's directions, Y and Menu | Planned | [B-316](../../BETA-BUG-TRACKER.md#b-316) |
+| 48 | Desktop player: the volume over a bare picture | Implemented | [B-317](../../BETA-BUG-TRACKER.md#b-317) |
+| 49 | Player: a controller's directions, Y and Menu | Implemented | [B-316](../../BETA-BUG-TRACKER.md#b-316) |
 
 ## Stages
 

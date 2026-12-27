@@ -59,7 +59,7 @@ As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases
 | --- | --- |
 | Open, rated High | B-290 (Android 17 and the home network: fixed for a new installation and an update from Beta 3; a phone that updates from 90035 or 90036 is told what to do, not yet seen on one); [B-139](#b-139) (sound ahead of the picture; not reproduced); [B-061](#b-061) (a crash after a Direct3D failure; an accepted known issue, provisional rating) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-221, B-229, B-230, B-237, B-271, B-280, B-281, B-297, B-298, B-306 |
-| Beta 6, Phase 1 | Fixed: [B-310](#b-310) (a physical check owed), B-311 to B-315. Planned: [B-316](#b-316), B-317 |
+| Beta 6, Phase 1 | Fixed: [B-310](#b-310) (a physical check owed), B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
 | Open or watched, not reproduced | B-231, B-240, B-252, B-202, B-215, B-283, [B-015](#b-015), [B-081](#b-081), [B-094](#b-094), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130), [B-135](#b-135), [B-148](#b-148), [B-149](#b-149), [B-161](#b-161), [B-164](#b-164), [B-165](#b-165) |
@@ -4266,7 +4266,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-17 | **Run 3, the full regression of `1e6d39f9` triaged** ([triage](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/RUN-3-REGRESSION-TRIAGE.md)). New, and Fixed (automated) on `fix/run3-regression`: B-226 (`0c1d6206`), B-227 (`608e71c3`), B-228 (`d2583951`). The next free ID is B-229 | Run 3 |
 | 2026-12-25 | **Beta 5, built on `beta-5`** ([results](verification/VERIFICATION.md#beta-5-on-the-fire-tv-stick-physical-2026-12-25), [plan and state](roadmap/releases/BETA-5.md)). B-251, B-284, B-285, B-286, B-288, B-289 fixed. New and fixed: B-291 (niri), B-292 (the way back from a pinned place's menu). B-283 not reproduced; B-290 not started. No phone or tablet was used. The next free ID is B-293 | Beta 5 |
 | 2026-12-27 | **Beta 6 opened; the record put right, no code changed.** B-300: Fixed → Open, not reproduced (its status had been overwritten with B-307's text in `e3d56352a`; restored from `910c0c169`). B-027, B-038: Not Started → Fixed (automated), and B-040: Not Started → In Progress, from the feature records of Beta 4. A new [current status](#current-status); the next free ID stands there only | Beta 6 |
-| 2026-12-27 | **Beta 6, Phase 1 begun.** The developer's 49 items are [listed](roadmap/releases/BETA-6.md#the-backlog); eight have entries. New: B-310 to B-315 and B-318 (fixed), B-316 and B-317 (planned) | Beta 6 |
+| 2026-12-27 | **Beta 6, Phase 1 begun.** The developer's 49 items are [listed](roadmap/releases/BETA-6.md#the-backlog); eight have entries. New: B-310 to B-315 and B-318 (fixed), B-316 and B-317 (implemented) | Beta 6 |
 <a id="b-156"></a>
 ### B-156: Phone: Left or Right at the end of a row drops focus into the top or bottom bar
 
@@ -6249,8 +6249,12 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** not an accident of focus. The player gives a controller the same map as a television's remote (B-132): Down opens the options, Up takes an offered skip.
 - **Asked for:** Left and Right (cross or left stick) seek; Up and Down change the volume; Y and the Menu button open the options; X does nothing. The right stick's Up and Down stay free for the brightness planned for 1.1.
 - **To settle before it is built:** X takes an offered skip of an intro today, and Up does too. With both gone a controller needs another way to it. A remote has no Y, so it keeps its map.
-- **Plan:** [Beta 6, the player's volume](roadmap/releases/BETA-6.md#the-players-volume-items-48-and-49). Not built; one question is open there.
-- **Status:** Planned · **Last updated:** 2026-12-27
+- **Decided, 2026-12-27, the developer:** X keeps taking a skip while one is offered.
+- **Done** (`f3b88c265`): with a controller, Up and Down on the D-pad and the left stick are the volume, on every device; Y and Menu open the options; X takes an offered skip and does nothing otherwise. A remote keeps its map. In a list and during the scenes nothing changed. Where the volume cannot be changed from here (a stick on HDMI) Up and Down do nothing. The offer to skip no longer shows an arrow up to a controller. Android shows the level too, as the system shows none for this.
+- **This replaces [B-132](#b-132)'s rule for controllers,** which gave them the remote's map.
+- **Tests:** `PlaybackSessionTest`, for every kind of controller, on a desktop and on a device with its own volume: both ends, held, muted, lists, scenes, the skip; a remote after a controller; a fixed volume; a keyboard. `VolumeUiTest` and `PlayerFeedbackTest`: with the controls hidden and shown.
+- **Kept free:** the right stick's Up and Down, for the brightness planned for 1.1.
+- **Status:** Implemented; automated, not yet tried with a controller in the hand · **Last updated:** 2026-12-27
 
 <a id="b-317"></a>
 ### B-317: Desktop player: the volume shown over a bare picture does not look like Android's
@@ -6258,8 +6262,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** UI · **Platforms:** Desktop · **Priority:** Medium
 - **Found:** 2026-12-27, the developer, daily use ([item 48](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
 - **Found so far:** both are in the shared player (`VolumeOverlay.kt`); Android's upright bar can be used as it is. The bar in the player's controls stays.
-- **Plan:** [Beta 6, the player's volume](roadmap/releases/BETA-6.md#the-players-volume-items-48-and-49). Not built.
-- **Status:** Planned · **Last updated:** 2026-12-27
+- **Done** (`f3b88c265`): one bar for every device, upright at the right, for the keys, the wheel and a controller. The small level at the bottom right is gone. It stays about a second after the last change, brings no controls up, and moves up where the viewer has raised the subtitles.
+- **Tests:** `VolumeUiTest`, in windowed and fullscreen sizes from 960 × 600 to 2560 × 1440: its place, its size, clear of the subtitles and of the offer to skip, going away, nothing drawn behind it. The pictures were looked at.
+- **Status:** Implemented; automated, not yet seen on a physical screen · **Last updated:** 2026-12-27
 
 <a id="b-318"></a>
 ### B-318: A download paused right after a tap on Download goes on by itself

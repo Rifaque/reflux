@@ -3106,3 +3106,10 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 
 - First run, on `3cab8d9a3`: failed, 2 of 1,299 interface tests. `HomeRowsChosenUiTest` looked for the old words "Take off Home"; the test was changed with them. `OneTapDownloadTest.aTapOnAPausedCopyContinuesIt` had met a fault in the product, [B-318](../BETA-BUG-TRACKER.md#b-318).
 - Second run, on `53ebe9fe7`: passed. 3,338 tests in the result files, 0 failed, 81 skipped.
+- Third run, on `f3b88c265`, with B-316 and B-317: 3,343 tests, 2 failed, 81 skipped. Both are in `HandheldControllerAuditTest`, which opened the player's options with a controller's Down, now the volume. It opens them with Y since `da240e715`, and so does `CollisionAuditTest`, which had passed without reaching the lists. Those two classes, `CollisionAuditDevicesTest`, `InteractionCollisionTest` and `PlayerMenusTest` then passed. The whole check was not run again: only these tests changed after it.
+
+**B-316 and B-317, the player's volume.** Interface tests in a virtual window; every controller is simulated.
+
+- `PlaybackSessionTest`, `VolumeUiTest`, `VolumeSessionTest`, `PlayerFeedbackTest`, `ChromeModelTest`, `HintsTest`: passed.
+- Looked at: the upright bar at 1440 × 900 with the offer to skip beneath it; an 800 × 360 phone with the controls up. The first picture of the phone showed the offer over the bar and an arrow up that a controller no longer has. Both were put right and the picture taken again.
+- **Not run:** a controller in the hand, on a computer, a phone, a tablet or a television; the volume of a real device.

@@ -11,9 +11,14 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - Android: a download goes on when the system stops its background work while Reflux is open. One stopped while Reflux was closed goes on when it is opened again, and says that the system paused it.
 - A long download over a connection that keeps breaking is no longer given up while it still gets further.
 
+### Playback & Media
+
+- On a computer, a change of the volume with the controls hidden shows an upright bar at the right, as on Android.
+
 ### Navigation & Controllers
 
 - In Settings, Left and Right change a value such as Interface size with a controller, a remote and a keyboard. Left no longer jumps to the sidebar.
+- While something plays, Up and Down on a controller change the volume. Y and Menu open the player's options, and X skips an intro, a recap or credits. A TV remote works as before.
 - Unpinning the library you are in takes you Home, and an unpinned library leaves nothing behind in the sidebar.
 
 ### Home
