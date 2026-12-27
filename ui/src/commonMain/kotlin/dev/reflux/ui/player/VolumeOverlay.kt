@@ -149,14 +149,15 @@ internal fun VolumeListLevel(session: PlaybackSession, reading: VolumeReading, c
 }
 
 /**
- * The level at the side of the picture while a finger moves it (PLAY-20): the speaker over an upright bar, on the soft edge the small
- * indicator has rather than on a surface.
+ * The level over the picture, the same on every device: the speaker under an upright bar at the right (PLAY-20; B-317). A finger moves
+ * it, and so does any change of the volume while the controls are away. It has a soft dark edge round its strokes, as a caption does,
+ * and no surface. It takes no focus and says nothing of itself: [announcement] is said by a node that was already there.
  */
 @Composable
-internal fun VolumeDragIndicator(reading: VolumeReading, modifier: Modifier = Modifier) {
+internal fun VolumeIndicator(reading: VolumeReading, modifier: Modifier = Modifier) {
     val fraction by animateFloatAsState(reading.shown / 100f, Motion.focusChange.tween())
     Column(
-        modifier.testTag(VOLUME_DRAG).cutsVideo().clearAndSetSemantics { },
+        modifier.cutsVideo().clearAndSetSemantics { },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -218,32 +219,6 @@ private fun VolumeBar(reading: VolumeReading, onSet: (Int) -> Unit, modifier: Mo
     }
 }
 
-/**
- * What a change of the volume shows while the controls are away (D-59): a small speaker and a short bar at the bottom right of
- * the picture, and nothing behind them. It reads over any picture by a soft dark edge round the strokes, as a caption does,
- * not by a surface. It takes no focus and says nothing of itself: [announcement] is said by a node that was already there.
- */
-@Composable
-internal fun VolumeIndicator(reading: VolumeReading, modifier: Modifier = Modifier) {
-    val fraction by animateFloatAsState(reading.shown / 100f, Motion.focusChange.tween())
-    Row(
-        modifier.testTag(VOLUME_INDICATOR).cutsVideo().clearAndSetSemantics { },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        EdgedSpeaker(reading)
-        Canvas(Modifier.size(INDICATOR_BAR_WIDTH_DP.dp, 8.dp).testTag(VOLUME_INDICATOR_BAR)) {
-            val y = size.height / 2
-            val stroke = 3.dp.toPx()
-            val end = size.width - stroke / 2
-            val x = stroke / 2 + (end - stroke / 2) * fraction
-            drawLine(Color.Black.copy(alpha = 0.6f), Offset(stroke / 2, y), Offset(end, y), stroke + 3.dp.toPx(), StrokeCap.Round)
-            drawLine(Color.White.copy(alpha = 0.28f), Offset(stroke / 2, y), Offset(end, y), stroke, StrokeCap.Round)
-            if (fraction > 0f) drawLine(Color.White, Offset(stroke / 2, y), Offset(x, y), stroke, StrokeCap.Round)
-        }
-    }
-}
-
 /** The speaker over any picture: the glyph again in shadow, a pixel round it. */
 @Composable
 private fun EdgedSpeaker(reading: VolumeReading) = Box {
@@ -253,8 +228,9 @@ private fun EdgedSpeaker(reading: VolumeReading) = Box {
 }
 
 private val EDGE = listOf(0 to 1, 1 to 0, -1 to 0, 0 to -1, 1 to 1, -1 to 1)
-private const val INDICATOR_BAR_WIDTH_DP = 64f
-internal const val VOLUME_INDICATOR_BAR = "volume-indicator-bar"
+
+/** The upright bar, its gap and the speaker. */
+private val INDICATOR_HEIGHT = 164.dp
 
 /**
  * How far the indicator sits above the window's bottom: clear of the subtitles, which are centred and can run long enough to
@@ -262,7 +238,8 @@ internal const val VOLUME_INDICATOR_BAR = "volume-indicator-bar"
  * the viewer put them ([style]: its position lifts them, its size grows them), with a little air.
  */
 internal fun volumeIndicatorLift(windowHeight: Dp, style: SubtitleStyle): Dp =
-    maxOf(96.dp, windowHeight * (style.position / 100f + SUBTITLE_BAND * (style.size / 100f).coerceAtLeast(1f) + 0.03f))
+    maxOf((windowHeight - INDICATOR_HEIGHT) / 2, windowHeight * (style.position / 100f + SUBTITLE_BAND * (style.size / 100f).coerceAtLeast(1f) + 0.03f))
+        .coerceIn(0.dp, (windowHeight - INDICATOR_HEIGHT - 8.dp).coerceAtLeast(0.dp))
 
 /** Two lines of subtitles at their usual size, as a share of the window's height. */
 internal const val SUBTITLE_BAND = 0.12f

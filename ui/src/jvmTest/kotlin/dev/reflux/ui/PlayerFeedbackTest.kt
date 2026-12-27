@@ -80,6 +80,23 @@ class PlayerFeedbackTest {
         assertEquals(100, playing.state.volume, "the engine's own volume is never the one that moves")
     }
 
+    /** B-316: a controller's step on a device whose own keys do the volume, which has no level in its controls. */
+    @Test
+    fun aControllersStepShowsTheSameBarAndTheDevicesOwnKeysDoNot() = playing { playing ->
+        runOnIdle { playing.app.onGamepadButton(dev.reflux.core.input.GamepadButton.DPAD_UP, dev.reflux.core.input.ControllerFamily.XBOX) }
+        waitForIdle()
+        assertEquals(45, playing.master.volume.value!!.level)
+        assertTrue(there(VOLUME_DRAG))
+        assertTrue(onAllNodesWithText("Skip intro").fetchSemanticsNodes().none { it.boundsInRoot.overlaps(onNodeWithTag(VOLUME_DRAG).fetchSemanticsNode().boundsInRoot) }, "nothing lies over it")
+        save("player-volume-controller-handheld")
+        mainClock.advanceTimeBy(2_000)
+        waitForIdle()
+        assertFalse(there(VOLUME_DRAG), "it goes away by itself")
+        playing.master.outside(70)
+        waitForIdle()
+        assertFalse(there(VOLUME_DRAG), "the system shows its own")
+    }
+
     /** AC-PLAY-20-2. */
     @Test
     fun nothingElseAFingerDoesChangesTheVolume() = playing { playing ->

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.InputModality
 import dev.reflux.core.input.SemanticAction
 import dev.reflux.core.model.Episode
@@ -358,6 +359,10 @@ class PlaybackSession internal constructor(
     var volumeNudge by mutableIntStateOf(0)
         private set
 
+    /** Advances on each step and mute made here, and not by the device's own keys, which have a sign of the system's (B-316). */
+    var volumeStepsHere by mutableIntStateOf(0)
+        private set
+
     /** The level beside the speaker is kept open: pressed by a finger, which has no hover to open it (PLAY-19). */
     var volumePanelOpen by mutableStateOf(false)
         private set
@@ -472,6 +477,7 @@ class PlaybackSession internal constructor(
             if (delta > 0 && now.muted) port.setMuted(false)
         }
         volumeNudge++
+        volumeStepsHere++
     }
 
     /**
@@ -498,6 +504,7 @@ class PlaybackSession internal constructor(
         val port = reachablePort()
         if (port == null) controller?.handle(SemanticAction.MUTE) else port.volume.value?.let { port.setMuted(!it.muted) }
         volumeNudge++
+        volumeStepsHere++
     }
 
     internal suspend fun load(plan: PlaybackPlan) {
@@ -796,17 +803,16 @@ class PlaybackSession internal constructor(
                 prompt.asks -> continueWatching()
                 else -> playNext()
             }
-            // Where loudness is the device's own (a television's remote, a phone's keys), or a controller is in hand (B-132:
-            // on a desktop it has nothing else for these), down is the way to everything the player offers beyond play and
+            // A remote, and a device whose loudness is its own keys': down is the way to everything the player offers beyond play and
             // seek, and up takes what is on offer above the controls (skipping an intro), or just brings the controls back.
-            action == SemanticAction.NAVIGATE_DOWN && directional -> showMenu(defaultMenu())
-            action == SemanticAction.NAVIGATE_UP && directional -> skippable()?.let(::skip)
+            action == SemanticAction.NAVIGATE_DOWN && upAndDown == UpAndDown.LISTS -> showMenu(defaultMenu())
+            action == SemanticAction.NAVIGATE_UP && upAndDown == UpAndDown.LISTS -> skippable()?.let(::skip)
             // A controller's X takes the skip on offer, and only while it is on screen: no list open (above), no Up Next in
             // its corner (RC 1 Part 2, I5). Browsing, X stays Quick View; with nothing on offer it does nothing here.
             action == SemanticAction.CONTEXT -> if (prompt == null) skippable()?.let(::skip)
-            // Otherwise, without directional focus in the player, up and down are the volume, as in every desktop player.
-            action == SemanticAction.NAVIGATE_UP -> stepVolume(VOLUME_STEP)
-            action == SemanticAction.NAVIGATE_DOWN -> stepVolume(-VOLUME_STEP)
+            // A keyboard's and a controller's up and down are the volume (B-316).
+            action == SemanticAction.NAVIGATE_UP -> if (upAndDown == UpAndDown.VOLUME) stepVolume(VOLUME_STEP)
+            action == SemanticAction.NAVIGATE_DOWN -> if (upAndDown == UpAndDown.VOLUME) stepVolume(-VOLUME_STEP)
             else -> if (!volumeAction(action)) controller?.handle(action)
         }
         return true
@@ -815,12 +821,30 @@ class PlaybackSession internal constructor(
     /** Whether [action] is, now, a change of the volume: its own actions, and the arrows where they mean it. */
     private fun changesVolume(action: SemanticAction): Boolean = when (action) {
         SemanticAction.VOLUME_UP, SemanticAction.VOLUME_DOWN, SemanticAction.MUTE -> true
-        SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN -> sceneScrub == null && menu == null && error == null && !directional
+        SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN -> sceneScrub == null && menu == null && error == null && upAndDown != UpAndDown.LISTS
         else -> false
     }
 
-    /** Up and down are the lists and the offer on screen, not the volume: a remote's or a phone's keys, or a controller in hand. */
-    private val directional: Boolean get() = app.platform.systemVolume || app.input.modality == InputModality.DIRECTIONAL
+    /** What up and down are in the player, by what is in hand (docs/product/INPUT_MODEL.md, "Controller mapping"). */
+    private enum class UpAndDown { VOLUME, LISTS, NOTHING }
+
+    /**
+     * A controller's are the volume on every device (B-316): its lists are on Y and Menu, and X takes an offered skip. Where the volume
+     * cannot be changed from here (a stick on HDMI) they do nothing. A remote has neither Y nor X, so its are the lists and the offer.
+     */
+    private val upAndDown: UpAndDown get() {
+        val family = app.input.controllerFamily
+        val directional = app.input.modality == InputModality.DIRECTIONAL
+        return when {
+            directional && family != null && family != ControllerFamily.TV_REMOTE ->
+                if (app.platform.systemVolume && !reachesSystemVolume) UpAndDown.NOTHING else UpAndDown.VOLUME
+            directional || app.platform.systemVolume -> UpAndDown.LISTS
+            else -> UpAndDown.VOLUME
+        }
+    }
+
+    /** Up takes the skip on offer: a remote's, and the offer says so with an arrow. A controller's X does, which the hints name. */
+    val upTakesTheOffer: Boolean get() = app.input.modality == InputModality.DIRECTIONAL && upAndDown == UpAndDown.LISTS
 
     private fun handleInMenu(open: PlayerMenu, action: SemanticAction) {
         // Inside a list's own second level, Back (and only Back) steps back to its first: the playback details to Advanced,

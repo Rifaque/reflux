@@ -1,5 +1,10 @@
 package dev.reflux.ui.state
 
+import dev.reflux.ui.FakeSystemVolume
+import dev.reflux.core.playback.MasterVolume
+import dev.reflux.core.input.InputMapping
+import dev.reflux.core.input.GamepadButton
+import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.Key
 import dev.reflux.core.input.SemanticAction
 import dev.reflux.core.model.MediaVersion
@@ -729,28 +734,99 @@ class PlaybackSessionTest {
         assertNull(playing.app.playback)
     }
 
+    /** B-316, on a desktop and on a device whose keys do the volume, for every kind of controller. */
     @Test
-    fun aControllerOnADesktopTakesTheSkipOfferWithUpAndOpensTheListsWithDown() = runTest {
-        // B-132: a desktop keeps the volume on its keys, but a controller in hand has no other way to the offer on screen.
-        val playing = playing("Breaking Bad", 0, FakePlatform(systemVolume = false))
-        val session = playing.session
-        val player = playing.player
-        playing.app.onSignal(dev.reflux.core.input.InputSignal.GamepadButtonPress(dev.reflux.core.input.GamepadButton.FACE_SOUTH, dev.reflux.core.input.ControllerFamily.XBOX))
-        assertEquals(dev.reflux.core.input.InputModality.DIRECTIONAL, playing.app.input.modality)
-        player.playTo(95_000)
-        assertEquals(SkipSegment.Kind.INTRO, session.skippable()?.kind)
-        playing.app.onGamepadButton(dev.reflux.core.input.GamepadButton.DPAD_UP, dev.reflux.core.input.ControllerFamily.XBOX)
-        assertEquals(150_000L, player.state.value.positionMs, "the controller's up took the skip")
-        assertEquals(100, player.state.value.volume, "and did not change the volume")
-        playing.app.onGamepadButton(dev.reflux.core.input.GamepadButton.DPAD_DOWN, dev.reflux.core.input.ControllerFamily.XBOX)
-        assertEquals(PlayerMenu.SUBTITLES, session.menu, "down opens the lists, as INPUT_MODEL.md says")
-        assertEquals(100, player.state.value.volume)
-        session.handle(SemanticAction.BACK)
+    fun aControllersUpAndDownAreTheVolumeAndItsListsAreOnYAndMenu() = runTest {
+        for (family in ControllerFamily.entries.filter { it != ControllerFamily.TV_REMOTE }) for (handheld in listOf(false, true)) {
+            val master = FakeSystemVolume(MasterVolume(60, false))
+            val playing = playing("Breaking Bad", 0, FakePlatform(systemVolume = handheld, masterVolume = master))
+            val session = playing.session
+            val what = "$family, device's own volume: $handheld"
+            fun press(button: GamepadButton) = playing.app.onGamepadButton(button, family)
+            fun level() = master.volume.value!!.level
 
-        // A keyboard on the same desktop keeps its arrows for the volume.
+            // Inside the intro, where Up was the skip: it is the volume, and X is the skip.
+            playing.player.playTo(95_000)
+            val interactions = session.interactions
+            press(GamepadButton.DPAD_UP)
+            assertEquals(65, level(), what)
+            repeat(2) { press(GamepadButton.DPAD_DOWN) }
+            assertEquals(55, level(), what)
+            assertNull(session.menu, "$what: down opens nothing")
+            assertEquals(95_000L, playing.player.state.value.positionMs, "$what: and nothing is skipped")
+            assertEquals(interactions, session.interactions, "$what: the controls are not brought up")
+            assertFalse(session.upTakesTheOffer, "$what: the offer shows no arrow")
+            press(GamepadButton.FACE_WEST)
+            assertEquals(150_000L, playing.player.state.value.positionMs, "$what: X takes the skip")
+            press(GamepadButton.FACE_WEST)
+            assertEquals(150_000L, playing.player.state.value.positionMs, "$what: X is nothing with no skip on offer")
+            assertEquals(55, level(), what)
+
+            // Held, to both ends and past them.
+            repeat(30) { press(GamepadButton.DPAD_UP) }
+            assertEquals(100, level(), what)
+            repeat(30) { press(GamepadButton.DPAD_DOWN) }
+            assertEquals(0, level(), what)
+            assertNull(session.menu, "$what: nothing opens at the end")
+            // Louder is heard again after a mute.
+            master.setMuted(true)
+            press(GamepadButton.DPAD_UP)
+            assertEquals(MasterVolume(5, false), master.volume.value, what)
+
+            // Y and Menu open the lists, where Up and Down move and leave the volume alone.
+            for (button in listOf(GamepadButton.FACE_NORTH, GamepadButton.START)) {
+                press(button)
+                assertEquals(PlayerMenu.SUBTITLES, session.menu, "$what: $button")
+                press(GamepadButton.DPAD_DOWN)
+                press(GamepadButton.DPAD_UP)
+                assertEquals(PlayerMenu.SUBTITLES, session.menu, what)
+                assertEquals(5, level(), "$what: a list keeps up and down")
+                press(InputMapping.cancelButton(family))
+                assertNull(session.menu, "$what: Back closes them")
+            }
+            // The right stick's scenes keep them too.
+            playing.app.onRightStick(1f, family)
+            advanceTimeBy(300)
+            playing.app.onRightStick(0f, family)
+            press(GamepadButton.DPAD_UP)
+            assertEquals(5, level(), "$what: during the scenes nothing changes")
+            session.handle(SemanticAction.BACK)
+        }
+    }
+
+    @Test
+    fun aRemoteKeepsItsListsAndItsSkipAfterAController() = runTest {
+        val master = FakeSystemVolume(MasterVolume(60, false))
+        val playing = playing("Breaking Bad", 0, FakePlatform(television = true, masterVolume = master))
+        playing.app.onGamepadButton(GamepadButton.DPAD_UP, ControllerFamily.XBOX)
+        assertEquals(65, master.volume.value!!.level, "a controller on a television")
+        playing.player.playTo(95_000)
+        playing.app.onSignal(dev.reflux.core.input.InputSignal.KeyPress(Key.ARROW_UP))
+        assertTrue(playing.session.upTakesTheOffer)
+        playing.app.onKey(Key.ARROW_UP)
+        assertEquals(150_000L, playing.player.state.value.positionMs, "the remote's up is the skip")
+        playing.app.onKey(Key.ARROW_DOWN)
+        assertEquals(PlayerMenu.SUBTITLES, playing.session.menu)
+        assertEquals(65, master.volume.value!!.level)
+    }
+
+    @Test
+    fun whereTheVolumeCannotBeChangedAControllersUpAndDownDoNothing() = runTest {
+        val playing = playing("Breaking Bad", 0, FakePlatform(television = true, masterVolume = null))
+        playing.player.playTo(95_000)
+        for (button in listOf(GamepadButton.DPAD_UP, GamepadButton.DPAD_DOWN)) playing.app.onGamepadButton(button, ControllerFamily.PLAYSTATION)
+        assertNull(playing.session.menu)
+        assertEquals(95_000L, playing.player.state.value.positionMs)
+        assertEquals(100, playing.player.state.value.volume, "nor is the engine's own turned down")
+    }
+
+    @Test
+    fun aKeyboardKeepsItsArrowsForTheVolume() = runTest {
+        val playing = playing("Breaking Bad", 0, FakePlatform(systemVolume = false))
+        playing.app.onGamepadButton(GamepadButton.DPAD_UP, ControllerFamily.XBOX)
         playing.app.onKey(Key.ARROW_DOWN)
         assertEquals(dev.reflux.core.input.InputModality.KEYBOARD, playing.app.input.modality)
-        assertTrue(player.state.value.volume < 100, "the keyboard's down is the volume")
+        assertEquals(95, playing.player.state.value.volume)
     }
 
     @Test

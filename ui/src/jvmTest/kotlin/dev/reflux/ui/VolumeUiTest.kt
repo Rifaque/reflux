@@ -140,6 +140,25 @@ class VolumeUiTest {
         assertFalse(shown(), "the wheel turns the volume and the controls stay away")
     }
 
+    /** B-316, B-317: a controller's step over a bare picture is the same bar, and neither the controls nor a list come up. */
+    @Test
+    fun aControllersStepsOverABarePictureShowTheBarAlone() = player { playing ->
+        hideControls(playing)
+        fun step(button: dev.reflux.core.input.GamepadButton) {
+            runOnIdle { playing.app.onGamepadButton(button, dev.reflux.core.input.ControllerFamily.PLAYSTATION) }
+            mainClock.advanceTimeBy(50)
+        }
+        repeat(3) { step(dev.reflux.core.input.GamepadButton.DPAD_UP) }
+        assertEquals(1, indicators())
+        assertEquals(1, onAllNodesWithText("Volume 75 percent").fetchSemanticsNodes().size)
+        repeat(20) { step(dev.reflux.core.input.GamepadButton.DPAD_DOWN) }
+        assertEquals(1, indicators(), "at the end too")
+        assertFalse(shown())
+        assertEquals(null, playing.app.playback!!.menu)
+        mainClock.advanceTimeBy(2_000)
+        assertEquals(0, indicators())
+    }
+
     @Test
     fun withTheControlsUpAChangeIsInTheButtonAndThereIsNoIndicator() = player { playing ->
         assertTrue(shown())
@@ -340,7 +359,7 @@ class VolumeUiTest {
         .map { Triple(it, it.width, it.height) } + listOf(Triple(ReviewSize.DESKTOP, 1920, 1080), Triple(ReviewSize.DESKTOP, 2560, 1440))
 
     @Test
-    fun theIndicatorIsAtTheBottomRightInsideTheWindowAndClearOfSubtitlesAndTheOffer() {
+    fun theIndicatorIsUprightAtTheRightInsideTheWindowAndClearOfSubtitlesAndTheOffer() {
         val found = mutableListOf<String>()
         for ((size, w, h) in indicatorSizes) for (fullscreen in listOf(false, true)) {
             player(size = size, width = w, height = h, platform = FakePlatform(masterVolume = FakeSystemVolume(MasterVolume(60, false)))) { playing ->
@@ -353,7 +372,8 @@ class VolumeUiTest {
                 if (box.left < w * 0.6f) found += "$what: not at the right: $box"
                 if (box.right > w - 8f || box.bottom > h.toFloat() || box.left < 0f || box.top < 0f) found += "$what: clipped or outside the safe margin: $box"
                 if (box.bottom > h * (1f - SUBTITLE_BAND) + 0.5f) found += "$what: inside the subtitles' band: $box"
-                if (box.width > 160f || box.height > 40f) found += "$what: not small: $box"
+                if (box.height < box.width * 3) found += "$what: not upright: $box"
+                if (box.width > 40f * size.density || box.height > 180f * size.density) found += "$what: not small: $box"
                 onAllNodesWithText("Skip intro").fetchSemanticsNodes().forEach {
                     if (it.boundsInRoot.overlaps(box)) found += "$what: over the offer to skip: ${it.boundsInRoot} $box"
                 }

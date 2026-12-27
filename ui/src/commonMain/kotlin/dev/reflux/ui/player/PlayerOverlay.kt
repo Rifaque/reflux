@@ -250,7 +250,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         }
 
         // A change of the volume (B-207): with the controls up the level opens beside the speaker and they are kept; with them away it is
-        // the indicator at the bottom right that shows it, once, until a moment after the last change. It never brings the controls up.
+        // the upright bar at the right that shows it, once, until a moment after the last change. It never brings the controls up.
         val hasVolume = PlayerControls.offersVolume(layout.formFactor, app.platform.systemVolume)
         var indicatorOn by remember { mutableStateOf(false) }
         // A finger on the volume (PLAY-20), and the moment its level stays after it is lifted.
@@ -276,6 +276,20 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             indicatorOn = true
             delay(VOLUME_INDICATOR_REST_MS)
             indicatorOn = false
+        }
+
+        // Where the device's own keys do the volume there is no level in the controls, and a controller's step has no sign of the system's:
+        // the bar shows it, whether or not the controls are up (B-316). A list of its own shows the level itself.
+        var stepShown by remember { mutableStateOf(false) }
+        var stepsSeen by remember { mutableIntStateOf(session.volumeStepsHere) }
+        val steps = session.volumeStepsHere
+        LaunchedEffect(steps, hasVolume) {
+            if (steps == stepsSeen) return@LaunchedEffect
+            stepsSeen = steps
+            if (hasVolume || session.menu != null) return@LaunchedEffect
+            stepShown = true
+            delay(VOLUME_INDICATOR_REST_MS)
+            stepShown = false
         }
 
         BoxWithConstraints(
@@ -386,7 +400,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             // Said as it happens, from a node that was already here.
             Box(Modifier.announces(if (mode == ChromeMode.LOADING) (if (bufferingSince != null) "Buffering" else "Loading ${session.title}") else null))
 
-            // The volume, where the controls are away: small, at the bottom right, with no surface of its own. It leaves at once when
+            // The volume, where the controls are away: at the right, with no surface of its own. It leaves at once when
             // the controls come (its layer is not there in any other mode), and while the overlay is open the button shows it.
             if (hasVolume && layers.volume) {
                 val reading = session.volumeReading(state)
@@ -396,19 +410,24 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 AnimatedVisibility(
                     visible = visible,
                     modifier = Modifier.align(Alignment.BottomEnd)
-                        .padding(end = (layout.safeMarginDp + chrome.sideMarginDp + 24f).dp, bottom = volumeIndicatorLift(maxHeight, app.subtitleStyle)),
+                        .padding(end = (layout.safeMarginDp + 28f).dp, bottom = volumeIndicatorLift(maxHeight, app.subtitleStyle)),
                     enter = fadeIn(Motion.controlsShow.tween()),
                     exit = fadeOut(Motion.controlsHide.tween()),
                 ) {
-                    VolumeIndicator(reading)
+                    VolumeIndicator(reading, Modifier.testTag(VOLUME_INDICATOR))
                 }
             }
 
-            // The volume under a finger, at the side it is drawn on, whether or not the controls are up.
-            if (dragLevel && (mode == ChromeMode.SHOWN || mode == ChromeMode.HIDDEN)) {
+            // The volume under a finger, or a controller's step on such a device, whether or not the controls are up.
+            if ((dragLevel || stepShown && session.menu == null) && (mode == ChromeMode.SHOWN || mode == ChromeMode.HIDDEN)) {
                 val reading = session.volumeReading(state)
                 Box(Modifier.announces(reading.announcement()))
-                VolumeDragIndicator(reading, Modifier.align(Alignment.CenterEnd).padding(end = (layout.safeMarginDp + 28f).dp))
+                VolumeIndicator(
+                    reading,
+                    Modifier.align(Alignment.BottomEnd)
+                        .padding(end = (layout.safeMarginDp + 28f).dp, bottom = volumeIndicatorLift(maxHeight, app.subtitleStyle))
+                        .testTag(VOLUME_DRAG),
+                )
             }
             // Double speed for as long as a finger is held (PLAY-22).
             if (session.boosted) BoostSign(Modifier.align(Alignment.TopCenter).padding(top = 28.dp))
@@ -429,8 +448,6 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 }
             }
 
-            // Up takes the offer wherever directional input is in hand (B-132), and the arrow says so.
-            val remote = layout.modality == InputModality.DIRECTIONAL
             // Above the bar, however tall its two rows are at this size, and ending where the bar ends.
             val lift = if (mode == ChromeMode.SHOWN) maxOf(chrome.cornerLiftDp.dp, maxHeight * bar + 8.dp) else 40.dp
             val corner = Modifier.align(Alignment.BottomEnd).padding(end = (layout.safeMarginDp + if (mode == ChromeMode.SHOWN) chrome.sideMarginDp else 0f).dp, bottom = lift)
@@ -439,9 +456,9 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             when {
                 layers.failure && error != null -> Failure(session, error, Modifier.align(Alignment.Center).padding(horizontal = layout.safeMarginDp.dp).cutsVideo())
                 layers.upNext && prompt != null -> UpNextCard(session, prompt, corner.cutsVideo())
-                // With a remote, up is what takes the offer; the arrow says so.
-                layers.skipOffer && segment != null && session.menu == null && !dragLevel ->
-                    Button(skipLabel(segment), { session.skip(segment) }, corner.cutsVideo(), icon = Icon.CHEVRON_UP.takeIf { remote }, style = ButtonStyle.PRIMARY)
+                // With a remote, up is what takes the offer; the arrow says so. The level at the side has its place for as long as it shows.
+                layers.skipOffer && segment != null && session.menu == null && !dragLevel && !stepShown ->
+                    Button(skipLabel(segment), { session.skip(segment) }, corner.cutsVideo(), icon = Icon.CHEVRON_UP.takeIf { session.upTakesTheOffer }, style = ButtonStyle.PRIMARY)
             }
         }
     }
