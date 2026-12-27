@@ -21,7 +21,7 @@ Download reliability first, then the ways a viewer gets stuck. Each is accepted 
 
 | Item | Issue | State | Platforms | Automated evidence | Still owed |
 | --- | --- | --- | --- | --- | --- |
-| 34 | [B-310](../../BETA-BUG-TRACKER.md#b-310) | Implemented (`8e260c016`) | Android | Library, interface and notification tests; an emulator with Android stopping the job | **A long download overnight on a physical tablet** |
+| 34 | [B-310](../../BETA-BUG-TRACKER.md#b-310) | Implemented (`8e260c016`) | Android | Library, interface and notification tests; an emulator and a physical tablet with Android stopping the job; a 10 GB download on the tablet | **A download overnight on a physical tablet** |
 | 23 | [B-311](../../BETA-BUG-TRACKER.md#b-311) | Implemented (`a63bea88e`) | All | Keyboard, controller and remote, simulated | A look on a television |
 | 45 | [B-312](../../BETA-BUG-TRACKER.md#b-312) | Implemented (`8117c53b4`) | Desktop, large tablets | Three window sizes, every row; pictures looked at | — |
 | 1 | [B-313](../../BETA-BUG-TRACKER.md#b-313) | Implemented (`3cab8d9a3`) | All | The mark's places | — |
@@ -31,6 +31,21 @@ Download reliability first, then the ways a viewer gets stuck. Each is accepted 
 | 48 | [B-317](../../BETA-BUG-TRACKER.md#b-317) | Implemented (`f3b88c265`) | Desktop | Ten windows, windowed and fullscreen; pictures looked at | — |
 
 [B-300](../../BETA-BUG-TRACKER.md#b-300) is looked into beside it.
+
+### Phase 2: Downloads
+
+Approved by the developer on 2026-12-27, as local commits. The library's rules for making, stopping and resuming a copy are as they were.
+
+| Item | Issue | State | Platforms | Automated evidence | Still owed |
+| --- | --- | --- | --- | --- | --- |
+| 35 | [B-320](../../BETA-BUG-TRACKER.md#b-320) | Implemented (`96930254b`, `90a51d7ea`) | All | A changing pace, a stall, too little to go by; the page and a title's page; seen on a physical tablet | A connection that changes much |
+| 36 | [B-319](../../BETA-BUG-TRACKER.md#b-319) | Implemented (`9323630c8`) | Desktop, tablets, televisions | Sidebar and rail, full and shrunk, by position; seen on a physical tablet | — |
+| 37 | [B-319](../../BETA-BUG-TRACKER.md#b-319) | Implemented (`9323630c8`) | All | Pictures looked at; seen on a physical tablet | — |
+| 38 | [B-321](../../BETA-BUG-TRACKER.md#b-321) | Implemented (`90a51d7ea`) | All | Four sizes; pictures looked at | — |
+| 39 | [B-321](../../BETA-BUG-TRACKER.md#b-321) | Implemented (`90a51d7ea`) | All | Four sizes; selecting, exporting and removing as before | — |
+| 40 | [B-323](../../BETA-BUG-TRACKER.md#b-323), [B-322](../../BETA-BUG-TRACKER.md#b-322) | Implemented (`90a51d7ea`) | All | Every state at six sizes; pictures looked at | — |
+
+Item 39 names a bulk import. Reflux has none: copies can be shared, exported and removed together, and nothing is taken in.
 
 ### The player's volume: items 48 and 49
 
@@ -95,12 +110,12 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 32 | About | Planned | — |
 | 33 | Profiles: polish only; managing them is for about 1.4 | Planned | — |
 | 34 | Downloads stop by themselves | Implemented, a physical check owed | [B-310](../../BETA-BUG-TRACKER.md#b-310) |
-| 35 | Downloads: the time left | Planned | — |
-| 36 | Downloads: the ring is out of line | Planned | — |
-| 37 | Downloads: the icon | Planned | — |
-| 38 | Downloads: where Keep is | Planned | — |
-| 39 | Downloads: choosing posters | Planned | — |
-| 40 | A title's page: the states of a download, and Watch offline | Planned | — |
+| 35 | Downloads: the time left | Implemented | [B-320](../../BETA-BUG-TRACKER.md#b-320) |
+| 36 | Downloads: the ring is out of line | Implemented | [B-319](../../BETA-BUG-TRACKER.md#b-319) |
+| 37 | Downloads: the icon | Implemented | [B-319](../../BETA-BUG-TRACKER.md#b-319) |
+| 38 | Downloads: where Keep is | Implemented | [B-321](../../BETA-BUG-TRACKER.md#b-321) |
+| 39 | Downloads: choosing posters | Implemented | [B-321](../../BETA-BUG-TRACKER.md#b-321) |
+| 40 | A title's page: the states of a download, and Watch offline | Implemented | [B-323](../../BETA-BUG-TRACKER.md#b-323), [B-322](../../BETA-BUG-TRACKER.md#b-322) |
 | 41 | A tablet's cutout | Planned | — |
 | 42 | Television: the size of text | Planned | — |
 | 43 | Television: a logo over other things | Planned | — |
@@ -116,7 +131,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | Stage | What happens | Ends when | State |
 | --- | --- | --- | --- |
 | 1 Foundation (Phase 0) | The branch, the record of open issues, the safeguards, a check that packages without publishing | The branch is pushed, and CI and the packaging check pass on it | **Complete** 2026-12-27 ([record](#phase-0-the-foundation-complete)) |
-| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | **Under way**: [Phase 1](#phase-1) |
+| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | **Under way**: [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) |
 | 3 Qualification | The full checks, the owed ones the developer asks for, an update from Beta 5, then the [stability rule](#stability) on a named build or commit | The rule is met and the results are recorded | Not started |
 | 4 Release decision | The developer decides whether it is released, and whether it is the last beta | Released, or sent back to development | Not started |
 
@@ -168,11 +183,11 @@ For each day write the date, the devices and systems used, roughly what was done
 
 As of 2026-12-27.
 
-**Phase 0 is complete and [Phase 1](#phase-1) is under way,** in local commits on `beta-6`.
+**Phase 0 is complete. [Phase 1](#phase-1) and [Phase 2](#phase-2-downloads) are built,** in local commits on `beta-6`, with the checks named there still owed.
 
 **Next:**
 
-1. Phase 1 is finished; then the developer approves the next one.
+1. The checks still owed on devices are made; then the developer approves the next phase.
 2. Before the first Beta 6 build, on the developer's word: the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
 3. Whether `beta-3` is retired is a separate decision; it has not been taken.
 

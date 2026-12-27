@@ -53,7 +53,7 @@
 
 As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; nothing was tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-319.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-324.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
@@ -4266,6 +4266,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-17 | **Run 3, the full regression of `1e6d39f9` triaged** ([triage](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/RUN-3-REGRESSION-TRIAGE.md)). New, and Fixed (automated) on `fix/run3-regression`: B-226 (`0c1d6206`), B-227 (`608e71c3`), B-228 (`d2583951`). The next free ID is B-229 | Run 3 |
 | 2026-12-25 | **Beta 5, built on `beta-5`** ([results](verification/VERIFICATION.md#beta-5-on-the-fire-tv-stick-physical-2026-12-25), [plan and state](roadmap/releases/BETA-5.md)). B-251, B-284, B-285, B-286, B-288, B-289 fixed. New and fixed: B-291 (niri), B-292 (the way back from a pinned place's menu). B-283 not reproduced; B-290 not started. No phone or tablet was used. The next free ID is B-293 | Beta 5 |
 | 2026-12-27 | **Beta 6 opened; the record put right, no code changed.** B-300: Fixed → Open, not reproduced (its status had been overwritten with B-307's text in `e3d56352a`; restored from `910c0c169`). B-027, B-038: Not Started → Fixed (automated), and B-040: Not Started → In Progress, from the feature records of Beta 4. A new [current status](#current-status); the next free ID stands there only | Beta 6 |
+| 2026-12-27 | **Beta 6, Phase 2, Downloads.** New: B-319 to B-321 and B-323 (implemented), B-322 (fixed) | Beta 6 |
 | 2026-12-27 | **Beta 6, Phase 1 begun.** The developer's 49 items are [listed](roadmap/releases/BETA-6.md#the-backlog); eight have entries. New: B-310 to B-315 and B-318 (fixed), B-316 and B-317 (implemented) | Beta 6 |
 <a id="b-156"></a>
 ### B-156: Phone: Left or Right at the end of a row drops focus into the top or bottom bar
@@ -6186,8 +6187,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause of what the viewer met** (shown on the emulator by having Android stop the job): Reflux paused the copy whenever its job was stopped, also while it was in view and needed no job; it went on only when Android ran the job again, not when Reflux was opened; and it said only "Download paused". Two more, found in the code: five broken connections gave a copy up however far it had come between them; and a retry due out of sight tried to start work Android refuses there.
 - **Fix:** in view, the copy goes on when the job is stopped, and a job is asked for again as Reflux is left. Out of sight it is paused for the system, and goes on when the job runs again or Reflux is opened. A viewer's pause stays a pause. The page and the notification say who paused it. A try that got at least 1 MB further begins the count of tries again. The retry's own job makes the copy itself. The reason Android gives is written to Reflux's log.
 - **Tests:** `OfflineTest` (3 new), `DownloadNoticeTest`, `AfterStopTest`, `DownloadsPagesUiTest`; on the emulator `StoppedTransferOnDeviceTest` 3 of 3, and with the rule for "in view" taken out it fails in the state the tablet showed ([results](verification/VERIFICATION.md#beta-6-phase-1-2026-12-27)).
-- **Still owed:** a long download overnight on a physical tablet. Until then this is not verified. If it happens again, the log now has the reason.
-- **Status:** Fixed (automated; emulator), a physical check owed · **Last updated:** 2026-12-27
+- **On a physical tablet** (Android 16, debug build, 2026-12-27): the same test, 3 of 3. It proves what Reflux does when the job is stopped, not that Android will not stop it.
+- **A real download** of 9.96 GB on the same tablet finished in one go in about 10 minutes, in view and out of it. Android did not stop it.
+- **Still owed:** a download overnight on a physical tablet. Until then this is not verified. If it happens again, the log now has the reason.
+- **Status:** Fixed (automated; emulator; the stop itself on a physical tablet), a download overnight owed · **Last updated:** 2026-12-27
 
 <a id="b-311"></a>
 ### B-311: Settings: Left does not step an adjustable setting, it leaves the page
@@ -6276,5 +6279,53 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Evidence:** with the moment between the two made 300 ms long, the paused copy was downloading again 600 ms later; with the new order and the same delay it stayed paused. Both changes for the trial were taken out again, so no test holds the order by itself: the one above meets it only by chance.
 - **Not the cause of [B-310](#b-310):** the moment is a few milliseconds long, right after the tap.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-27
+
+<a id="b-319"></a>
+### B-319: The ring round the Downloads icon is out of line, and the icon hardly says that something is downloading
+
+- **Kind:** UI · **Platforms:** Desktop, tablets, televisions; the icon on all · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, daily use ([items 36 and 37](roadmap/releases/BETA-6.md#phase-2-downloads) of Beta 6).
+- **Cause:** the ring is larger than the icon and took room of its own, so the icon's box grew with it. The icon then sat in the box's corner instead of the ring's middle, and the name beside it moved.
+- **Fix** (`9323630c8`, `c79a05786`): the sign is laid over the icon and takes no room, so neither the icon nor the names beside it move. While something downloads the icon is an arrow inside its ring; a copy on the device is a filled disc with the arrow cut out of it; to carry on with a paused one is a bar and a triangle. The same signs are used in the navigation, on a title's page, in Media Quick View and beside episodes.
+- **Tests:** `DownloadsPagesUiTest.theRingIsRoundTheIconAndMovesNothing`: sidebar and rail, full and shrunk, desktop, wide window and tablet.
+- **Status:** Implemented; automated, and seen on a physical tablet by the developer · **Last updated:** 2026-12-27
+
+<a id="b-320"></a>
+### B-320: An active download does not say how long it will take
+
+- **Kind:** Improvement · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-27, the developer ([item 35](roadmap/releases/BETA-6.md#phase-2-downloads) of Beta 6).
+- **Done** (`96930254b`, `90a51d7ea`): "About 5 min left", from how much arrived in the last 45 seconds, so it follows a connection that changes. Nothing is said until ten seconds and three measurements are in, when the size isn't known, or once nothing has arrived for 20 seconds. It is kept in memory only. It is on the Downloads page, on a title's page and in its sheet, for one copy; several episodes at once have none.
+- **Tests:** `TransferPaceTest`; `DownloadStatesUiTest`, against a server that sends slowly and then stands still.
+- **Status:** Implemented; automated, and seen on a physical tablet by the developer (8 minutes said, 7.7 measured) · **Last updated:** 2026-12-27
+
+<a id="b-321"></a>
+### B-321: Downloads: "Keep what you're watching" stands out too much, and choosing copies loses the page's look
+
+- **Kind:** UI · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, daily use ([items 38 and 39](roadmap/releases/BETA-6.md#phase-2-downloads) of Beta 6).
+- **Done** (`90a51d7ea`): it is a quiet button beside the page's settings, and its icon alone on a phone held upright, where the page's buttons are beneath its name. While copies are being chosen, the page's own lines stay, with posters, and a box is at the left of each, all in one column. What Select, Share, Export and Remove do is unchanged. There is no bulk import in Reflux.
+- **Tests:** `DownloadStatesUiTest`; `DownloadTransferUiTest` and `DownloadsCriteriaTest` as before.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-27
+
+<a id="b-322"></a>
+### B-322: Removing a copy on a title's page deletes it for the other profiles that keep it
+
+- **Kind:** Bug, downloads · **Platforms:** All · **Priority:** High
+- **Found:** 2026-12-27, reading the code for [B-323](#b-323). Older than Beta 6.
+- **Cause:** the sheet deleted the copy itself. The Downloads page takes it from this profile only, and the file goes once nobody keeps it.
+- **Fix** (`90a51d7ea`): the sheet does what the page does, and says who else keeps it. A copy that only another profile keeps can be kept too, not removed. A guest changes nothing.
+- **Tests:** `DownloadStatesUiTest`, with a copy two profiles keep.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-27
+
+<a id="b-323"></a>
+### B-323: A title's page does not tell a downloaded title apart, and its "Watch offline" panel confuses
+
+- **Kind:** UI · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, daily use ([item 40](roadmap/releases/BETA-6.md#phase-2-downloads) of Beta 6).
+- **Done** (`90a51d7ea`): the button has a sign and a name for each state: Download, Downloading, Download paused, Download didn't finish, Downloaded. One that did not finish says why beneath the buttons. The panel at the top right is gone. What can be done opens at the button on a desktop and a large tablet, from the bottom on a phone, and at the side otherwise. Its heading is the state: "On this device" offers Play from this device and Remove from this device, which asks first; a copy on its way offers Pause and Cancel; one that stopped offers Try again.
+- **Found while checking:** a notice lay over the panel's buttons at large sizes. With the panel open, notices are at the top and beside it.
+- **Tests:** `DownloadStatesUiTest`, each state at six sizes; `OfflineUiTest`, `OneTapDownloadTest`, `PhonePagesTest`, `QuickViewFocusTest`, `AccessibilityTest`.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-27
 
 The next free ID is in the [current status](#current-status).

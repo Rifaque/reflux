@@ -10,6 +10,11 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 
 - Android: a download goes on when the system stops its background work while Reflux is open. One stopped while Reflux was closed goes on when it is opened again, and says that the system paused it.
 - A long download over a connection that keeps breaking is no longer given up while it still gets further.
+- A download says about how long it will still take, once there is enough to go by.
+- A title's page shows whether it is not downloaded, downloading, paused, stopped or on this device. Its download button opens what you can do: play from this device, remove, pause or try again.
+- Removing a download on a title's page no longer deletes it for other profiles that keep it.
+- "Keep what you're watching" is beside the download settings. Choosing several downloads keeps the posters, with a box at the left of each.
+- The ring round the Downloads icon is centred on it, and an arrow inside it shows that something is downloading.
 
 ### Playback & Media
 

@@ -3093,7 +3093,9 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 - `OfflineTest` and the other offline tests of the library, `DownloadRulesTest`, `DownloadNoticeTest`, `AfterStopTest`, `DownloadNewsTest`, `DownloadsPagesUiTest`, `DownloadsUiTest`, `DownloadTransferUiTest`: passed. With the change to the retries taken out, `aCopyThatGetsFurtherWithEachTryIsNotGivenUp` fails.
 - Phone emulator, Android 16, debug build: `StoppedTransferOnDeviceTest` 3 of 3. Android's own command (`cmd jobscheduler timeout`) stops the real transfer job: in view the copy advances and has a job again once Reflux is left; out of sight it is paused for the system and goes on when Reflux is opened; the retry's job makes the copy by itself.
 - The same with the rule for "in view" taken out: 1 of 3 fails, `PAUSED` and `SYSTEM_STOPPED` with Reflux in view, which is what the tablet's screenshot shows.
-- **Not run:** a long download overnight on a physical tablet; Android 13 and older, and televisions, which use the service instead of the job.
+- **Physical tablet, Android 16, debug build of `c79a05786`, 2026-12-27:** the same `StoppedTransferOnDeviceTest`, 3 of 3 in 56 seconds, none skipped. Reflux's log on the tablet names each stop ("its time ran out") and what followed. No copy, file or job was left.
+- **The same tablet, a real download of 9.96 GB from the developer's server:** finished in one go in about 10 minutes, on mains power, sometimes in view and sometimes not. Followed from 7% by reading the file's size about every 8 seconds: 15.7 MB a second on average, it grew between every two readings, the process stayed the same, and Reflux's log has no stop. Android did not stop the job, so this says nothing of why it once did.
+- **Not run:** a download of an hour or more, or overnight, on a physical tablet; Android 13 and older, and televisions, which use the service instead of the job.
 
 **B-311 to B-315, settings, navigation and Home's arrangement.** Interface tests in a virtual window; the controller and the remote are simulated.
 
@@ -3113,3 +3115,13 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 - `PlaybackSessionTest`, `VolumeUiTest`, `VolumeSessionTest`, `PlayerFeedbackTest`, `ChromeModelTest`, `HintsTest`: passed.
 - Looked at: the upright bar at 1440 × 900 with the offer to skip beneath it; an 800 × 360 phone with the controls up. The first picture of the phone showed the offer over the bar and an arrow up that a controller no longer has. Both were put right and the picture taken again.
 - **Not run:** a controller in the hand, on a computer, a phone, a tablet or a television; the volume of a real device.
+
+## Beta 6, Phase 2: Downloads (2026-12-27)
+
+On `beta-6`, on the Windows 11 development machine unless another environment is named. Interface tests in a virtual window; the remote is simulated.
+
+- **New:** `TransferPaceTest` (the library), `DownloadStatesUiTest` 6, `DownloadsPagesUiTest.theRingIsRoundTheIconAndMovesNothing`: passed. With the ring drawn as before, the last one fails; with the sheet deleting the copy itself, `removingFromTheTitlesPageLeavesWhatAnotherKeeps` fails.
+- **Looked at:** the title's page and its sheet in each state, the head of Downloads and the choosing of copies, from a phone to a television. Three faults were found so and put right: the page's name broke in two on a phone, its settings lay under the profile's button there, and a notice covered the sheet.
+- **The whole check** (`./gradlew check`), first run, on `90a51d7ea`: 3,356 tests, 2 failed, 81 skipped. `MotionRulesTest` had met a fault in the product: the sidebar's icon changed without the usual transition. `DetailsPhoneCriteriaTest` looked for the old name of the sheet's action. Second run, on `c79a05786`, with both put right: passed, 3,356 tests, 0 failed, 81 skipped.
+- **Physical tablet, Android 16, debug build of `c79a05786`, seen by the developer:** the ring is centred on the icon with the arrow inside it; the time left said 8 minutes for a 9.7 GB film, and 7.7 minutes were left at the pace measured at that moment.
+- **Not run:** choosing copies and the title's sheet on a physical device; a phone; a television. The build is installed on a physical Fire TV and has not been opened there. The time left on a connection that changes much.
