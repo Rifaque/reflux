@@ -1,4 +1,4 @@
-package dev.reflux.sources.smb
+package dev.reflux.core.net
 
 import java.io.BufferedInputStream
 import java.io.Closeable
@@ -21,7 +21,8 @@ interface RangeReader {
 }
 
 /**
- * A loopback-only HTTP/1.1 server that streams files from sources players cannot open directly (SMB).
+ * A loopback-only HTTP/1.1 server that streams files players cannot open directly: those of SMB shares, and those of a server that
+ * sends on to another one ([PlayerAddresses]).
  *
  * Each file gets an unguessable URL token, so other local processes cannot enumerate the share. Supports
  * `GET`/`HEAD` and single byte ranges, which is what seeking in mpv and Media3 needs. Uses only plain sockets so
@@ -50,6 +51,11 @@ class LocalStreamServer : Closeable {
         streams[token] = open
         val safeName = fileName.map { if (it.isLetterOrDigit() || it in "._-") it else '_' }.joinToString("")
         return "http://127.0.0.1:$port/$token/$safeName"
+    }
+
+    /** Forgets the stream registered under [key]; its URL answers nothing from now on. */
+    fun unregister(key: String) {
+        tokens.remove(key)?.let(streams::remove)
     }
 
     override fun close() {

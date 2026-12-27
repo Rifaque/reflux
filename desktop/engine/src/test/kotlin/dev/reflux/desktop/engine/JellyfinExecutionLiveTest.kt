@@ -3,6 +3,8 @@ package dev.reflux.desktop.engine
 import dev.reflux.core.model.MediaVersion
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.net.HttpRequest
+import dev.reflux.core.net.LocalStreamServer
+import dev.reflux.core.net.PlayerAddresses
 import dev.reflux.core.playback.AudioChoice
 import dev.reflux.core.playback.AudioCodec
 import dev.reflux.core.playback.Container
@@ -63,6 +65,7 @@ class JellyfinExecutionLiveTest {
     private val http = JdkHttpFetcher()
     private val viewer = TrackPreferences(listOf("en"))
     private val capabilities = DesktopCapabilities.of(DisplayCapabilities(1920, 1080))
+    private val relay by lazy { LocalStreamServer() }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private object Silent : WatchReporter {
@@ -78,6 +81,7 @@ class JellyfinExecutionLiveTest {
         val server = JellyfinSource(JellyfinSource.connect(live.url, live.user, live.password, http, device, "Reflux execution test"), http, "Live test")
         val directory = Files.createTempDirectory("reflux-execution-live").also { it.toFile().deleteOnExit() }
         val library = Library(LibraryDatabase.open(directory.resolve("library.db"))) { System.currentTimeMillis() }
+        library.playable = PlayerAddresses({ relay }, "Reflux execution test") // as the application has it (B-326)
         library.addSource(server, "live")
         library.scan(server)
         val versions = library.movies().flatMap { library.versions(it.item.id) }.map { it.version }
@@ -214,7 +218,7 @@ class JellyfinExecutionLiveTest {
 
     private object SmbSourceFiles {
         fun declaresNoConversions(conversions: Set<SourceCapability>): Boolean {
-            val streams = dev.reflux.sources.smb.LocalStreamServer()
+            val streams = LocalStreamServer()
             return try {
                 SmbSource(SmbShareConfig("nas.test", "media"), streams).descriptor.capabilities.none { it in conversions }
             } finally {

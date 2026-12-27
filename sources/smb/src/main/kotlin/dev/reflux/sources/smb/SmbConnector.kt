@@ -3,6 +3,7 @@ package dev.reflux.sources.smb
 import com.hierynomus.mserref.NtStatus
 import com.hierynomus.mssmb2.SMBApiException
 import dev.reflux.core.intake.Intake
+import dev.reflux.core.net.LocalStreamServer
 import dev.reflux.core.source.Connection
 import dev.reflux.core.source.ConnectionKind
 import dev.reflux.core.source.ConnectionProblem

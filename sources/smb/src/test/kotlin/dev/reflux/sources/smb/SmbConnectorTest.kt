@@ -1,5 +1,6 @@
 package dev.reflux.sources.smb
 
+import dev.reflux.core.net.LocalStreamServer
 import dev.reflux.core.source.Connection
 import dev.reflux.core.source.ConnectionProblem
 import dev.reflux.core.source.ConnectionRequest

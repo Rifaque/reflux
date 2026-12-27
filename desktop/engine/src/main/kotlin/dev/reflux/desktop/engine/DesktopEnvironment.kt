@@ -37,7 +37,7 @@ import dev.reflux.sources.plex.PlexConnector
 import dev.reflux.sources.plex.PlexCredentials
 import dev.reflux.sources.plex.PlexSource
 import dev.reflux.sources.local.LocalFolderSource
-import dev.reflux.sources.smb.LocalStreamServer
+import dev.reflux.core.net.LocalStreamServer
 import dev.reflux.sources.smb.SmbConnector
 import dev.reflux.sources.smb.SmbShareConfig
 import dev.reflux.sources.smb.SmbSource
@@ -114,7 +114,7 @@ class DesktopEnvironment(
     /** Keeps source connections out of the library database: the database holds only a reference. */
     private val seal: ConfigSeal = sealFor(dataDirectory) { diagnostics.record(it) }
 
-    /** Streams SMB files to players over loopback HTTP. */
+    /** Streams to players over loopback HTTP what they cannot open themselves: SMB files, and a server's file that lies elsewhere (B-326). */
     val streams by lazy { LocalStreamServer() }
 
     /** Where copies for offline are kept: Reflux's own data directory, never one of the user's folders. */
@@ -123,6 +123,10 @@ class DesktopEnvironment(
     /** Copies taken elsewhere (DOWN-13): they go on whatever page is open, and end with Reflux. */
     val exports = dev.reflux.library.transfer.StoredCopies(downloads)
     val exporter = dev.reflux.library.transfer.Exporter(exports, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO), kotlinx.coroutines.Dispatchers.IO)
+
+    init {
+        library.playable = dev.reflux.core.net.PlayerAddresses({ streams }, USER_AGENT)
+    }
 
     val registry = SourceRegistry(
         mapOf(

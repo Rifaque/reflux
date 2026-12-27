@@ -13,6 +13,8 @@ import com.hierynomus.smbj.share.DiskShare
 import com.hierynomus.smbj.share.File
 import dev.reflux.core.model.Availability
 import dev.reflux.core.model.StableIds
+import dev.reflux.core.net.LocalStreamServer
+import dev.reflux.core.net.RangeReader
 import dev.reflux.core.source.DownloadableSource
 import dev.reflux.core.source.FileEnumeratingSource
 import dev.reflux.core.source.PlaybackTarget

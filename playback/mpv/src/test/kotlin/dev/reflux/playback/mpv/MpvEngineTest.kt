@@ -170,6 +170,59 @@ class MpvEngineTest {
         assertTrue(!Files.exists(logFile), "and the engine writes no file of its own")
     }
 
+    /** B-326: the engine follows a redirect with the headers it was given, so it is given an address that has none to lose. */
+    @Test
+    fun aServerThatSendsOnElsewhereKeepsItsSignIn() {
+        val file = TestMedia.multiTrackMkv(directory)
+        val seen = java.util.concurrent.CopyOnWriteArrayList<String?>()
+        val storage = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0)
+        storage.executor = java.util.concurrent.Executors.newCachedThreadPool()
+        storage.createContext("/") { exchange ->
+            seen += exchange.requestHeaders.getFirst("X-Plex-Token")
+            val bytes = Files.readAllBytes(file)
+            val from = exchange.requestHeaders.getFirst("Range")?.substringAfter("bytes=")?.substringBefore('-')?.toInt()
+            runCatching {
+                exchange.use {
+                    if (from != null) it.responseHeaders.add("Content-Range", "bytes $from-${bytes.size - 1}/${bytes.size}")
+                    it.sendResponseHeaders(if (from != null) 206 else 200, (bytes.size - (from ?: 0)).toLong())
+                    it.responseBody.write(bytes, from ?: 0, bytes.size - (from ?: 0))
+                }
+            }
+        }
+        storage.start()
+        val server = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0)
+        server.createContext("/") { exchange ->
+            exchange.responseHeaders.add("Location", "http://127.0.0.1:${storage.address.port}/file.mkv")
+            exchange.sendResponseHeaders(302, -1)
+            exchange.close()
+        }
+        server.start()
+        val relay = dev.reflux.core.net.LocalStreamServer()
+        try {
+            val address = PlaybackTarget("http://127.0.0.1:${server.address.port}/library/parts/1/file.mkv", mapOf("X-Plex-Token" to "secret"))
+            headless().use { player ->
+                player.load(PlaybackRequest(target = address, title = "Sample"))
+                player.await { it.status == PlayerStatus.PLAYING }
+            }
+            assertTrue("secret" in seen, "what the fault is: the engine takes the sign-in along by itself")
+            seen.clear()
+            val given = runBlocking { dev.reflux.core.net.PlayerAddresses({ relay }, "Reflux test").media(address) }
+            headless().use { player ->
+                player.load(PlaybackRequest(target = given, title = "Sample"))
+                player.await { it.status == PlayerStatus.PLAYING }
+                player.pause()
+                player.seekTo(2_000)
+                player.await { it.positionMs >= 1_900 }
+            }
+            assertNotNull(MpvProbe.createOrNull()!!.probe(given), "the probe reads it too")
+            assertTrue(seen.isNotEmpty() && seen.all { it == null }, "$seen")
+        } finally {
+            relay.close()
+            server.stop(0)
+            storage.stop(0)
+        }
+    }
+
     /** Serves [file] and keeps every value of the `Authorization` header it is sent, as a server would see them. */
     private fun <T> serving(file: Path, seen: MutableList<List<String>>, use: (String) -> T): T {
         val server = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0)

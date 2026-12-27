@@ -67,6 +67,20 @@ data class PlaybackTarget(
     override fun toString(): String = "PlaybackTarget(${Redaction.redact(uri)}, ${headers.size} headers)"
 }
 
+/** Turns what a source says to open into what a player may be given, which keeps a sign-in with its server. */
+interface PlayableAddresses {
+    /** For a film or an episode; it may ask the server where the address leads. */
+    suspend fun media(target: PlaybackTarget): PlaybackTarget
+
+    /** For a subtitle file. */
+    fun subtitle(target: PlaybackTarget): PlaybackTarget
+
+    object AsTheyAre : PlayableAddresses {
+        override suspend fun media(target: PlaybackTarget) = target
+        override fun subtitle(target: PlaybackTarget) = target
+    }
+}
+
 /** A source adapter. Adapters translate a concrete backend into Media Core concepts. */
 interface MediaSource {
     val descriptor: SourceDescriptor

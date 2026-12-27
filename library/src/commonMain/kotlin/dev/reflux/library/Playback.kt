@@ -115,16 +115,16 @@ suspend fun Library.planPlayback(
     val attachments = version.externalSubtitles.mapNotNull { sidecar ->
         val subtitleSource = sources(sidecar.location.sourceId) ?: return@mapNotNull null
         SubtitleAttachment(
-            target = subtitleSource.playbackTarget(sidecar.location.path),
+            target = playable.subtitle(subtitleSource.playbackTarget(sidecar.location.path)),
             language = sidecar.language,
             forced = sidecar.forced,
             hearingImpaired = sidecar.hearingImpaired,
         )
     }
-    val delivered = delivery?.subtitle?.let { SubtitleAttachment(it, chosenLanguage(version, planned), arrivesLate = true) }
+    val delivered = delivery?.subtitle?.let { SubtitleAttachment(playable.subtitle(it), chosenLanguage(version, planned), arrivesLate = true) }
     val start = if (resume) Handoff.resume(watchState(itemId), version, continuing) else ResumePoint.START
     val request = PlaybackRequest(
-        target = delivery?.target ?: source.playbackTarget(version.location.path),
+        target = playable.media(delivery?.target ?: source.playbackTarget(version.location.path)),
         title = playbackTitle(itemId),
         startPositionMs = start.positionMs,
         subtitles = attachments + listOfNotNull(delivered),

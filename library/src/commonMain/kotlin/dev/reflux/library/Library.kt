@@ -41,6 +41,7 @@ import dev.reflux.core.source.SourceUserState
 import dev.reflux.core.source.FileRole
 import dev.reflux.core.source.ScanRules
 import dev.reflux.core.source.MediaSource
+import dev.reflux.core.source.PlayableAddresses
 import dev.reflux.core.source.SourceFile
 import dev.reflux.core.source.SourceUnavailableException
 import dev.reflux.core.source.SourceSignInRequiredException
@@ -623,6 +624,9 @@ class Library(
             )
             .mapValues { it.value.toSet() }
 
+    /** What a player is given for an address of a source, set once by the engine of the platform (B-326). */
+    var playable: PlayableAddresses = PlayableAddresses.AsTheyAre
+
     // Probing ------------------------------------------------------------------------------------
 
     /**
@@ -634,7 +638,7 @@ class Library(
         for (id in queries.versionsAwaitingProbe(limit.toLong()).executeAsList()) {
             val info = version(VersionId(id)) ?: continue
             val source = sources(info.version.location.sourceId) ?: continue
-            val stream = runCatching { prober.probe(source.playbackTarget(info.version.location.path)) }.getOrNull()
+            val stream = runCatching { prober.probe(playable.media(source.playbackTarget(info.version.location.path))) }.getOrNull()
             if (stream == null) {
                 queries.markProbeAttempted(now(), id)
             } else {

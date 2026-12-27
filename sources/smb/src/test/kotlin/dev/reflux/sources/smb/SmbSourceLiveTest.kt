@@ -1,6 +1,7 @@
 package dev.reflux.sources.smb
 
 import dev.reflux.core.model.Availability
+import dev.reflux.core.net.LocalStreamServer
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue

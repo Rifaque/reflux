@@ -15,7 +15,10 @@ object Redirects {
     private val credentials = setOf("authorization", "x-plex-token", "x-emby-token", "x-emby-authorization", "x-mediabrowser-token", "cookie")
 
     /** Whether [request] has to be sent one address at a time ([follow]) rather than by a client that follows redirects itself. */
-    fun byHand(request: HttpRequest): Boolean = request.followRedirects && request.headers.keys.any { it.lowercase() in credentials }
+    fun byHand(request: HttpRequest): Boolean = request.followRedirects && signedIn(request.headers)
+
+    /** Whether [headers] hold what lets someone in. */
+    fun signedIn(headers: Map<String, String>): Boolean = headers.keys.any { it.lowercase() in credentials }
 
     /**
      * Sends [request] with [once], which follows nothing, and goes on where the answer says. A secure address is never left for a plain

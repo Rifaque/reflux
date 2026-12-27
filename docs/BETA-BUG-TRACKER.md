@@ -59,7 +59,7 @@ As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture; not reproduced); [B-061](#b-061) (a crash after a Direct3D failure; an accepted known issue, provisional rating) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-297, B-298 |
-| Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306. Fixed in part: [B-326](#b-326) (the player) |
+| Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: B-271, [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
 | Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
@@ -6392,9 +6392,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What happened:** Java follows a redirect with the headers of the request. The version Reflux ships leaves out `Authorization` when the server changes, but not a header it does not know, such as `X-Plex-Token` (shown on this computer with JDK 21.0.12.1 and 25.0.5.1). A server that redirects elsewhere could so hand a sign-in to a third one.
 - **Fixed** (`e8ebe5ca9`): Reflux follows redirects itself and leaves every sign-in behind when the server changes. The same host going from HTTP to HTTPS keeps it.
 - **Downloads** (`71abd9f60`) follow the same rule.
-- **Still open: the video player.** libmpv and Android's player follow redirects by themselves and keep the headers given for the file, so a server that redirects a stream elsewhere still hands its sign-in on. It needs a way of its own: finding out where the address leads before the player is given it, without breaking a jump or a long pause.
-- **Tests:** `RedirectsTest`, `JdkHttpFetcherTest`, `HttpDownloadTransportTest`.
-- **Status:** Fixed for requests and downloads (automated); **open for the player** · **Last updated:** 2026-12-27
+- **The player** (`PlayerAddresses`, 2026-12-28). libmpv and Android's player follow redirects by themselves and send the file's headers along; a test with the real libmpv shows it. Reflux now asks first where an address with a sign-in leads. A server that answers itself is played as before. One that sends on to another server is streamed through Reflux's loopback server, which leaves the sign-in behind and begins each request at the server's own address, so a jump and a long pause work and an address that expires is asked for again. Subtitles beside the film always go that way, and the reading of a file's tracks uses the same addresses. A server that does not answer is given to the player without the sign-in.
+- **Limits:** a conversion's playlist (HLS) that lies elsewhere is opened there without the sign-in, and one whose server sends only its *parts* elsewhere still hands the sign-in on: Reflux does not read playlists. No Plex or Jellyfin server is known to do either. A redirect that begins only after the first question is not seen until the next play.
+- **Tests:** `RedirectsTest`, `JdkHttpFetcherTest`, `HttpDownloadTransportTest`, `PlayerAddressesTest` (11), `MpvEngineTest.aServerThatSendsOnElsewhereKeepsItsSignIn` (the real libmpv: play, jump, probe), `SignInStaysWithItsServerOnDeviceTest` (Android's player: play, jump, subtitle, probe; on the phone emulator). Direct play, remux, conversion and transcode against a real Jellyfin server as before.
+- **Status:** Fixed; automated and verified on emulator. Not tried with a real Plex server that redirects: none is available · **Last updated:** 2026-12-28
 
 <a id="b-327"></a>
 ### B-327: Settings: the pages behind the categories are hard to read

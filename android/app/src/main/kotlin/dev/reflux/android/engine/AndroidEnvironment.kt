@@ -55,7 +55,7 @@ import dev.reflux.sources.jellyfin.JellyfinSource
 import dev.reflux.sources.plex.PlexConnector
 import dev.reflux.sources.plex.PlexCredentials
 import dev.reflux.sources.plex.PlexSource
-import dev.reflux.sources.smb.LocalStreamServer
+import dev.reflux.core.net.LocalStreamServer
 import dev.reflux.sources.smb.SmbConnector
 import dev.reflux.sources.smb.SmbShareConfig
 import dev.reflux.sources.smb.SmbSource
@@ -196,8 +196,12 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
     /** What source connections store is sealed with a key in the Android keystore. */
     private val seal = KeystoreSeal()
 
-    /** Streams files on Windows and NAS shares to the player over loopback HTTP. */
+    /** Streams to the player over loopback HTTP: files on Windows and NAS shares, and a server's file that lies elsewhere (B-326). */
     private val streams by lazy { LocalStreamServer() }
+
+    init {
+        library.playable = dev.reflux.core.net.PlayerAddresses({ streams }, USER_AGENT)
+    }
 
     val registry = SourceRegistry(
         mapOf(

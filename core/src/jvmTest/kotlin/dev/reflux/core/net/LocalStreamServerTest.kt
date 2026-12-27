@@ -1,4 +1,4 @@
-package dev.reflux.sources.smb
+package dev.reflux.core.net
 
 import java.net.HttpURLConnection
 import java.net.URI
