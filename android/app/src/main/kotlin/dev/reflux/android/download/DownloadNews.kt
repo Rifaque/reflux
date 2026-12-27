@@ -80,11 +80,17 @@ class VisibleActivities : Application.ActivityLifecycleCallbacks {
 
     val inFront: Boolean get() = started.get() > 0
 
-    override fun onActivityStarted(activity: Activity) { started.incrementAndGet() }
+    /** Told when the first window comes into view. */
+    @Volatile var onFront: () -> Unit = {}
+
+    /** Told when a window may be about to leave, while Reflux may still ask the system for what only an application in view may. */
+    @Volatile var onLeaving: () -> Unit = {}
+
+    override fun onActivityStarted(activity: Activity) { if (started.incrementAndGet() == 1) onFront() }
     override fun onActivityStopped(activity: Activity) { started.updateAndGet { (it - 1).coerceAtLeast(0) } }
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
     override fun onActivityResumed(activity: Activity) = Unit
-    override fun onActivityPaused(activity: Activity) = Unit
+    override fun onActivityPaused(activity: Activity) = onLeaving()
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
     override fun onActivityDestroyed(activity: Activity) = Unit
 }

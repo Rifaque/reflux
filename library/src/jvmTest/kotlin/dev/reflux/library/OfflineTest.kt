@@ -15,6 +15,7 @@ import dev.reflux.core.offline.WaitRules
 import dev.reflux.core.offline.DownloadState
 import dev.reflux.core.offline.OfflineReason
 import dev.reflux.core.offline.OfflineSkipReason
+import dev.reflux.core.offline.RetryPlan
 import dev.reflux.core.offline.StorageSnapshot
 import dev.reflux.core.playback.AudioCodec
 import dev.reflux.core.playback.AudioStream
@@ -1152,6 +1153,29 @@ class OfflineTest {
         assertContentEquals(wire.files.getValue("server://items/heat"), bytesOf(downloaded(movie("Heat"))))
     }
 
+    /** B-310: what the system paused goes on by itself, so what the viewer paused must never carry that reason, not even from an earlier stop. */
+    @Test
+    fun whatTheViewerPausedStaysPausedAlsoAfterTheSystemHadStoppedIt() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val offline = started()
+        wire.hold = CompletableDeferred()
+        val id = offline.enqueue(offline.planFor(listOf(movie("Heat")))).single().id
+        runCurrent()
+        offline.systemStopped()
+        wire.hold = CompletableDeferred()
+        offline.resume(id)
+        assertEquals(null, library.download(id)?.waiting, "continued by hand, it waits for nothing")
+        runCurrent()
+        assertEquals(DownloadState.DOWNLOADING, library.download(id)?.state)
+
+        offline.pause(id)
+        assertEquals(DownloadState.PAUSED, library.download(id)?.state)
+        assertEquals(0, offline.resumeSystemStopped())
+        runCurrent()
+        assertEquals(DownloadState.PAUSED, library.download(id)?.state)
+    }
+
     @Test
     fun anAutomaticCopyWaitsForAnUnmeteredNetworkAndSaysWhy() = runTest {
         server.movie("Heat", 1995, "heat" to stream(170.0))
@@ -1260,6 +1284,61 @@ class OfflineTest {
         offline.retryWaiting(networkReturned = true)
         runCurrent()
         assertEquals(tries, wire.fetched.size, "a permanent failure is never tried again by itself")
+    }
+
+    /** B-310: a connection that breaks again and again, and gets further each time, is not given up after five breaks. */
+    @Test
+    fun aCopyThatGetsFurtherWithEachTryIsNotGivenUp() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val step = Offline.PROGRESS_STEP_BYTES.toInt()
+        wire.files["server://items/heat"] = ByteArray(10 * step) { (it / 7).toByte() }
+        val offline = started()
+        wire.breakAfter = step
+        val heat = offline.enqueue(offline.planFor(listOf(movie("Heat")))).single().id
+        runCurrent()
+        repeat(8) { round ->
+            val failed = assertNotNull(library.download(heat))
+            assertEquals(DownloadState.FAILED, failed.state, "round $round")
+            assertEquals(1, failed.retries, "round $round: the count began again, because the last try got further")
+            assertEquals(clock + 30_000, failed.retryAtEpochMs, "round $round: and so did the waits")
+            wire.breakAfter = step
+            clock += 30_000
+            advanceTimeBy(30_001)
+            runCurrent()
+        }
+        wire.breakAfter = null
+        clock += 30_000
+        advanceTimeBy(30_001)
+        runCurrent()
+        assertEquals(DownloadState.COMPLETED, library.download(heat)?.state)
+        assertContentEquals(wire.files.getValue("server://items/heat"), bytesOf(downloaded(movie("Heat"))))
+    }
+
+    /** B-310: the other side of it. A source that cannot continue part-way and breaks at the same place gets nowhere, and is given up. */
+    @Test
+    fun aCopyThatStartsOverAndGetsNoFurtherIsStillGivenUp() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val step = Offline.PROGRESS_STEP_BYTES.toInt()
+        wire.files["server://items/heat"] = ByteArray(10 * step)
+        wire.ranges = false
+        val offline = started()
+        wire.breakAfter = 2 * step
+        val heat = offline.enqueue(offline.planFor(listOf(movie("Heat")))).single().id
+        runCurrent()
+        var tries = 1
+        while (true) {
+            val due = library.download(heat)?.retryAtEpochMs ?: break
+            check(tries++ < 20) { "never given up" }
+            wire.breakAfter = 2 * step
+            val wait = due - clock
+            clock = due
+            advanceTimeBy(wait + 1)
+            runCurrent()
+        }
+        assertEquals(DownloadState.FAILED, library.download(heat)?.state)
+        assertEquals(RetryPlan.MAX_RETRIES, library.download(heat)?.retries)
     }
 }
 

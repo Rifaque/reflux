@@ -4,7 +4,12 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ## Unreleased
 
-What is being made for Beta 6. It is not in a downloadable build yet, and nothing people using Reflux would notice has changed since `0.9.0-beta.5`.
+What is being made for Beta 6. It is not in a downloadable build yet.
+
+### Downloads
+
+- Android: a download goes on when the system stops its background work while Reflux is open. One stopped while Reflux was closed goes on when it is opened again, and says that the system paused it.
+- A long download over a connection that keeps breaking is no longer given up while it still gets further.
 
 ## 0.9.0-beta.5 — 2026-12-26
 

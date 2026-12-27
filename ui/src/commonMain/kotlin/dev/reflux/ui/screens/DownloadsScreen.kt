@@ -461,7 +461,7 @@ private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: 
                         // Under "On this device" a kept copy needs no line saying so.
                         if (item.state != DownloadState.COMPLETED) {
                             Text(
-                                if (item.state == DownloadState.QUEUED) item.waits ?: item.status else item.status,
+                                item.waits ?: item.status,
                                 style = LocalTypography.current.caption,
                                 color = if (item.state == DownloadState.FAILED || item.state == DownloadState.UNAVAILABLE) RefluxColors.unavailable else RefluxColors.contentSecondary,
                                 figures = true,

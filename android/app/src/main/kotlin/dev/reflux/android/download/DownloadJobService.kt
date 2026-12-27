@@ -16,8 +16,9 @@ import kotlinx.coroutines.launch
 /**
  * The user-initiated data transfer job of Android 14 and later (DOWN-01): started because the viewer asked for a download, shown by the
  * system, with the notification of [BackgroundDownloads]. The engine makes the copies; when the system stops the job, what was being made
- * is paused with that reason and continues where it was when the job runs again. A connection that breaks (another network took over, a VPN
- * was switched) does not end the job at once: only while it runs may Reflux use the network out of sight, so it stays for the next tries.
+ * goes on while Reflux is in view, and is otherwise paused with that reason and continues where it was when the job runs again (B-310).
+ * A connection that breaks (another network took over, a VPN was switched) does not end the job at once: only while it runs may Reflux
+ * use the network out of sight, so it stays for the next tries.
  */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class DownloadJobService : JobService() {
@@ -26,7 +27,7 @@ class DownloadJobService : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         val downloads = BackgroundDownloads.of(this)
-        downloads.holding(true)
+        downloads.hold(this)
         setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
         watching = scope.launch {
             downloads.offline.changes.collectLatest {
@@ -41,7 +42,7 @@ class DownloadJobService : JobService() {
                 if (downloads.keepAlive()) {
                     setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
                 } else {
-                    downloads.holding(false)
+                    downloads.release(this@DownloadJobService)
                     // What the viewer paused stays on the notification, with Resume; nothing is left of it when nothing waits.
                     val notice = downloads.notice()
                     val after = if (notice.isOver) JobService.JOB_END_NOTIFICATION_POLICY_REMOVE else JobService.JOB_END_NOTIFICATION_POLICY_DETACH
@@ -55,12 +56,11 @@ class DownloadJobService : JobService() {
 
     override fun onStopJob(params: JobParameters): Boolean {
         val downloads = BackgroundDownloads.of(this)
-        downloads.holding(false)
         watching?.cancel()
-        // Whoever stopped it, the copy is kept paused with the system as the reason, from the bytes it has. When the viewer ended it in the
-        // system's task manager it is not run again by itself.
-        downloads.systemStoppedTheJob()
-        return params.stopReason != JobParameters.STOP_REASON_USER
+        val byViewer = params.stopReason == JobParameters.STOP_REASON_USER
+        downloads.systemStopped(this, BackgroundDownloads.reasonOf(params), byViewer, keepsNotice = true)
+        // When the viewer ended it in the system's task manager it is not run again by itself.
+        return !byViewer
     }
 
     override fun onDestroy() {

@@ -25,7 +25,7 @@ class DownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val downloads = BackgroundDownloads.of(this)
-        downloads.holding(true)
+        downloads.hold(this)
         val notification = downloads.build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(BackgroundDownloads.NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         else startForeground(BackgroundDownloads.NOTIFICATION_ID, notification)
@@ -52,13 +52,13 @@ class DownloadService : Service() {
 
     /** Android 15 ends a data-sync service after its daily time: what is being made is paused with that said, and continues when the service is started again. */
     override fun onTimeout(startId: Int, fgsType: Int) {
-        BackgroundDownloads.of(this).systemStopped()
+        BackgroundDownloads.of(this).systemStopped(this, "the service's time for today ran out")
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
-        BackgroundDownloads.of(this).holding(false)
+        BackgroundDownloads.of(this).release(this)
         scope.cancel()
         super.onDestroy()
     }

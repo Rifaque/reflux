@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.job.JobInfo
+import android.app.job.JobParameters
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
@@ -23,7 +24,7 @@ import dev.reflux.library.visibleDownloads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Keeps downloads going when Reflux is out of sight (DOWN-01). The copies themselves are made by [Offline], in this process; what
@@ -42,10 +43,16 @@ class BackgroundDownloads(
     val offline: Offline,
     private val library: Library,
     private val scope: CoroutineScope,
+    private val visible: () -> VisibleActivities,
     private val report: (String, Throwable?) -> Unit,
 ) {
     private val conditions = AndroidConditions(application)
-    private val held = AtomicBoolean(false)
+
+    /**
+     * Who keeps the process working: the job or the service that runs, [ASKED] while one was asked for, or null. Only the one that holds it
+     * lets go of it, so one that ends late does not undo what took over from it.
+     */
+    private val held = AtomicReference<Any?>(null)
     private var started = false
 
     /** The conditions the rules read: a metered network, a low battery. */
@@ -61,8 +68,19 @@ class BackgroundDownloads(
             onChange = { offline.conditionsChanged() },
         )
         scope.launch(Dispatchers.Default) {
-            offline.changes.collect { if (keepAlive()) { if (!held.get()) request() } else scheduleRetry() }
+            offline.changes.collect {
+                if (keepAlive()) {
+                    if (held.get() == null) request()
+                } else {
+                    // What went on in view is finished: the next copy asks for the work anew.
+                    held.compareAndSet(ENDED_IN_VIEW, null)
+                    scheduleRetry()
+                }
+            }
         }
+        visible().onFront = { scope.launch(Dispatchers.IO) { cameToFront() } }
+        visible().onLeaving = ::leaving
+        if (visible().inFront) scope.launch(Dispatchers.IO) { cameToFront() }
     }
 
     /**
@@ -88,8 +106,30 @@ class BackgroundDownloads(
     /** What the wake does: what waited for its time or the network is tried again, which starts the foreground work if a copy transfers. */
     fun retryDue() = offline.retryWaiting(networkReturned = false)
 
-    /** The service or the job began or ended. */
-    fun holding(now: Boolean) = held.set(now)
+    /** The service or the job [holder] runs. */
+    fun hold(holder: Any) = held.set(holder)
+
+    /** [holder] ended. */
+    fun release(holder: Any) { held.compareAndSet(holder, null) }
+
+    /** Whether something already keeps the process working, or was asked to. */
+    val isHeld: Boolean get() = held.get() != null
+
+    /** Reflux is in view again: what the system paused, and a try that came due meanwhile, need nothing more to go on (B-310). */
+    private fun cameToFront() {
+        offline.resumeSystemStopped()
+        retryDue()
+    }
+
+    /**
+     * Reflux may be about to leave the screen with a copy under way that nothing keeps going, because the system ended the job while Reflux
+     * was in view, or only the job of a retry runs. Asked for now, while it is still allowed.
+     */
+    private fun leaving() {
+        val holder = held.get()
+        if (holder is DownloadService || holder === ASKED || (Build.VERSION.SDK_INT >= 34 && holder is DownloadJobService)) return
+        scope.launch(Dispatchers.Default) { if (keepAlive() && held.compareAndSet(holder, null)) request() }
+    }
 
     /** Where the notice is drawn. */
     fun notice(): DownloadNotice {
@@ -98,13 +138,13 @@ class BackgroundDownloads(
     }
 
     private fun request() {
-        if (held.getAndSet(true)) return
+        if (!held.compareAndSet(null, ASKED)) return
         try {
             if (Build.VERSION.SDK_INT >= 34 && scheduleJob()) return
             application.startForegroundService(Intent(application, DownloadService::class.java))
         } catch (e: Exception) {
             // Not allowed to start now (Reflux is not in front): the copies go on while the process lives, and ask again at the next change.
-            held.set(false)
+            held.compareAndSet(ASKED, null)
             report("Background downloads could not be started", e)
         }
     }
@@ -134,17 +174,27 @@ class BackgroundDownloads(
         if (copy != null) offline.cancel(copy.id)
     }
 
-    /** The system ended the background work: what was being made is kept paused, with that said. */
-    fun systemStopped() = scope.launch(Dispatchers.IO) { offline.systemStopped() }
-
     /**
-     * The same, for the job, whose notification stays when it is stopped: it says then that the copy is paused, with Resume, and no
-     * longer how far it is coming.
+     * The system ended the work of [holder], for [reason]. In view the copy goes on; out of sight it is kept paused with that said, from the
+     * bytes it has ([AfterStop]). [keepsNotice]: a notification that stays says then that the copy is paused, and no longer how far it is coming.
+     * The reason is kept for a support report: without it nobody can tell afterwards why a download stopped.
      */
-    fun systemStoppedTheJob() = scope.launch(Dispatchers.IO) {
-        offline.systemStopped()
-        val notice = notice()
-        if (!notice.isOver) application.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, build(notice))
+    fun systemStopped(holder: Any, reason: String, byViewer: Boolean = false, keepsNotice: Boolean = false) {
+        val after = AfterStop.of(visible().inFront, byViewer)
+        report("The system ended the background downloads ($reason): $after", null)
+        if (after == AfterStop.GOES_ON) {
+            // Not asked for again at once: the system would only end it again. It runs the job again by itself, and [leaving] asks for it.
+            held.compareAndSet(holder, ENDED_IN_VIEW)
+            return
+        }
+        scope.launch(Dispatchers.IO) {
+            if (after == AfterStop.PAUSED) offline.pauseAll()
+            offline.systemStopped()
+            // Only now: with the copy still under way, the next change would ask for the work the system has just ended.
+            release(holder)
+            val notice = notice()
+            if (keepsNotice && !notice.isOver) application.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, build(notice))
+        }
     }
 
     /** The system lets the work run again: what it paused continues. */
@@ -184,6 +234,27 @@ class BackgroundDownloads(
         const val NOTIFICATION_ID = 4101
         const val JOB_ID = 4101
         const val RETRY_JOB_ID = 4102
+
+        private val ASKED = Any()
+        private val ENDED_IN_VIEW = Any()
+
+        /** Why the system stopped a job, in the words of [JobParameters]. */
+        internal fun reasonOf(params: JobParameters): String {
+            if (Build.VERSION.SDK_INT < 31) return "not told"
+            return when (val reason = params.stopReason) {
+                JobParameters.STOP_REASON_CANCELLED_BY_APP -> "cancelled by Reflux"
+                JobParameters.STOP_REASON_PREEMPT -> "another job came first"
+                JobParameters.STOP_REASON_TIMEOUT -> "its time ran out"
+                JobParameters.STOP_REASON_DEVICE_STATE -> "the device's state"
+                JobParameters.STOP_REASON_CONSTRAINT_CONNECTIVITY -> "the network"
+                JobParameters.STOP_REASON_QUOTA -> "quota"
+                JobParameters.STOP_REASON_BACKGROUND_RESTRICTION -> "restricted in the background"
+                JobParameters.STOP_REASON_APP_STANDBY -> "application standby"
+                JobParameters.STOP_REASON_USER -> "the viewer"
+                JobParameters.STOP_REASON_SYSTEM_PROCESSING -> "the system was busy"
+                else -> "reason $reason"
+            }
+        }
 
         /** The first three waits of [dev.reflux.core.offline.RetryPlan] (30 seconds, 2 and 10 minutes) are spent in the job; the longer ones are not. */
         private const val NEAR_RETRY_MS = 11 * 60_000L

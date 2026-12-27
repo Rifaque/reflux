@@ -376,7 +376,10 @@ class Offline(
         if (library.download(id)?.active != true) return@withLock
         stop(id, DownloadState.PAUSED)
         // Its last bytes may have arrived meanwhile: then it is complete, and stays so.
-        if (library.download(id)?.active == true) setState(id, DownloadState.PAUSED)
+        if (library.download(id)?.active != true) return@withLock
+        // Whatever it waited for before, it is the viewer's pause now, which nothing but the viewer ends (B-310).
+        library.setWaiting(id, null)
+        setState(id, DownloadState.PAUSED)
     }
 
     /** Continues a paused download, or tries a failed one again, from what it already has. */
@@ -384,6 +387,7 @@ class Offline(
         val download = library.download(id) ?: return
         if (download.state != DownloadState.PAUSED && download.state != DownloadState.FAILED && download.state != DownloadState.UNAVAILABLE) return
         library.forgetRetries(id)
+        library.setWaiting(id, null)
         setState(id, DownloadState.QUEUED)
         wake.trySend(Unit)
     }
@@ -398,7 +402,7 @@ class Offline(
             it.itemId in works && (it.state == DownloadState.PAUSED || it.state == DownloadState.FAILED || it.state == DownloadState.UNAVAILABLE)
         }
         if (stopped.isEmpty()) return 0
-        stopped.forEach { library.forgetRetries(it.id); setState(it.id, DownloadState.QUEUED) }
+        stopped.forEach { library.forgetRetries(it.id); library.setWaiting(it.id, null); setState(it.id, DownloadState.QUEUED) }
         wake.trySend(Unit)
         return stopped.size
     }
@@ -767,7 +771,12 @@ class Offline(
         } finally {
             withContext(kotlinx.coroutines.NonCancellable) {
                 runCatching { sink?.close() }
-                if (library.download(download.id) != null) library.queries.setDownloadProgress(written, total, library.now(), download.id)
+                if (library.download(download.id) != null) {
+                    library.queries.setDownloadProgress(written, total, library.now(), download.id)
+                    // The tries are counted against a source that gets nowhere. One that got further, past anything it had before, begins the
+                    // count and the waits again, so a long copy over a poor connection is not given up while it advances (B-310).
+                    if (written - had >= PROGRESS_STEP_BYTES) library.forgetRetries(download.id)
+                }
             }
         }
         total?.let { if (written != it) throw DownloadException(DownloadFailure.INTERRUPTED, "got $written of $it bytes") }
@@ -834,7 +843,7 @@ class Offline(
         else -> "sub"
     }
 
-    private companion object {
+    internal companion object {
         /** How much arrives between two records of progress: often enough to watch, rare enough not to wear the database. */
         const val PROGRESS_STEP_BYTES = 1L * 1024 * 1024
     }

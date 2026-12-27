@@ -4,6 +4,26 @@ import dev.reflux.core.offline.Download
 import dev.reflux.core.offline.DownloadState
 import dev.reflux.core.offline.WaitReason
 
+/** What becomes of the copy under way when the system ends the background work. */
+enum class AfterStop {
+    /** Reflux is in view and needs nobody's leave to use the network: the copy goes on. */
+    GOES_ON,
+
+    /** Out of sight it cannot: the copy waits with the system as the reason, and continues when the work runs again or Reflux is opened. */
+    WAITS_FOR_THE_SYSTEM,
+
+    /** The viewer ended it in the system's task manager: a pause of theirs, which only they undo. */
+    PAUSED;
+
+    companion object {
+        fun of(inFront: Boolean, byViewer: Boolean): AfterStop = when {
+            byViewer -> PAUSED
+            inFront -> GOES_ON
+            else -> WAITS_FOR_THE_SYSTEM
+        }
+    }
+}
+
 /** What the notification of the background work says. Plain values, so that what it says is tested without a device. */
 data class DownloadNotice(
     /** Named only when the profile has no PIN: a title is what someone looking at the screen should not learn. */
@@ -50,7 +70,8 @@ object DownloadNotices {
             queued.any { it.waiting == null } -> "Starting"
             retrying.isNotEmpty() -> "Waiting to try again"
             waiting != null -> waitingText(waiting)
-            paused.isNotEmpty() -> "Paused"
+            // Paused by the system is not paused by the viewer: it continues without them (B-310).
+            paused.isNotEmpty() -> paused.map { it.waiting }.distinct().singleOrNull()?.takeIf { it == WaitReason.SYSTEM_STOPPED }?.let(::waitingText) ?: "Paused"
             else -> "Finished"
         }
         return DownloadNotice(

@@ -53,12 +53,13 @@
 
 As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; nothing was tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-310.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-318.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | B-290 (Android 17 and the home network: fixed for a new installation and an update from Beta 3; a phone that updates from 90035 or 90036 is told what to do, not yet seen on one); [B-139](#b-139) (sound ahead of the picture; not reproduced); [B-061](#b-061) (a crash after a Direct3D failure; an accepted known issue, provisional rating) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-221, B-229, B-230, B-237, B-271, B-280, B-281, B-297, B-298, B-306 |
+| Beta 6, Phase 1 | B-310 (fixed, a physical check owed), B-311 to B-315 (in progress), B-316 and B-317 (being looked into) |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
 | Open or watched, not reproduced | B-231, B-240, B-252, B-202, B-215, B-283, [B-015](#b-015), [B-081](#b-081), [B-094](#b-094), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130), [B-135](#b-135), [B-148](#b-148), [B-149](#b-149), [B-161](#b-161), [B-164](#b-164), [B-165](#b-165) |
@@ -4264,6 +4265,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-17 | **Run 3, the full regression of `1e6d39f9` triaged** ([triage](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/RUN-3-REGRESSION-TRIAGE.md)). New, and Fixed (automated) on `fix/run3-regression`: B-226 (`0c1d6206`), B-227 (`608e71c3`), B-228 (`d2583951`). The next free ID is B-229 | Run 3 |
 | 2026-12-25 | **Beta 5, built on `beta-5`** ([results](verification/VERIFICATION.md#beta-5-on-the-fire-tv-stick-physical-2026-12-25), [plan and state](roadmap/releases/BETA-5.md)). B-251, B-284, B-285, B-286, B-288, B-289 fixed. New and fixed: B-291 (niri), B-292 (the way back from a pinned place's menu). B-283 not reproduced; B-290 not started. No phone or tablet was used. The next free ID is B-293 | Beta 5 |
 | 2026-12-27 | **Beta 6 opened; the record put right, no code changed.** B-300: Fixed → Open, not reproduced (its status had been overwritten with B-307's text in `e3d56352a`; restored from `910c0c169`). B-027, B-038: Not Started → Fixed (automated), and B-040: Not Started → In Progress, from the feature records of Beta 4. A new [current status](#current-status); the next free ID stands there only | Beta 6 |
+| 2026-12-27 | **Beta 6, Phase 1 begun.** The developer's 49 items are [listed](roadmap/releases/BETA-6.md#the-backlog); eight have entries. New: B-310 (fixed), B-311 to B-317 | Beta 6 |
 <a id="b-156"></a>
 ### B-156: Phone: Left or Right at the end of a row drops focus into the top or bottom bar
 
@@ -6168,5 +6170,78 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the test opens twelve connections at once, and Windows refuses one while as many wait as may. A launch of Reflux asks again; the test did not.
 - **Fix:** the test's connection is asked for again, for up to 5 s. What it checks is unchanged.
 - **Status:** Fixed (a test) · **Last updated:** 2026-12-26
+
+<a id="b-310"></a>
+### B-310: Android: a download pauses by itself and does not go on
+
+- **Kind:** Functional bug · **Platforms:** Android phones and tablets · **Priority:** High
+- **Found:** 2026-12-27, the developer, daily use ([item 34](roadmap/releases/BETA-6.md#the-backlog) of Beta 6). On a tablet, on the night of 2026-12-26 to 27, a film's download "repeatedly stopped after approximately 10 seconds". It no longer does it.
+- **What the device still knew** (read the next afternoon, nothing on it changed): Reflux was in view and its process alive the whole time; the Wi-Fi stayed connected, validated and unmetered, and no VPN carried it; the film came at 4 to 7 MB a second in bursts of about ten seconds, each followed by a complete stop. A screenshot of the time shows "Download paused" with Reflux in view.
+- **What that says:** not the network, not the process being ended, and not the retries running out (that would say "failed"). Without the viewer's Pause, only a stop of the transfer job by the system leads to "paused".
+- **What it does not say:** why Android stopped the job. The system's job log for those minutes had been overwritten, and Reflux did not write down the reason. **The trigger is unknown.**
+- **Cause of what the viewer met** (shown on the emulator by having Android stop the job): Reflux paused the copy whenever its job was stopped, also while it was in view and needed no job; it went on only when Android ran the job again, not when Reflux was opened; and it said only "Download paused". Two more, found in the code: five broken connections gave a copy up however far it had come between them; and a retry due out of sight tried to start work Android refuses there.
+- **Fix:** in view, the copy goes on when the job is stopped, and a job is asked for again as Reflux is left. Out of sight it is paused for the system, and goes on when the job runs again or Reflux is opened. A viewer's pause stays a pause. The page and the notification say who paused it. A try that got at least 1 MB further begins the count of tries again. The retry's own job makes the copy itself. The reason Android gives is written to Reflux's log.
+- **Tests:** `OfflineTest` (3 new), `DownloadNoticeTest`, `AfterStopTest`, `DownloadsPagesUiTest`; on the emulator `StoppedTransferOnDeviceTest` 3 of 3, and with the rule for "in view" taken out it fails in the state the tablet showed ([results](verification/VERIFICATION.md#beta-6-phase-1-2026-12-27)).
+- **Still owed:** a long download overnight on a physical tablet. Until then this is not verified. If it happens again, the log now has the reason.
+- **Status:** Fixed (automated; emulator), a physical check owed · **Last updated:** 2026-12-27
+
+<a id="b-311"></a>
+### B-311: Settings: Left does not step an adjustable setting, it leaves the page
+
+- **Kind:** Functional bug · **Platforms:** All, with a keyboard, a remote or a controller · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, daily use ([item 23](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
+- **Cause:** every key and button reaches Reflux's own focus movement before the control that has focus. Left goes to the navigation, and the row's own handling of Left and Right is never asked.
+- **Status:** In progress · **Last updated:** 2026-12-27
+
+<a id="b-312"></a>
+### B-312: Home arrangement: the menu of a low row is cut off at the window's edge
+
+- **Kind:** UI bug · **Platforms:** Desktop, large tablets · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, daily use ([item 45](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
+- **Seen:** at 1920 × 1200, on "Collections" near the bottom, "Hide from Home" shows only its top edge.
+- **Cause:** the menu always opens beneath its row, with whatever height is left there, and its content does not scroll.
+- **Status:** In progress · **Last updated:** 2026-12-27
+
+<a id="b-313"></a>
+### B-313: Sidebar: a pin that was taken off leaves its highlight behind
+
+- **Kind:** UI bug · **Platforms:** All with a sidebar or a rail · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, daily use ([item 1](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
+- **Cause:** the navigation remembers where each destination was drawn and never forgets one that has gone, so the mark can still be drawn there.
+- **Status:** In progress · **Last updated:** 2026-12-27
+
+<a id="b-314"></a>
+### B-314: Taking off the pin of the library that is open leaves the viewer on it
+
+- **Kind:** Functional bug · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, daily use ([item 2](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
+- **Decided** (the developer, 2026-12-27): go to Home. Undo puts the pin back where it was and stays on Home. Focus is somewhere visible.
+- **Status:** In progress · **Last updated:** 2026-12-27
+
+<a id="b-315"></a>
+### B-315: Home arrangement: "Hide from Home" and "Not on Home" read as two different things
+
+- **Kind:** Wording · **Platforms:** All · **Priority:** Low
+- **Found:** 2026-12-27, the developer, daily use ([item 46](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
+- **Decided** (the developer, 2026-12-27): rows can already be taken off and put back, so only the words change.
+- **Status:** In progress · **Last updated:** 2026-12-27
+
+<a id="b-316"></a>
+### B-316: Player: a controller's Up and Down do not change the volume
+
+- **Kind:** Functional bug · **Platforms:** All with a controller · **Priority:** High
+- **Found:** 2026-12-27, the developer, daily use ([item 49](roadmap/releases/BETA-6.md#the-backlog) of Beta 6). Down opens the player's options.
+- **Cause:** not an accident of focus. The player gives a controller the same map as a television's remote (B-132): Down opens the options, Up takes an offered skip.
+- **Asked for:** Left and Right (cross or left stick) seek; Up and Down change the volume; Y and the Menu button open the options; X does nothing. The right stick's Up and Down stay free for the brightness planned for 1.1.
+- **To settle before it is built:** X takes an offered skip of an intro today, and Up does too. With both gone a controller needs another way to it. A remote has no Y, so it keeps its map.
+- **Status:** Investigating · **Last updated:** 2026-12-27
+
+<a id="b-317"></a>
+### B-317: Desktop player: the volume shown over a bare picture does not look like Android's
+
+- **Kind:** UI · **Platforms:** Desktop · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, daily use ([item 48](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
+- **Found so far:** both are in the shared player (`VolumeOverlay.kt`); Android's upright bar can be used as it is. The bar in the player's controls stays.
+- **Status:** Investigating · **Last updated:** 2026-12-27
 
 The next free ID is in the [current status](#current-status).

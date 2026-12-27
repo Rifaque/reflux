@@ -13,14 +13,87 @@ This page holds Beta 6's scope, its state and its stability record. Issues are i
 
 ## Scope
 
-**Not yet set.** The developer decides what goes in; each item is added here, with its criteria, before it is built. An issue or an unchecked criterion listed below is a candidate, not a commitment.
+**Set in part.** The developer gave 49 items on 2026-12-27 and approved Phase 1 of them. The rest are planned in this order of subjects, and each phase is approved before it is built. An issue or an unchecked criterion listed further down is a candidate, not a commitment.
+
+### Phase 1
+
+Download reliability first, then the ways a viewer gets stuck. Each is accepted by itself.
+
+| Item | Issue | State | Platforms | Automated evidence | Still owed |
+| --- | --- | --- | --- | --- | --- |
+| 34 | [B-310](../../BETA-BUG-TRACKER.md#b-310) | Implemented | Android | Library, interface and notification tests; an emulator with Android stopping the job | A long download overnight on a physical tablet |
+| 23 | [B-311](../../BETA-BUG-TRACKER.md#b-311) | In progress | All | — | — |
+| 45 | [B-312](../../BETA-BUG-TRACKER.md#b-312) | In progress | Desktop, large tablets | — | — |
+| 1 | [B-313](../../BETA-BUG-TRACKER.md#b-313) | In progress | All with a sidebar | — | — |
+| 2 | [B-314](../../BETA-BUG-TRACKER.md#b-314) | In progress | All | — | — |
+| 46 | [B-315](../../BETA-BUG-TRACKER.md#b-315) | In progress | All | — | — |
+| 49 | [B-316](../../BETA-BUG-TRACKER.md#b-316) | Investigating | With a controller | — | The way to an offered skip is to be settled first |
+| 48 | [B-317](../../BETA-BUG-TRACKER.md#b-317) | Investigating | Desktop | — | — |
+
+[B-300](../../BETA-BUG-TRACKER.md#b-300) is looked into beside it.
+
+### The backlog
+
+Decided on 2026-12-27: the caption choices are kept; What's New has no permanent shortcut; Home without repeats exempts Continue Watching; brightness is not in Beta 6.
+
+| Item | What | State | Issue |
+| --- | --- | --- | --- |
+| 1 | A pin that was taken off leaves its highlight behind | Phase 1 | [B-313](../../BETA-BUG-TRACKER.md#b-313) |
+| 2 | Taking off the pin of the open library goes to Home | Phase 1 | [B-314](../../BETA-BUG-TRACKER.md#b-314) |
+| 3 | The Pin button into the row of controls | Planned | — |
+| 4 | The notice after a pin is too tall | Planned | — |
+| 5 | A square highlight under the pointer | Planned | — |
+| 6 | The menu of a pinned library | Planned | — |
+| 7 | The collapsed sidebar (low) | Planned | — |
+| 8 | Blurry text | To be measured on a device | — |
+| 9 | Slow movement on a phone | To be measured on a device | — |
+| 10 | The Browse buttons | Planned | — |
+| 11 | What's New as a notice for about 10 s, with its own window and a link to the notes | Planned | — |
+| 12 | That notice by controller and remote: it takes focus while it is shown, no permanent shortcut | Planned | — |
+| 13 | Sources: the width of the highlight | Planned | — |
+| 14 | Sources: one style of button | Planned | — |
+| 15 | Sources: Remove asks in a window | Planned | — |
+| 16 | Sources: another address without signing in again | Planned | — |
+| 17 | Sources: the layout of addresses | Planned | — |
+| 18 | Sources: icons | Planned | — |
+| 19 | Settings: the subpages | Planned | — |
+| 20 | Settings: rows that lead somewhere | Planned | — |
+| 21 | Settings: what applies to a profile and what to the device | Planned | — |
+| 22 | Settings: appearance | Planned | — |
+| 23 | Settings: Left and Right on an adjustable control | Phase 1 | [B-311](../../BETA-BUG-TRACKER.md#b-311) |
+| 24 | Library previews. The caption choices stay as they are | Planned | — |
+| 25 | Playback settings: research only, reviewed before anything is built | Researched | — |
+| 26 | The language page | Planned | — |
+| 27 | Sound to a receiver | Planned | — |
+| 28 | After watching: appearance | Planned | — |
+| 29 | The wording of storage | Planned | — |
+| 30 | The way to Sources | Planned | — |
+| 31 | Integrations (Steam) | Planned | — |
+| 32 | About | Planned | — |
+| 33 | Profiles: polish only; managing them is for about 1.4 | Planned | — |
+| 34 | Downloads stop by themselves | Phase 1 | [B-310](../../BETA-BUG-TRACKER.md#b-310) |
+| 35 | Downloads: the time left | Planned | — |
+| 36 | Downloads: the ring is out of line | Planned | — |
+| 37 | Downloads: the icon | Planned | — |
+| 38 | Downloads: where Keep is | Planned | — |
+| 39 | Downloads: choosing posters | Planned | — |
+| 40 | A title's page: the states of a download, and Watch offline | Planned | — |
+| 41 | A tablet's cutout | Planned | — |
+| 42 | Television: the size of text | Planned | — |
+| 43 | Television: a logo over other things | Planned | — |
+| 44 | Testing on virtual devices | Ongoing | — |
+| 45 | Home arrangement: the menu is cut off | Phase 1 | [B-312](../../BETA-BUG-TRACKER.md#b-312) |
+| 46 | Home arrangement: the words for taking a row off | Phase 1 | [B-315](../../BETA-BUG-TRACKER.md#b-315) |
+| 47 | Home without repeats, off by default. Continue Watching is exempt; an earlier row keeps the title | Planned, with B-040 | — |
+| 48 | Desktop player: the volume over a bare picture | Investigating | [B-317](../../BETA-BUG-TRACKER.md#b-317) |
+| 49 | Player: a controller's directions, Y and Menu | Investigating | [B-316](../../BETA-BUG-TRACKER.md#b-316) |
 
 ## Stages
 
 | Stage | What happens | Ends when | State |
 | --- | --- | --- | --- |
 | 1 Foundation (Phase 0) | The branch, the record of open issues, the safeguards, a check that packages without publishing | The branch is pushed, and CI and the packaging check pass on it | **Complete** 2026-12-27 ([record](#phase-0-the-foundation-complete)) |
-| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | Next; not started |
+| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | **Under way**: [Phase 1](#phase-1) |
 | 3 Qualification | The full checks, the owed ones the developer asks for, an update from Beta 5, then the [stability rule](#stability) on a named build or commit | The rule is met and the results are recorded | Not started |
 | 4 Release decision | The developer decides whether it is released, and whether it is the last beta | Released, or sent back to development | Not started |
 
@@ -72,11 +145,11 @@ For each day write the date, the devices and systems used, roughly what was done
 
 As of 2026-12-27.
 
-**Phase 0 is complete; development is next and has not begun.** No bug has been fixed and no feature built for Beta 6. In the application's code only the feature number in eleven comments has changed since Beta 5.
+**Phase 0 is complete and [Phase 1](#phase-1) is under way,** in local commits on `beta-6`.
 
 **Next:**
 
-1. The open issues are sorted with the developer, who sets the scope.
+1. Phase 1 is finished; then the developer approves the next one.
 2. Before the first Beta 6 build, on the developer's word: the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
 3. Whether `beta-3` is retired is a separate decision; it has not been taken.
 

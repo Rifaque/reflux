@@ -1,5 +1,6 @@
 package dev.reflux.android
 
+import dev.reflux.android.download.AfterStop
 import dev.reflux.android.download.DownloadNotices
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.MediaLocation
@@ -88,9 +89,25 @@ class DownloadNoticeTest {
     @Test
     fun whenTheSystemStoppedTheWorkTheReasonIsTheText() {
         val notice = DownloadNotices.of(listOf(copy("a", DownloadState.PAUSED, waiting = WaitReason.SYSTEM_STOPPED)), false) { null }
-        assertEquals("Paused", notice.text)
+        assertEquals("Stopped by the system, continues where it was", notice.text)
         assertEquals("Stopped by the system, continues where it was", DownloadNotices.waitingText(WaitReason.SYSTEM_STOPPED))
         assertNull(notice.percent)
+        assertEquals("Paused", DownloadNotices.of(listOf(copy("a", DownloadState.PAUSED)), false) { null }.text, "what the viewer paused is only paused")
+    }
+}
+
+/** What becomes of the copy under way when the system ends the background work (B-310). */
+class AfterStopTest {
+    @Test
+    fun inFrontTheCopyGoesOnAndOutOfSightItWaitsForTheSystem() {
+        assertEquals(AfterStop.GOES_ON, AfterStop.of(inFront = true, byViewer = false))
+        assertEquals(AfterStop.WAITS_FOR_THE_SYSTEM, AfterStop.of(inFront = false, byViewer = false))
+    }
+
+    @Test
+    fun whatTheViewerEndedInTheSystemIsPausedLikeAnyPauseOfTheirs() {
+        assertEquals(AfterStop.PAUSED, AfterStop.of(inFront = false, byViewer = true))
+        assertEquals(AfterStop.PAUSED, AfterStop.of(inFront = true, byViewer = true))
     }
 }
 

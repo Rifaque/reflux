@@ -273,7 +273,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
     private val deviceConditions by lazy { AndroidConditions(application) }
 
     /** Keeps downloads going when Reflux is out of sight: the system's transfer job, or a foreground service (DOWN-01). */
-    val backgroundDownloads: BackgroundDownloads by lazy { BackgroundDownloads(application, offline, library, backgroundScope, ::report) }
+    val backgroundDownloads: BackgroundDownloads by lazy { BackgroundDownloads(application, offline, library, backgroundScope, { (application as RefluxApplication).visible }, ::report) }
 
     /** Tells a download's end while Reflux is out of sight, once (NOTIF-03). */
     val downloadNews: DownloadNews by lazy {

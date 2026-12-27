@@ -3083,3 +3083,14 @@ On `beta-6` at `4488feb67`. The application's code is Beta 5's but for the featu
 **On Vercel:** the push made a preview (`dpl_6qn3MZ7NpSovfDdojFRp37xLkx4m`, no target). reflux.rsxdevelops.dev still points to the production deployment of `main` at `f5190c628`.
 
 **Not run:** the Release workflow; anything on a device; an update from Beta 5, which needs a new version.
+
+## Beta 6, Phase 1 (2026-12-27)
+
+On `beta-6`, on the Windows 11 development machine unless another environment is named. No physical phone, tablet or television ran any of it.
+
+**B-310, a download the system stops.**
+
+- `OfflineTest` and the other offline tests of the library, `DownloadRulesTest`, `DownloadNoticeTest`, `AfterStopTest`, `DownloadNewsTest`, `DownloadsPagesUiTest`, `DownloadsUiTest`, `DownloadTransferUiTest`: passed. With the change to the retries taken out, `aCopyThatGetsFurtherWithEachTryIsNotGivenUp` fails.
+- Phone emulator, Android 16, debug build: `StoppedTransferOnDeviceTest` 3 of 3. Android's own command (`cmd jobscheduler timeout`) stops the real transfer job: in view the copy advances and has a job again once Reflux is left; out of sight it is paused for the system and goes on when Reflux is opened; the retry's job makes the copy by itself.
+- The same with the rule for "in view" taken out: 1 of 3 fails, `PAUSED` and `SYSTEM_STOPPED` with Reflux in view, which is what the tablet's screenshot shows.
+- **Not run:** a long download overnight on a physical tablet; Android 13 and older, and televisions, which use the service instead of the job.

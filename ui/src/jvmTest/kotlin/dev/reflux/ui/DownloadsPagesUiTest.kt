@@ -201,6 +201,31 @@ class DownloadsPagesUiTest {
         }
     }
 
+    /** B-310: "Download paused" alone made a stop by Android look like the viewer's own pause. */
+    @Test
+    fun aCopyTheSystemPausedSaysSoAndOneTheViewerPausedDoesNot() {
+        val downloads = DownloadsWorld()
+        downloads.server.holds["ronin"] = kotlinx.coroutines.CompletableDeferred()
+        screen(downloads.world, downloads.platform) { app ->
+            awaitText("Recently Added")
+            with(downloads) { begin(app) }
+            downloads.keep(listOf(downloads.ronin))
+            val id = app.library.downloads().single().id
+            runOnIdle { app.go(Destination.Downloads) }
+            await("the copy under way") { downloads.all(DownloadState.DOWNLOADING) }
+            runBlocking { downloads.offline.systemStopped() }
+            await("who paused it, and that it goes on") { shows("Paused by the system, continues where it stopped") }
+            assertTrue(!shows("Download paused"))
+
+            runBlocking { downloads.offline.resume(id) }
+            await("the copy under way again") { downloads.all(DownloadState.DOWNLOADING) }
+            runBlocking { downloads.offline.pause(id) }
+            await("the viewer's own pause") { shows("Download paused") }
+            assertTrue(!shows("Paused by the system"))
+            downloads.server.release()
+        }
+    }
+
     // DOWN-06, DOWN-07 ----------------------------------------------------------------------
 
     @Test
