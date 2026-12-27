@@ -160,7 +160,7 @@ class HomeChoicesTest {
             fun inSheet(action: String) = onAllNodes(androidx.compose.ui.test.hasAnyAncestor(sheet) and androidx.compose.ui.test.hasContentDescription(action, substring = true))[0].performClick()
             onAllNodes(androidx.compose.ui.test.hasTestTag("row:recent"))[0].performClick()
             await("the sheet") { onAllNodes(sheet).fetchSemanticsNodes().isNotEmpty() }
-            inSheet("Hide from Home")
+            inSheet("Remove from Home")
             await("Recently Added hidden", state = { saysAnywhere("Not on Home") }) { saysAnywhere("Not on Home") }
             await("the sheet closed") { onAllNodes(sheet).fetchSemanticsNodes().isEmpty() }
             onAllNodes(androidx.compose.ui.test.hasTestTag("row:movies"))[0].performClick()

@@ -20,6 +20,7 @@ import dev.reflux.library.switchProfile
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performScrollTo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -85,7 +86,7 @@ class HomeEditorUiTest {
             assertEquals(HomeSection.CONTINUE, stored(world).order[1])
             closeSheet(app)
             sheetOf("recent")
-            inSheet("Hide from Home")
+            inSheet("Remove from Home")
             await("hidden") { HomeSection.RECENT in stored(world).hidden }
             await("listed under Not on Home") { has("Add Recently Added to Home") }
             assertTrue(world.library.profileSetting(HomeLayout.KEY)!!.startsWith("v2;"), "kept with its version")
@@ -112,13 +113,42 @@ class HomeEditorUiTest {
             await("moved") { stored(world).order.indexOf(HomeSection.MOVIES) == HomeSection.RECOMMENDED_ORDER.indexOf(HomeSection.MOVIES) - 1 }
             closeSheet(app)
             sheetOf("shows")
-            inSheet("Hide from Home")
+            inSheet("Remove from Home")
             await("hidden") { HomeSection.SHOWS in stored(world).hidden }
             // Pressed once the page offers it, as a viewer can: before the page has read the change, there is nothing to restore.
             await("the restore offered") { onAllNodes(hasTestTag("restore-visibility") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
             onAllNodes(hasTestTag("restore-visibility"))[0].performClick()
             await("shown") { stored(world).hidden.isEmpty() }
             assertEquals(HomeSection.RECOMMENDED_ORDER.indexOf(HomeSection.MOVIES) - 1, stored(world).order.indexOf(HomeSection.MOVIES), "the order kept")
+        }
+    }
+
+    /** B-312: near the foot of the window the menu ran past it, and its last action was a sliver. */
+    @Test
+    fun everyRowsMenuIsWholeInsideTheWindowWhereverTheRowIs() {
+        for ((width, height) in listOf(1920 to 1200, 1280 to 720, 1000 to 480)) screen(populated(), width = width, height = height) { app ->
+            runOnIdle { app.navigator.open(Destination.HomeLayout) }
+            await("the page") { onAllNodes(hasTestTag("row:${HomeSection.RECOMMENDED_ORDER.first().key}")).fetchSemanticsNodes().isNotEmpty() }
+            val inside = androidx.compose.ui.test.hasAnyAncestor(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET))
+            var opened = 0
+            for (section in HomeSection.RECOMMENDED_ORDER) {
+                val row = onAllNodes(hasTestTag("row:${section.key}")).fetchSemanticsNodes().singleOrNull()?.boundsInRoot ?: continue
+                if (row.bottom > height || row.height < 40f) continue
+                opened++
+                sheetOf(section.key)
+                waitForIdle()
+                val menu = onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET))[0].fetchSemanticsNode().boundsInRoot
+                assertTrue(menu.top >= 0f && menu.bottom <= height && menu.right <= width, "$width x $height, ${section.key} at $row: the menu is at $menu")
+                val last = onAllNodes(inside and androidx.compose.ui.test.hasClickAction()).let { all -> all[all.fetchSemanticsNodes().size - 1] }
+                last.performScrollTo()
+                waitForIdle()
+                val action = last.fetchSemanticsNode()
+                assertEquals(action.size.height.toFloat(), action.boundsInRoot.height, 1f, "$width x $height, ${section.key}: the last action is whole")
+                assertTrue(action.boundsInRoot.bottom <= menu.bottom + 1f, "and inside the menu")
+                if (section == HomeSection.RECOMMENDED_ORDER.first() || row.bottom > height - 140) save("home-row-menu-$width-$height-${section.key}")
+                closeSheet(app)
+            }
+            assertTrue(opened >= 2, "rows were in sight at $width x $height: $opened")
         }
     }
 
@@ -156,7 +186,7 @@ class HomeEditorUiTest {
                 press(app, GamepadButton.DPAD_DOWN)
                 assertTrue(focusedIsInSheet(), "the first move went into the sheet")
                 repeat(3) { press(app, GamepadButton.DPAD_DOWN) }
-                assertEquals("Hide from Home", focusedName(), "down past Move up and Move down")
+                assertEquals("Remove from Home", focusedName(), "down past Move up and Move down")
                 press(app, GamepadButton.FACE_SOUTH)
                 await("hidden by the pad (television $television)") { stored(other).hidden.isNotEmpty() }
                 assertEquals(setOf(HomeSection.RECENT), stored(other).hidden)

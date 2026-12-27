@@ -1,6 +1,11 @@
 package dev.reflux.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -10,11 +15,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.ui.components.TriggerOrigin
+import dev.reflux.ui.components.FocusGlowReach
+import dev.reflux.ui.components.FocusRoom
+import dev.reflux.ui.components.focusRoom
 import dev.reflux.ui.components.heading
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.PageSheet
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.Text
+
+/**
+ * What a sheet offers beneath its header, scrolling by itself where the window has not the height for all of it (B-312): in the column a
+ * [DetailsSheet] gives its content.
+ */
+@Composable
+internal fun ColumnScope.SheetChoices(spacing: Dp = 10.dp, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.weight(1f, fill = false).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom),
+        verticalArrangement = Arrangement.spacedBy(spacing), content = content,
+    )
+}
 
 /** Tags the sheet a details page opens over itself, for the tests that look for it. */
 internal const val DETAILS_SHEET = "details-sheet"

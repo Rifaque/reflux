@@ -252,7 +252,7 @@ private fun HomeRowLine(
             customActions = listOfNotNull(
                 androidx.compose.ui.semantics.CustomAccessibilityAction("Move $name up") { onMove(-1); true }.takeIf { !first },
                 androidx.compose.ui.semantics.CustomAccessibilityAction("Move $name down") { onMove(1); true }.takeIf { !last },
-                androidx.compose.ui.semantics.CustomAccessibilityAction("Take $name off Home") { onRemove(); true },
+                androidx.compose.ui.semantics.CustomAccessibilityAction("Remove $name from Home") { onRemove(); true },
             )
         },
         dev.reflux.ui.theme.Shapes.medium,
@@ -320,21 +320,23 @@ private fun HomeRowSheet(app: AppState, entry: HomeItem, model: HomeLayoutModel,
             Text(entry.note(model), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2)
         }
     }) {
-        Text("Cards", Modifier.heading(), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
-        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CardsChoice("Posters", false, !wide, "Poster cards for $name", Modifier.weight(1f).testTag("posters:${entry.key}")) {
-                app.changeHome { l, c -> l to c.cards(entry.cardsKey(), if (usual) false else null) }
+        SheetChoices {
+            Text("Cards", Modifier.heading(), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
+            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CardsChoice("Posters", false, !wide, "Poster cards for $name", Modifier.weight(1f).testTag("posters:${entry.key}")) {
+                    app.changeHome { l, c -> l to c.cards(entry.cardsKey(), if (usual) false else null) }
+                }
+                CardsChoice("Wide", true, wide, "Wide cards for $name", Modifier.weight(1f).testTag("wide:${entry.key}")) {
+                    app.changeHome { l, c -> l to c.cards(entry.cardsKey(), if (usual) null else true) }
+                }
             }
-            CardsChoice("Wide", true, wide, "Wide cards for $name", Modifier.weight(1f).testTag("wide:${entry.key}")) {
-                app.changeHome { l, c -> l to c.cards(entry.cardsKey(), if (usual) null else true) }
-            }
-        }
-        if (at >= 0) {
-            if (at > 0) SheetAction(Icon.CHEVRON_UP, "Move up", "Now ${at + 1} of $count") { app.changeHome { l, c -> c.moved(l, entry.key, -1) } }
-            if (at < count - 1) SheetAction(Icon.CHEVRON_DOWN, "Move down", if (at == 0) "Now first" else null) { app.changeHome { l, c -> c.moved(l, entry.key, 1) } }
-            SheetAction(Icon.EYE_OFF, if (entry is HomeItem.Chosen) "Take off Home" else "Hide from Home", "It stays under Not on Home") {
-                onClose()
-                app.changeHome { l, c -> entry.hiddenIn(l, c) }
+            if (at >= 0) {
+                if (at > 0) SheetAction(Icon.CHEVRON_UP, "Move up", "Now ${at + 1} of $count") { app.changeHome { l, c -> c.moved(l, entry.key, -1) } }
+                if (at < count - 1) SheetAction(Icon.CHEVRON_DOWN, "Move down", if (at == 0) "Now first" else null) { app.changeHome { l, c -> c.moved(l, entry.key, 1) } }
+                SheetAction(Icon.EYE_OFF, "Remove from Home", if (entry is HomeItem.Chosen) "Nothing is deleted. You can add it again" else "Nothing is deleted. It waits under Not on Home") {
+                    onClose()
+                    app.changeHome { l, c -> entry.hiddenIn(l, c) }
+                }
             }
         }
     }

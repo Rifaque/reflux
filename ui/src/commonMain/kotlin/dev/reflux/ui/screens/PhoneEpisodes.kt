@@ -205,25 +205,27 @@ internal val LocalSheetHost = staticCompositionLocalOf<SheetHost?> { null }
 private fun EpisodeSheet(app: AppState, episode: MediaCard, title: String, watched: Boolean, versions: Int?, mark: EpisodeOffline?, described: Boolean, onClose: () -> Unit) {
     val libraryScope = LocalLibraryScope.current
     DetailsSheet(app, title, onClose, width = 380.dp, header = { EpisodeSheetHeader(episode, title, watched, mark) }) {
-        val overview = episode.entry.metadata?.overview?.takeIf { it.isNotBlank() }
-        if (described && overview != null) Text(overview, Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = LocalTypography.current.body, color = RefluxColors.contentSecondary, maxLines = 14)
-        if (mark != null) {
-            val kept = phoneStateWords(false, mark).firstOrNull()
-            SheetAction(if (mark.state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD, "Download", kept) {
-                onClose()
-                app.downloadOrManage(episode.id, libraryScope)
+        SheetChoices {
+            val overview = episode.entry.metadata?.overview?.takeIf { it.isNotBlank() }
+            if (described && overview != null) Text(overview, Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = LocalTypography.current.body, color = RefluxColors.contentSecondary, maxLines = 14)
+            if (mark != null) {
+                val kept = phoneStateWords(false, mark).firstOrNull()
+                SheetAction(if (mark.state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD, "Download", kept) {
+                    onClose()
+                    app.downloadOrManage(episode.id, libraryScope)
+                }
             }
-        }
-        SheetAction(if (watched) Icon.UNWATCHED else Icon.WATCHED, if (watched) "Mark as unwatched" else "Mark as watched", null) {
-            onClose()
-            app.setWatched(episode.id, !watched)
-        }
-        if (versions != null) {
-            val back = rememberFocusReturn("versions/${episode.id.value}")
-            SheetAction(Icon.CHEVRON_RIGHT, "$versions versions", "Choose which one plays") {
+            SheetAction(if (watched) Icon.UNWATCHED else Icon.WATCHED, if (watched) "Mark as unwatched" else "Mark as watched", null) {
                 onClose()
-                back.leaving()
-                app.navigator.open(Destination.Details(episode.id, libraryScope))
+                app.setWatched(episode.id, !watched)
+            }
+            if (versions != null) {
+                val back = rememberFocusReturn("versions/${episode.id.value}")
+                SheetAction(Icon.CHEVRON_RIGHT, "$versions versions", "Choose which one plays") {
+                    onClose()
+                    back.leaving()
+                    app.navigator.open(Destination.Details(episode.id, libraryScope))
+                }
             }
         }
     }

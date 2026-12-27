@@ -223,16 +223,18 @@ internal fun SeasonActionsSheet(app: AppState, season: SeasonModel, onClose: () 
     val total = season.episodes.size
     val seen = app.seen(season)
     DetailsSheet(app, season.heading(), onClose, width = 340.dp, header = { SeasonSheetHeader(season, seen) }) {
-        if (seen < total) {
-            SheetAction(dev.reflux.ui.components.Icon.WATCHED, "Mark season as watched", if (seen == 0) everyEpisode(total) else "The ${total - seen} not yet seen") {
-                onClose()
-                app.setWatched(season.season.id, true)
+        SheetChoices {
+            if (seen < total) {
+                SheetAction(dev.reflux.ui.components.Icon.WATCHED, "Mark season as watched", if (seen == 0) everyEpisode(total) else "The ${total - seen} not yet seen") {
+                    onClose()
+                    app.setWatched(season.season.id, true)
+                }
             }
-        }
-        if (seen > 0) {
-            SheetAction(dev.reflux.ui.components.Icon.UNWATCHED, "Mark season as unwatched", if (seen == total) everyEpisode(total) else "The $seen already seen") {
-                onClose()
-                app.setWatched(season.season.id, false)
+            if (seen > 0) {
+                SheetAction(dev.reflux.ui.components.Icon.UNWATCHED, "Mark season as unwatched", if (seen == total) everyEpisode(total) else "The $seen already seen") {
+                    onClose()
+                    app.setWatched(season.season.id, false)
+                }
             }
         }
     }

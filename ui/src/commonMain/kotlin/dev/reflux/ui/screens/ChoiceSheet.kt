@@ -37,10 +37,12 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
@@ -106,8 +108,12 @@ internal fun ChoiceSheet(
             ViewPanelForm.SIDE, ViewPanelForm.STEPS -> Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(minOf(if (form == ViewPanelForm.STEPS) 380.dp else 360.dp, maxWidth * 0.6f))
             ViewPanelForm.MENU -> with(density) {
                 val width = menuWidth.coerceAtMost(maxWidth - 32.dp)
-                val top = (anchor?.bottom?.toDp() ?: 96.dp).coerceIn(0.dp, (maxHeight - 200.dp).coerceAtLeast(0.dp)) + 8.dp
-                Modifier.offset((anchor?.left?.toDp() ?: 0.dp).coerceIn(8.dp, (maxWidth - width - 16.dp).coerceAtLeast(8.dp)), top).width(width).heightIn(max = maxHeight - top - 16.dp)
+                val left = (anchor?.left?.toDp() ?: 0.dp).coerceIn(8.dp, (maxWidth - width - 16.dp).coerceAtLeast(8.dp))
+                val room = MenuRoom((anchor?.top ?: 96.dp.toPx()).roundToInt(), (anchor?.bottom ?: 96.dp.toPx()).roundToInt(), maxHeight.roundToPx(), 8.dp.roundToPx(), 16.dp.roundToPx())
+                Modifier.layout { measurable, constraints ->
+                    val menu = measurable.measure(Constraints(minWidth = width.roundToPx(), maxWidth = width.roundToPx(), maxHeight = room.tallest(MENU_LEAST.roundToPx())))
+                    layout(constraints.maxWidth, constraints.maxHeight) { menu.place(left.roundToPx(), room.top(menu.height)) }
+                }
             }
         }
         val shape = when (form) {
@@ -134,6 +140,29 @@ internal fun ChoiceSheet(
             if (pull != null) Handle()
             content(form)
         }
+    }
+}
+
+/** The least height a menu is given where neither side of its button has as much: it lies over the button then, whole and scrolling. */
+private val MENU_LEAST = 360.dp
+
+/**
+ * Where a menu goes in a window [height] pixels tall whose button is from [above] to [below] (B-312): beneath the button; where it does not
+ * fit there, over it; and where it fits on neither side, as near beneath as the window's edge lets it. [gap] is what is left to the
+ * button, [edge] to the window's top and bottom.
+ */
+internal class MenuRoom(private val above: Int, private val below: Int, private val height: Int, private val gap: Int, private val edge: Int) {
+    private val under get() = height - edge - (below + gap)
+    private val over get() = above - gap - edge
+
+    /** How tall the menu may be: the larger side, or [least] where that is more, and never more than the window. What is longer scrolls. */
+    fun tallest(least: Int): Int = maxOf(under, over, least).coerceAtMost(height - edge * 2).coerceAtLeast(0)
+
+    /** The top of a menu [size] tall. */
+    fun top(size: Int): Int = when {
+        size <= under -> maxOf(below + gap, edge)
+        size <= over -> minOf(above - gap, height - edge) - size
+        else -> (height - edge - size).coerceAtLeast(edge)
     }
 }
 
