@@ -19,8 +19,8 @@ This page holds Beta 6's scope, its state and its stability record. Issues are i
 
 | Stage | What happens | Ends when | State |
 | --- | --- | --- | --- |
-| 1 Foundation | The branch, the record of open issues, the safeguards, a check that packages without publishing | The developer accepts it and the branch is pushed | Under way |
-| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | Not started |
+| 1 Foundation (Phase 0) | The branch, the record of open issues, the safeguards, a check that packages without publishing | The branch is pushed, and CI and the packaging check pass on it | **Complete** 2026-12-27 ([record](#phase-0-the-foundation-complete)) |
+| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | Next; not started |
 | 3 Qualification | The full checks, the owed ones the developer asks for, an update from Beta 5, then the [stability rule](#stability) on a named build or commit | The rule is met and the results are recorded | Not started |
 | 4 Release decision | The developer decides whether it is released, and whether it is the last beta | Released, or sent back to development | Not started |
 
@@ -72,11 +72,38 @@ For each day write the date, the devices and systems used, roughly what was done
 
 As of 2026-12-27.
 
-**Done, in the local branch only:** the branch; the tracker's correction (B-300, B-027, B-038, B-040, one place for the next free ID); the packaging check, which has not run on GitHub yet; this page and the documents that point to it. Nothing of the application has changed since Beta 5.
+**Phase 0 is complete; development is next and has not begun.** No bug has been fixed and no feature built for Beta 6. In the application's code only the feature number in eleven comments has changed since Beta 5.
 
 **Next:**
 
-1. The developer reviews the foundation and decides on the first push of `beta-6`.
-2. The developer sets the scope.
-3. Before the first Beta 6 build: `release.yml` has to accept `beta-6`, and the version is changed on the developer's word.
-4. Whether `beta-3` is retired is a separate decision; it has not been taken.
+1. The open issues are sorted with the developer, who sets the scope.
+2. Before the first Beta 6 build, on the developer's word: the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
+3. Whether `beta-3` is retired is a separate decision; it has not been taken.
+
+## Phase 0: the foundation, complete
+
+Completed on 2026-12-27. Every check and its result is in [VERIFICATION.md](../../verification/VERIFICATION.md#beta-6-phase-0-the-foundation-2026-12-27).
+
+**What it was:** what Beta 6 needs before anything is built in it. No bug, feature, release, version or store was part of it.
+
+| Part | Outcome |
+| --- | --- |
+| Branch | `beta-6`, from `f5190c628`, on GitHub since 2026-12-27. `main`, `beta-5`, `beta-4`, `beta-3`, every tag and every release are as they were |
+| Issues | The tracker says again what is known: B-300 open and not reproduced; B-027 and B-038 built in Beta 4; B-040 built, evidence incomplete; one place for the next free ID |
+| Documents | One status, one roadmap. The feature number given twice is resolved (DOWN-13), HOME-01 and HOME-05 say what the register shows, the tables are counted from their rows, and the guides, the inventory of environments and the criteria of 1.0 name kinds of test device, not the devices |
+| Releases | The Release workflow is switched off on GitHub. It would accept betas from `beta-6`, no longer anything from `beta-3`, and a further Android package only from the beta's own branch |
+| Packaging | A check of its own on every push to `beta-6`, which can read the repository and publish nothing |
+| GitHub | The ruleset "Keep main and the beta branches" (30617079) refuses to delete or force-push `main` and every `beta-*` branch, with no exception for anyone. No pull request or status check is required. Dependabot alerts are on, its automatic updates off. Secret scanning and push protection were on already |
+| Website | A push to `beta-6` makes a preview for the team; the public site stays on `main` |
+
+**Commits,** up to the one that was checked, `4488feb67`: `5bb6249c5` (packaging check), `77157b764` (a development build beside Reflux), `93a5bcaa2` (Beta 6 opened), `872f6877c` (tracker), `073872eab` (the cache key test on Windows), `2b6171cc2` (candidates from `beta-6`), `7ca4ca727` (DOWN-13 and the counts), `4488feb67` (test devices). The commit that adds this record changes documents only.
+
+**Known limits:**
+
+- The Release workflow's changed rules are shown by their tests; the workflow itself was not run, on purpose.
+- Until the version changes, the packaging check updates from Beta 4, not from Beta 5, and its files carry Beta 5's version. They are not Beta 5, and none is kept.
+- Vercel's setting for the production branch cannot be read through its API. That it is `main` follows from what it did with a push to each branch.
+- Dated records, the captures' records, and documents that report measurements on a device still name devices. Earlier versions of the documents remain in Git's history, which is not rewritten.
+- No device, emulator or VM was used.
+
+**Left for later:** setting the scope; every open issue; the checks owed since Beta 5; retiring `beta-3`; the version, `versionCode` 90039 and any build.

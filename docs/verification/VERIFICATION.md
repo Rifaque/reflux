@@ -3052,3 +3052,33 @@ SETUP-01, on the files built from `beta-5` with this section's change (they carr
 - **Fire TV Stick 4K Plus (physical), from the Appstore, 2026-12-27:** updated from Beta 4 through Beta Hub to 90038, over the installation of 2026-11-17. The developer opened it: the library is there and a film plays. The device's log has that start, a playback session, and no crash. The film's sound format, and the highlight in Settings, Downloads, were not reported for this build.
 - **Not run on the Google TV emulator:** the signed APK. An `0.9.0-alpha.2` with another signature is installed there and was left alone. The debug build of the same fixes passed there on the same day (above).
 - **Not shown:** an update through Google Play on a device; Windows 10; physical Linux; a desktop other than GNOME; a signed Windows file.
+
+## Beta 6, Phase 0: the foundation (2026-12-27)
+
+On `beta-6` at `4488feb67`. The application's code is Beta 5's but for the feature number in eleven comments. No device, emulator or VM was used, and nothing was released.
+
+**On the Windows 11 computer (physical) and in WSL2 Ubuntu (VM):**
+
+| Check | Result |
+| --- | --- |
+| Release and packaging tool tests (`tools/release`) | 163 passed on Windows, 163 in WSL2 |
+| CI tooling tests (`tools/ci`) | 55 passed on Windows, 55 in WSL2. Before the correction below 7 of the 55 failed on Windows |
+| Links in the documents | 1,872 checked, 0 broken |
+| actionlint 1.7.7 with shellcheck | No finding |
+| gitleaks 8.24.3 over the eight commits | No leak |
+| Website: tests, build, `check-dist`, `check-links` | 111 passed; 47 pages and 285 files, 0 problems; 35 external links, 3 not asked, 0 broken |
+| `:core:verifyReleaseKeys`; `ExporterTest`, one of the files with a changed comment | Passed |
+| What changed since `f5190c628` | Nothing in the version, the released records, the website, Beta 5's notes or its changelog section |
+
+**The seven failures on Windows** were all of `test_libmpv_cache_key.py`: it started `bash`, Windows looks in `System32` first, and the `bash` there is WSL's, which cannot open a Windows path. In PowerShell 12 of the release workflow's tests failed for the same reason. Both now ask for the `bash` that comes with Git. What they check is unchanged.
+
+**On GitHub, both at the first attempt:**
+
+- **CI, run 52079801895:** success, 27 jobs of 27. Test results whose inputs had not changed came from the build cache.
+- **Packaging, run 52079802183, its first:** success, 4 jobs of 4; 524 lines say PASS and none FAIL. The archive in Ubuntu 24.04, Fedora 45 and Arch (containers); Reflux Setup on Linux and Windows: install, update, repair, reinstall, uninstall; the Android packages signed with a throwaway key and verified. No crash report was left. Its token could read the contents of the repository and nothing else.
+- **Its artifacts:** `libmpv` (kept 1 day), `linux-checksums` and `windows-android-records` (7 days: checksums and the manifest). No package of Reflux among them.
+- **Nothing else started:** no run of the Release workflow, which is still switched off. Branches, tags and releases compared before and after the push: only `beta-6` is new.
+
+**On Vercel:** the push made a preview (`dpl_6qn3MZ7NpSovfDdojFRp37xLkx4m`, no target). reflux.rsxdevelops.dev still points to the production deployment of `main` at `f5190c628`.
+
+**Not run:** the Release workflow; anything on a device; an update from Beta 5, which needs a new version.
