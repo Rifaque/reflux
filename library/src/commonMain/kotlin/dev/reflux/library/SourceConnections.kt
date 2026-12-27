@@ -1,6 +1,8 @@
 package dev.reflux.library
 
 import dev.reflux.core.model.SourceId
+import dev.reflux.core.source.AddedAddress
+import dev.reflux.core.source.AddressProblem
 import dev.reflux.core.source.Connection
 import dev.reflux.core.source.ConnectionKind
 import dev.reflux.core.source.ConnectionProblem
@@ -362,6 +364,8 @@ class SourceConnections(
         replacing: SourceId? = null,
         /** The product the viewer chose ([products]); otherwise the first connector of [kind] that takes the address. */
         type: String? = null,
+        /** The source this is to be another address of: signed in to anything else, nothing is changed and the new session is ended. */
+        another: SourceId? = null,
     ): Pair<ConnectResult, Deferred<SignOut>> {
         val previous = replacing?.let(library::source)
         val none: Deferred<SignOut> = CompletableDeferred(SignOut.NONE)
@@ -387,6 +391,11 @@ class SourceConnections(
         }
         val source = established.source
         val id = source.descriptor.id
+        if (another != null && id != another) {
+            (source as? AutoCloseable)?.let { runCatching { it.close() } }
+            report("Adding an address to a ${connector.type} source: it is another server or account", null)
+            return ConnectResult.Failed(ConnectionProblem.ANOTHER_ACCOUNT) to signOut(Departing(connector, established.config), keeping = null)
+        }
         val existing = library.source(id)
         val profile = library.activeProfile()
         val account = runCatching { connector.account(established.config) }.getOrNull()
@@ -472,13 +481,52 @@ class SourceConnections(
         val connector = connector(record.type) ?: return false
         val config = runCatching { seal.open(id, record.config) }.getOrNull() ?: return false
         val fewer = connector.withoutAddress(config, address) ?: return false
-        val stored = try {
-            resealed(record, fewer)
+        return keepAt(record, connector, fewer)
+    }
+
+    /** Whether [id] can be reached at more than one address. */
+    fun severalAddresses(id: SourceId): Boolean = library.source(id)?.let { connector(it.type) }?.severalAddresses == true
+
+    /**
+     * Reaches [id] at [address] as well, without signing in there ([SourceConnector.withAddress]): null when it was added, or why not.
+     * The connection it already has is not touched unless the address proved to be the same server.
+     */
+    suspend fun addAddress(id: SourceId, address: String): AddedAddress.Refused? {
+        val unknown = AddedAddress.Refused(AddressProblem.UNKNOWN)
+        val record = library.source(id) ?: return unknown
+        val connector = connector(record.type) ?: return unknown
+        if (!connector.accepts(address)) return AddedAddress.Refused(AddressProblem.INVALID_ADDRESS)
+        val config = runCatching { seal.open(id, record.config) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return unknown
+        val answer = try {
+            connector.withAddress(config, address)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            report("Secure storage refused a ${record.type} source's connection with an address fewer", e)
+            report("Adding an address to a ${record.type} source failed unexpectedly", e)
+            return unknown
+        }
+        return when (answer) {
+            is AddedAddress.Refused -> answer.also { report("Adding an address to a ${record.type} source: ${it.problem}" + it.detail?.let { why -> " ($why)" }.orEmpty(), null) }
+            is AddedAddress.Added -> {
+                // Signed in to again, or removed, while the address was being asked: what it is now is not written over.
+                val now = library.source(id)?.takeIf { runCatching { seal.open(id, it.config) }.getOrNull() == config } ?: return unknown
+                if (!keepAt(now, connector, answer.config)) return AddedAddress.Refused(AddressProblem.SECURE_STORAGE)
+                runCatching { connector.addresses(answer.config) }.getOrDefault(emptyList()).drop(1).forEach { library.endpointFor(connector.type, it, now.displayName) }
+                null
+            }
+        }
+    }
+
+    /** Keeps [config], the same connection at other addresses, as [record]'s. False when it could not be kept securely. */
+    private fun keepAt(record: SourceRecord, connector: SourceConnector, config: String): Boolean {
+        val id = record.id
+        val stored = try {
+            resealed(record, config)
+        } catch (e: Exception) {
+            report("Secure storage refused a ${record.type} source's connection at other addresses", e)
             return false
         }
-        val primary = runCatching { connector.describe(fewer) }.getOrNull()?.let { library.endpointFor(connector.type, it.address, record.displayName) }
+        val primary = runCatching { connector.describe(config) }.getOrNull()?.let { library.endpointFor(connector.type, it.address, record.displayName) }
         library.database.transaction {
             library.queries.updateSourceConnection(record.displayName, record.locality.name, stored, id.value)
             library.queries.setSourceOwnership(primary ?: record.endpointId, record.profileId?.value, library.syncProfileOf(id)?.value, id.value)

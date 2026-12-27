@@ -40,7 +40,50 @@ enum class ConnectionProblem {
      * is locked, or was not answered when it asked for its password), so it was not kept at all.
      */
     SECURE_STORAGE,
+
+    /** Signing in worked, but not to the server and account this was to be another address of. Nothing was changed. */
+    ANOTHER_ACCOUNT,
     UNKNOWN,
+}
+
+/** Why an address was not added to a source, in terms of what the user can do about it. */
+enum class AddressProblem {
+    /** What was typed is not an address of this kind. Nothing was contacted. */
+    INVALID_ADDRESS,
+
+    /** The source is reached there already. */
+    KNOWN,
+
+    /** Nothing answered there. */
+    UNREACHABLE,
+
+    /** It only sends on to somewhere else, which was not followed ([AddedAddress.Refused.leadsTo]). */
+    LEADS_ELSEWHERE,
+
+    /** Something answered, but not a server of this kind. */
+    NOT_FOUND,
+
+    /** A server of this kind, and not this one: by what it says of itself, or because it did not know what this one knows. */
+    ANOTHER_SERVER,
+
+    /** None of the addresses the source has answers now, so there is nothing to compare the new one with. Signing in there still adds it. */
+    HOME_AWAY,
+
+    /** The server offers no way to tell without a sign-in. Signing in there still adds it. */
+    CANNOT_TELL,
+
+    /** The connection could not be kept in the system's secure storage. */
+    SECURE_STORAGE,
+    UNKNOWN,
+}
+
+/** What came of adding an address to a source without signing in there. */
+sealed interface AddedAddress {
+    /** It is the same server: [config] is the connection with the address in it. */
+    class Added(val config: String) : AddedAddress
+
+    /** [detail] is for diagnostics, never for the screen, and carries no credentials. */
+    data class Refused(val problem: AddressProblem, val leadsTo: String? = null, val detail: String? = null) : AddedAddress
 }
 
 /** What came of trying to connect. */
@@ -123,6 +166,16 @@ interface SourceConnector {
      * first (B-003). Never a second source: the account is one.
      */
     fun combine(existing: String, established: String): String = established
+
+    /** Whether a source of this type can be reached at more than one address. */
+    val severalAddresses: Boolean get() = false
+
+    /**
+     * [config] reaching its server at [address] as well, without signing in there. What proves who is signed in is not sent to
+     * [address], or to anywhere it leads, before that has shown it is the server [config] is already signed in to; what the
+     * address says of itself is not enough, since anyone can say it. Never throws for anything a user or a server can cause.
+     */
+    suspend fun withAddress(config: String, address: String): AddedAddress = AddedAddress.Refused(AddressProblem.CANNOT_TELL)
 
     /** [config] reaching its server at every address but [address]; null when that would leave none, or it has one. */
     fun withoutAddress(config: String, address: String): String? = null

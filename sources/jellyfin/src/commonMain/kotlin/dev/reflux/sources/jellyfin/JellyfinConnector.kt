@@ -1,8 +1,11 @@
 package dev.reflux.sources.jellyfin
 
 import dev.reflux.core.intake.WebAddress
+import dev.reflux.core.net.EndpointSelector
 import dev.reflux.core.net.HttpFetcher
 import dev.reflux.core.profile.AccountDevices
+import dev.reflux.core.source.AddedAddress
+import dev.reflux.core.source.AddressProblem
 import dev.reflux.core.source.Connection
 import dev.reflux.core.source.ConnectionKind
 import dev.reflux.core.source.ConnectionProblem
@@ -82,9 +85,20 @@ class JellyfinConnector(
         return new.at(old.addresses + new.addresses).encode()
     }
 
+    override val severalAddresses: Boolean get() = true
+
+    override suspend fun withAddress(config: String, address: String): AddedAddress {
+        val credentials = JellyfinCredentials.decode(config) ?: return AddedAddress.Refused(AddressProblem.UNKNOWN, detail = "unreadable connection")
+        val url = JellyfinSource.normalizeUrl(address)
+        val typed = WebAddress.parse(url, defaultScheme = null)
+        if (!Companion.address.matches(url) || typed == null) return AddedAddress.Refused(AddressProblem.INVALID_ADDRESS)
+        if (credentials.addresses.any { EndpointSelector.same(it) == EndpointSelector.same(url) }) return AddedAddress.Refused(AddressProblem.KNOWN)
+        return JellyfinAddressProof(http, deviceName).ask(credentials, url)
+    }
+
     override fun withoutAddress(config: String, address: String): String? {
         val credentials = JellyfinCredentials.decode(config) ?: return null
-        val left = credentials.addresses.filterNot { dev.reflux.core.net.EndpointSelector.same(it) == dev.reflux.core.net.EndpointSelector.same(address) }
+        val left = credentials.addresses.filterNot { EndpointSelector.same(it) == EndpointSelector.same(address) }
         if (left.isEmpty() || left.size == credentials.addresses.size) return null
         return credentials.at(left).encode()
     }

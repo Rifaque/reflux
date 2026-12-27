@@ -11,6 +11,8 @@ import dev.reflux.core.source.CatalogEntry
 import dev.reflux.core.source.CatalogSource
 import dev.reflux.core.source.CatalogVersion
 import dev.reflux.core.source.Connection
+import dev.reflux.core.source.AddedAddress
+import dev.reflux.core.source.AddressProblem
 import dev.reflux.core.source.ConnectionKind
 import dev.reflux.core.source.ConnectionProblem
 import dev.reflux.core.source.ConnectionRequest
@@ -59,7 +61,15 @@ private object ShelfConnector : SourceConnector {
         val token = "token-$attempts"
         return Connection.Established(Shelf(request.address, token), "address=${request.address}\ntoken=$token")
     }
-    override fun describe(config: String) = ConnectionRequest(config.lines().first().substringAfter('='), null)
+    override fun describe(config: String) = ConnectionRequest(config.lines().first().substringAfter('=').substringBefore(' '), null)
+    override fun addresses(config: String) = config.lines().first().substringAfter('=').split(' ')
+    override val severalAddresses = true
+
+    /** What an address turns out to be; null for the same shelf. */
+    var problemThere: suspend () -> AddressProblem? = { null }
+
+    override suspend fun withAddress(config: String, address: String): AddedAddress =
+        problemThere()?.let { AddedAddress.Refused(it) } ?: AddedAddress.Added(config.replaceFirst("\n", " $address\n"))
 
     /** How the shelf answers being signed out of, by token. */
     var signOutAnswer: suspend (String) -> Boolean = { true }
@@ -92,6 +102,7 @@ class SourceConnectionsTest {
     init {
         ShelfConnector.signOutAnswer = { true }
         ShelfConnector.signedOut.clear()
+        ShelfConnector.problemThere = { null }
     }
 
     /** Connections whose sign-outs run on the test's clock, so that waiting for a server takes no real time. */
@@ -128,6 +139,76 @@ class SourceConnectionsTest {
         val info = assertNotNull(connections.describe(record))
         assertEquals(ConnectionKind.SERVER, info.kind)
         assertEquals("shelf://home", info.request?.address)
+    }
+
+    @Test
+    fun anotherAddressIsKeptWithTheSignInItHasAndEndsNothing() = runTest {
+        val seal = MemorySeal()
+        val connections = timed(seal)
+        val id = connections.signedIn()
+        val token = lastToken
+        assertNull(connections.addAddress(id, "shelf://away"))
+        assertEquals(listOf("shelf://home", "shelf://away"), connections.addresses(id))
+        assertTrue(seal.kept.getValue(id.value).endsWith(token), "still signed in as it was")
+        assertEquals("sealed:${id.value}", library.source(id)!!.config, "and still kept only securely")
+        assertTrue(ShelfConnector.signedOut.isEmpty())
+        assertEquals(1, library.sources().size)
+        assertTrue(library.endpoints().any { it.address == "shelf://away" }, "another profile can sign in there without typing it")
+    }
+
+    @Test
+    fun anAddressThatIsRefusedChangesNothing() = runTest {
+        val connections = timed()
+        val id = connections.signedIn()
+        val before = library.source(id)
+        for (problem in AddressProblem.entries) {
+            ShelfConnector.problemThere = { problem }
+            assertEquals(problem, connections.addAddress(id, "shelf://away")?.problem)
+        }
+        assertEquals(AddressProblem.INVALID_ADDRESS, connections.addAddress(id, "ftp://away")?.problem)
+        assertEquals(AddressProblem.UNKNOWN, connections.addAddress(SourceId("gone"), "shelf://away")?.problem)
+        assertEquals(before, library.source(id))
+    }
+
+    /** What changed while the address was being asked is not written over with what the connection was before. */
+    @Test
+    fun aSignInOrARemovalMeanwhileIsNotUndone() = runTest {
+        val seal = MemorySeal()
+        val connections = timed(seal)
+        val id = connections.signedIn()
+        ShelfConnector.problemThere = { connections.connecting(ConnectionKind.SERVER, ConnectionRequest("shelf://home", "alex", "secret"), replacing = id); null }
+        assertEquals(AddressProblem.UNKNOWN, connections.addAddress(id, "shelf://away")?.problem)
+        assertTrue(seal.kept.getValue(id.value).endsWith(lastToken))
+        assertEquals(listOf("shelf://home"), connections.addresses(id))
+        ShelfConnector.problemThere = { connections.remove(id).await(); null }
+        assertEquals(AddressProblem.UNKNOWN, connections.addAddress(id, "shelf://away")?.problem)
+        assertNull(library.source(id))
+    }
+
+    @Test
+    fun anAddressSecureStorageRefusesIsNotAdded() = runTest {
+        val kept = MemorySeal()
+        var refuses = false
+        val connections = timed(object : ConfigSeal by kept {
+            override fun seal(id: SourceId, config: String) = if (refuses) error("locked") else kept.seal(id, config)
+        })
+        val id = connections.signedIn()
+        refuses = true
+        assertEquals(AddressProblem.SECURE_STORAGE, connections.addAddress(id, "shelf://away")?.problem)
+        assertEquals(listOf("shelf://home"), connections.addresses(id))
+    }
+
+    /** Signing in to add an address, to what turns out to be something else: the source is not replaced, and the new session is ended. */
+    @Test
+    fun signingInSomewhereElseToAddAnAddressLeavesTheSourceAlone() = runTest {
+        val connections = timed()
+        val id = connections.signedIn()
+        val before = library.source(id)
+        val (result, signOut) = connections.connecting(ConnectionKind.SERVER, ConnectionRequest("shelf://other", "alex", "secret"), replacing = id, another = id)
+        assertEquals(ConnectResult.Failed(ConnectionProblem.ANOTHER_ACCOUNT), result)
+        assertEquals(SignOut.ENDED, signOut.await())
+        assertEquals(listOf(lastToken), ShelfConnector.signedOut, "the session just opened, and not the one in use")
+        assertEquals(listOf(before), library.sources())
     }
 
     @Test
