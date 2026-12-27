@@ -113,7 +113,7 @@ Since 2026-12-27, while Beta 6 is developed ([decision](../decisions/DECISIONS.m
 
 1. `gh workflow enable release.yml`. From then on every push to any branch starts a rehearsal, as before.
 2. The version is set and its changelog section written on the beta's own branch ([VERSIONING.md](VERSIONING.md)); the workflow accepts betas from `beta-6`.
-3. The candidate, the [preflight](#release-system), the tag and the promotion follow as described here.
+3. The candidate, the [preflight](#release-system-m6), the tag and the promotion follow as described here.
 
 ### An Android-only candidate
 

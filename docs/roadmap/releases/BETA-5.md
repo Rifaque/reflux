@@ -2,7 +2,7 @@
 
 **`0.9.0-beta.5`: its release was ordered on 2026-12-26** ([decision](../../decisions/DECISIONS.md)). Where each channel stands is in [BETA.md](../../release/BETA.md#builds). A release between Beta 4 and the release candidates; Android's `versionCode` is 90038. The developer opened the work on 2026-12-25 and added workstreams 10 to 22. What is shown, and what is still owed, is under [State](#state).
 
-The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), the feature in [FEATURE-INVENTORY.md](../../product/FEATURES.md#down-10-share-export-and-manage-several-downloads).
+The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), the feature in [FEATURE-INVENTORY.md](../../product/FEATURES.md#down-13-share-export-and-manage-several-downloads).
 
 ## Workstreams
 
@@ -15,8 +15,8 @@ Fixes and the feature are separate commits on `beta-5`. Fixes come first and can
 | 3 | The home network on Android | Fix | B-290: the permission asked for in Reflux | A decision on the target SDK; the notes for Google Play |
 | 4 | Focus on the television | Fixes | B-288, B-289 | The physical Fire TV Stick |
 | 5 | Small faults on Android | Fixes | B-283, B-284, B-285 | — |
-| 6 | Downloads, first part | Feature | DOWN-10: share and export one copy | 3 is not needed; the store's download path stays as it is |
-| 7 | Downloads, second part | Feature | DOWN-10: several at once, on every platform | 6 |
+| 6 | Downloads, first part | Feature | DOWN-13: share and export one copy | 3 is not needed; the store's download path stays as it is |
+| 7 | Downloads, second part | Feature | DOWN-13: several at once, on every platform | 6 |
 | 8 | Downloads: speed | Improvement | Measured first, then decided | — |
 | 9 | Playback by touch | Improvement | Small points, to be listed by the developer | — |
 | 10 | Settings by subject | Improvement | One category for each subject; whose a setting is; receiver formats together ([SETTINGS.md](../../product/SETTINGS.md)) | — |
@@ -192,7 +192,7 @@ What Android says ([local network permission](https://developer.android.com/priv
 
 ## The feature: sharing, export and several at once
 
-The criteria are AC-DOWN-10-1 to 10-12. What holds for all of them:
+The criteria are AC-DOWN-13-1 to 13-12. Until 2026-12-27 they and the feature were numbered DOWN-10, which [the rules for network, battery and space](../../product/FEATURES.md#down-10-rules-for-network-battery-and-space) had already; records and commits from before say DOWN-10 for both. What holds for all of them:
 
 - **Where copies are kept does not change.** They stay in Reflux's own storage, and none is moved.
 - **Android, one copy:** Play; Share, through a content address with a permission that ends; Export, to a place chosen in Android's own file picker (Storage Access Framework).
@@ -213,7 +213,7 @@ As of 2026-12-26.
 | 3 B-290 | Built, by way B: a home address that does not answer on Android 17 says that Android may be keeping Reflux from the home network, and opens Reflux's page in Android's settings. The target stays 36; no permission is added | A phone with Android 17; target 37, as work of its own |
 | 4 B-288, B-289 | Fixed; both criteria met on the Fire TV Stick | — |
 | 5 B-283, B-284, B-285 | B-283: 50 of 50 on the Nothing Phone (2a), where it was seen, on the Fire TV Stick and on an emulator; what had looked like it in the walk was B-295, fixed. B-284 and B-285 fixed, B-284 shown on the phone and the Pad 7, B-285 on the Fire TV Stick and the phone emulator | B-285 on a phone: a film cut short, and one that is gone |
-| 6 and 7 DOWN-10 | Built on every platform | [Below](#the-feature-what-is-shown) |
+| 6 and 7 DOWN-13 | Built on every platform | [Below](#the-feature-what-is-shown) |
 | 8 Speed of downloads | Measured on the Fire TV Stick (2026-12-26): Reflux takes no longer than the barest copy of the same file ([numbers](../../verification/VERIFICATION.md#speed-of-downloads-2026-12-26)). Nothing was changed | Over a real network; a phone, a tablet and a drive |
 | 9 Playback by touch | **Not started**: no list | The developer's list |
 | 10 Settings | Built; every category opened and left by remote on the Fire TV Stick | A phone and a tablet by hand |
@@ -232,14 +232,14 @@ As of 2026-12-26.
 
 | Criterion | State | By |
 | --- | --- | --- |
-| AC-DOWN-10-1 | Shown on the Nothing Phone (2a) and the Pad 7 (physical), and the emulator | `TransferOnDeviceTest`: another application reads the shared copy, cannot write it, and reads no other |
-| AC-DOWN-10-2 | Shown | `ExporterTest` (Windows, Linux); `TransferOnDeviceTest` through Android's own folder picker (both devices, physical) |
-| AC-DOWN-10-3 | Shown in the interface's tests | `DownloadTransferUiTest`; by hand not tried |
-| AC-DOWN-10-4 to 10-8 | Shown | `ExporterTest` |
-| AC-DOWN-10-9 | Shown with 5 GB of made-up data, not with a file on a drive | `ExporterTest.aLargeFileTakesNoMoreMemoryThanASmallOne` |
-| AC-DOWN-10-10 | Shown | `DownloadTransferUiTest` |
-| AC-DOWN-10-11 | Shown on the Nothing Phone (2a) and the Pad 7 (physical) | `TransferOnDeviceTest` |
-| AC-DOWN-10-12 | The command is tested; the file manager's window was not looked at | `FileManagerTest` |
+| AC-DOWN-13-1 | Shown on the Nothing Phone (2a) and the Pad 7 (physical), and the emulator | `TransferOnDeviceTest`: another application reads the shared copy, cannot write it, and reads no other |
+| AC-DOWN-13-2 | Shown | `ExporterTest` (Windows, Linux); `TransferOnDeviceTest` through Android's own folder picker (both devices, physical) |
+| AC-DOWN-13-3 | Shown in the interface's tests | `DownloadTransferUiTest`; by hand not tried |
+| AC-DOWN-13-4 to 13-8 | Shown | `ExporterTest` |
+| AC-DOWN-13-9 | Shown with 5 GB of made-up data, not with a file on a drive | `ExporterTest.aLargeFileTakesNoMoreMemoryThanASmallOne` |
+| AC-DOWN-13-10 | Shown | `DownloadTransferUiTest` |
+| AC-DOWN-13-11 | Shown on the Nothing Phone (2a) and the Pad 7 (physical) | `TransferOnDeviceTest` |
+| AC-DOWN-13-12 | The command is tested; the file manager's window was not looked at | `FileManagerTest` |
 
 On Fire OS there is no folder picker, so Export is not offered there. Subtitle files beside a copy are not exported.
 

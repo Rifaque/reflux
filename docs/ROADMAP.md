@@ -91,7 +91,7 @@ What the code does is said in other words, those of [FEATURES.md](product/FEATUR
 
 **Status:** Planned; not started. The programme called RC 1 ran from 2026-12-04 to 2026-12-12 in Parts 1 to 8.10, and published nothing. Its [record](history/RC1-REHEARSAL.md) stands with its original names, dates and results; its work is Beta 4's baseline. A signed candidate was built on 2026-12-11 and is not release material.
 
-The future `1.0.0-rc.1` is a separate programme. The developer opens it after the last beta. It starts when Beta 4 has met its [completion criteria](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/COMPLETION-CRITERIA.md), and needs its own freeze, full regression, upgrade and store qualification, and publication gates. [Part 9](history/RC1-REHEARSAL.md#part-9-never-started) is the outline it starts from.
+The future `1.0.0-rc.1` is a separate programme. The developer opens it after the last beta: when Beta 6 has met its [qualification](roadmap/releases/BETA-6.md#stability) and the developer has decided that no further beta follows. It needs its own freeze, full regression, upgrade and store qualification, and publication gates. [Part 9](history/RC1-REHEARSAL.md#part-9-never-started) is the outline it starts from.
 
 ## V1.0: stable
 

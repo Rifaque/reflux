@@ -31,7 +31,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Taking a copy elsewhere, on a real Android (DOWN-10). Another application is stood in for by the system's own `content` command, which
+ * Taking a copy elsewhere, on a real Android (DOWN-13). Another application is stood in for by the system's own `content` command, which
  * runs as another user than Reflux and gets no more than what is handed to it. The folder is chosen in the system's real picker.
  */
 @RunWith(AndroidJUnit4::class)

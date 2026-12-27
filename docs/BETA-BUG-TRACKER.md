@@ -161,7 +161,7 @@ Decisions the Beta 3 programme left open, from its [status page](history/BETA-3.
 
 [RC 1 Part 1](history/RC1-REHEARSAL.md#part-1-bug-and-finding-consolidation), run on `rc-1` from `ee955c1`. Every entry below was read against its own acceptance criteria, its outstanding field and the current code; the evidence for each change is in its entry and in [VERIFICATION.md, "RC 1 Part 1"](verification/VERIFICATION.md#rc-1-part-1-2026-12-04). The rules applied are the developer's (DECISIONS.md, 2026-12-04, "RC 1 Part 1: how it is accepted"):
 
-- **Linux is accepted in the Ubuntu QA VM** (`Reflux-QA-Ubuntu-26.04`): an issue whose criteria pass there is **Verified (Linux VM)**; a VM result is never called physical, and a container never stands for a desktop.
+- **Linux is accepted in the Ubuntu QA VM**: an issue whose criteria pass there is **Verified (Linux VM)**; a VM result is never called physical, and a container never stands for a desktop.
 - **No manual testing.** Acceptance is automated, simulated, emulator or VM evidence. The developer's acceptance or look, where an entry still asks for it, is the release's own acceptance step (RC 1's gate), not an open fix.
 - **Physical-only evidence** (a physical controller, the Fire TV, the phone and tablet by hand, a hybrid-GPU laptop, Hyprland) is a named limitation that belongs to V1.0's criteria 7 and 12, which are unchanged; it does not keep an issue open in Part 1.
 
@@ -1641,8 +1641,8 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 **Work record**
 
 - **Until 2026-12-13:** researched, not implemented ([V1.1-LIBRARY-RESEARCH.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/research/V1.1-LIBRARY-RESEARCH.md)).
-- **2026-12-27, from the feature records (nothing was run again):** the rows are [HOME-01](product/FEATURES.md#home-01-discovery-rows) and [HOME-05](product/FEATURES.md#home-05-rows-that-explain-themselves). The records disagree: their "Status today" still says "Missing", while [CRITERIA.md](product/CRITERIA.md) names passing tests for all six criteria, four of them "10 Complete"; AC-HOME-01-3 stands at "8 Consolidated automated passed" and AC-HOME-01-5 at "7 Targeted tests passed". Not called Fixed on that.
-- **Outstanding work:** the consolidated run AC-HOME-01-5 waits for, and the two feature records brought up to date.
+- **2026-12-27, from the feature records (nothing was run again):** the rows are [HOME-01](product/FEATURES.md#home-01-discovery-rows) and [HOME-05](product/FEATURES.md#home-05-rows-that-explain-themselves). The records disagreed: their "Status today" said "Missing" until they were corrected the same day, while [CRITERIA.md](product/CRITERIA.md) names passing tests for all six criteria, four of them "10 Complete"; AC-HOME-01-3 stands at "8 Consolidated automated passed" and AC-HOME-01-5 at "7 Targeted tests passed". Not called Fixed on that.
+- **Outstanding work:** the consolidated run AC-HOME-01-5 waits for.
 
 <a id="b-041"></a>
 ### B-041: Cross-platform performance audit

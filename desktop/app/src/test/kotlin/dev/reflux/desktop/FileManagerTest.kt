@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** DOWN-10: what the system's file manager is asked. Nothing is opened here. */
+/** DOWN-13: what the system's file manager is asked. Nothing is opened here. */
 class FileManagerTest {
     @Test
     fun aNameWithAQuoteStaysOneNameOnTheSessionBus() {

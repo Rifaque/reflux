@@ -21,7 +21,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** DOWN-10: copies taken elsewhere, over real files. */
+/** DOWN-13: copies taken elsewhere, over real files. */
 class ExporterTest {
     private val root = Files.createTempDirectory("reflux-export").toFile()
     private val kept = File(root, "kept").apply { mkdirs() }

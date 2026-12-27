@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 
 /**
- * Keeps an export going while Reflux is out of sight (DOWN-10): a foreground service of the data-sync kind, begun while the viewer is
+ * Keeps an export going while Reflux is out of sight (DOWN-13): a foreground service of the data-sync kind, begun while the viewer is
  * looking and ended with the export. The copying is [Exporter]'s; this shows how far it is and offers to stop it. Titles are not in
  * the notification, which anyone can see.
  */

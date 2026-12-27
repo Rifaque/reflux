@@ -23,7 +23,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 
 ## How to read a record
 
-- **Status today** is what the code does on the starting commit (`97617b7`); for the records of Phases 0 to 2 it is what the code does after Run 1, with the evidence for each criterion in [RUN-1-CLOSURE.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/RUN-1-CLOSURE.md#criteria). Their fields "Evidence", "Tests today" and "Tests missing" still describe the start. One of: Implemented and verified; Implemented, needs refinement; Partially implemented; Missing; Research required; Blocked by an external dependency; Not applicable. *Implemented and verified* rests on the automated tests or recorded runs the record names; it is not a claim about a physical device unless it says so.
+- **Status today** is what the code did when the record was written, not what it does now, unless the record gives a later date: on the starting commit (`97617b7`); for the records of Phases 0 to 2 it is what the code does after Run 1, with the evidence for each criterion in [RUN-1-CLOSURE.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/RUN-1-CLOSURE.md#criteria). Their fields "Evidence", "Tests today" and "Tests missing" still describe the start. One of: Implemented and verified; Implemented, needs refinement; Partially implemented; Missing; Research required; Blocked by an external dependency; Not applicable. *Implemented and verified* rests on the automated tests or recorded runs the record names; it is not a claim about a physical device unless it says so.
 - **Plan** is one of: Approved; Proposed; Pending developer decision; Deferred with explicit justification; Rejected with explicit justification. *Approved* means that the developer placed the item in 1.0 on 2026-12-13 ([D-01, D-04, D-48](../decisions/DECISIONS.md#beta-4-programme)), to be built in Beta 4; the behaviour described is the plan for it and can be corrected while it is built. *Proposed* marks work that the research found necessary and the developer has not named.
 - **Priority** is order, not permission to drop: **P0** others depend on it, or it guards people's data; **P1** central to 1.0; **P2** valuable, after P1; **P3** smallest effect.
 - **Complexity** (S, M, L, XL) is a comparison between records, **not a promise of time**.
@@ -32,14 +32,16 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 
 ## Summary
 
+**Counted from the index below on 2026-12-27:** 202 records, Beta 5's among them. "Status today" is mostly older than Beta 4's and Beta 5's work ([how to read it](#how-to-read-a-record)): "Missing" here does not say that a feature is missing now. How far each criterion of Beta 4 is shown is in [CRITERIA.md](CRITERIA.md), Beta 5's in [BETA-5.md](../roadmap/releases/BETA-5.md#state).
+
 | Status today | Records |   | Plan | Records |   | Priority | Records |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Implemented and verified | 49 | | Approved | 176 | | P0 | 44 |
-| Implemented, needs refinement | 43 | | Proposed | 6 | | P1 | 90 |
-| Partially implemented | 43 | | Pending developer decision | 5 | | P2 | 46 |
-| Missing | 44 | | Deferred with explicit justification | 0 | | P3 | 8 |
-| Research required | 8 | | Rejected with explicit justification | 1 | |  |  |
-| Blocked by an external dependency | 1 | |  |  | |  |  |
+| Implemented and verified | 56 | | Approved | 177 | | P0 | 45 |
+| Implemented, needs refinement | 53 | | Approved for Beta 5 | 14 | | P1 | 103 |
+| Partially implemented | 43 | | Proposed | 6 | | P2 | 46 |
+| Missing | 42 | | Pending developer decision | 4 | | P3 | 8 |
+| Research required | 7 | | Deferred with explicit justification | 0 | |  |  |
+| Blocked by an external dependency | 1 | | Rejected with explicit justification | 1 | |  |  |
 | Not applicable | 0 | |  |  | |  |  |
 
 | ID | Feature | Status today | Plan | Priority | Size | Phase |
@@ -70,11 +72,11 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [SRC-11](#src-11-folders-as-pages-and-pins) | Folders as pages and pins | Implemented and verified | Approved | P1 | M | 1 / 2 |
 | [SRC-12](#src-12-source-library-folder-and-collection-told-apart) | Source, library, folder and collection told apart | Implemented and verified | Approved | P1 | S | 1 / 2 |
 | [SRC-13](../roadmap/releases/BETA-5.md#src-13-sources-and-pinned-places) | Sources and pinned places | Implemented, needs refinement | Approved for Beta 5 | P1 | M | Beta 5 |
-| [HOME-01](#home-01-discovery-rows) | Discovery rows | Missing | Approved | P1 | M | 3 / 3 |
+| [HOME-01](#home-01-discovery-rows) | Discovery rows | Implemented, needs refinement | Approved | P1 | M | 3 / 3 |
 | [HOME-02](#home-02-recently-added-that-means-something) | Recently Added that means something | Implemented, needs refinement | Approved | P1 | S | 3 / 3 |
 | [HOME-03](#home-03-customisable-home-sections) | Customisable Home sections | Partially implemented | Approved | P1 | M | 3 / 3 |
 | [HOME-04](#home-04-a-home-layout-for-each-profile) | A Home layout for each profile | Implemented, needs refinement | Approved | P1 | S | 3 / 3 |
-| [HOME-05](#home-05-rows-that-explain-themselves) | Rows that explain themselves | Missing | Approved | P1 | S | 3 / 3 |
+| [HOME-05](#home-05-rows-that-explain-themselves) | Rows that explain themselves | Implemented and verified | Approved | P1 | S | 3 / 3 |
 | [HOME-06](#home-06-hero-selection-movement-and-size) | Hero: selection, movement and size | Implemented, needs refinement | Approved | P2 | M | 3 / 3 |
 | [HOME-07](#home-07-home-stays-where-it-was) | Home stays where it was | Implemented, needs refinement | Approved | P0 | M | 1 / 3 |
 | [HOME-08](#home-08-home-for-each-form-factor) | Home for each form factor | Implemented, needs refinement | Approved | P2 | M | 3 / 3 |
@@ -149,10 +151,10 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [DOWN-07](#down-07-shows-by-season) | Shows by season | Missing | Approved | P1 | S | 4 / 7 |
 | [DOWN-08](#down-08-keep-the-next-episodes-ready) | Keep the next episodes ready | Missing | Approved | P1 | L | 4 / 7 |
 | [DOWN-09](#down-09-what-happens-to-finished-copies) | What happens to finished copies | Missing | Approved | P1 | M | 4 / 7 |
-| [DOWN-10](#down-10-share-export-and-manage-several-downloads) | Share, export and manage several downloads | Missing | Approved for Beta 5 | P1 | L | Beta 5 |
 | [DOWN-10](#down-10-rules-for-network-battery-and-space) | Rules for network, battery and space | Missing | Approved | P1 | M | 4 / 7 |
 | [DOWN-11](#down-11-is-the-copy-still-the-right-one) | Is the copy still the right one? | Missing | Approved | P2 | M | 4 / 7 |
 | [DOWN-12](#down-12-offline-that-explains-itself) | Offline that explains itself | Partially implemented | Approved | P1 | M | 4 / 7 |
+| [DOWN-13](#down-13-share-export-and-manage-several-downloads) | Share, export and manage several downloads | Implemented, needs refinement | Approved for Beta 5 | P1 | L | Beta 5 |
 | [PROF-01](#prof-01-guest-mode) | Guest mode | Missing | Approved | P2 | M | 4 / 8 |
 | [PROF-02](#prof-02-sources-per-profile) | Sources per profile | Partially implemented | Approved | P1 | L | 4 / 8 |
 | [PROF-03](#prof-03-downloads-per-profile) | Downloads per profile | Partially implemented | Approved | P1 | M | 4 / 8 |
@@ -976,10 +978,10 @@ Accepted when:
 | Origin | V1.1; B-040 ; requirement group D, 2026-12-13 |
 | Problem | Home's rows are the library's, not the viewer's. |
 | Objective | Rows that vary with what this viewer watches, without a network call. |
-| Status today | Missing |
-| Evidence | `Library.home()` ranks genres by library count; no "because you watched", hidden gems or unwatched favourites `Home.kt:89` says that rows do not repeat works; no code does it. The shuffle has a new seed at every start. |
-| Tests today | `HomeSuggestionsTest`, `SmartLibraryTest.homeFeedForAFreshLibrary` |
-| Tests missing | Each new row |
+| Status today | Implemented, needs refinement (corrected 2026-12-27 from [CRITERIA.md](CRITERIA.md); nothing was run again). AC-HOME-01-1, -2 and -4 are complete, -3 passed a consolidated run, -5 has passed targeted tests only |
+| Evidence | `HomeRules.kt`, `Home.kt`. Before Beta 4: `Library.home()` ranks genres by library count; no "because you watched", hidden gems or unwatched favourites `Home.kt:89` says that rows do not repeat works; no code does it. The shuffle has a new seed at every start. |
+| Tests today | `HomeRulesTest`, `HomeWithoutGenresTest`, `HomeSuggestionsTest`, `SmartLibraryTest.homeFeedForAFreshLibrary` |
+| Tests missing | The consolidated run AC-HOME-01-5 waits for |
 | Required behaviour | Because you watched, your genres, unwatched favourites, hidden gems. At least four works each; no row starts with the same four as another; variety changes by day, not by chance. Further rows from the required list, each only if its rule finds enough: new episodes, recently watched, recently downloaded, favourite genres (anime among them) and discoveries in one source. "Popular" is not offered, because nothing on the device knows it. At most one row of a kind, and no more rows than the layout states. The table of rows and rules is in [HOME-AND-SEARCH-RESEARCH.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-1/HOME-AND-SEARCH-RESEARCH.md). |
 | Platforms | All |
 | Depends on | [LIB-11](#lib-11-truthful-library-facts) |
@@ -1102,10 +1104,10 @@ Accepted when:
 | Origin | V1.1; developer requirement 2026-12-13 |
 | Problem | A suggestion without a reason looks arbitrary. |
 | Objective | Every row says why it is there. |
-| Status today | Missing |
-| Evidence | `HomeRow` has a title only |
-| Tests today | None |
-| Tests missing | A reason for each kind of row |
+| Status today | Implemented and verified (corrected 2026-12-27 from [CRITERIA.md](CRITERIA.md), whose one criterion for it is complete; nothing was run again) |
+| Evidence | `HomeRow.reason` in `Home.kt`, a reason for each row |
+| Tests today | `HomeRulesTest.aRowCarriesItsOwnReasonAndTheLimit` |
+| Tests missing | None named by the register |
 | Required behaviour | The title or a short line gives the reason ("Because you watched …", "High rated, not seen yet"). No claim the data does not support. |
 | Platforms | All |
 | Depends on | [HOME-01](#home-01-discovery-rows) |
@@ -1293,7 +1295,7 @@ Accepted when:
 | Field | |
 | --- | --- |
 | Origin | Developer requirement 2026-12-15; B-206 |
-| Problem | After a start Home waits for a whole read of the library before it shows anything: 6.6 to 9.5 s on the Nothing Phone (2a) with a real library in Beta 4, 35 to 45 s in Beta 3. The read grows with the library. |
+| Problem | After a start Home waits for a whole read of the library before it shows anything: 6.6 to 9.5 s on a physical phone with a real library in Beta 4, 35 to 45 s in Beta 3. The read grows with the library. |
 | Objective | Home is usable at once after a start, from what it showed last, and fresh data comes in behind it without resetting the page. |
 | Status today | Partially implemented |
 | Evidence | HOME-07 keeps the last Home in memory and shows it on return (`KeptPages`, `pageState` in `AppState.kt`). Each profile's last Home is also written to its profile settings (`KeptHome.kt`, `home.kept`) and drawn first after a start, rebuilt from ids (`keptHomeFeed`); the full read replaces it in place. Shown on the JVM (library and UI tests); on a device the first-frame time is not yet measured (B-206) |
@@ -1370,7 +1372,7 @@ Accepted when:
 | Depends on | Nothing |
 | Security and privacy | Suggestions belong to the active profile and are dropped at a change of profile |
 | Accessibility | A renewed list does not move focus and is not announced again |
-| Performance | Measured first: cold, warm and during a scan, on the Nothing Phone (2a) and on the 11,000-file fixture with credits. The target is set from the result |
+| Performance | Measured first: cold, warm and during a scan, on a physical phone and on the 11,000-file fixture with credits. The target is set from the result |
 | Complexity | Medium |
 | Risk | Medium: counts must stay equal to the searches they stand for |
 | Priority | P0: it makes a main page look broken |
@@ -3061,46 +3063,6 @@ Accepted when:
 - **AC-DOWN-09-2** A thousand random watch states lead to no removal of an unfinished copy.
 - **AC-DOWN-09-3** A copy that another profile has not finished stays.
 
-### DOWN-10 Share, export and manage several downloads
-
-| Field | |
-| --- | --- |
-| Origin | Developer requirement 2026-12-25, for Beta 5 |
-| Problem | A copy can be watched in Reflux and nowhere else, and copies are looked after one at a time. |
-| Objective | A copy can be given to another application or kept elsewhere, and many can be handled together. |
-| Status today | Built for Beta 5 on `beta-5`, 2026-12-25; not released. What is shown for each criterion is in [BETA-5.md](../roadmap/releases/BETA-5.md#the-feature-what-is-shown) |
-| Evidence | `library/transfer/Exporter`, `DownloadsScreen`, `DesktopTransfer`, `AndroidTransfer`, `CopyProvider` |
-| Tests today | `ExporterTest`, `DownloadTransferUiTest`, `FileManagerTest`; `TransferOnDeviceTest` on the phone emulator |
-| Tests missing | A physical phone and tablet: an export out of sight (AC-DOWN-10-11), sharing to an everyday application, a removable drive |
-| Required behaviour | Copies stay in Reflux's own storage; nothing is moved. For one copy: Play, Share (a content address with a permission that ends), Export (to a place chosen in Android's file picker). Several films and episodes are chosen together and shared, exported or deleted at once, with progress and a result for each file. A name that is taken is never overwritten silently. An export can be cancelled and tried again, and says so before it starts when the space is too small. On Windows and Linux: show in the file manager, export to a folder. |
-| Platforms | Phone, tablet, Windows, Linux; television and Fire TV where the system has a picker |
-| Depends on | [DOWN-03](#down-03-downloads-page-grid-first), [DOWN-05](#down-05-failed-completed-storage-and-destination) |
-| Security and privacy | Another application gets only the files chosen, to read, for as long as Android grants it. No path inside Reflux is shown. Copies of another profile are not offered |
-| Accessibility | Choosing several works with TalkBack, the keyboard and a remote; the number chosen and each result are read out |
-| Performance | Files are copied in pieces, never held in memory whole |
-| Complexity | Large |
-| Risk | Medium: a full or removed drive, a file system with a limit of 4 GB, applications that refuse what is shared |
-| Priority | P1 |
-| Plan | Beta 5, workstreams 6 and 7 ([BETA-5.md](../roadmap/releases/BETA-5.md)) |
-| Scope disposition | Beta 5; not in Beta 4 |
-
-The criteria below share their numbers with the earlier record of network, battery and space that follows; name the title with the number.
-
-Accepted when:
-
-- **AC-DOWN-10-1** Sharing one copy opens it in another application, which can read it and cannot change it, and cannot read any other copy.
-- **AC-DOWN-10-2** An exported file has the same SHA-256 as the copy, on Android, Windows and Linux.
-- **AC-DOWN-10-3** Films and episodes can be chosen together by touch, mouse, keyboard and remote, with the number and the whole size shown.
-- **AC-DOWN-10-4** Twenty copies are exported in one go, with progress for the whole and a result for each.
-- **AC-DOWN-10-5** One file that fails does not stop the others; it is named with its reason and can be tried again alone.
-- **AC-DOWN-10-6** A name that is taken gets a new name or is asked about. A test over existing names finds none overwritten.
-- **AC-DOWN-10-7** Cancel stops within two seconds and leaves no partly written file under its final name.
-- **AC-DOWN-10-8** Too little space is said before the start; space that runs out during it leaves the copies in Reflux whole.
-- **AC-DOWN-10-9** A 5 GB export raises Reflux's memory by less than 64 MB.
-- **AC-DOWN-10-10** Deleting several asks once, with number and size, and touches neither the sources nor what was watched.
-- **AC-DOWN-10-11** Android: an export goes on with Reflux out of sight, physical.
-- **AC-DOWN-10-12** Windows and Linux: a copy is shown selected in the file manager.
-
 ### DOWN-10 Rules for network, battery and space
 
 | Field | |
@@ -3190,6 +3152,46 @@ Accepted when:
 - **AC-DOWN-12-1** A cold start without a network shows Home from the library and plays a kept film, recorded for each platform with its kind of environment.
 - **AC-DOWN-12-2** "On this device" lists exactly the works with a finished copy.
 - **AC-DOWN-12-3** Progress made offline arrives at the server once and does not overwrite a newer one.
+
+### DOWN-13 Share, export and manage several downloads
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-25, for Beta 5. Numbered DOWN-10 until 2026-12-27, by mistake: that number is [another feature's](#down-10-rules-for-network-battery-and-space) |
+| Problem | A copy can be watched in Reflux and nowhere else, and copies are looked after one at a time. |
+| Objective | A copy can be given to another application or kept elsewhere, and many can be handled together. |
+| Status today | Implemented, needs refinement. Released with Beta 5 on 2026-12-26. What is shown for each criterion is in [BETA-5.md](../roadmap/releases/BETA-5.md#the-feature-what-is-shown) |
+| Evidence | `library/transfer/Exporter`, `DownloadsScreen`, `DesktopTransfer`, `AndroidTransfer`, `CopyProvider` |
+| Tests today | `ExporterTest`, `DownloadTransferUiTest`, `FileManagerTest`; `TransferOnDeviceTest` on a phone and a tablet (physical) and the phone emulator |
+| Tests missing | Sharing to an everyday application, a removable drive, a large export with the screen off, the file manager's window looked at |
+| Required behaviour | Copies stay in Reflux's own storage; nothing is moved. For one copy: Play, Share (a content address with a permission that ends), Export (to a place chosen in Android's file picker). Several films and episodes are chosen together and shared, exported or deleted at once, with progress and a result for each file. A name that is taken is never overwritten silently. An export can be cancelled and tried again, and says so before it starts when the space is too small. On Windows and Linux: show in the file manager, export to a folder. |
+| Platforms | Phone, tablet, Windows, Linux; television and Fire TV where the system has a picker |
+| Depends on | [DOWN-03](#down-03-downloads-page-grid-first), [DOWN-05](#down-05-failed-completed-storage-and-destination) |
+| Security and privacy | Another application gets only the files chosen, to read, for as long as Android grants it. No path inside Reflux is shown. Copies of another profile are not offered |
+| Accessibility | Choosing several works with TalkBack, the keyboard and a remote; the number chosen and each result are read out |
+| Performance | Files are copied in pieces, never held in memory whole |
+| Complexity | Large |
+| Risk | Medium: a full or removed drive, a file system with a limit of 4 GB, applications that refuse what is shared |
+| Priority | P1 |
+| Plan | Beta 5, workstreams 6 and 7 ([BETA-5.md](../roadmap/releases/BETA-5.md)) |
+| Scope disposition | Beta 5; not in Beta 4 |
+
+The criteria below share their numbers with the earlier record of network, battery and space that follows; name the title with the number.
+
+Accepted when:
+
+- **AC-DOWN-13-1** Sharing one copy opens it in another application, which can read it and cannot change it, and cannot read any other copy.
+- **AC-DOWN-13-2** An exported file has the same SHA-256 as the copy, on Android, Windows and Linux.
+- **AC-DOWN-13-3** Films and episodes can be chosen together by touch, mouse, keyboard and remote, with the number and the whole size shown.
+- **AC-DOWN-13-4** Twenty copies are exported in one go, with progress for the whole and a result for each.
+- **AC-DOWN-13-5** One file that fails does not stop the others; it is named with its reason and can be tried again alone.
+- **AC-DOWN-13-6** A name that is taken gets a new name or is asked about. A test over existing names finds none overwritten.
+- **AC-DOWN-13-7** Cancel stops within two seconds and leaves no partly written file under its final name.
+- **AC-DOWN-13-8** Too little space is said before the start; space that runs out during it leaves the copies in Reflux whole.
+- **AC-DOWN-13-9** A 5 GB export raises Reflux's memory by less than 64 MB.
+- **AC-DOWN-13-10** Deleting several asks once, with number and size, and touches neither the sources nor what was watched.
+- **AC-DOWN-13-11** Android: an export goes on with Reflux out of sight, physical.
+- **AC-DOWN-13-12** Windows and Linux: a copy is shown selected in the file manager.
 
 ## PROF: profiles and household
 
@@ -4110,7 +4112,7 @@ Accepted when:
 | Evidence | Recorded starts of 238 to 480 ms are `am start -W`, the first frame only. `reportFullyDrawn` is not called anywhere. The code of the start is the same as in Beta 3. |
 | Tests today | None |
 | Tests missing | The whole protocol |
-| Required behaviour | On the Nothing Phone (2a) and the Xiaomi Pad 7: first frame, first Home with content, each source connected, return to Home, and the time of the sign-in store and the database at start. At least ten runs each, cold and warm, with a large library, on Wi-Fi, without a network, and just after waking. Reports are reproduced with Beta 3 or recorded as not reproduced. |
+| Required behaviour | On a physical phone and a physical tablet: first frame, first Home with content, each source connected, return to Home, and the time of the sign-in store and the database at start. At least ten runs each, cold and warm, with a large library, on Wi-Fi, without a network, and just after waking. Reports are reproduced with Beta 3 or recorded as not reproduced. |
 | Platforms | Phone, tablet; the Fire TV Stick once |
 | Depends on | Nothing |
 | Security and privacy | The traces hold no titles, addresses or tokens |
@@ -4887,7 +4889,7 @@ Accepted when:
 | Problem | An element that animates away can take the focus with it. |
 | Objective | Movement is only drawing: focus, names and order are right at once. |
 | Status today | Implemented, needs refinement |
-| Evidence | `components/Accessibility.kt` and its tests; TalkBack walked on the Pad 7; Narrator and Orca partly |
+| Evidence | `components/Accessibility.kt` and its tests; TalkBack walked on a physical tablet; Narrator and Orca partly |
 | Tests today | `AccessibilityTest` |
 | Tests missing | Each new movement; screen readers on the desktop |
 | Required behaviour | State changes are announced at the press, not at the end. An element that leaves hands its focus to a named neighbour. |
@@ -5801,7 +5803,7 @@ Accepted when:
 | Tests today | The walks in VERIFICATION.md |
 | Tests missing | The whole new scope |
 | Required behaviour | The matrix in [PLATFORM-QUALIFICATION.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/PLATFORM-QUALIFICATION.md), run on one build. |
-| Platforms | Nothing Phone (2a), Xiaomi Pad 7, Windows, Linux, Android TV and Google TV, Fire TV |
+| Platforms | Phone, tablet, Windows, Linux, Android TV and Google TV, Fire TV |
 | Depends on | [QA-02](#qa-02-nothing-that-worked-stops-working) |
 | Security and privacy | None |
 | Accessibility | Includes a screen reader on Android and Windows |
@@ -5857,7 +5859,7 @@ Accepted when:
 | Evidence | The last physical runs were made in RC 1 Part 2 (2026-12-07). No device was attached during this stage. |
 | Tests today | The instrumented tests of `android/app` |
 | Tests missing | The session scripts |
-| Required behaviour | A session on the Nothing Phone (2a) and the Xiaomi Pad 7 at the start of Stage 2 (Beta 3 as it is, for PERF-04) and at the end of each phase that changes Android. The lists of what is checked are in [PLATFORM-QUALIFICATION.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/PLATFORM-QUALIFICATION.md). The debug build stands beside the store build and never replaces it. |
+| Required behaviour | A session on a physical phone and a physical tablet at the start of Stage 2 (Beta 3 as it is, for PERF-04) and at the end of each phase that changes Android. The lists of what is checked are in [PLATFORM-QUALIFICATION.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/PLATFORM-QUALIFICATION.md). The debug build stands beside the store build and never replaces it. |
 | Platforms | Phone, tablet |
 | Depends on | Nothing |
 | Security and privacy | The developer's library is not shown in pictures that are kept; the tablet's PIN is never guessed, stored or removed |

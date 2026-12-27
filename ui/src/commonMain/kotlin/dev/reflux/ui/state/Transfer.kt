@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
- * What a platform can do with a finished copy besides playing it (DOWN-10). The interface offers only what is true here: a television
+ * What a platform can do with a finished copy besides playing it (DOWN-13). The interface offers only what is true here: a television
  * without a folder picker offers no export, and a desktop has no share sheet.
  */
 interface TransferPlatform {

@@ -38,11 +38,13 @@ The historical closures are not changed by this register. Where a later record m
 
 **Updated 2026-12-23** (the phone and the Pad 7): two rows moved, AC-NOTIF-03-1, shown on the phone, and AC-UPD-05-1, Google Play's update on the Pad 7. What was not walked in full there stays where it was: AC-HOME-06-5, for one, was swiped on both devices, without its cases of a swipe that begins on a button and of a vertical drag.
 
+**Counted again 2026-12-27:** the tables below had not followed the last changes to the rows and are now counted from them. No row moved. Beta 5's criteria are not in this register: they are in [BETA-5.md](../roadmap/releases/BETA-5.md#state).
+
 | Group | Levels | Criteria |
 | --- | --- | --- |
-| Complete | 9, 10 | 232 |
-| Implemented, evidence owed | 7, 8 | 174 |
-| Implemented, not adequately tested | 5, 6 | 3 |
+| Complete | 9, 10 | 234 |
+| Implemented, evidence owed | 7, 8 | 173 |
+| Implemented, not adequately tested | 5, 6 | 2 |
 | In progress / partial | 4 | 4 |
 | Not started | 1, 2 | 1 |
 | Deferred / superseded | 11 | 53 |
@@ -60,10 +62,10 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 2 | 40 | 1 | 0 | 0 | 1 | 0 | 44 |
-| Phase 5 | 8 | 23 | 1 | 0 | 0 | 0 | 0 | 32 |
+| Phase 5 | 9 | 22 | 1 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 17 | 0 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 2 | 8 | 0 | 0 | 0 | 20 | 0 | 30 |
-| Phase 8 | 1 | 14 | 1 | 0 | 0 | 3 | 2 | 21 |
+| Phase 8 | 2 | 14 | 0 | 0 | 0 | 3 | 2 | 21 |
 | Phase 9 | 0 | 7 | 0 | 1 | 0 | 6 | 0 | 14 |
 | Phase 10 | 0 | 7 | 0 | 3 | 1 | 1 | 0 | 12 |
 

@@ -73,7 +73,7 @@ import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.glass
 
-// What is done with finished copies on the Downloads page: one from its menu, several by choosing them, and how an export goes (DOWN-10).
+// What is done with finished copies on the Downloads page: one from its menu, several by choosing them, and how an export goes (DOWN-13).
 
 internal const val DOWNLOAD_MENU = "download-menu"
 internal const val SELECTION_BAR = "download-selection"

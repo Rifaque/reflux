@@ -41,7 +41,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** DOWN-10 on the Downloads page: choosing copies, sharing and exporting them, and what is said of each. */
+/** DOWN-13 on the Downloads page: choosing copies, sharing and exporting them, and what is said of each. */
 @OptIn(ExperimentalTestApi::class)
 class DownloadTransferUiTest {
     /** Real files copied to a real folder; the share sheet and the file manager only record what they were given. */

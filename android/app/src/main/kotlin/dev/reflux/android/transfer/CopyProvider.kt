@@ -15,7 +15,7 @@ import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * Lends a finished copy to the application the viewer shared it with (DOWN-10). It is not exported: only an address Reflux itself
+ * Lends a finished copy to the application the viewer shared it with (DOWN-13). It is not exported: only an address Reflux itself
  * handed out, with leave to read it, opens anything, and that leave ends with the receiving task. A copy is named by its id and
  * looked up among the open profile's, never by a path, so no address leads to another file. Nothing can be written through it.
  */

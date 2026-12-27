@@ -2,7 +2,7 @@
 
 The plan and design of Reflux's graphical installer for Linux: Beta 5's workstream 21 ([scope and criteria](../roadmap/releases/BETA-5.md#linux-04-reflux-setup-for-linux)).
 
-**Status (2026-12-26): built, in `beta-5`; not released.** The developer approved the look and the installation's work on 2026-12-25. What was seen where: [What has been shown](#what-has-been-shown). Anything not named there is not claimed.
+**Status: released with `0.9.0-beta.5` on 2026-12-26.** The developer approved the look and the installation's work on 2026-12-25. What was seen where: [What has been shown](#what-has-been-shown). Anything not named there is not claimed.
 
 ## What is offered
 

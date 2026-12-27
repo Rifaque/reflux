@@ -180,7 +180,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
      */
     private val downloads = FileDownloadStore(dataDirectory.resolve("downloads"))
 
-    /** Copies taken elsewhere (DOWN-10): they go on whatever page is open, and out of sight ([dev.reflux.android.transfer.ExportService]). */
+    /** Copies taken elsewhere (DOWN-13): they go on whatever page is open, and out of sight ([dev.reflux.android.transfer.ExportService]). */
     val exports = dev.reflux.library.transfer.StoredCopies(downloads)
     val exporter = dev.reflux.library.transfer.Exporter(exports, CoroutineScope(SupervisorJob() + Dispatchers.IO), Dispatchers.IO)
 
