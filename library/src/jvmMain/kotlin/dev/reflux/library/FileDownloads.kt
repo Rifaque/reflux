@@ -1,5 +1,6 @@
 package dev.reflux.library
 
+import dev.reflux.core.net.Redirects
 import dev.reflux.core.offline.DownloadFailure
 import dev.reflux.core.offline.StorageSnapshot
 import dev.reflux.core.source.PlaybackTarget
@@ -159,24 +160,21 @@ class FileDownloadStore(directory: File, private val room: ((File) -> StorageSna
 class HttpDownloadTransport(private val userAgent: String) : DownloadTransport {
     override suspend fun fetch(target: PlaybackTarget, offset: Long, receiver: DownloadReceiver) = withContext(Dispatchers.IO) {
         if (target.uri.startsWith("file:")) return@withContext fromFile(File(URI(target.uri)), offset, receiver)
-        val connection = try {
-            URL(target.uri).openConnection() as HttpURLConnection
-        } catch (e: Exception) {
-            throw DownloadException(DownloadFailure.NOT_ALLOWED, "not something that can be fetched", e)
-        }
+        // Redirects are followed here, so that a server's sign-in stays with that server (B-326).
+        var address = target.uri
+        var headers = target.headers
+        var connection = open(address, headers, offset)
         try {
-            connection.connectTimeout = CONNECT_TIMEOUT_MS
-            connection.readTimeout = READ_TIMEOUT_MS
-            connection.instanceFollowRedirects = true
-            connection.setRequestProperty("User-Agent", userAgent)
-            // A copy has to be the file itself, not a compressed transfer of it whose length means something else.
-            connection.setRequestProperty("Accept-Encoding", "identity")
-            target.headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
-            if (offset > 0) connection.setRequestProperty("Range", "bytes=$offset-")
-            val status = try {
-                connection.responseCode
-            } catch (e: IOException) {
-                throw DownloadException(DownloadFailure.SOURCE_UNAVAILABLE, "the source did not answer", e)
+            var status = status(connection)
+            var hops = 0
+            while (true) {
+                val (to, carried) = Redirects.next(status, address, connection.getHeaderField("Location"), headers) ?: break
+                if (++hops > Redirects.MOST) throw DownloadException(DownloadFailure.SOURCE_UNAVAILABLE, "too many redirects")
+                connection.disconnect()
+                address = to
+                headers = carried
+                connection = open(address, headers, offset)
+                status = status(connection)
             }
             when (status) {
                 HttpURLConnection.HTTP_PARTIAL -> receiver.started(offset, totalOf(connection.getHeaderField("Content-Range")) ?: connection.contentLengthLong.takeIf { it >= 0 }?.plus(offset))
@@ -195,6 +193,29 @@ class HttpDownloadTransport(private val userAgent: String) : DownloadTransport {
         } finally {
             connection.disconnect()
         }
+    }
+
+    private fun open(address: String, headers: Map<String, String>, offset: Long): HttpURLConnection {
+        val connection = try {
+            URL(address).openConnection() as HttpURLConnection
+        } catch (e: Exception) {
+            throw DownloadException(DownloadFailure.NOT_ALLOWED, "not something that can be fetched", e)
+        }
+        connection.connectTimeout = CONNECT_TIMEOUT_MS
+        connection.readTimeout = READ_TIMEOUT_MS
+        connection.instanceFollowRedirects = false
+        connection.setRequestProperty("User-Agent", userAgent)
+        // A copy has to be the file itself, not a compressed transfer of it whose length means something else.
+        connection.setRequestProperty("Accept-Encoding", "identity")
+        headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
+        if (offset > 0) connection.setRequestProperty("Range", "bytes=$offset-")
+        return connection
+    }
+
+    private fun status(connection: HttpURLConnection): Int = try {
+        connection.responseCode
+    } catch (e: IOException) {
+        throw DownloadException(DownloadFailure.SOURCE_UNAVAILABLE, "the source did not answer", e)
     }
 
     private suspend fun fromFile(file: File, offset: Long, receiver: DownloadReceiver) {

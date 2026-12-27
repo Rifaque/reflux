@@ -9,7 +9,8 @@ import java.net.URI
  * someone in stays with the server it is for.
  */
 object Redirects {
-    private const val MOST = 5
+    /** How many redirects are followed for one request. */
+    const val MOST = 5
     private val statuses = setOf(301, 302, 303, 307, 308)
     private val credentials = setOf("authorization", "x-plex-token", "x-emby-token", "x-emby-authorization", "x-mediabrowser-token", "cookie")
 
@@ -24,15 +25,23 @@ object Redirects {
         var now = request
         repeat(MOST + 1) {
             val answer = once(now)
-            if (answer.status !in statuses) return answer
-            val from = URI(now.url)
-            val to = location(answer)?.let { runCatching { from.resolve(it) }.getOrNull() } ?: return answer
-            if (to.scheme?.lowercase() !in setOf("http", "https") || (from.scheme.equals("https", true) && to.scheme.equals("http", true))) return answer
+            val (to, carried) = next(answer.status, now.url, location(answer), now.headers) ?: return answer
             val keeps = answer.status >= 307 || now.method == "GET" || now.method == "HEAD"
-            val headers = now.headers.filterKeys { (sameServer(from, to) || it.lowercase() !in credentials) && (keeps || !it.equals("Content-Type", true)) }
-            now = HttpRequest(to.toString(), if (keeps) now.method else "GET", headers, now.body.takeIf { keeps })
+            now = HttpRequest(to, if (keeps) now.method else "GET", carried.filterKeys { keeps || !it.equals("Content-Type", true) }, now.body.takeIf { keeps })
         }
         throw IOException("too many redirects")
+    }
+
+    /**
+     * Where an answer of [status] from [address] sends on to, and what of [headers] goes along; null where it is no redirect to be
+     * followed. For a caller that reads the answer as it comes, as a download does.
+     */
+    fun next(status: Int, address: String, location: String?, headers: Map<String, String>): Pair<String, Map<String, String>>? {
+        if (status !in statuses || location.isNullOrBlank()) return null
+        val from = URI(address)
+        val to = runCatching { from.resolve(location) }.getOrNull() ?: return null
+        if (to.scheme?.lowercase() !in setOf("http", "https") || (from.scheme.equals("https", true) && to.scheme.equals("http", true))) return null
+        return to.toString() to headers.filterKeys { sameServer(from, to) || it.lowercase() !in credentials }
     }
 
     /** Where [answer] sends on to; null when it does not say. */
