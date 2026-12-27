@@ -300,6 +300,7 @@ internal fun runReflux(
             }
             DisposableEffect(window) {
                 platform.window = window
+                GraphicsLoss.watch(window, environment.diagnostics::record)
                 window.background = java.awt.Color(Palette.background.value.toInt(), true)
                 // What shows where the toolkit cuts the native video window out of the page: the video is 401 physical pixels
                 // wide where the toolkit works in whole units of 1.25, so its cut-out is a pixel wider than the video, and the

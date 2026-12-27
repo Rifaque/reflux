@@ -1,6 +1,10 @@
 package dev.reflux.desktop
 
+import com.sun.jna.Function
+import com.sun.jna.Pointer
 import org.jetbrains.skia.DirectContext
+import org.jetbrains.skiko.GraphicsApi
+import org.jetbrains.skiko.SkiaLayer
 import java.awt.Component
 import java.awt.Container
 
@@ -47,6 +51,38 @@ internal object SkikoGl {
      * for work that must happen in a draw when none is coming (a hidden or minimised window). False where it could not be asked.
      */
     fun renderImmediately(root: Component): Boolean = redrawer(root)?.let { r -> runCatching { r.javaClass.getMethod("renderImmediately").invoke(r); true }.getOrDefault(false) } ?: false
+
+    /**
+     * The Direct3D device the layer draws with, or null. It is read from Skiko's own record, whose first word is the window it
+     * draws in and whose third is the device ([TESTED_VERSION]); where the first is not this layer's window, nothing is believed.
+     */
+    private fun direct3DDevice(layer: SkiaLayer): Pointer? {
+        if (version != TESTED_VERSION || layer.renderApi != GraphicsApi.DIRECT3D) return null
+        val record = redrawer(layer)?.let { field(it, "device") as? Long }?.takeIf { it != 0L }?.let(::Pointer) ?: return null
+        return record.takeIf { it.getLong(0) == layer.contentHandle }?.getPointer(16)
+    }
+
+    /** Why Windows took the layer's graphics device away (an HRESULT); null while it is there, or where that is not known. */
+    fun lostDevice(layer: SkiaLayer): Int? = runCatching {
+        val device = direct3DDevice(layer) ?: return null
+        Function.getFunction(device.getPointer(0).getPointer(DEVICE_REMOVED_REASON * 8L), Function.ALT_CONVENTION).invokeInt(arrayOf(device)).takeIf { it != 0 }
+    }.getOrNull()
+
+    /**
+     * Lets go of a lost device and has Skiko make the layer's drawing anew, on the event thread. The lock is the one Skiko holds
+     * while it draws. An abandoned context frees what it has without asking the device, which is what ended the process.
+     */
+    fun renew(layer: SkiaLayer) {
+        val redrawer = checkNotNull(redrawer(layer))
+        val manager = checkNotNull(field(layer, "redrawerManager"))
+        synchronized(checkNotNull(field(redrawer, "drawLock"))) {
+            (field(checkNotNull(field(redrawer, "contextHandler")), "context") as? DirectContext)?.abandon()
+            manager.javaClass.getMethod("findNextWorkingRenderApi", Boolean::class.java).invoke(manager, true)
+        }
+    }
+
+    /** `ID3D12Device::GetDeviceRemovedReason`, by its place among the device's functions. */
+    private const val DEVICE_REMOVED_REASON = 37
 
     private fun redrawer(root: Component): Any? = runCatching {
         val layer = layer(root) ?: return null

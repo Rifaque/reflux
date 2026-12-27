@@ -37,6 +37,10 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - With a larger interface size the arrows through the suggestions no longer cover the buttons beside them.
 - Every row can be removed with "Remove from Home". Nothing is deleted, and the row can be put back.
 
+### Stability
+
+- Windows: Reflux goes on when the graphics driver restarts or the graphics card is switched, where it could close before.
+
 ### Sources
 
 - Android 17: Reflux asks for permission to reach your home network, and says why first. This also helps where an early Beta 4 left servers and shares at home out of reach; the switch in Android's settings is no longer needed.
