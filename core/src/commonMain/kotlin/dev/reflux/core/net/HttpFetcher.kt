@@ -6,6 +6,8 @@ class HttpRequest(
     val method: String = "GET",
     val headers: Map<String, String> = emptyMap(),
     val body: ByteArray? = null,
+    /** Whether a redirect is followed. Off, the redirect itself is the answer: for asking an address whether it is what it is taken for. */
+    val followRedirects: Boolean = true,
 )
 
 /** Result of an HTTP request. */

@@ -19,6 +19,7 @@ import dev.reflux.core.model.SourceId
 import dev.reflux.core.net.HttpFetcher
 import dev.reflux.core.net.HttpRequest
 import dev.reflux.core.net.HttpResult
+import dev.reflux.core.net.Redirects
 import dev.reflux.core.net.Redaction
 import dev.reflux.core.playback.DeviceCapabilities
 import dev.reflux.core.source.MediaSource
@@ -97,12 +98,20 @@ class AndroidFetcher(private val context: Context, private val userAgent: String
             val bytes = context.contentResolver.openInputStream(Uri.parse(request.url))?.use { it.readBytes() }
             return@withContext if (bytes == null) HttpResult(404, ByteArray(0)) else HttpResult(200, bytes)
         }
+        when {
+            !request.followRedirects -> once(request, follow = false)
+            Redirects.byHand(request) -> Redirects.follow(request) { once(it, follow = false) }
+            else -> once(request, follow = true)
+        }
+    }
+
+    private fun once(request: HttpRequest, follow: Boolean): HttpResult {
         val connection = URL(request.url).openConnection() as HttpURLConnection
-        try {
+        return try {
             connection.requestMethod = request.method
             connection.connectTimeout = 10_000
             connection.readTimeout = 30_000
-            connection.instanceFollowRedirects = true
+            connection.instanceFollowRedirects = follow
             connection.setRequestProperty("User-Agent", userAgent)
             request.headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
             request.body?.let { body ->

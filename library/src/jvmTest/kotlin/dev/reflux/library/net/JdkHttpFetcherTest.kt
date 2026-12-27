@@ -50,6 +50,24 @@ class JdkHttpFetcherTest {
     }
 
     @Test
+    fun `a redirect to another host does not carry a server's own token header there`() = runBlocking {
+        var plex: String? = null
+        val elsewhere = server { exchange -> plex = exchange.requestHeaders.getFirst("X-Plex-Token"); answer(200)(exchange) }
+        val origin = server(answer(302, "http://localhost:${elsewhere.address.port}/landing"))
+        val result = JdkHttpFetcher().send(HttpRequest("http://127.0.0.1:${origin.address.port}/start", headers = mapOf("X-Plex-Token" to "secret")))
+        assertEquals(200, result.status)
+        assertNull(plex, "the other host must not receive the token")
+    }
+
+    @Test
+    fun `a request that asks not to be sent on gets the redirect itself`() = runBlocking {
+        val elsewhere = server(answer(200))
+        val origin = server(answer(302, "http://localhost:${elsewhere.address.port}/landing"))
+        assertEquals(302, JdkHttpFetcher().send(HttpRequest("http://127.0.0.1:${origin.address.port}/start", followRedirects = false)).status)
+        assertEquals(setOf(origin), seen.keys)
+    }
+
+    @Test
     fun `a redirect on the same host keeps the request's credentials`() = runBlocking {
         lateinit var origin: HttpServer
         origin = server { exchange ->

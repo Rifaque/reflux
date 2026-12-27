@@ -3,6 +3,7 @@ package dev.reflux.library.net
 import dev.reflux.core.net.HttpFetcher
 import dev.reflux.core.net.HttpRequest as RefluxRequest
 import dev.reflux.core.net.HttpResult
+import dev.reflux.core.net.Redirects
 import kotlinx.coroutines.future.await
 import java.net.URI
 import java.net.http.HttpClient
@@ -18,7 +19,16 @@ class JdkHttpFetcher(
         .connectTimeout(Duration.ofSeconds(10))
         .build(),
 ) : HttpFetcher {
-    override suspend fun send(request: RefluxRequest): HttpResult {
+    /** The same client, following nothing: for what follows redirects itself ([Redirects]) or asks not to. */
+    private val stays: HttpClient by lazy { HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(10)).build() }
+
+    override suspend fun send(request: RefluxRequest): HttpResult = when {
+        !request.followRedirects -> once(request, stays)
+        Redirects.byHand(request) -> Redirects.follow(request) { once(it, stays) }
+        else -> once(request, client)
+    }
+
+    private suspend fun once(request: RefluxRequest, client: HttpClient): HttpResult {
         val body = request.body?.let(HttpRequest.BodyPublishers::ofByteArray) ?: HttpRequest.BodyPublishers.noBody()
         val jdkRequest = HttpRequest.newBuilder(URI(request.url))
             .timeout(Duration.ofSeconds(30))
