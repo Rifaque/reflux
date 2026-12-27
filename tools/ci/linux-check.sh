@@ -51,10 +51,10 @@ if [ "${1:-}" = "package" ]; then
 fi
 
 status=0
-# As in CI: everything without a display first, then the window tests on a virtual one.
+# As in CI (one test JVM, one module at a time): everything without a display first, then the window tests on a virtual one.
 if [ "${1:-}" != "window" ]; then
     # The same sans-serif as the hosted job (tools/ci/fonts.conf): the text-measuring layout tests assume it.
-    FONTCONFIG_FILE=/work/tools/ci/fonts.conf ./gradlew check :tools:cli:installDist --continue --stacktrace || status=$?
+    FONTCONFIG_FILE=/work/tools/ci/fonts.conf CI=true ./gradlew check :tools:cli:installDist --no-parallel --continue --stacktrace || status=$?
     results check
     tools/ci/secret-service-check.sh || status=$?
 fi

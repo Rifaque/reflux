@@ -257,7 +257,7 @@ Building and the developer tests are in [CONTRIBUTING.md](CONTRIBUTING.md). In a
 | What | Command |
 | --- | --- |
 | Targeted | `./gradlew :ui:jvmTest --tests "*HomeFocusTest*" --rerun` (likewise `:library:jvmTest`, `:core:jvmTest`, `:sources:jellyfin:jvmTest`, `:desktop:engine:test`, `:desktop:app:test`, `:playback:mpv:test`) |
-| As hosted CI's check | `./gradlew check :tools:cli:installDist -Preflux.android=false --stacktrace`; on Linux with `FONTCONFIG_FILE=$PWD/tools/ci/fonts.conf REFLUX_REQUIRE_ENGINE_TESTS=true` |
+| As hosted CI's check | `CI=true ./gradlew check :tools:cli:installDist -Preflux.android=false --no-parallel --stacktrace`; on Linux with `FONTCONFIG_FILE=$PWD/tools/ci/fonts.conf REFLUX_REQUIRE_ENGINE_TESTS=true` |
 | The Linux CI job in a container | `tools/ci/linux-check.sh` (Docker; `window`, a repeat count, or `package`) |
 | Linux window tests | `tools/ci/desktop-window-tests.sh --rerun`, never through Gradle directly ([LINUX-PLAYBACK-ACCEPTANCE.md](docs/verification/LINUX-PLAYBACK-ACCEPTANCE.md)) |
 | Android unit, lint, release | `./gradlew :android:app:testDebugUnitTest :android:app:lintRelease :android:app:checkDebugPlatformApi :android:app:assembleRelease :android:app:bundleRelease checkThirdPartyNotices` |

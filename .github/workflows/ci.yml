@@ -71,11 +71,12 @@ jobs:
       # On Linux, text is measured with Liberation Sans, not DejaVu Sans (tools/ci/fonts.conf says why): the layout
       # tests that fit the details page's actions into a phone's width model a phone's font, and DejaVu is wider than
       # Android's and Windows' defaults. Empty on Windows, which does not read it.
+      # --no-parallel: one module's tests at a time on a runner's four processors, as before; several of them keep real time.
       - name: Build and test
         shell: bash
         env:
           FONTCONFIG_FILE: ${{ runner.os == 'Linux' && format('{0}/tools/ci/fonts.conf', github.workspace) || '' }}
-        run: ./gradlew check :tools:cli:installDist -x :ui:jvmTest -Preflux.android=false --stacktrace
+        run: ./gradlew check :tools:cli:installDist -x :ui:jvmTest -Preflux.android=false --no-parallel --stacktrace
 
       # B-171: source connections through the real secret-tool and a throwaway GNOME Keyring, encrypted and unencrypted,
       # across a restart of the keyring daemon. The runner's own keyring, if any, is never touched.
@@ -279,7 +280,7 @@ jobs:
       # Every page at seven sizes, from a large display to a phone on its side: no sideways scrolling, readable text,
       # targets big enough to tap, and the performance budget; the screenshots are kept for review (docs/release/WEBSITE.md).
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/check-layout.mjs --screenshots
+      - run: node scripts/check-layout.mjs --screenshots --together=3
       # The roadmap page and its easter egg: readable without script, keyboard-operable, Escape and focus, reduced motion, no CSP error.
       - run: node scripts/check-roadmap.mjs
       # Every route at 320 px: no sideways scroll, one h1, the skip link first, a visible outline on every focused element,

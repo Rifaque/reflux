@@ -4,8 +4,9 @@
 // performance budget (layout shift, largest paint, and bytes). It serves dist/ as Vercel does (scripts/serve.mjs's
 // rules), drives Chromium through Playwright, and writes a screenshot of every page at every size to
 // test-results/layout/ for review, the set M11 and M12 compare the final content against. Run after npm run build:
-// node scripts/check-layout.mjs [--screenshots] [--sizes=phone,tablet]
-// Every size is checked unless some are named; naming them lets the sizes be run beside each other.
+// node scripts/check-layout.mjs [--screenshots] [--sizes=phone,tablet] [--together=3]
+// Every size is checked unless some are named. --together is how many sizes are looked at at once, each in a context of its own
+// (1 unless said): most of a page's time is waiting for it to be quiet. What is checked, and the budget, are the same either way.
 import { createServer } from 'node:http'
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'
 import { join, extname, dirname } from 'node:path'
@@ -33,6 +34,9 @@ const unknown = named?.filter((n) => !SIZES.some((s) => s.name === n)) ?? []
 if (unknown.length > 0) { console.error(`no such size: ${unknown.join(', ')}`); process.exit(2) }
 const sizes = named ? SIZES.filter((s) => named.includes(s.name)) : SIZES
 
+const together = Number(process.argv.find((a) => a.startsWith('--together='))?.slice(11) ?? 1)
+if (!Number.isInteger(together) || together < 1) { console.error('--together takes a whole number, 1 or more'); process.exit(2) }
+
 /** The budget every page keeps (lab numbers: a new site has no field data yet). */
 const BUDGET = { layoutShift: 0.05, largestPaintMs: 2500, bytes: 1_600_000 }
 
@@ -54,7 +58,9 @@ const base = `http://127.0.0.1:${server.address().port}`
 const browser = await chromium.launch()
 const problems = []
 if (screenshots) mkdirSync(shots, { recursive: true })
-for (const size of sizes) {
+let slowest = 0
+const checked = []
+async function check(size) {
   const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: !!size.touch, isMobile: !!size.touch && size.width < 900, reducedMotion: 'reduce' })
   for (const route of routes) {
     const page = await context.newPage()
@@ -94,6 +100,8 @@ for (const size of sizes) {
     if (!facts.heading) problems.push(`${where}: its heading is not shown`)
     if (!facts.navigation) problems.push(`${where}: no way to the rest of the site is shown`)
     if (facts.shift > BUDGET.layoutShift) problems.push(`${where}: layout shift ${facts.shift.toFixed(3)} (budget ${BUDGET.layoutShift})`)
+    slowest = Math.max(slowest, facts.paint)
+    checked.push(where)
     if (facts.paint > BUDGET.largestPaintMs) problems.push(`${where}: largest paint at ${Math.round(facts.paint)} ms (budget ${BUDGET.largestPaintMs})`)
     if (size.name === 'desktop' && bytes > BUDGET.bytes) problems.push(`${where}: ${bytes} bytes (budget ${BUDGET.bytes})`)
     if (screenshots) await page.screenshot({ path: join(shots, `${(route.path.slice(1) || 'home').replaceAll('/', '-')}-${size.name}.png`), fullPage: true })
@@ -101,8 +109,12 @@ for (const size of sizes) {
   }
   await context.close()
 }
+// A size that cannot be checked ends the run, as it did one after another: Promise.all rejects, and Node exits with an error.
+const waiting = [...sizes]
+await Promise.all(Array.from({ length: together }, async () => { while (waiting.length > 0) await check(waiting.shift()) }))
+if (new Set(checked).size !== routes.length * sizes.length) problems.push(`${checked.length} pages were checked, not ${routes.length * sizes.length}`)
 await browser.close()
 server.close()
-console.log(`${routes.length} pages at ${sizes.length} sizes checked, ${problems.length} problems`)
+console.log(`${routes.length} pages at ${sizes.length} sizes checked, ${problems.length} problems, the slowest paint ${Math.round(slowest)} ms`)
 problems.forEach((p) => console.log('  ' + p))
 process.exit(problems.length ? 1 : 0)

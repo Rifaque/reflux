@@ -354,3 +354,44 @@ Kept as they are: every job, platform, test, limit and the aggregation; no retry
 **Hosted, first push (CI 48156441614, `b185284`, 2026-12-08 20:40 to 21:33 UTC, 53 min).** "Workflow lint" (actionlint) passed on the changed workflow. The package step: 18 to 42 s on every Linux job. Linux UI shard steps 49.9, 39.0, 50.2 and 40.4 min (shard 3 was 56.3 min on average and 67.7 at most before the move; the longest is now 50.2, a quarter of an hour under the 75-minute limit); Windows 23.9, 24.2, 16.9 and 21.5 min; Check 5.3 (Linux) and 6.4 (Windows) min. No Kover resolution failure. One test failed on Windows shard 4 (B-163, a test that did not wait for its own saves; fixed in the test), and the coverage gate ("WRONG: failed in shard 4: …") and "All checks passed" failed with it: the gate reports a failed test, not only a missing one. The Release rehearsal (48156441694) was green. Every job's UI tests ran in full: this push was the first to write `rc-1`'s caches, and restored `main`'s.
 
 **Conclusion of the audit.** The workflow matches what was approved, apart from the cache scope that left `rc-1` without caches (corrected here). Its parts are each justified by a measured cost or a past failure, and none duplicates another's work: `check` runs every test but the UI suite, the shards run the UI suite once (the gate proves it), the window tests and Android run once each. Further simplification was considered and not made: merging the shards would put Linux back over its limit; removing the coverage gate or the aggregation would remove the two checks that caught this run's failure. Nothing else is changed.
+
+## 14. The full check on a developer's machine, and the UI tests everywhere (2026-12-28)
+
+**Why.** `./gradlew check` took 27 min 32 s on the development machine and used little of it. The UI suite was the longest part on every system, and on the hosted runners its eighth shard alone took up to 56 min.
+
+**Where the time went** (measured, not assumed):
+
+| Finding | Evidence |
+| --- | --- |
+| The UI tests painted every frame of every animation, though almost none is looked at | With painting left out until something reads the picture: 2,862 s of test time instead of 6,894 to 7,652 s; `CardFocusTest` with `VolumeUiTest` 409 s to 51 s |
+| One test JVM ran the UI suite | Six at once: 11 min 08 s and 11 min 19 s for the suite; ten: 10 min 50 s, not worth their memory |
+| Only one module's tests ran at a time | With `org.gradle.parallel` the other modules finish beside the UI suite |
+| The website's layout check looked at one page after another | 47 pages at 7 sizes: 6 min 30 s one at a time, 3 min 04 s three at a time, the same result |
+
+**Changed.**
+
+| File | Change |
+| --- | --- |
+| `PixelsWhenRead.kt`, `Harness.kt` (UI tests) | A frame is laid out, measured and drawn into nothing; it is painted when a test captures it. `-Preflux.paintEveryFrame=true` paints all as before |
+| `PixelsWhenReadTest.kt` | What a capture sees is what painting every frame gives: a still page, an animation part of the way, a size changed, a picture taken twice |
+| `RefreshSignsUiTest.kt` | Two of its waits depended on how slow painting was; they wait for what they mean now |
+| `ui/build.gradle.kts` | Test JVMs: a third of the processors, at most six; one where `CI` is set. `-Preflux.testForks=<n>` says another number |
+| `gradle.properties` | `org.gradle.parallel=true` |
+| `ci.yml`, `linux-check.sh` | `--no-parallel` there: a runner has four processors, and several engine tests keep real time |
+| `ui-test-shards.txt` | Eight shards of about 750 s each, estimated from the hosted times of CI 51720439455 |
+| `check-layout.mjs` | `--together=<n>` |
+
+No test, assertion, limit or platform was taken away, and no retry was added.
+
+**Result on the development machine** (Windows 11, physical):
+
+| | Before | After |
+| --- | --- | --- |
+| `./gradlew check`, tests not from the cache | 27 min 32 s | 11 min 46 s (3,399 tests, 0 failed) |
+| The UI suite alone, 6 JVMs | 23 min 29 s, 26 min 10 s | 11 min 08 s, 11 min 19 s |
+
+**Whether painting less can hide a fault.** 1,333 pictures were compared. Two runs that paint everything differ from each other in 67, because content arrives at another moment; painting on demand differs from them in 223 for the same reason, and with the arrival held still in none. Four faults were put into `PixelsWhenRead` on purpose: its test finds three of them, and the fourth changes nothing that can be seen. What a faster test can uncover is a race: three were found so, all in the tests, and put right by waiting for what is meant.
+
+**Looked at and not done:** a remote build cache (another service and its secret, for one developer); larger runners (they cost money); leaving out tests by what changed (it would weaken the check); more than one test JVM on a hosted runner (four processors, and B-079).
+
+**Hosted measurements:** below.
