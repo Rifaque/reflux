@@ -713,7 +713,7 @@ fun RefluxApp(
             }
         }
         // What is in front is all a screen reader finds: the player, or a panel that holds focus until it closes.
-        val panelOpen = app.offlineOpen || app.folderPicker != null || app.quickView != null || app.viewPanel != null
+        val panelOpen = app.offlineOpen || app.folderPicker != null || app.quickView != null || app.viewPanel != null || app.pageSheet?.asks == true
         // What plays in the mini-player is beside the page, not in front of it: the page stays the viewer's.
         val behind = app.watching != null || panelOpen || app.profileGate != null
         val page = remember { PageScroll() }
@@ -1020,6 +1020,7 @@ private fun RailScroll(content: @Composable () -> Unit) =
 private fun Modifier.fromItsEdge(scope: androidx.compose.animation.AnimatedVisibilityScope, form: ViewPanelForm): Modifier = with(scope) {
     when {
         MotionPolicy.reduced || form == ViewPanelForm.MENU -> this@fromItsEdge
+        form == ViewPanelForm.DIALOG -> panelMotion(scope)
         form == ViewPanelForm.SHEET -> animateEnterExit(slideInVertically(Motion.sheetEnter.tween()) { it }, slideOutVertically(Motion.sheetExit.tween()) { it })
         else -> animateEnterExit(
             androidx.compose.animation.slideInHorizontally(Motion.sheetEnter.tween()) { it / 4 }, androidx.compose.animation.slideOutHorizontally(Motion.sheetExit.tween()) { it / 4 },
@@ -1103,7 +1104,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                     androidx.compose.runtime.CompositionLocalProvider(dev.reflux.ui.theme.LocalGlassBackdrop provides backdrop) {
                         dev.reflux.ui.screens.ChoiceSheet(
                             app, sheet.title, sheet.onClose, sheet.anchor, dev.reflux.ui.screens.DETAILS_SHEET, { form -> Modifier.fromItsEdge(this@AnimatedVisibility, form) },
-                            menuWidth = sheet.width, isOpen = { app.pageSheet === sheet && app.profileGate == null }, spacing = 10.dp,
+                            menuWidth = sheet.width, isOpen = { app.pageSheet === sheet && app.profileGate == null }, spacing = 10.dp, asks = sheet.asks,
                         ) { sheet.content(this) }
                     }
                 }
@@ -1275,7 +1276,7 @@ private fun label(app: AppState, destination: Destination.Section): String = whe
 private fun icon(app: AppState, destination: Destination.Section): Icon = when (destination) {
     // One that is not there now says so by its mark too; its page says why.
     is Destination.Pinned -> app.pins.firstOrNull { it.destination == destination }?.let { app.pinIcon(it, marksAway = true) }
-        ?: dev.reflux.ui.screens.iconOf(destination.scope, app.kindOf(destination.scope.sourceId))
+        ?: dev.reflux.ui.screens.iconOf(destination.scope, app.kindOf(destination.scope.sourceId), app.typeOf(destination.scope.sourceId))
     Destination.Home -> Icon.HOME
     Destination.Movies -> Icon.MOVIES
     Destination.Shows -> Icon.SHOWS

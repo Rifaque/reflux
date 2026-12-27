@@ -127,6 +127,9 @@ internal enum class ViewPanelForm {
 
     /** Down a television's right side, one choice at a time. */
     STEPS,
+
+    /** In the middle of the window, over a dimmed page: a question to be answered before anything else ([DetailsSheet]'s `asks`). Never on a phone, where it is a [SHEET]. */
+    DIALOG,
     ;
 
     companion object {

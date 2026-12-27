@@ -36,4 +36,4 @@ internal fun PinnedPlace.spokenName(): String = listOfNotNull(
 internal fun AppState.pinIcon(place: PinnedPlace, marksAway: Boolean = false): dev.reflux.ui.components.Icon =
     if (marksAway && (place.gone || place.signInRequired || place.availability == Availability.UNAVAILABLE)) dev.reflux.ui.components.Icon.OFFLINE
     else dev.reflux.library.PinIcon.of(place.pin.icon)?.let { with(dev.reflux.ui.components.PinMarksAccess) { it.mark } }
-        ?: dev.reflux.ui.screens.iconOf(place.pin.scope, kindOf(place.pin.source))
+        ?: dev.reflux.ui.screens.iconOf(place.pin.scope, kindOf(place.pin.source), typeOf(place.pin.source))

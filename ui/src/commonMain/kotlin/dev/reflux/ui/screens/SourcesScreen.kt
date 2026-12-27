@@ -7,7 +7,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,14 +19,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -44,11 +44,10 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import dev.reflux.core.model.SourceId
 import dev.reflux.core.source.ConnectionKind
 import dev.reflux.core.source.SectionKind
 import androidx.compose.ui.semantics.Role
@@ -58,8 +57,8 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import dev.reflux.design.NavigationStyle
-import kotlinx.coroutines.withContext
 import dev.reflux.design.FormFactor
 import dev.reflux.design.MaterialRole
 import dev.reflux.design.Motion
@@ -69,17 +68,22 @@ import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.Icon
+import dev.reflux.ui.components.LocalButtonTextGrows
 import dev.reflux.ui.components.InputKind
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.TextInput
+import dev.reflux.ui.components.WorkingArc
 import dev.reflux.ui.components.announces
 import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.rememberFocusReturn
+import dev.reflux.ui.components.PanelReturn
+import dev.reflux.ui.components.rememberPanelReturn
+import dev.reflux.ui.components.returnsFocus
 import dev.reflux.ui.components.pane
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
-import dev.reflux.ui.state.pinIcon
+import dev.reflux.ui.state.SourceAddress
 import dev.reflux.ui.state.SourceRow
 import dev.reflux.ui.state.SourceSetup
 import dev.reflux.ui.state.libraryState
@@ -291,17 +295,20 @@ private const val KEYRING_STEPS =
     "Install secret-tool (libsecret-tools on Ubuntu and Debian, libsecret on Fedora and Arch), and have a keyring such as GNOME Keyring or " +
         "KWallet running and unlocked. Then restart Reflux: it moves what it saved into the keyring, and you stay signed in."
 
-private fun iconOf(kind: ConnectionKind?): Icon = when (kind) {
+private fun iconOf(kind: ConnectionKind?, type: String?): Icon = when (kind) {
     ConnectionKind.SERVER -> Icon.SERVER
-    ConnectionKind.SHARE -> Icon.NETWORK
-    null -> Icon.SOURCES
+    ConnectionKind.SHARE -> if (type == WEB_STORAGE) Icon.CLOUD else Icon.NETWORK
+    null -> Icon.DRIVE
 }
 
-/** One icon for each kind of place (SRC-12): a server, a share or a folder on this device as a source; a library; a folder of a source. */
-internal fun iconOf(scope: LibraryScope.OfSource, kind: ConnectionKind?): Icon = when {
+/** The type of a share that is storage on the web rather than a computer's (WebDAV). */
+private const val WEB_STORAGE = "webdav"
+
+/** One icon for each kind of place (SRC-12): a server, a computer's share, web storage or a folder on this device as a source; a library; a folder of a source. */
+internal fun iconOf(scope: LibraryScope.OfSource, kind: ConnectionKind?, type: String?): Icon = when {
     scope.section != null -> Icon.LIBRARY
     scope.folder != null -> Icon.FOLDER
-    else -> iconOf(kind)
+    else -> iconOf(kind, type)
 }
 
 /**
@@ -360,19 +367,16 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
     // Down from an open card goes to its first control, never straight to Remove because it happens to be nearer.
     val firstAction = remember { FocusRequester() }
     val card = remember { FocusRequester() }
-    // The button pressed goes when the question comes, and comes back when it goes, so focus has to be taken
-    // across each way. With a remote it lands on Keep, so that a press too many keeps the source.
-    val keep = remember { FocusRequester() }
-    val asks = remember { FocusRequester() }
     // Down from the switches is the card's first action, Open, never whatever button happens to be nearer.
     val open = remember { FocusRequester() }
-    val showsFocus = LocalLayout.current.showsFocus
-    val entry = LocalFocusEntry.current
-    var asked by remember(row.id) { mutableStateOf(false) }
-    LaunchedEffect(removing) {
-        val answering = removing || asked
-        asked = removing
-        if (showsFocus && answering) entry.giveFocus(if (removing) keep else asks)
+    val asks = rememberPanelReturn()
+    if (removing) {
+        AsksFirst(
+            app, "Remove ${row.name}?",
+            "Its movies and shows leave your library" + (if (row.kind == ConnectionKind.SERVER) ", and Reflux signs this device out of the server" else "") +
+                ". What you have watched is remembered, and your media is not touched. To keep it but out of your library, switch off In your library instead.",
+            "Remove", { removing = false; app.removeSource(row.id) }, { removing = false; asks.back() },
+        )
     }
     // Beside a navigation down the side (tablet, desktop) the two everyday actions sit on the card itself, at its right;
     // phones and televisions keep every action one step in (DECISIONS.md, 2026-11-16, "Sources: two actions inline").
@@ -392,8 +396,13 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
         // The two actions at the card's right need room of their own, which grows with the text size: where the card is narrower
         // than that (a small tablet, a large text size) they sit beneath the name and not on top of it, which they took the room of.
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // The pointer anywhere on the head of the card lights all of it, the switch and Refresh included; each of them still lights by itself,
+        // and only what is pressed does anything.
+        val over = remember { MutableInteractionSource() }
+        val pointed by over.collectIsHoveredAsState()
+        val lit = pointed && LocalLayout.current.hoverShows
         val beside = inline && maxWidth >= INLINE_ACTIONS_BESIDE * LocalDensity.current.fontScale.coerceAtLeast(1f)
-        Column {
+        Column(Modifier.fillMaxWidth().hoverable(over).background(States.layer(if (lit) 0.06f else 0f), if (expanded) RectangleShape else shape)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Pressable(
                 onToggle,
@@ -404,13 +413,15 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                 inset = FocusRingReach,
             ) { active ->
                 Row(
-                    Modifier.fillMaxWidth().background(States.layer(if (active) 0.06f else 0f)).padding(start = 16.dp, end = if (inline) 10.dp else 16.dp, top = 14.dp, bottom = 14.dp),
+                    Modifier.fillMaxWidth().background(States.layer(if (active && !lit) 0.06f else 0f)).padding(start = 16.dp, end = if (inline) 10.dp else 16.dp, top = 14.dp, bottom = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val away = !row.connected || row.signInRequired
                     Box(Modifier.size(40.dp).background(States.layer(0.07f), CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(iconOf(row.kind), size = 20.dp, tint = if (away) RefluxColors.unavailable else RefluxColors.contentPrimary)
+                        Icon(iconOf(row.kind, row.type), size = 20.dp, tint = if (away) RefluxColors.unavailable else RefluxColors.contentPrimary)
+                        // Being read or asked: an arc round its mark, for as long as that lasts and drawn only then.
+                        if (scanning) WorkingArc(Modifier.matchParentSize())
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(row.name, style = LocalTypography.current.bodyStrong, maxLines = 1)
@@ -442,32 +453,14 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
         }
         }
         Disclosure(expanded, card) {
-            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Beneath the name, where there is the width; a phone needs all of it for what is said.
+                val indent = if (LocalLayout.current.navigation == NavigationStyle.BOTTOM_BAR) 4.dp else 54.dp
                 val facts = listOfNotNull(row.address.takeIf { row.addresses.isEmpty() }, row.account?.let { "Signed in as $it" }, row.updated)
                 if (facts.isNotEmpty()) {
-                    Text(facts.joinToString("  ·  "), Modifier.padding(start = 54.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 4)
+                    Text(facts.joinToString("  ·  "), Modifier.padding(start = indent), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 4)
                 }
-                // One server reached at several addresses (B-003): each, the one in use said, and any but the last removable.
-                if (row.addresses.isNotEmpty() && !removing) {
-                    Column(Modifier.padding(start = 54.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Addresses", Modifier.heading(), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
-                        row.addresses.forEach { address ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                // An address keeps its end (the port, the last folder), which is what tells two of them apart.
-                                Text(
-                                    address.address,
-                                    Modifier.weight(1f, fill = false),
-                                    style = LocalTypography.current.caption,
-                                    color = RefluxColors.contentTertiary,
-                                    maxLines = 1,
-                                    shortenInMiddle = true,
-                                )
-                                if (address.inUse) Text("in use", style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary, maxLines = 1)
-                                Button("Remove", { app.removeSourceAddress(row.id, address.address) }, style = ButtonStyle.QUIET, name = "Remove the address ${address.address}")
-                            }
-                        }
-                    }
-                }
+                if (row.addresses.isNotEmpty()) Addresses(app, row, indent)
                 val note = when {
                     row.signInRequired -> "${row.name} no longer accepts Reflux's sign-in. Everything from it stays in your library; sign in again to play from it and keep it up to date."
                     row.notMade -> "Reflux couldn't open ${row.name}'s saved settings. Everything from it stays in your library. Try again, or remove it and add it again."
@@ -475,71 +468,121 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                     !row.connected -> "Reflux can't reach it right now. Everything from it stays in your library, and Reflux reconnects by itself when it's back."
                     else -> null
                 }
-                note?.let { Text(it, Modifier.padding(start = 54.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary) }
-                if (!removing) {
-                    // In the library or not: the source stays connected and can always be opened here. Where the switch
-                    // is on the card itself, it is not repeated inside.
-                    if (!inline) {
-                        SwitchRow(
-                            "In your library",
-                            if (row.included) "Its movies and shows are in Home, Movies, Shows, and Search." else "Its movies and shows are only here, under Sources.",
-                            row.included,
-                            Modifier.focusRequester(firstAction).then(if (row.libraries.isEmpty()) Modifier.focusProperties { down = open } else Modifier),
-                        ) { app.setSourceIncluded(row.id, !row.included, row.name) }
-                    }
-                    if (row.libraries.isNotEmpty()) {
-                        Text(
-                            if (row.included) "Libraries" else "Libraries: they count again when ${row.name} is in your library",
-                            Modifier.padding(start = 4.dp, top = 4.dp).heading(),
-                            style = LocalTypography.current.captionStrong,
-                            color = RefluxColors.contentSecondary,
-                        )
-                        row.libraries.forEach { library ->
-                            val first = inline && library == row.libraries.first()
-                            LibraryRow(app, row, library, if (library == row.libraries.last()) open else null, if (first) Modifier.focusRequester(firstAction) else Modifier)
-                        }
-                    } else if (row.sectioned && row.connected) {
-                        Text("No libraries with movies or shows yet.", Modifier.padding(start = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
-                    }
+                note?.let { Text(it, Modifier.padding(start = indent), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary) }
+                // In the library or not: the source stays connected and can always be opened here. Where the switch
+                // is on the card itself, it is not repeated inside.
+                if (!inline) {
+                    SwitchRow(
+                        "In your library",
+                        if (row.included) "Its movies and shows are in Home, Movies, Shows, and Search." else "Its movies and shows are only here, under Sources.",
+                        row.included,
+                        Modifier.focusRequester(firstAction).then(if (row.libraries.isEmpty()) Modifier.focusProperties { down = open } else Modifier),
+                    ) { app.setSourceIncluded(row.id, !row.included, row.name) }
                 }
-                if (removing) {
-                    Column(Modifier.pane("Remove ${row.name}?"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Remove ${row.name}?", style = LocalTypography.current.bodyStrong)
-                        Text(
-                            if (row.kind == ConnectionKind.SERVER) {
-                                "Its movies and shows leave your library, and Reflux signs this device out of the server. What you have watched is remembered, and your media on it is not touched. To keep it connected but out of your library, switch off In your library instead."
-                            } else {
-                                "Its movies and shows leave your library. What you have watched is remembered, and nothing on it is touched. To keep it but out of your library, switch off In your library instead."
-                            },
-                            style = LocalTypography.current.caption,
-                            color = RefluxColors.contentSecondary,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button("Remove", {
-                                removing = false
-                                app.removeSource(row.id)
-                            }, Modifier.focusRequester(firstAction))
-                            Button("Keep", { removing = false }, Modifier.focusRequester(keep), style = ButtonStyle.QUIET)
-                        }
+                if (row.libraries.isNotEmpty()) {
+                    Text(
+                        if (row.included) "Libraries" else "Libraries: they count again when ${row.name} is in your library",
+                        Modifier.padding(start = 4.dp, top = 4.dp).heading(),
+                        style = LocalTypography.current.captionStrong,
+                        color = RefluxColors.contentSecondary,
+                    )
+                    row.libraries.forEach { library ->
+                        val first = inline && library == row.libraries.first()
+                        LibraryRow(app, row, library, if (library == row.libraries.last()) open else null, if (first) Modifier.focusRequester(firstAction) else Modifier)
                     }
-                } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val back = rememberFocusReturn("sources/open/${row.id.value}")
-                        // With the switch on the card and no libraries, Open is the first control inside.
-                        val firstInside = if (inline && row.libraries.isEmpty()) Modifier.focusRequester(firstAction) else Modifier
-                        Button("Open", { back.leaving(); app.navigator.open(Destination.SourceLibrary(row.id)) }, back.modifier.focusRequester(open).then(firstInside), icon = Icon.CHEVRON_RIGHT)
-                        PinButton(app, LibraryScope.OfSource(row.id), row.name)
-                        if (!inline) Button(refreshLabel, { app.checkSource(row.id) }, icon = Icon.REFRESH, enabled = !scanning)
-                        row.kind?.let { kind ->
-                            Button(if (kind == ConnectionKind.SERVER) "Sign in again" else "Change", { app.navigator.open(Destination.Connect(kind, row.id)) })
-                        }
-                        Button("Remove", { removing = true }, Modifier.focusRequester(asks), style = ButtonStyle.QUIET)
-                    }
+                } else if (row.sectioned && row.connected) {
+                    Text("No libraries with movies or shows yet.", Modifier.padding(start = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
                 }
+                SourceActions(app, row, inline, scanning, refreshLabel, open, firstAction, asks) { removing = true }
             }
         }
     }
 }
+
+/**
+ * What can be done about a source, in one order everywhere: first what it is for (Open, or signing in where that is what it needs), then
+ * the rest, all alike and quiet, and last, apart by its color, what takes it away.
+ */
+@Composable
+private fun SourceActions(
+    app: AppState, row: SourceRow, inline: Boolean, scanning: Boolean, refreshLabel: String,
+    /** Where down from the switches above leads: Open. */
+    open: FocusRequester,
+    firstAction: FocusRequester,
+    /** Remove has focus again when it was not removed after all (B-289). */
+    asks: PanelReturn,
+    onRemove: () -> Unit,
+) {
+    val signIn: (@Composable (ButtonStyle) -> Unit)? = row.kind?.let { kind ->
+        { style -> Button(if (kind == ConnectionKind.SERVER) "Sign in again" else "Change", { app.navigator.open(Destination.Connect(kind, row.id)) }, style = style) }
+    }
+    // Words that grew with a television's buttons would send the last of them to a line of its own, out of a remote's straight way.
+    CompositionLocalProvider(LocalButtonTextGrows provides false) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            val back = rememberFocusReturn("sources/open/${row.id.value}")
+            // With the switch on the card and no libraries, Open is the first control inside.
+            val firstInside = if (inline && row.libraries.isEmpty()) Modifier.focusRequester(firstAction) else Modifier
+            val needed = row.signInRequired && signIn != null
+            if (needed) signIn(ButtonStyle.GLASS)
+            Button("Open", { back.leaving(); app.navigator.open(Destination.SourceLibrary(row.id)) }, back.modifier.focusRequester(open).then(firstInside), style = if (needed) ButtonStyle.QUIET else ButtonStyle.GLASS)
+            PinButton(app, LibraryScope.OfSource(row.id), row.name)
+            if (!inline) Button(refreshLabel, { app.checkSource(row.id) }, icon = Icon.REFRESH, style = ButtonStyle.QUIET, enabled = !scanning)
+            if (!needed) signIn?.invoke(ButtonStyle.QUIET)
+            Button("Remove", onRemove, Modifier.returnsFocus(asks), style = ButtonStyle.DESTRUCTIVE)
+        }    }
+}
+
+/**
+ * Where a server is reached (B-003), a line for each address with the one in use said, and the way to add another. Any but the last can be
+ * taken out, which is asked about first: putting it back needs the server to answer at another.
+ */
+@Composable
+private fun Addresses(app: AppState, row: SourceRow, indent: androidx.compose.ui.unit.Dp) {
+    var removing by remember(row.id) { mutableStateOf<SourceAddress?>(null) }
+    // Kept, its own button has focus again; gone, the way to add one, which is nearest to where it was.
+    val kept = rememberPanelReturn()
+    val gone = rememberPanelReturn()
+    var last by remember(row.id) { mutableStateOf<SourceAddress?>(null) }
+    removing?.let { going ->
+        AsksFirst(
+            app, "Stop using this address?", "${going.address}\n\nReflux reaches ${row.name} at its other address" + (if (row.addresses.size > 2) "es" else "") + " only. You stay signed in.",
+            "Remove", { removing = null; gone.back(); app.removeSourceAddress(row.id, going.address) }, { removing = null; kept.back() },
+        )
+    }
+    Column(Modifier.padding(start = indent).testTag(SOURCE_ADDRESSES)) {
+        Text(if (row.addresses.size == 1) "Address" else "Addresses", Modifier.padding(bottom = 2.dp).heading(), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
+        row.addresses.forEach { address ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 34.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                val where = if (LocalNetworkAccess.atHome(address.address)) Icon.HOME else Icon.CLOUD
+                Icon(where, size = 15.dp, tint = RefluxColors.contentTertiary)
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // An address keeps its end (the port, the last folder), which is what tells two of them apart.
+                    Text(
+                        address.address, Modifier.weight(1f, fill = false), style = LocalTypography.current.caption,
+                        color = if (address.inUse) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1, shortenInMiddle = true,
+                    )
+                    if (address.inUse && row.addresses.size > 1) {
+                        Text(
+                            "In use", Modifier.background(States.layer(0.09f), CircleShape).padding(horizontal = 8.dp, vertical = 2.dp),
+                            style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary, maxLines = 1,
+                        )
+                    }
+                }
+                if (row.addresses.size > 1) IconButton(Icon.CLOSE, "Remove the address ${address.address}", { last = address; removing = address }, if (address == last) Modifier.returnsFocus(kept) else Modifier, size = 30.dp, iconSize = 14.dp, tint = RefluxColors.contentTertiary)
+            }
+        }
+        row.kind?.takeIf { app.platform.connections?.severalAddresses(row.id) == true }?.let { kind ->
+            val back = rememberFocusReturn("sources/address/${row.id.value}")
+            Button(
+                "Add another address", { back.leaving(); app.navigator.open(Destination.Connect(kind, row.id, adding = true)) },
+                Modifier.padding(top = 2.dp).offset(x = (-14).dp).then(back.modifier).returnsFocus(gone), icon = Icon.PLUS, style = ButtonStyle.QUIET, name = "Add another address for ${row.name}",
+            )
+        }
+    }
+}
+
+/** Tags where a source's addresses are, for tests. */
+internal const val SOURCE_ADDRESSES = "source-addresses"
 
 /**
  * One library of a source: its own switch, kept as chosen; dimmed while its source is out of the library, where it
@@ -695,7 +738,7 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
     val connections = app.platform.connections ?: return
     val record by app.libraryState(destination.editing) { destination.editing?.let { source(it) } }
     if (destination.editing != null && record == null) return
-    val setup = remember(destination) { SourceSetup(app, connections, destination.kind, record, destination.type ?: record?.type) }
+    val setup = remember(destination) { SourceSetup(app, connections, destination.kind, record, destination.type ?: record?.type, destination.adding) }
     val plex = setup.product == "Plex"
     val server = setup.kind == ConnectionKind.SERVER
     val focus = LocalFocusManager.current
@@ -706,15 +749,18 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
     // A keyboard or a touch screen can type at once; a remote arrives on the first field and opens the
     // television's keyboard when the user chooses to.
     LaunchedEffect(Unit) {
-        if (!television) runCatching { if (setup.editing != null && server) password.requestFocus() else address.requestFocus() }
+        if (!television) runCatching { if (setup.editing != null && server && !setup.adding) password.requestFocus() else address.requestFocus() }
     }
     val title = when {
+        setup.adding -> "Add an address for ${setup.editing?.displayName}"
         setup.editing != null && server -> "Sign in to ${setup.editing.displayName} again"
         setup.editing != null -> "Change ${setup.editing.displayName}"
         server -> "Connect to ${setup.product ?: "your server"}"
         else -> "Add a network share"
     }
-    val body = if (plex) {
+    val body = if (setup.adding) {
+        "Another way to the same server, such as its address when you're away. Reflux checks that it is the same server before using it, and you stay signed in."
+    } else if (plex) {
         "Sign in with your Plex account, or put a Plex token in the password field. Leave both empty if your server lets this network in without signing in. Reflux keeps only Plex's permission to read; your password isn't stored."
     } else if (server) {
         "Reflux signs in once and keeps only the server's permission to read. Your password isn't stored."
@@ -743,32 +789,37 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
                     Modifier.focusRequester(address).initialFocus(),
                     kind = InputKind.ADDRESS, placeholder = setup.examples.firstOrNull(),
                     required = true, problem = setup.problem.takeIf { setup.problemField == SourceSetup.Field.ADDRESS }, refusals = setup.refusals, check = { Problems.ENTER_ADDRESS.takeIf { _ -> it.isBlank() } }, enabled = !setup.connecting,
-                    onDone = { focus.moveFocus(FocusDirection.Down) },
+                    last = !setup.signsIn,
+                    onDone = { if (setup.signsIn) focus.moveFocus(FocusDirection.Down) else setup.connect() },
                 )
+                setup.leadsTo?.let { to -> Button("Use $to", { setup.address = to; setup.connect() }, style = ButtonStyle.QUIET, icon = Icon.CHEVRON_RIGHT) }
                 if (!server && setup.examples.size > 1) {
                     Text("For example ${setup.examples.joinToString(" or ")}", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
                 }
-                TextInput(
-                    setup.username, { setup.username = it }, if (plex) "Plex account email or user name" else if (setup.anonymous) "User name (if it asks)" else "User name",
-                    kind = InputKind.NAME, required = !setup.anonymous, problem = setup.problem.takeIf { setup.problemField == SourceSetup.Field.USERNAME }, refusals = setup.refusals,
-                    check = { Problems.ENTER_USERNAME.takeIf { _ -> it.isBlank() && !setup.anonymous } }, enabled = !setup.connecting,
-                    onDone = { focus.moveFocus(FocusDirection.Down) },
-                )
-                otherAccount?.let { who ->
-                    Text(
-                        "This profile is signed in to this server as $who. Signing in as someone else replaces that here. Someone else watching? Add a profile for them instead.",
-                        style = LocalTypography.current.caption,
-                        color = RefluxColors.contentSecondary,
+                setup.whySignIn?.let { why -> Text(why, Modifier.announces(why), color = RefluxColors.contentPrimary) }
+                if (setup.signsIn) {
+                    TextInput(
+                        setup.username, { setup.username = it }, if (plex) "Plex account email or user name" else if (setup.anonymous) "User name (if it asks)" else "User name",
+                        kind = InputKind.NAME, required = !setup.anonymous, problem = setup.problem.takeIf { setup.problemField == SourceSetup.Field.USERNAME }, refusals = setup.refusals,
+                        check = { Problems.ENTER_USERNAME.takeIf { _ -> it.isBlank() && !setup.anonymous } }, enabled = !setup.connecting,
+                        onDone = { focus.moveFocus(FocusDirection.Down) },
+                    )
+                    otherAccount?.let { who ->
+                        Text(
+                            "This profile is signed in to this server as $who. Signing in as someone else replaces that here. Someone else watching? Add a profile for them instead.",
+                            style = LocalTypography.current.caption,
+                            color = RefluxColors.contentSecondary,
+                        )
+                    }
+                    TextInput(
+                        setup.password, { setup.password = it }, if (plex) "Password or Plex token" else if (setup.anonymous) "Password (if it asks)" else "Password",
+                        Modifier.focusRequester(password),
+                        // Down from the last field is the way to connect, not whatever button is nearest.
+                        fieldModifier = Modifier.focusProperties { down = submit },
+                        kind = InputKind.SECRET, last = true, problem = setup.problem.takeIf { setup.problemField == SourceSetup.Field.PASSWORD }, refusals = setup.refusals, enabled = !setup.connecting,
+                        onDone = { setup.connect() },
                     )
                 }
-                TextInput(
-                    setup.password, { setup.password = it }, if (plex) "Password or Plex token" else if (setup.anonymous) "Password (if it asks)" else "Password",
-                    Modifier.focusRequester(password),
-                    // Down from the last field is the way to connect, not whatever button is nearest.
-                    fieldModifier = Modifier.focusProperties { down = submit },
-                    kind = InputKind.SECRET, last = true, problem = setup.problem.takeIf { setup.problemField == SourceSetup.Field.PASSWORD }, refusals = setup.refusals, enabled = !setup.connecting,
-                    onDone = { setup.connect() },
-                )
             }
         }
         if (!connections.keepsSignIns) {
@@ -806,7 +857,7 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
         }
         item(key = "actions") {
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(if (setup.connecting) "Connecting…" else if (setup.editing != null && server) "Sign in" else "Connect", { setup.connect() }, Modifier.focusRequester(submit), style = ButtonStyle.PRIMARY, busy = setup.connecting)
+                Button(if (setup.adding && !setup.signsIn) (if (setup.connecting) "Checking…" else "Add") else if (setup.connecting) "Connecting…" else if (setup.adding) "Sign in and add" else if (setup.editing != null && server) "Sign in" else "Connect", { setup.connect() }, Modifier.focusRequester(submit), style = ButtonStyle.PRIMARY, busy = setup.connecting)
                 Button("Cancel", { app.navigator.back() }, style = ButtonStyle.QUIET)
             }
         }

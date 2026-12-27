@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import dev.reflux.core.model.Availability
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.net.LocalNetworkAccess
+import dev.reflux.core.source.AddedAddress
+import dev.reflux.core.source.AddressProblem
 import dev.reflux.core.source.ConnectionKind
 import dev.reflux.core.source.ConnectionProblem
 import dev.reflux.core.source.ConnectionRequest
@@ -41,7 +43,7 @@ data class SourceRow(
     /** Where it is, as it would be typed, without any password. */
     val address: String?,
     val account: String?,
-    /** Every address of its server when it has more than one (B-003), most preferred first: the one in use is marked. */
+    /** Every address of its server where it can have more than one (B-003), most preferred first: the one in use is marked. */
     val addresses: List<SourceAddress> = emptyList(),
     /** Made of libraries (a server's), whether or not they have been read yet. */
     val sectioned: Boolean = false,
@@ -59,6 +61,8 @@ data class SourceRow(
     val notMade: Boolean = false,
     /** Its sign-in lies in the library as an earlier version wrote it, with nowhere secure to move it (B-303). */
     val keptOpen: Boolean = false,
+    /** Its [dev.reflux.library.SourceRecord.type], for the mark it is drawn with. */
+    val type: String? = null,
 ) {
     /** What it is to the unified library, in words, when that is anything but "in it". */
     val inclusionLabel: String?
@@ -113,7 +117,7 @@ internal fun Library.sourcesModel(
                     ?: record.lastAvailableAtEpochMs?.let { "Last connected ${Formatting.ago(now - it)}" },
                 address = info?.request?.address,
                 account = info?.request?.username,
-                addresses = connections?.addresses(record.id)?.takeIf { it.size > 1 }?.let { all ->
+                addresses = connections?.addresses(record.id)?.takeIf { it.size > 1 || (it.isNotEmpty() && connections.severalAddresses(record.id)) }?.let { all ->
                     val inUse = (adapters(record.id) as? dev.reflux.core.source.MultiAddressSource)?.addressHealth()?.firstOrNull { it.inUse }?.address
                     all.map { SourceAddress(it, it == inUse) }
                 }.orEmpty(),
@@ -124,6 +128,7 @@ internal fun Library.sourcesModel(
                 noLibraryIncluded = inclusion?.noLibraryIncluded == true,
                 notMade = record.availability == Availability.UNAVAILABLE && !record.signInRequired && adapters(record.id) == null,
                 keptOpen = connections?.keptOpen(record) == true,
+                type = record.type,
             )
         },
         canConnect = connections?.kinds?.isNotEmpty() == true,
@@ -159,10 +164,24 @@ class SourceSetup internal constructor(
     val editing: SourceRecord?,
     /** The product chosen, where there is more than one of [kind] (Jellyfin, Plex); a source signed in to again keeps its own. */
     val type: String? = editing?.type,
+    /** Another address of [editing]'s server, which needs no sign-in where the server can be told by itself ([SourceConnections.addAddress]). */
+    val adding: Boolean = false,
 ) {
+    /** Whether the name and password are asked for: always, but for another address, until that turns out to need them. */
+    var signsIn by mutableStateOf(!adding)
+        private set
+
+    /** Why another address needs a sign-in after all. */
+    var whySignIn: String? by mutableStateOf(null)
+        private set
+
+    /** Where the address typed sends on to, when that is an address to use instead. */
+    var leadsTo: String? by mutableStateOf(null)
+        private set
+
     private val known = editing?.let { connections.describe(it)?.request }
 
-    var address by mutableStateOf(known?.address.orEmpty())
+    var address by mutableStateOf(known?.address.orEmpty().takeUnless { adding }.orEmpty())
     var username by mutableStateOf(known?.username.orEmpty())
     var password by mutableStateOf("")
 
@@ -203,7 +222,7 @@ class SourceSetup internal constructor(
         if (connecting) return@attempt
         val missing = when {
             address.isBlank() -> Field.ADDRESS
-            !anonymous && username.isBlank() -> Field.USERNAME
+            signsIn && !anonymous && username.isBlank() -> Field.USERNAME
             else -> null
         }
         if (missing != null) {
@@ -216,16 +235,18 @@ class SourceSetup internal constructor(
         problem = null
         problemField = null
         homeNetworkClosed = false
+        leadsTo = null
+        if (!signsIn && editing != null) return@attempt add(editing)
         val result = try {
             val request = ConnectionRequest(address.trim(), username.trim().ifEmpty { null }, password.ifEmpty { null })
-            withContext(app.background) { connections.connect(kind, request, replacing = editing?.id, type = type?.takeIf { editing == null }) }
+            withContext(app.background) { connections.connecting(kind, request, replacing = editing?.id, type = type?.takeIf { editing == null }, another = editing?.id?.takeIf { adding }).first }
         } finally {
             connecting = false
         }
         when (result) {
             is ConnectResult.Connected -> {
                 password = ""
-                app.sourceConnected(result.sourceId, result.name, result.updated)
+                if (adding) app.addressAdded(result.sourceId, result.name, address.trim()) else app.sourceConnected(result.sourceId, result.name, result.updated)
             }
             is ConnectResult.InAnotherProfile -> {
                 problem = "This account is already signed in on this device, in ${result.profileName}'s profile. Each account belongs to one profile."
@@ -237,7 +258,7 @@ class SourceSetup internal constructor(
                 problemField = when (result.problem) {
                     ConnectionProblem.SIGN_IN_REQUIRED -> Field.USERNAME
                     ConnectionProblem.AUTHENTICATION -> Field.PASSWORD
-                    ConnectionProblem.INVALID_ADDRESS, ConnectionProblem.UNREACHABLE, ConnectionProblem.NOT_FOUND -> Field.ADDRESS
+                    ConnectionProblem.INVALID_ADDRESS, ConnectionProblem.UNREACHABLE, ConnectionProblem.NOT_FOUND, ConnectionProblem.ANOTHER_ACCOUNT -> Field.ADDRESS
                     else -> null
                 }
                 homeNetworkClosed = result.problem == ConnectionProblem.UNREACHABLE && app.platform.homeNetworkMayBeClosed && LocalNetworkAccess.atHome(address)
@@ -245,6 +266,41 @@ class SourceSetup internal constructor(
             }
         }
     }
+
+    /** Adds the address without signing in, where it proves to be the same server; where that cannot be told, asks for the sign-in. */
+    private suspend fun add(to: SourceRecord) {
+        val typed = address.trim()
+        val refused = try {
+            withContext(app.background) { connections.addAddress(to.id, typed) }
+        } finally {
+            connecting = false
+        }
+        if (refused == null) return app.addressAdded(to.id, to.displayName, typed)
+        if (refused.problem == AddressProblem.HOME_AWAY || refused.problem == AddressProblem.CANNOT_TELL) {
+            whySignIn = Problems.address(refused, to.displayName, kind, product, examples)
+            signsIn = true
+            return
+        }
+        problem = Problems.address(refused, to.displayName, kind, product, examples)
+        problemField = Field.ADDRESS.takeUnless { refused.problem == AddressProblem.SECURE_STORAGE || refused.problem == AddressProblem.UNKNOWN }
+        leadsTo = refused.leadsTo
+        homeNetworkClosed = refused.problem == AddressProblem.UNREACHABLE && app.platform.homeNetworkMayBeClosed && LocalNetworkAccess.atHome(typed)
+        refusals++
+    }
+}
+
+/** Why another address of [name] was not added, or needs a sign-in after all. */
+internal fun Problems.address(refused: AddedAddress.Refused, name: String, kind: ConnectionKind, product: String?, examples: List<String>): String = when (refused.problem) {
+    AddressProblem.INVALID_ADDRESS -> connection(ConnectionProblem.INVALID_ADDRESS, kind, product, examples)
+    AddressProblem.KNOWN -> "$name is reached at that address already."
+    AddressProblem.UNREACHABLE -> "Nothing answered at that address from here. Check it, and that this device can reach it now."
+    AddressProblem.LEADS_ELSEWHERE -> if (refused.leadsTo != null) "That address only sends on to ${refused.leadsTo}." else "That address sends on to another page, so it can't be used."
+    AddressProblem.NOT_FOUND -> connection(ConnectionProblem.NOT_FOUND, kind, product, examples)
+    AddressProblem.ANOTHER_SERVER -> "Something answered at that address, but it isn't $name. Nothing was added, and your sign-in wasn't sent there."
+    AddressProblem.HOME_AWAY -> "$name doesn't answer at the address Reflux knows, so there is nothing to compare this one with. Sign in there to add it."
+    AddressProblem.CANNOT_TELL -> "Quick Connect, which Reflux uses to tell that this is the same server, isn't available on $name. Sign in there to add the address."
+    AddressProblem.SECURE_STORAGE -> "This device's secure storage didn't keep the change, so the address wasn't added. Try again."
+    AddressProblem.UNKNOWN -> "The address couldn't be added. Try again, and if it keeps happening, the details are in Reflux's log."
 }
 
 internal fun Problems.connection(problem: ConnectionProblem, kind: ConnectionKind, product: String?, examples: List<String>): String {
@@ -270,6 +326,7 @@ internal fun Problems.connection(problem: ConnectionProblem, kind: ConnectionKin
         ConnectionProblem.SECURE_STORAGE ->
             "Signed in, but this device's secure storage didn't keep the sign-in, so it wasn't saved. If your keyring asked for a " +
                 "password, answer it and try again. If nothing asked, set up a keyring (on GNOME, in Passwords and Keys) and try again."
+        ConnectionProblem.ANOTHER_ACCOUNT -> "That is another server or another account, so it wasn't added. Nothing was changed."
         ConnectionProblem.UNKNOWN -> "That couldn't be connected. Try again, and if it keeps happening, the details are in Reflux's log."
     }
 }

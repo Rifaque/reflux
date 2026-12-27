@@ -19,6 +19,7 @@ import dev.reflux.ui.components.FocusGlowReach
 import dev.reflux.ui.components.FocusRoom
 import dev.reflux.ui.components.focusRoom
 import dev.reflux.ui.components.heading
+import dev.reflux.ui.components.takesFocus
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.PageSheet
 import dev.reflux.ui.theme.LocalTypography
@@ -47,6 +48,7 @@ internal const val DETAILS_SHEET = "details-sheet"
  *
  * @param width its width as a desktop's menu.
  * @param header what heads it; its title by default.
+ * @param asks it is a question to be answered first ([PageSheet.asks]).
  */
 @Composable
 internal fun DetailsSheet(
@@ -55,6 +57,7 @@ internal fun DetailsSheet(
     onClose: () -> Unit,
     width: Dp = 360.dp,
     header: (@Composable () -> Unit)? = null,
+    asks: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ClosesOnBack(app, onClose)
@@ -64,6 +67,7 @@ internal fun DetailsSheet(
     SideEffect {
         sheet.title = title
         sheet.width = width
+        sheet.asks = asks
         sheet.onClose = onClose
         sheet.locals = locals
         sheet.content = {
@@ -74,5 +78,26 @@ internal fun DetailsSheet(
     DisposableEffect(sheet) {
         app.pageSheet = sheet
         onDispose { if (app.pageSheet === sheet) app.pageSheet = null }
+    }
+}
+
+/**
+ * Asks before something is taken away: [question] names what, [detail] says what goes and what stays. In the middle of the window, or from
+ * a phone's bottom edge. With a remote, a controller or a keyboard focus starts on [keep], so that a press too many keeps it, and the
+ * control that asked is given it again by [onKeep] ([dev.reflux.ui.components.returnsFocus]). Back, a tap outside and [keep] all keep it.
+ */
+@Composable
+internal fun AsksFirst(app: AppState, question: String, detail: String, confirm: String, onConfirm: () -> Unit, onKeep: () -> Unit, keep: String = "Keep") {
+    DetailsSheet(app, question, onKeep, width = 440.dp, asks = true) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            Text(detail, color = dev.reflux.ui.theme.RefluxColors.contentSecondary)
+        }
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.padding(top = 6.dp).align(androidx.compose.ui.Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            dev.reflux.ui.components.Button(keep, onKeep, Modifier.takesFocus())
+            dev.reflux.ui.components.Button(confirm, onConfirm, style = dev.reflux.ui.components.ButtonStyle.DESTRUCTIVE)
+        }
     }
 }

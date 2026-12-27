@@ -132,7 +132,7 @@ internal fun PinMarkChoices(app: AppState, place: PinnedPlace, startsHere: Boole
             horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             IconButton(
-                iconOf(scope, app.kindOf(place.pin.source)), "Default icon", { app.setPinIcon(scope, null); onChosen() },
+                iconOf(scope, app.kindOf(place.pin.source), app.typeOf(place.pin.source)), "Default icon", { app.setPinIcon(scope, null); onChosen() },
                 if (startsHere) Modifier.takesFocus() else Modifier, size = 44.dp, iconSize = 20.dp, selected = own == null && art == null,
             )
             PinIcon.entries.forEach { mark ->

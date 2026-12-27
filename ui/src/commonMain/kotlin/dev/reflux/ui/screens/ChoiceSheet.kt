@@ -77,7 +77,8 @@ internal const val SHEET_HANDLE = "sheet-handle"
  * @param anchor what opened it: a menu is placed beneath it, and a sheet rises from beneath it.
  * @param isOpen false while it is on its way out: taps then reach the page beneath, and focus is no longer held in it.
  * @param motion how it comes and goes in each form, from the caller's visibility.
- * @param menuWidth its width as a menu.
+ * @param menuWidth its width as a menu, or in the middle of the window.
+ * @param asks it is a question to be answered first: in the middle of the window wherever it is not a sheet.
  */
 @Composable
 internal fun ChoiceSheet(
@@ -90,6 +91,7 @@ internal fun ChoiceSheet(
     menuWidth: Dp = 300.dp,
     isOpen: () -> Boolean = { true },
     spacing: Dp = 12.dp,
+    asks: Boolean = false,
     content: @Composable ColumnScope.(ViewPanelForm) -> Unit,
 ) {
     val layout = LocalLayout.current
@@ -99,13 +101,14 @@ internal fun ChoiceSheet(
         // A tap outside closes it and goes no further; on its way out, the page beneath takes taps again.
         Modifier.fillMaxSize().then(if (open) Modifier.pointerInput(onClose) { detectTapGestures { onClose() } } else Modifier),
     ) {
-        val form = ViewPanelForm.of(layout.formFactor, layout.navigation, wide = maxWidth > maxHeight)
+        val form = ViewPanelForm.of(layout.formFactor, layout.navigation, wide = maxWidth > maxHeight).let { if (asks && it != ViewPanelForm.SHEET) ViewPanelForm.DIALOG else it }
         // The page is seen to change behind it, so it is dimmed only where the sheet takes part of a small screen.
-        if (form == ViewPanelForm.SHEET) Box(Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = 0.5f)))
+        if (form == ViewPanelForm.SHEET || form == ViewPanelForm.DIALOG) Box(Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = if (asks) 0.72f else 0.5f)))
         val density = LocalDensity.current
         val place = when (form) {
             ViewPanelForm.SHEET -> Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = maxHeight * 0.78f)
             ViewPanelForm.SIDE, ViewPanelForm.STEPS -> Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(minOf(if (form == ViewPanelForm.STEPS) 380.dp else 360.dp, maxWidth * 0.6f))
+            ViewPanelForm.DIALOG -> Modifier.align(Alignment.Center).width(minOf(menuWidth * density.fontScale.coerceIn(1f, 1.4f), maxWidth - 48.dp)).heightIn(max = maxHeight - 48.dp)
             ViewPanelForm.MENU -> with(density) {
                 val width = menuWidth.coerceAtMost(maxWidth - 32.dp)
                 val left = (anchor?.left?.toDp() ?: 0.dp).coerceIn(8.dp, (maxWidth - width - 16.dp).coerceAtLeast(8.dp))
@@ -120,12 +123,14 @@ internal fun ChoiceSheet(
             ViewPanelForm.SHEET -> RoundedCornerShape(topStart = Radius.XLARGE.dp, topEnd = Radius.XLARGE.dp)
             ViewPanelForm.SIDE, ViewPanelForm.STEPS -> RoundedCornerShape(topStart = Radius.XLARGE.dp, bottomStart = Radius.XLARGE.dp)
             ViewPanelForm.MENU -> Shapes.large
+            ViewPanelForm.DIALOG -> Shapes.xlarge
         }
         val inner = when (form) {
             ViewPanelForm.SHEET -> Modifier.padding(start = bars.start, end = bars.end, bottom = bars.bottom)
             ViewPanelForm.SIDE -> Modifier.padding(top = bars.top, bottom = bars.bottom, end = bars.end)
             ViewPanelForm.STEPS -> Modifier.padding(top = 20.dp, bottom = 20.dp, end = layout.safeMarginDp.dp / 2)
             ViewPanelForm.MENU -> Modifier
+            ViewPanelForm.DIALOG -> Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
         }
         val pull = if (form == ViewPanelForm.SHEET) rememberSheetPull(open, onClose) else null
         // A menu grows from the button that opened it, and a sheet rises from beneath it; a side panel comes from its edge (UX-11).

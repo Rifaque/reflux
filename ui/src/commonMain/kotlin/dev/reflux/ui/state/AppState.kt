@@ -800,7 +800,7 @@ class AppState(
 
     internal suspend fun loadPins() {
         val connections = platform.connections
-        val (viewer, places, kinds) = read { Triple(activeProfile(), pinnedPlaces(), userSources().associate { it.id to connections?.describe(it)?.kind }) }
+        val (viewer, places, kinds) = read { Triple(activeProfile(), pinnedPlaces(), userSources().associate { it.id to (it.type to connections?.describe(it)?.kind) }) }
         val choices = read { navigationChoices() }
         val drawn = places.filter { it.pin.art != null }
         val art = if (drawn.isEmpty()) emptyMap() else read {
@@ -814,10 +814,13 @@ class AppState(
         }
     }
 
-    private var sourceKinds: Map<SourceId, dev.reflux.core.source.ConnectionKind?> by mutableStateOf(emptyMap())
+    private var sourceKinds: Map<SourceId, Pair<String, dev.reflux.core.source.ConnectionKind?>> by mutableStateOf(emptyMap())
 
     /** Whether [id] is a server or a share; null for a folder, which is not connected by address. */
-    internal fun kindOf(id: SourceId): dev.reflux.core.source.ConnectionKind? = sourceKinds[id]
+    internal fun kindOf(id: SourceId): dev.reflux.core.source.ConnectionKind? = sourceKinds[id]?.second
+
+    /** The type of [id] ([dev.reflux.library.SourceRecord.type]), for the mark it is drawn with; null while it is not known. */
+    internal fun typeOf(id: SourceId): String? = sourceKinds[id]?.first
 
     internal fun pinned(scope: dev.reflux.library.LibraryScope.OfSource): Boolean = pins.any { it.pin.scope == scope }
 
@@ -990,6 +993,14 @@ class AppState(
         invalidate()
         watchSources()
         refresh(id)
+    }
+
+    /** [id] is reached at [address] as well, and nothing else about it changed: it stays signed in, with its library. */
+    internal fun addressAdded(id: SourceId, name: String, address: String) {
+        navigator.leave(::partOfAdding)
+        notify("$name can be reached at $address as well.")
+        invalidate()
+        checkSource(id)
     }
 
     private fun partOfAdding(destination: Destination) = destination is Destination.AddSource || destination is Destination.Connect

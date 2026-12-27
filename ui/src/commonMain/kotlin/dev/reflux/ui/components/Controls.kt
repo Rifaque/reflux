@@ -442,9 +442,10 @@ fun Modifier.focusRoom(horizontal: Dp = 0.dp, vertical: Dp = 0.dp): Modifier = l
 /**
  * [PRIMARY] is the one thing a screen exists to do (play, connect, use this folder): bright and neutral, so it
  * leads without a color of its own. A screen has at most one. [GLASS] is a frosted secondary action that holds
- * its own over artwork; [QUIET] is text that lights up when it is pointed at.
+ * its own over artwork; [QUIET] is text that lights up when it is pointed at. [DESTRUCTIVE] takes something away: as quiet, in the
+ * color of a problem, which its words say as well.
  */
-enum class ButtonStyle { PRIMARY, GLASS, QUIET }
+enum class ButtonStyle { PRIMARY, GLASS, QUIET, DESTRUCTIVE }
 
 /**
  * Whether a [Button]'s words grow with it (D-40). Off for a group whose buttons would go to another line for it, or stand beneath
@@ -487,10 +488,12 @@ fun Button(
             )
             ButtonStyle.GLASS -> Modifier.glass(MaterialRole.INTERACTIVE, shape).background(States.layer(if (active) StateLayers.ACTIVE_ON_GLASS else 0f))
             ButtonStyle.QUIET -> Modifier.background(States.layer(if (active) StateLayers.PRESSED else 0f))
+            ButtonStyle.DESTRUCTIVE -> Modifier.background(RefluxColors.error.copy(alpha = if (active && enabled) DESTRUCTIVE_LIT else 0f))
         }
         val color = when {
             !enabled -> RefluxColors.contentDisabled
             style == ButtonStyle.PRIMARY -> RefluxColors.onPrimaryAction
+            style == ButtonStyle.DESTRUCTIVE -> RefluxColors.error
             else -> RefluxColors.contentPrimary
         }
         // D-40: the label grows step by step with the button, where it still fits beside what is in the button with it.
@@ -499,7 +502,7 @@ fun Button(
             val density = LocalDensity.current
             val base = LocalTypography.current.bodyStrong
             val grows = LocalButtonTextGrows.current
-            val padding = if (style == ButtonStyle.QUIET) 14.dp else 22.dp
+            val padding = if (style == ButtonStyle.QUIET || style == ButtonStyle.DESTRUCTIVE) 14.dp else 22.dp
             val beside = if (busy || icon != null) 26.dp else 0.dp
             val room = constraints.maxWidth - with(density) { (padding * 2 + beside).roundToPx() }
             val label = remember(text, base, height, room, density, grows) {
@@ -531,6 +534,9 @@ internal fun buttonTextSizes(heightDp: Float, base: Float): List<Float> {
     val steps = ((heightDp / 2f - base) / 3f).toInt()
     return (1..steps).map { base + it }
 }
+
+/** How much of the color of a problem lies behind a button that takes something away, while it is pointed at or has focus. */
+private const val DESTRUCTIVE_LIT = 0.16f
 
 /** A small arc turning once a second (still, with motion reduced): something is being done. */
 @Composable

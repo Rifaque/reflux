@@ -28,6 +28,7 @@ import dev.reflux.core.playback.Container
 import dev.reflux.core.playback.StreamInfo
 import dev.reflux.core.playback.VideoCodec
 import dev.reflux.core.playback.VideoStream
+import dev.reflux.core.source.AddedAddress
 import dev.reflux.core.source.CatalogEntry
 import dev.reflux.core.source.CatalogSource
 import dev.reflux.core.source.CatalogVersion
@@ -68,7 +69,9 @@ private const val MINUTE = 60_000L
  * A media server on the home network that lets in alex with "secret": a Movies library with two films of
  * its own and a copy of one the local folder has too, and a Kids library.
  */
-internal class HomeServer(val address: String) : CatalogSource, SectionedSource {
+internal class HomeServer(val address: String, private val others: List<String> = emptyList()) : CatalogSource, SectionedSource, dev.reflux.core.source.MultiAddressSource {
+    override fun addressHealth() = (listOf(address) + others).mapIndexed { at, it -> dev.reflux.core.net.EndpointHealth(it, inUse = at == 0, null, null) }
+
     override suspend fun sections(): List<SourceSection> {
         if (!HomeNetwork.serverUp) throw SourceUnavailableException(descriptor.id)
         return listOf(SourceSection("lib-m", "Films", SectionKind.MOVIES), SourceSection("lib-k", "Kids", SectionKind.MOVIES))
@@ -101,6 +104,9 @@ internal object HomeNetwork {
     /** The tokens the server was asked to end. */
     val signedOut = java.util.concurrent.CopyOnWriteArrayList<String>()
 
+    /** Why another address is not added; null when it is. */
+    @Volatile var addressProblem: AddedAddress.Refused? = null
+
     private var sessions = 0
 
     val server = object : SourceConnector {
@@ -125,12 +131,19 @@ internal object HomeNetwork {
             return true
         }
         override fun describe(config: String) = config.lines().associate { it.substringBefore('=') to it.substringAfter('=') }.let { ConnectionRequest(it.getValue("address"), it["user"]) }
+        override val severalAddresses = true
+        override fun addresses(config: String) = listOf(config.lines().first().substringAfter('=')) + config.lines().filter { it.startsWith("other=") }.map { it.substringAfter('=') }
+        override suspend fun withAddress(config: String, address: String): AddedAddress =
+            addressProblem ?: AddedAddress.Added(config.replaceFirst("\n", "\nother=$address\n"))
+        override fun withoutAddress(config: String, address: String) = config.replace("other=$address\n", "").takeIf { it != config }
+        override fun combine(existing: String, established: String) =
+            existing.lines().dropLast(1).plus(established.lines().last()).joinToString("\n").replaceFirst("\n", "\nother=${established.lines().first().substringAfter('=')}\n")
     }
 
     /** How a restart recreates the server from what was stored. */
     fun recreate(config: String): HomeServer {
         val pairs = config.lines().associate { it.substringBefore('=') to it.substringAfter('=') }
-        return HomeServer(pairs.getValue("address"))
+        return HomeServer(pairs.getValue("address"), server.addresses(config).drop(1))
     }
 
     val share = object : SourceConnector {

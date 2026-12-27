@@ -25,7 +25,7 @@ import dev.reflux.ui.theme.RefluxColors
 enum class Icon {
     PLAY, PAUSE, NEXT, PREVIOUS, REWIND, FORWARD,
     BACK, CHEVRON_LEFT, CHEVRON_RIGHT, CHEVRON_UP, CHEVRON_DOWN, CLOSE, CHECK, PLUS, SEARCH,
-    HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADING, DOWNLOADED, RESUME, EXPORT, SHARE, SERVER, NETWORK,
+    HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADING, DOWNLOADED, RESUME, EXPORT, SHARE, SERVER, NETWORK, DRIVE, CLOUD,
     VOLUME, VOLUME_LOW, VOLUME_MEDIUM, VOLUME_HIGH, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
     HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
     SORT, FILTER, PIN, PIN_FILLED, LIBRARY, UNWATCHED, WATCHED, EYE, EYE_OFF,
@@ -282,6 +282,20 @@ internal fun DrawScope.draw(icon: Icon, color: Color) {
         Icon.SHOWS -> {
             drawRoundRect(color, Offset(3f, 5f), Size(18f, 12f), CornerRadius(2.2f), style = line)
             stroke(color) { moveTo(8.5f, 20f); lineTo(15.5f, 20f) }
+        }
+        // A drive lying flat, with its light: a folder on this device, or on what is plugged into it.
+        Icon.DRIVE -> {
+            stroke(color) {
+                moveTo(3.5f, 13f); lineTo(6.2f, 6.5f); lineTo(17.8f, 6.5f); lineTo(20.5f, 13f)
+                lineTo(20.5f, 18f); lineTo(3.5f, 18f); lineTo(3.5f, 13f); lineTo(20.5f, 13f)
+            }
+            drawCircle(color, radius = 1.1f, center = Offset(16.9f, 15.5f))
+        }
+        // Storage reached over the web.
+        Icon.CLOUD -> stroke(color) {
+            moveTo(7.2f, 18f); cubicTo(2.2f, 18f, 2f, 11.4f, 6.6f, 11.1f)
+            cubicTo(7.4f, 5.4f, 15.4f, 4.9f, 16.7f, 10.2f)
+            cubicTo(21.6f, 10.2f, 21.8f, 18f, 16.8f, 18f); close()
         }
         // Stacked layers: everything the library is made of.
         Icon.SOURCES -> stroke(color) {

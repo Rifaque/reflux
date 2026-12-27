@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.dp
 class PageSheet(val anchor: Rect?) {
     var title by mutableStateOf("")
     var width by mutableStateOf(360.dp)
+
+    /** It is a question to be answered before anything else, and not choices beside the page: in the middle of the window, or from a phone's bottom edge. */
+    var asks by mutableStateOf(false)
     var onClose by mutableStateOf<() -> Unit>({})
     var locals by mutableStateOf<CompositionLocalContext?>(null)
     var content by mutableStateOf<@Composable ColumnScope.() -> Unit>({})

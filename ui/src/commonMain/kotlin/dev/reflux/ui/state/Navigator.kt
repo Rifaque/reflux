@@ -83,9 +83,10 @@ sealed interface Destination {
 
     /**
      * Connecting a server or a share; with [editing], signing in again or changing where it is. [type] is the
-     * product chosen, where there is more than one of [kind] (Jellyfin, Plex).
+     * product chosen, where there is more than one of [kind] (Jellyfin, Plex). With [adding], another address of [editing]'s
+     * server, which needs no sign-in where the server can be told by itself.
      */
-    data class Connect(val kind: ConnectionKind, val editing: SourceId? = null, val type: String? = null) : Destination
+    data class Connect(val kind: ConnectionKind, val editing: SourceId? = null, val type: String? = null, val adding: Boolean = false) : Destination
 
     /** Reflux itself: its version and build, what it sends where, and its credits. Reached from the media sources. */
     data object About : Destination
