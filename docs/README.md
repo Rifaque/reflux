@@ -14,7 +14,8 @@ One home for each fact; other documents link to it. **[ROADMAP.md](ROADMAP.md) i
 | Area | Document | Authoritative for |
 | --- | --- | --- |
 | Status and issues | [docs/ROADMAP.md](ROADMAP.md) | **The one statement of product status**, the release sequence, the public roadmap's source |
-| | [roadmap/releases/BETA-5.md](roadmap/releases/BETA-5.md) | The current release: scope, criteria, state, what is left |
+| | [roadmap/releases/BETA-6.md](roadmap/releases/BETA-6.md) | The version in development: scope, state, next steps, the stability rule and its record |
+| | [roadmap/releases/BETA-5.md](roadmap/releases/BETA-5.md) | The newest release: scope, criteria, state, what is left |
 | | [roadmap/releases/V1.0.md](roadmap/releases/V1.0.md) | The criteria of 1.0. After it: the [proposals](roadmap/AFTER-1.0.md) |
 | | [docs/BETA-BUG-TRACKER.md](BETA-BUG-TRACKER.md) | **Every issue's status** and evidence (B-001 onward, F-001 onward); the index of the personal issues B2-001 to B2-019 and the open decisions carried from Beta 3 |
 | Product | [product/PRODUCT.md](product/PRODUCT.md) | Positioning, pillars, the default-experience requirement |

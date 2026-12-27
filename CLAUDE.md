@@ -15,8 +15,11 @@
 ## Where the work stands
 
 - **Status:** [docs/ROADMAP.md](docs/ROADMAP.md), "Where Reflux is", is the one statement of it. Which document is authoritative for what: [docs/README.md](docs/README.md). Anything under [docs/history/](docs/history/README.md) is the past.
-- **The active release is Beta 5:** [scope, criteria, state and what is left](docs/roadmap/releases/BETA-5.md). It was released on 2026-12-26 (tag `v0.9.0-beta.5` on `641bd198`; [where each channel stands](docs/release/BETA.md#builds)).
-- **Branches:** `main`, `beta-5`, `beta-4`, `beta-3`, and no others, here and on GitHub; one checkout, no worktrees ([AGENTS.md](AGENTS.md#branches)).
+- **Beta 6 is in development** since 2026-12-27: [scope, state, next steps and the stability rule](docs/roadmap/releases/BETA-6.md). The stability count starts only on the developer's word.
+- **The newest release is Beta 5:** [scope, criteria, state and what is left](docs/roadmap/releases/BETA-5.md). It was released on 2026-12-26 (tag `v0.9.0-beta.5` on `641bd198`; [where each channel stands](docs/release/BETA.md#builds)).
+- **Branches:** `main`, `beta-6` (current work), `beta-5`, `beta-4`, `beta-3`, and no others; what is kept and what may go: [AGENTS.md](AGENTS.md#branches). One checkout, no worktrees.
+- **The Release workflow is switched off on GitHub** since 2026-12-27; switching it on again needs the developer's word.
+- **A desktop development build** runs with a library of its own, never the everyday one: [RELEASE.md](docs/release/RELEASE.md#a-development-build-beside-the-everyday-reflux).
 - **Issues:** every issue's detail and state is in [docs/BETA-BUG-TRACKER.md](docs/BETA-BUG-TRACKER.md) (B-001 onward, F-001 onward, F-P1 to F-P4, the index of the personal issues B2-001 to B2-019, and the open decisions carried from Beta 3). Read an issue's entry before working on it and update it *as the work happens*: investigation, cause, fix, tests, each kind of verification, blockers. Code changed without its entry updated is incomplete work. New issues take the next free ID (the tracker's current status names it); phase changes and deferrals are the developer's decisions. Evidence and status rules: [AGENTS.md](AGENTS.md#evidence-and-status).
 - **Rewritten history:** commits cited by an old short hash are in the [commit maps](docs/history/README.md). The tags `v0.9.0-beta.1`, `v0.9.0-beta.2` and `v0.9.0-alpha.2` point at commits that are no longer on a branch, and were not moved.
 - Versions change only when the developer asks, following [docs/release/VERSIONING.md](docs/release/VERSIONING.md).

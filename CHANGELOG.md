@@ -2,6 +2,10 @@
 
 What changes for people using Reflux, version by version. The rules for versions and for this file are in [docs/release/VERSIONING.md](docs/release/VERSIONING.md). `0.9.0-beta.1` is the first build given to people outside the project (a beta, from 17 November 2026). Each release groups its changes under the same categories, in the same order (docs/release/VERSIONING.md, "Tags, changelog, and promotion").
 
+## Unreleased
+
+What is being made for Beta 6. It is not in a downloadable build yet, and nothing people using Reflux would notice has changed since `0.9.0-beta.5`.
+
 ## 0.9.0-beta.5 — 2026-12-26
 
 ### Playback & Media

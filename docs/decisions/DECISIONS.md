@@ -2436,6 +2436,15 @@ The developer added this to Beta 5: Reflux is installed by a window or by one co
 - **B-306 does not hold it up:** a click in the first moment of Settings, Downloads can meet the row beside the one meant; the change is seen at once and taken back the same way.
 - **Two days in a row without a new issue** are asked of Beta 6, a long development phase, and not of Beta 5. Beta 6's release is opened by the developer when the time comes.
 
+## 2026-12-27 — Beta 6 is opened
+
+- **Beta 6 is developed in `beta-6`**, begun from `f5190c628`, the last commit of `beta-5`. Beta 5 is closed: its branch, tag, builds and records stay as they are. The version is not changed by this.
+- **Branches meant to stay:** `main`, `beta-6`, `beta-5` and `beta-4`. Retiring `beta-3` needs an approval of its own, which has not been given.
+- **The Release workflow is switched off on GitHub** while Beta 6 is developed, so that no push or slip can publish. Only the developer has it switched on again. Until then nothing can be built for a channel, a further Beta 5 build included.
+- **Packaging is checked separately**, by a workflow for `beta-6` that can only read the repository and publishes nothing.
+- **The stability rule of 2026-12-26, in detail:** two consecutive calendar days of genuine use without a new bug being discovered. A newly discovered, reproducible bug or regression starts the count again, once its fix has been verified. Reports of known issues, preferences and faults of the environment do not by themselves, and the reason is written down. A change to the code does not by itself either. No set of platforms is required. The count begins only when the developer starts qualification against a named build or commit. The record is in [BETA-6.md](../roadmap/releases/BETA-6.md#stability).
+- **Beta 6 may become the final beta**, depending on its qualification and the developer's decision. That is not decided.
+
 <a id="beta-4-programme"></a>
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

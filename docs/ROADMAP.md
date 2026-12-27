@@ -2,7 +2,7 @@
 
 The product roadmap: where Reflux is, what the next release contains, and the way from there to 1.0. It is the entry point and the one statement of product status; each release's detail is in [roadmap/](#status-words).
 
-- **The current release:** [Beta 5, scope, criteria and state](roadmap/releases/BETA-5.md).
+- **In development:** [Beta 6, scope, state and stability record](roadmap/releases/BETA-6.md). **The newest release:** [Beta 5](roadmap/releases/BETA-5.md).
 - **1.0:** [its criteria](roadmap/releases/V1.0.md). Proposals after it: [AFTER-1.0.md](roadmap/AFTER-1.0.md), none approved.
 - **What Reflux is to do**, feature by feature: [FEATURES.md](product/FEATURES.md); how far each criterion is shown: [CRITERIA.md](product/CRITERIA.md).
 - **The beta** (its builds, gates and operations): [BETA.md](release/BETA.md). Issues: the [tracker](BETA-BUG-TRACKER.md). Earlier versions: [history/](history/README.md).
@@ -19,7 +19,7 @@ Reflux is a **beta**. **`0.9.0-beta.5` is the newest published build**, since 20
 - **Fire TV, Amazon Live App Testing:** 90038 since 2026-12-27, in Live App Test 1, for invited testers.
 - Neither store has a public listing. `0.9.0-beta.4` (2026-12-24) came before it ([its record](history/BETA-4.md)).
 
-What Beta 5 went out without is in [its state](roadmap/releases/BETA-5.md#state). The next beta, Beta 6, begins when the developer opens it. The repository has four branches: `main`, `beta-5`, `beta-4` and `beta-3`.
+What Beta 5 went out without is in [its state](roadmap/releases/BETA-5.md#state). **Beta 6 is in development** since 2026-12-27 ([its page](roadmap/releases/BETA-6.md)); it has no build and no date. Its branch is `beta-6`; the others are listed in [AGENTS.md](../AGENTS.md#branches).
 
 Google Play refused production access on its first request; it is asked for again after Beta 4's closed test ([google-play.md](../release/google-play.md)). Reflux is free and open source under GPL-3.0-or-later.
 
@@ -71,7 +71,8 @@ What the code does is said in other words, those of [FEATURES.md](product/FEATUR
 | Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The developer's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution ([decision](history/BETA-3.md#qualification-decision)) |
 | Beta 4 (`0.9.0-beta.4`, 2026-12-24) | The complete product: everything once planned for 1.1 to 1.5 | **Completed**: with testers ([record](history/BETA-4.md)) |
 | **[Beta 5](roadmap/releases/BETA-5.md)** | What use and testers showed: Fire TV, settings, the player, downloads to take along, Reflux Setup for Linux | **Released** 2026-12-26; its testing is under way |
-| [Release candidates](history/RC1-REHEARSAL.md#after-beta-4) (`1.0.0-rc.1` onward) | Freeze, full regression, stores, publication | **Planned**, a programme of its own after Beta 5 |
+| **[Beta 6](roadmap/releases/BETA-6.md)** | What use and testers show next, what is still owed, and what the developer adds; two days of use without a new bug before it is qualified | **Current**: opened 2026-12-27, scope not yet set |
+| [Release candidates](history/RC1-REHEARSAL.md#after-beta-4) (`1.0.0-rc.1` onward) | Freeze, full regression, stores, publication | **Planned**, a programme of its own after the last beta |
 | [V1.0](roadmap/releases/V1.0.md) (`1.0.0`) | The first stable release | **Committed** |
 | Releases after 1.0 | To be planned when the time comes | Not planned. [1.1](history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) to [1.5](history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) were absorbed into 1.0 on 2026-12-13 |
 | [V2.0](#v20-reflux-across-your-devices) | Across your devices | **Long-term vision** |
@@ -82,11 +83,15 @@ What the code does is said in other words, those of [FEATURES.md](product/FEATUR
 
 **Status:** Released on 2026-12-26 as `0.9.0-beta.5`. **Scope, criteria, state and what is left:** [BETA-5.md](roadmap/releases/BETA-5.md).
 
+## Beta 6
+
+**Status:** In development since 2026-12-27; not released. **Scope, state, next steps and the stability record:** [BETA-6.md](roadmap/releases/BETA-6.md). It may become the final beta, depending on its qualification and the developer's decision.
+
 ## Release candidates
 
 **Status:** Planned; not started. The programme called RC 1 ran from 2026-12-04 to 2026-12-12 in Parts 1 to 8.10, and published nothing. Its [record](history/RC1-REHEARSAL.md) stands with its original names, dates and results; its work is Beta 4's baseline. A signed candidate was built on 2026-12-11 and is not release material.
 
-The future `1.0.0-rc.1` is a separate programme. It starts when Beta 4 has met its [completion criteria](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/COMPLETION-CRITERIA.md), and needs its own freeze, full regression, upgrade and store qualification, and publication gates. [Part 9](history/RC1-REHEARSAL.md#part-9-never-started) is the outline it starts from.
+The future `1.0.0-rc.1` is a separate programme. The developer opens it after the last beta. It starts when Beta 4 has met its [completion criteria](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-3/COMPLETION-CRITERIA.md), and needs its own freeze, full regression, upgrade and store qualification, and publication gates. [Part 9](history/RC1-REHEARSAL.md#part-9-never-started) is the outline it starts from.
 
 ## V1.0: stable
 

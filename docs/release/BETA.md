@@ -13,11 +13,12 @@ Written in Phase 4 (2026-11-21). It replaces [BETA-2.md](../history/BETA-2.md#th
 | `0.9.0-beta.3` (`versionCode` 90033; candidate Release run 46826961179 on `7113a04`, 2026-12-02) | The Beta 3 programme: Phases 1 to 3 (Groups A, B, C) and Phase 4's installer, website and store material ([BETA-3.md](../history/BETA-3.md#the-programme)) | **Released 2026-12-02** on the owner's word, the candidate promoted unchanged (tag `v0.9.0-beta.3` on `7113a04`, promotion run 46856456836): GitHub **pre-release** (Windows installer and zip, Linux tarball); the website offers it; Google Play **Closed testing - Alpha, published** ("Available to selected testers"); Amazon Live App Test 1, `0.9.0-beta.3` **live** ("Test in-progress", 2026-12-02). The [runbook's record](../history/BETA-3.md#release). No tester announcement (the developer's decision). **Qualified for beta distribution by the developer (2026-12-02); the Beta 3 milestone is complete** ([decision](../history/BETA-3.md#qualification-decision)); physical follow-up optional; open issues tracked |
 | `0.9.0-beta.4` (90035 desktop, 90036 Amazon, 90037 Google Play; tag `v0.9.0-beta.4` on `36d845f6`) | Everything made since Beta 3, and the [Beta 4 programme](../history/BETA-4.md) | **Released 2026-12-24** to testers on every channel. Its files stay on GitHub |
 | `0.9.0-beta.5` (90035 desktop, 90038 on both stores; tag `v0.9.0-beta.5` on `641bd198`; candidate run 51975036596, promotion run 51982662575, CI run 51975037555) | [Its scope](../roadmap/releases/BETA-5.md) | **Released 2026-12-26** as a GitHub **pre-release** (Windows and Linux) and on the website. Google Play: 90038 since 2026-12-27, on Closed testing - Alpha, for invited testers. Amazon: 90038 since 2026-12-27, in Live App Test 1, for invited testers. |
-| `1.0.0-rc.N` | Fixes only, full regression, store submissions | **Planned** after Beta 5, as [a programme of its own](../history/RC1-REHEARSAL.md#after-beta-4). The RC 1 programme of December 2026 published nothing |
+| Beta 6 (no version cut, no build) | [Its page](../roadmap/releases/BETA-6.md) | **In development** since 2026-12-27; not released on any channel |
+| `1.0.0-rc.N` | Fixes only, full regression, store submissions | **Planned** after the last beta, as [a programme of its own](../history/RC1-REHEARSAL.md#after-beta-4). The RC 1 programme of December 2026 published nothing |
 
 ## Known issues
 
-Every open issue and its state is the [tracker's current status](../BETA-BUG-TRACKER.md#current-status-2026-12-04-after-rc-1-part-1); what testers are told is [BETA-NOTES.md](BETA-NOTES.md). The table of issues carried from Beta 2 into Beta 3, as it stood, is in [the Beta 2 record](../history/BETA-2.md#carried-to-beta-3).
+Every open issue and its state is the [tracker's current status](../BETA-BUG-TRACKER.md#current-status); what testers are told is [BETA-NOTES.md](BETA-NOTES.md). The table of issues carried from Beta 2 into Beta 3, as it stood, is in [the Beta 2 record](../history/BETA-2.md#carried-to-beta-3).
 
 ## Beta 2 records
 
@@ -32,11 +33,12 @@ What the beta still has to prove for the [V1.0 criteria](../roadmap/releases/V1.
 3. **An upgrade test** from one beta to the next keeping library, profiles, and downloads (criterion 11): first possible with Beta 2 over Beta 1.
 4. **Platform decisions:** G-WIN (Windows signing; the installer exists since Beta 3), the Linux formats (the Ubuntu `.deb` is RC 1 Part 2's, for 26.04 first; the tarball stays; an RPM and an Arch package since Part 8), Watch Next certification.
 5. **Beta 5:** what Beta 4's use showed, and Reflux Setup for Linux ([its gates](../roadmap/releases/BETA-5.md#gates)).
-6. **The release candidates:** a freeze, store reviews, a full regression, the website's 1.0 state ([after Beta 4](../history/RC1-REHEARSAL.md#after-beta-4)).
+6. **Beta 6:** in development ([scope, state and stability record](../roadmap/releases/BETA-6.md)). It may become the final beta, depending on its qualification and the developer's decision.
+7. **The release candidates:** a freeze, store reviews, a full regression, the website's 1.0 state ([after Beta 4](../history/RC1-REHEARSAL.md#after-beta-4)).
 
 **Exit:** no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report.
 
-This is the exit from the beta to 1.0, judged at the release candidate. It is not the gate of a single beta: Beta 3 was qualified for beta distribution on the developer's decision ([BETA-3.md](../history/BETA-3.md#qualification-decision)).
+This is the exit from the beta to 1.0, judged at the release candidate. It is not the gate of a single beta. Beta 6 has a rule of its own, [two days of use without a new bug](../roadmap/releases/BETA-6.md#stability), which does not replace the week asked for here. Beta 3 was qualified for beta distribution on the developer's decision ([BETA-3.md](../history/BETA-3.md#qualification-decision)).
 
 ## Beta operations
 

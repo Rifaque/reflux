@@ -27,7 +27,7 @@ The repository documentation is the product and architecture specification. Keep
 Where things are recorded:
 
 - `docs/ROADMAP.md`: where Reflux is (the one statement of product status) and the way to 1.0.
-- `docs/roadmap/releases/BETA-5.md`: the current release: scope, criteria, state, what is left. `V1.0.md` beside it: the criteria of 1.0.
+- `docs/roadmap/releases/BETA-6.md`: the version in development: scope, state, next steps, the stability record. Beside it, `BETA-5.md`: the newest release, and what it still owes. `V1.0.md`: the criteria of 1.0.
 - `docs/product/FEATURES.md` and `CRITERIA.md`: every feature with its criteria by ID, and how far each is shown.
 - `docs/BETA-BUG-TRACKER.md`: every issue's status and evidence.
 - `docs/verification/VERIFICATION.md`: what was run to verify work, on what, with what result.
@@ -38,7 +38,7 @@ Where things are recorded:
 
 ## Branches
 
-The repository has four branches, locally and on GitHub: `main` (the default), `beta-5` (current work), `beta-4` and `beta-3`. Work is committed to the one it belongs to, in the one checkout. **No other branch and no worktree is made without the developer's explicit approval**; work done side by side is divided by files. A change for `main` or an older beta is made only when the developer asks.
+The repository has these branches: `main` (the default), `beta-6` (current work), `beta-5`, `beta-4` and `beta-3`. `beta-6` is on GitHub only once the developer has approved its first push. `beta-5` and `beta-4` are kept as they are. `beta-3` stays until the developer approves retiring it. Work is committed to the one it belongs to, in the one checkout. **No other branch and no worktree is made without the developer's explicit approval**; work done side by side is divided by files. A change for `main` or an older beta is made only when the developer asks.
 
 ## Core product principles
 
@@ -351,7 +351,7 @@ V1 platform targets:
 
 Not V1: Vega OS (a future compatibility track) and iOS/iPadOS.
 
-Work on what ROADMAP.md says is next: **Beta 5**, then the release candidates (`1.0.0-rc.N`, a programme of its own that the developer opens), then 1.0. A recommendation in a document is not a decision. The Reflux website is release infrastructure; it is live.
+Work on what ROADMAP.md says is next: **Beta 6**, then the release candidates (`1.0.0-rc.N`, a programme of its own that the developer opens), then 1.0. A recommendation in a document is not a decision. The Reflux website is release infrastructure; it is live.
 
 ### How work is run
 
