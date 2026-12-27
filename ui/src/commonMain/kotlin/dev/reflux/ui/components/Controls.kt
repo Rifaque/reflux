@@ -133,6 +133,12 @@ class FocusedControl {
     /** Performs the focused control's contextual action. Returns false when the focused control has none. */
     fun context(): Boolean = context?.let { it(); true } ?: false
 
+    /**
+     * What Left (false) and Right (true) do where the focused control has a value among steps (B-311): they are its own, asked before
+     * focus moves, and false says it is at its end. Null for every other control.
+     */
+    internal var step: ((forward: Boolean) -> Boolean)? = null
+
     /** The focused control itself, so focus can be put back on it (after a visit to the navigation rail). */
     internal var requester: FocusRequester? = null
 
@@ -308,6 +314,20 @@ fun Modifier.readable(shape: Shape = Shapes.medium): Modifier {
     val ring = focused && layout.showsFocus && !LocalFocusWithheld.current
     val glow by animateFloatAsState(if (ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
     return this.focusGlow(shape, glow).then(if (ring) Modifier.focusRing(shape) else Modifier).focusable(interactionSource = interaction)
+}
+
+/**
+ * Gives Left and Right to this control while it has focus (B-311). Keys and a controller's directions reach Reflux's own movement of focus
+ * before the control that has it, so a control that wants them says so here, and not with a key handler of its own.
+ */
+@Composable
+internal fun Modifier.stepsWithDirections(previous: (() -> Unit)?, next: (() -> Unit)?): Modifier {
+    val control = LocalFocusedControl.current ?: return this
+    val back by rememberUpdatedState(previous)
+    val forth by rememberUpdatedState(next)
+    val step = remember { { forward: Boolean -> (if (forward) forth else back)?.let { it(); true } ?: false } }
+    androidx.compose.runtime.DisposableEffect(control) { onDispose { if (control.step === step) control.step = null } }
+    return onFocusChanged { if (it.isFocused) control.step = step else if (control.step === step) control.step = null }
 }
 
 /**

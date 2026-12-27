@@ -2008,10 +2008,22 @@ class AppState(
         val waits = panelWaits()
         // A panel with nothing in it yet is no edge of anything: nothing is felt.
         return (moveFocus?.invoke(action) ?: false).also { moved -> if (moved || !waits) feelMove(moved) }
+        // A value among steps has Left and Right to itself (B-311). At its end it stays: a held Left that ran out of steps would
+        // otherwise be in the navigation the next moment.
+        if (action == SemanticAction.NAVIGATE_LEFT || action == SemanticAction.NAVIGATE_RIGHT) {
+            stepFocused(action == SemanticAction.NAVIGATE_RIGHT)?.let { stepped ->
+                feelMove(stepped)
+                keyboardEdge = !stepped
+                return true
+            }
+        }
     }
 
     /** Whether a panel over the page has not got focus yet, so that a press is for it and not for what is behind (B-109). */
     internal var panelWaits: () -> Boolean = { false }
+
+    /** Steps the focused control, wired by the shell's composition: whether it had a step left, or null where it has none at all. */
+    internal var stepFocused: (forward: Boolean) -> Boolean? = { null }
 
     /** The focused control's contextual action, wired by the shell's composition (F-P3); false when it has none. */
     internal var focusedContext: (() -> Boolean)? = null
@@ -2045,7 +2057,7 @@ class AppState(
         return handled
     }
 
-    /** The Reflux keyboard was at its edge just now: nothing moved. */
+    /** The Reflux keyboard, or a value among steps, was at its edge just now: nothing moved. */
     private var keyboardEdge = false
 
     /** A move is waiting for the page to have something to go to: nothing moved yet, so nothing is felt or heard. */

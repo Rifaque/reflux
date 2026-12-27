@@ -588,6 +588,7 @@ fun RefluxApp(
                         entry.inTopBar && direction == FocusDirection.Right && (entry.start() || into())
                 }
             }
+            app.stepFocused = { forward -> if (entry.unchosen || app.panelWaits()) null else focused.step?.invoke(forward) }
             app.focusInPageForTest = { entry.hasFocus && !entry.inChrome }
             app.clearFocus = { focus.clearFocus() }
             // Nor is what is behind a panel pressed: the first press goes into the panel.
@@ -624,6 +625,7 @@ fun RefluxApp(
             }
             onDispose {
                 app.moveFocus = null
+                app.stepFocused = { null }
                 app.clearFocus = null
                 app.activateFocused = null
                 app.panelWaits = { false }

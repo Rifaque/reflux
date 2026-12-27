@@ -14,14 +14,12 @@ import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.readable
+import dev.reflux.ui.components.stepsWithDirections
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.state.AppState
 import androidx.compose.runtime.LaunchedEffect
@@ -424,7 +422,8 @@ private fun AdvancedHeading(title: String, summary: String, open: Boolean, modif
 
 /**
  * A setting with a value among a few steps: its name and what it does, then a step down, the value, and a step up. Left and
- * right (and a screen reader's actions) step it while the row has focus; the arrows are a pointer's and a finger's.
+ * right (and a screen reader's actions) step it while the row has focus, and stay on it at either end; the arrows are a pointer's
+ * and a finger's.
  */
 @Composable
 internal fun StepRow(title: String, body: String, value: String, order: Int, previous: (() -> Unit)?, next: (() -> Unit)?, modifier: Modifier = Modifier) {
@@ -434,15 +433,7 @@ internal fun StepRow(title: String, body: String, value: String, order: Int, pre
     val television = dev.reflux.ui.theme.LocalLayout.current.formFactor == dev.reflux.design.FormFactor.TV
     androidx.compose.foundation.layout.Column(
         // The same plate as a switch's row beside it.
-        modifier.fillMaxWidth().readable(Shapes.medium).background(States.layer(0.03f), Shapes.medium)
-            .onPreviewKeyEvent { event ->
-                if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (event.key) {
-                    androidx.compose.ui.input.key.Key.DirectionLeft -> previous?.let { it(); true } ?: false
-                    androidx.compose.ui.input.key.Key.DirectionRight -> next?.let { it(); true } ?: false
-                    else -> false
-                }
-            }
+        modifier.fillMaxWidth().stepsWithDirections(previous, next).readable(Shapes.medium).background(States.layer(0.03f), Shapes.medium)
             .semantics(mergeDescendants = true) {
                 stateDescription = value
                 customActions = listOfNotNull(
