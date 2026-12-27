@@ -1825,7 +1825,7 @@ private val DOWNLOAD_ARROW = DOWNLOAD_RING_SIZE * dev.reflux.ui.components.ARROW
 /** An entry's icon; while something is on its way ([moving]), the arrow alone, which the ring round it leaves room for. */
 @Composable
 private fun NavigationIcon(icon: Icon, size: Dp, tint: Color, moving: Boolean) =
-    if (moving) Icon(Icon.DOWNLOADING, size = DOWNLOAD_ARROW, tint = tint) else Icon(icon, size = size, tint = tint)
+    dev.reflux.ui.components.IconSwap(if (moving) Icon.DOWNLOADING else icon, size = if (moving) DOWNLOAD_ARROW else size, tint = tint)
 
 /** Whether the navigation has anything to say of downloading: something on its way, or a copy that did not finish (DOWN-02). */
 @Composable

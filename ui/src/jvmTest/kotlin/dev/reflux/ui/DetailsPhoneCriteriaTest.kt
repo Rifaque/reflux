@@ -171,7 +171,7 @@ class DetailsPhoneCriteriaTest {
             reach(hasContentDescription("More for 2. Half Loop"))
             onNodeWithContentDescription("More for 2. Half Loop").performScrollTo().performClick()
             await("the sheet", { app.navigator.current }) { onAllNodes(hasTestTag(DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
-            assertTrue(onAllNodes(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Download, On this device")).fetchSemanticsNodes().isNotEmpty())
+            assertTrue(onAllNodes(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Manage download, On this device")).fetchSemanticsNodes().isNotEmpty())
             save("episode-phone-sheet-kept")
         }
     }
