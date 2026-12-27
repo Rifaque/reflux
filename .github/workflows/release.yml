@@ -12,7 +12,7 @@ name: Release
 #   verified, and attested, and reach the stores as this run's artifacts, never the public release), which a separate
 #   job downloads and verifies on another operating system. Publishing the draft, and uploading to the stores, are
 #   people's decisions, made after the release checklist.
-# - Candidate, run by hand on beta-3 or main (on beta-4 and beta-5 for a beta's version only, and on rc-1 for a release candidate's) with `candidate`: the
+# - Candidate, run by hand on main (on beta-4, beta-5 and beta-6 for a beta's version only, and on rc-1 for a release candidate's) with `candidate`: the
 #   release build of that branch's head, signed with the upload key and attested, before any tag exists. Its files are kept as this run's artifacts and nowhere else: nothing
 #   is tagged, drafted or published.
 # - Android-only candidate, a candidate with `android_only` as well: the same job, key, checks and branches, for the Android
@@ -255,7 +255,7 @@ jobs:
           case "$version" in *-rc.[0-9]*) git merge-base --is-ancestor HEAD origin/rc-1 2>/dev/null && on=yes;; esac
           [ "$on" = yes ] || { echo "$TAG is on none of main, hotfix/$version and (a release candidate only) rc-1"; exit 1; }
       # A candidate is the version's, not Unreleased's, and is never built twice: no tag of it may exist yet. One exception (D-99): a
-      # further Android package of a beta in a closed test, from beta-4, whose versionCodeStep is above the tagged commit's. It holds
+      # further Android package of a beta in a closed test, from that beta's own branch, whose versionCodeStep is above the tagged commit's. It holds
       # after the version's desktop files are public too (D-104): Android is not among the public release's files.
       - name: The candidate is a version not yet released
         if: inputs.candidate
@@ -267,18 +267,18 @@ jobs:
         run: |
           test -z "$TAG$RUN" || { echo "a candidate is built without a tag"; exit 1; }
           version=$(sed -n 's/^reflux.version=//p' gradle.properties)
-          # beta-4 and beta-5 build betas only (0.9.0-beta.N) and rc-1 release candidates only (1.0.0-rc.N); beta-3 and main, any version.
+          # The beta branches build betas only (0.9.0-beta.N) and rc-1 release candidates only (1.0.0-rc.N); main, any version.
           case "$GITHUB_REF" in
-            refs/heads/beta-3|refs/heads/main) ;;
-            refs/heads/beta-4|refs/heads/beta-5) case "$version" in *-beta.[0-9]*) ;; *) echo "${GITHUB_REF##*/} builds betas, not $version"; exit 1;; esac;;
+            refs/heads/main) ;;
+            refs/heads/beta-4|refs/heads/beta-5|refs/heads/beta-6) case "$version" in *-beta.[0-9]*) ;; *) echo "${GITHUB_REF##*/} builds betas, not $version"; exit 1;; esac;;
             refs/heads/rc-1) case "$version" in *-rc.[0-9]*) ;; *) echo "rc-1 builds release candidates, not $version"; exit 1;; esac;;
-            *) echo "a candidate is built from beta-3, main, (a beta) beta-4 or beta-5, or (a release candidate) rc-1, not $GITHUB_REF"; exit 1;;
+            *) echo "a candidate is built from main, (a beta) beta-4, beta-5 or beta-6, or (a release candidate) rc-1, not $GITHUB_REF"; exit 1;;
           esac
           further=no
           if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
             step() { sed -n 's/^reflux.android.versionCodeStep=//p' | tr -d '\r'; }
             now=$(step < gradle.properties); was=$(git show "v$version:gradle.properties" | step)
-            if [ "$ANDROID_ONLY" = true ] && [[ "$GITHUB_REF" == refs/heads/beta-[45] ]] && [ "${now:-0}" -gt "${was:-0}" ]; then
+            if [ "$ANDROID_ONLY" = true ] && [ "$GITHUB_REF" = "refs/heads/beta-${version##*-beta.}" ] && [ "${now:-0}" -gt "${was:-0}" ]; then
               further=yes
               echo "v$version exists already; this is its next Android package, step ${now:-0} after ${was:-0}"
             else

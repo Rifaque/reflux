@@ -4,7 +4,7 @@
 
 Takes the shell of three steps out of the workflow text and runs it with bash in a throwaway repository, as GitHub does
 (bash -e), to check which branch may build a candidate and where a release or a candidate's tag may sit:
-a candidate on beta-3 or main for any version, on beta-4 only for a beta (0.9.0-beta.N), on rc-1 only for a release
+a candidate on main for any version, on beta-4, beta-5 and beta-6 only for a beta (0.9.0-beta.N), on rc-1 only for a release
 candidate (1.0.0-rc.N); a tag on main or its
 hotfix branch, and on rc-1 only for a release candidate; never a stable version's tag on rc-1.
 Skipped where bash or git is missing.
@@ -21,7 +21,19 @@ import tempfile
 import unittest
 
 WORKFLOW = pathlib.Path(__file__).resolve().parents[2] / ".github/workflows/release.yml"
-BASH = shutil.which("bash")
+
+
+def find_bash():
+    """On Windows Git's own bash: the one a bare "bash" finds there may be WSL's, which knows no Windows path."""
+    git = shutil.which("git")
+    if os.name == "nt" and git:
+        home = pathlib.Path(subprocess.run([git, "--exec-path"], capture_output=True, text=True).stdout.strip()).parents[2]
+        if (home / "bin/bash.exe").is_file():
+            return str(home / "bin/bash.exe")
+    return shutil.which("bash")
+
+
+BASH = find_bash()
 GIT = shutil.which("git")
 
 
@@ -206,10 +218,9 @@ class Workflow(unittest.TestCase):
         d = self.repo(version, tag=False)
         return self.sh(d, step_script(CANDIDATE), GITHUB_REF=ref, TAG="", RUN="")
 
-    def test_a_candidate_is_built_on_beta_3_and_main_whatever_the_version(self):
-        for ref in ("refs/heads/beta-3", "refs/heads/main"):
-            for version in ("0.9.0-beta.4", "1.0.0-rc.1", "1.0.0"):
-                self.assertEqual(self.candidate(version, ref).returncode, 0, (ref, version))
+    def test_a_candidate_is_built_on_main_whatever_the_version(self):
+        for version in ("0.9.0-beta.4", "1.0.0-rc.1", "1.0.0"):
+            self.assertEqual(self.candidate(version, "refs/heads/main").returncode, 0, version)
 
     def test_a_candidate_is_built_on_rc_1_for_a_release_candidate_only(self):
         self.assertEqual(self.candidate("1.0.0-rc.1", "refs/heads/rc-1").returncode, 0)
@@ -230,8 +241,15 @@ class Workflow(unittest.TestCase):
         self.assertEqual(self.candidate("0.9.0-beta.5", "refs/heads/beta-5").returncode, 0)
         self.assertIn("beta-5 builds betas", self.candidate("1.0.0-rc.1", "refs/heads/beta-5").stdout)
 
+    def test_a_candidate_is_built_on_beta_6_for_a_beta_only(self):
+        self.assertEqual(self.candidate("0.9.0-beta.6", "refs/heads/beta-6").returncode, 0)
+        for version in ("1.0.0-rc.1", "1.0.0"):
+            done = self.candidate(version, "refs/heads/beta-6")
+            self.assertNotEqual(done.returncode, 0, version)
+            self.assertIn("beta-6 builds betas", done.stdout)
+
     def test_no_other_branch_builds_a_candidate(self):
-        for ref in ("refs/heads/feature", "refs/heads/rc-2", "refs/heads/hotfix/1.0.1", "refs/tags/v1.0.0-rc.1", "refs/pull/1/merge"):
+        for ref in ("refs/heads/beta-3", "refs/heads/feature", "refs/heads/rc-2", "refs/heads/hotfix/1.0.1", "refs/tags/v1.0.0-rc.1", "refs/pull/1/merge"):
             done = self.candidate("1.0.0-rc.1", ref)
             self.assertNotEqual(done.returncode, 0, ref)
             self.assertIn("a candidate is built from", done.stdout)
@@ -251,7 +269,7 @@ class Workflow(unittest.TestCase):
         self.assertNotEqual(done.returncode, 0)
 
     def test_a_tagged_beta_gets_a_further_android_package_only_with_a_higher_step(self):
-        """D-99, D-104: the tag stays; only an Android-only run on beta-4 with a versionCodeStep above the tagged commit's goes on,
+        """D-99, D-104: the tag stays; only an Android-only run on the beta's own branch with a versionCodeStep above the tagged commit's goes on,
         also once the version's desktop files are public."""
         def run(step, android="true", ref="refs/heads/beta-4", published=False):
             d = self.repo("0.9.0-beta.4", on=("beta-4",), tag=False)
@@ -268,7 +286,8 @@ class Workflow(unittest.TestCase):
         done = run(2)
         self.assertEqual(0, done.returncode, done.stdout + done.stderr)
         self.assertIn("next Android package, step 2 after 1", done.stdout)
-        for refused in (run(1), run(0), run(2, android="false"), run(2, android=""), run(2, ref="refs/heads/main")):
+        for refused in (run(1), run(0), run(2, android="false"), run(2, android=""), run(2, ref="refs/heads/main"),
+                        run(2, ref="refs/heads/beta-6")):
             self.assertNotEqual(0, refused.returncode)
             self.assertIn("v0.9.0-beta.4 exists already", refused.stdout)
         self.assertEqual(0, run(2, published=True).returncode)
