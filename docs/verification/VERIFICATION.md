@@ -3077,6 +3077,7 @@ On `beta-6` at `4488feb67`. The application's code is Beta 5's but for the featu
 - **CI, run 52079801895:** success, 27 jobs of 27. Test results whose inputs had not changed came from the build cache.
 - **Packaging, run 52079802183, its first:** success, 4 jobs of 4; 524 lines say PASS and none FAIL. The archive in Ubuntu 24.04, Fedora 45 and Arch (containers); Reflux Setup on Linux and Windows: install, update, repair, reinstall, uninstall; the Android packages signed with a throwaway key and verified. No crash report was left. Its token could read the contents of the repository and nothing else.
 - **Its artifacts:** `libmpv` (kept 1 day), `linux-checksums` and `windows-android-records` (7 days: checksums and the manifest). No package of Reflux among them.
+- **The commit with the record, `31b1a52d7`:** CI run 52081864531, 27 of 27; Packaging run 52081864395, 4 of 4, 524 PASS and no FAIL. This one left `linux-crash-reports`: [B-300](../BETA-BUG-TRACKER.md#b-300) again, in the check of Reflux Setup on Linux.
 - **Nothing else started:** no run of the Release workflow, which is still switched off. Branches, tags and releases compared before and after the push: only `beta-6` is new.
 
 **On Vercel:** the push made a preview (`dpl_6qn3MZ7NpSovfDdojFRp37xLkx4m`, no target). reflux.rsxdevelops.dev still points to the production deployment of `main` at `f5190c628`.

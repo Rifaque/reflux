@@ -29,7 +29,7 @@ This page holds Beta 6's scope, its state and its stability record. Issues are i
 None of this is solved by opening Beta 6.
 
 - **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-290 (Android 17 and the home network), B-139 (sound ahead of the picture, not reproduced) and B-061 (an accepted known issue).
-- **B-300**, one crash in Skia on Linux as Reflux was told to quit, is open and not reproduced.
+- **[B-300](../../BETA-BUG-TRACKER.md#b-300)**, a crash in Skia on Linux around the moment Reflux is told to quit, is open. The packaging check met it again on 2026-12-27; it passes all the same and keeps the report.
 - **What Beta 5 was released without** ([its state](BETA-5.md#state), [its gates](BETA-5.md#gates)): the update through Google Play seen on a device; B-290 on a phone with Android 17; Linux on a physical computer; a 5 GB copy with the screen off; exports looked at by hand; headphones pulled out; and the rest of its [list for a phone and a tablet](BETA-5.md#what-a-phone-and-a-tablet-still-have-to-show).
 - **Criteria without full evidence:** [CRITERIA.md](../../product/CRITERIA.md), criterion by criterion.
 - **Playback by touch:** Beta 5's workstream 9 was not started, because its list was never made.
@@ -89,7 +89,7 @@ Completed on 2026-12-27. Every check and its result is in [VERIFICATION.md](../.
 | Part | Outcome |
 | --- | --- |
 | Branch | `beta-6`, from `f5190c628`, on GitHub since 2026-12-27. `main`, `beta-5`, `beta-4`, `beta-3`, every tag and every release are as they were |
-| Issues | The tracker says again what is known: B-300 open and not reproduced; B-027 and B-038 built in Beta 4; B-040 built, evidence incomplete; one place for the next free ID |
+| Issues | The tracker says again what is known: B-300 open, and seen a second time by the packaging check; B-027 and B-038 built in Beta 4; B-040 built, evidence incomplete; one place for the next free ID |
 | Documents | One status, one roadmap. The feature number given twice is resolved (DOWN-13), HOME-01 and HOME-05 say what the register shows, the tables are counted from their rows, and the guides, the inventory of environments and the criteria of 1.0 name kinds of test device, not the devices |
 | Releases | The Release workflow is switched off on GitHub. It would accept betas from `beta-6`, no longer anything from `beta-3`, and a further Android package only from the beta's own branch |
 | Packaging | A check of its own on every push to `beta-6`, which can read the repository and publish nothing |
@@ -100,6 +100,7 @@ Completed on 2026-12-27. Every check and its result is in [VERIFICATION.md](../.
 
 **Known limits:**
 
+- A green packaging check does not say that no crash happened: look for `linux-crash-reports` or `windows-crash-reports` among its artifacts.
 - The Release workflow's changed rules are shown by their tests; the workflow itself was not run, on purpose.
 - Until the version changes, the packaging check updates from Beta 4, not from Beta 5, and its files carry Beta 5's version. They are not Beta 5, and none is kept.
 - Vercel's setting for the production branch cannot be read through its API. That it is `main` follows from what it did with a push to each branch.
