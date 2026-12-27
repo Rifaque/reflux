@@ -3105,4 +3105,4 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 **The whole check** (`./gradlew check`, Windows development machine), 2026-12-27.
 
 - First run, on `3cab8d9a3`: failed, 2 of 1,299 interface tests. `HomeRowsChosenUiTest` looked for the old words "Take off Home"; the test was changed with them. `OneTapDownloadTest.aTapOnAPausedCopyContinuesIt` had met a fault in the product, [B-318](../BETA-BUG-TRACKER.md#b-318).
-- Second run, on `53ebe9fe7`: passed. 0 tests in the result files, 0 failed, 0 skipped.
+- Second run, on `53ebe9fe7`: passed. 3,338 tests in the result files, 0 failed, 81 skipped.
