@@ -3,6 +3,7 @@ must not does not.
 
     python3 -I -m unittest discover -s tools/ci -p 'test_*.py'
 """
+import os
 import pathlib
 import re
 import shutil
@@ -17,6 +18,19 @@ FILES = ["tools/libmpv/Dockerfile", "tools/libmpv/build.sh", "tools/libmpv/sourc
 PROPERTIES = "desktop/app/packaging/libmpv-windows.properties"
 
 
+def find_bash():
+    """On Windows Git's own bash: the one a bare "bash" finds there may be WSL's, which knows no Windows path."""
+    git = shutil.which("git")
+    if os.name == "nt" and git:
+        home = pathlib.Path(subprocess.run([git, "--exec-path"], capture_output=True, text=True).stdout.strip()).parents[2]
+        if (home / "bin/bash.exe").is_file():
+            return str(home / "bin/bash.exe")
+    return shutil.which("bash")
+
+
+BASH = find_bash()
+
+
 class CacheKeyTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -28,7 +42,7 @@ class CacheKeyTest(unittest.TestCase):
         self.base = self.key()
 
     def key(self):
-        result = subprocess.run(["bash", str(SCRIPT), str(self.root)], capture_output=True, text=True)
+        result = subprocess.run([BASH, str(SCRIPT), str(self.root)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout.strip()
 
@@ -75,7 +89,7 @@ class CacheKeyTest(unittest.TestCase):
 
     def test_a_missing_pin_fails_rather_than_making_a_key(self):
         self.change(PROPERTIES, lambda d: re.sub(rb"^sourceSha256=.*$", b"", d, flags=re.M))
-        result = subprocess.run(["bash", str(SCRIPT), str(self.root)], capture_output=True, text=True)
+        result = subprocess.run([BASH, str(SCRIPT), str(self.root)], capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout.strip(), "")
         self.assertIn("sourceSha256 missing", result.stderr)
