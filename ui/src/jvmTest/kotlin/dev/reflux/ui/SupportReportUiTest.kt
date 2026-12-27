@@ -30,7 +30,7 @@ class SupportReportUiTest {
         // A problem recorded the way a careless caller might write one, with a title, a path, and an address in it.
         platform.report("Playback of \"Heat\" failed: C:\\Users\\someone\\Movies\\Heat (1995)\\Heat.1995.1080p.BluRay.x264.mkv via http://192.168.1.20:8096/Videos/1?api_key=0123456789abcdef0123456789abcdef")
         screen(world, platform) { app ->
-            runOnIdle { app.navigator.open(Destination.About) }
+            runOnIdle { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) }
             runCatching { onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Save a support report")) }
             awaitText("Save a support report")
             onNodeWithText("Save a support report").performClick()
@@ -53,7 +53,7 @@ class SupportReportUiTest {
     fun helpOpensTheSupportPageOrSaysWhereItIs() {
         val platform = FakePlatform()
         screen(populated(), platform) { app ->
-            runOnIdle { app.navigator.open(Destination.About) }
+            runOnIdle { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) }
             awaitText("Help and feedback")
             onNodeWithText("Help and feedback").performClick()
             await("the support page to open") { platform.linksOpened == listOf(SUPPORT_URL) }

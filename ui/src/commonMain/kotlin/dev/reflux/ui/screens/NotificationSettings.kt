@@ -39,7 +39,7 @@ private const val QUIET_TO = 7 * 60
 internal fun notificationSettings(app: AppState): List<Setting> = buildList {
     val platform = app.platform.monitoring ?: return@buildList
     val words = "notify notifications alerts new episodes movies background check quiet hours wifi metered mute"
-    add(Setting("notifications", "Notify me of new media", words, SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE) { modifier ->
+    add(Setting("notifications", "Notify me of new media", words, SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE, group = "news") { modifier ->
         val prefs by app.libraryState { notificationPrefs(activeProfile()) }
         val on = prefs?.enabled == true
         Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
@@ -65,7 +65,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
             }
         }
     })
-    add(Setting("notifications-kinds", "What to be told", "$words downloads unavailable sign in", SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE) { modifier ->
+    add(Setting("notifications-kinds", "What to be told", "$words downloads unavailable sign in", SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE, group = "news") { modifier ->
         val prefs by app.libraryState { notificationPrefs(activeProfile()) }
         val current = prefs ?: return@Setting
         if (!current.enabled) return@Setting
@@ -75,7 +75,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
             KindRow(app, current, "A source stops answering, or comes back", "After several missed checks, once for each outage. Off until you turn it on.", listOf(NewsKind.SOURCE_UNAVAILABLE, NewsKind.SOURCE_RESTORED, NewsKind.SIGN_IN_ENDED))
         }
     })
-    add(Setting("notifications-sources", "Sources to hear about", "$words source server folder", SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE) { modifier ->
+    add(Setting("notifications-sources", "Sources to hear about", "$words source server folder", SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE, group = "news") { modifier ->
         val prefs by app.libraryState { notificationPrefs(activeProfile()) }
         val sources by app.libraryState { visibleSources().filter { it.type != "downloads" } }
         val current = prefs ?: return@Setting

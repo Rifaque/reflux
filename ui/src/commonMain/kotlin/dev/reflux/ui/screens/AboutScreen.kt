@@ -2,6 +2,14 @@ package dev.reflux.ui.screens
 
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import dev.reflux.ui.components.RefluxMark
+import dev.reflux.ui.components.bringsAllIntoView
+import dev.reflux.ui.state.UpdateStatus
+import dev.reflux.ui.state.NO_KEY_SENTENCE
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -64,33 +72,84 @@ internal const val REFLUX_NOTICE = "Reflux"
 internal const val REFLUX_LICENSE = "GPL-3.0-or-later"
 
 /**
- * Reflux itself: which build this is, what it keeps and sends, who it credits, and the way to the licenses.
- * A short page; the legal texts are a step further in, never on it.
+ * Reflux itself, Settings' last category: which build this is and what keeps it up to date ([updates], the settings about that), where
+ * to get help, what it keeps and sends, and who it credits. The legal texts are a step further in, never on it.
  */
 @Composable
-internal fun AboutScreen(app: AppState) {
-    val build = app.platform.build
+internal fun AboutPage(app: AppState, updates: List<Setting>) {
     val attribution = app.metadataAttribution
     val target = app.platform.notices
     Page {
-        item(key = "identity") {
-            // One stop for a remote or a screen reader: the name, what it is, and which build.
-            Column(Modifier.fillMaxWidth().initialFocus().readable().semantics(mergeDescendants = true) {}.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        item(key = "identity") { Identity(app, updatesSaid = updates.any { it.key == "updates" }) }
+        // What changed in this version, built in so it reads offline, once after an upgrade and always from here (UPD-10). A page of
+        // its own: the notes of a version run to many screens.
+        if (updates.isNotEmpty() || app.updates.whatsNew != null) {
+            item(key = "updates") {
+                SettingCard("This version") {
+                    if (app.updates.whatsNew != null) Lead("whats-new", "What's new in ${app.platform.build.version}", "Everything that changed in this version") { app.navigator.open(Destination.ReleaseNotes) }
+                    updates.forEach { setting -> androidx.compose.runtime.key(setting.key) { setting.row(Modifier) } }
+                }
+            }
+        }
+        // Where to ask, and a report to attach that Reflux makes only when asked and never sends.
+        item(key = "help") {
+            SettingCard("Help") {
+                Lead("help", "Help and feedback", "Questions, problems, and ideas: ${SUPPORT_URL.removePrefix("https://")}") { app.openSupport() }
+                if (app.canSaveSupportReport) Link(
+                    "Save a support report",
+                    "The version, this device, how the last playback went, and recent problems, to attach to a report. No passwords, addresses, file paths, or titles; Reflux sends nothing itself.",
+                ) { app.saveSupportReport() }
+            }
+        }
+        item(key = "privacy") { PrivacyWords(app, attribution) }
+        // Reflux's own terms first, then the software it is built with: two rows, so neither reads as the other's.
+        item(key = "credits") {
+            SettingCard("Licenses and credits") {
+                if (Notices.refluxLicense != null) Lead("license", "Copyright and license", "Free software · GPL-3.0-or-later") { app.navigator.open(Destination.Notice(REFLUX_NOTICE)) }
+                if (target != null) {
+                    val count = Notices.components(target).size
+                    Lead("notices", "Third-party software", "$count components Reflux is built with, each under its own license") { app.navigator.open(Destination.Notices) }
+                    if (Notices.credits(target).isNotEmpty()) {
+                        Lead("credits", "Credits and technology", "What Reflux is built on, and the media servers and services it works with") { app.navigator.open(Destination.Credits) }
+                    }
+                }
+            }
+        }
+        attribution?.let { credit -> item(key = "provider") { Credit(credit) } }
+    }
+}
+
+/** The page's name and Reflux's own: what it is, which build this is, and who makes it. One stop for a remote or a screen reader. */
+@Composable
+private fun Identity(app: AppState, updatesSaid: Boolean) {
+    val build = app.platform.build
+    var above by remember { mutableStateOf(0) }
+    val gap = with(LocalDensity.current) { 72.dp.toPx() }
+    val quiet = LocalTypography.current.caption
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.onSizeChanged { above = it.height }) { Heading("About", null) }
+        Row(
+            Modifier.fillMaxWidth().initialFocus().bringsAllIntoView(above = { above + gap }).readable(Shapes.large)
+                .semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            RefluxMark(Modifier.padding(top = 2.dp).clearAndSetSemantics {}, size = 52.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Reflux", Modifier.semantics { heading() }, style = LocalTypography.current.headline)
                 Text("A media player built around your media, not your media server.", color = RefluxColors.contentSecondary)
-                Text("Version ${build.label}", Modifier.padding(top = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
-                // Who updates this copy, said plainly where it is a store or a package manager (UPD-05, UPD-06).
-                app.updates.updatedThrough?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
-                if (app.updates.status == dev.reflux.ui.state.UpdateStatus.NoKey) {
-                    Text(dev.reflux.ui.state.NO_KEY_SENTENCE, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                Text("Version ${build.label}", Modifier.padding(top = 4.dp), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
+                // Who updates this copy (UPD-05, UPD-06), for a profile that is not shown the settings about it, which say so themselves.
+                if (!updatesSaid) {
+                    app.updates.updatedThrough?.let { Text(it, style = quiet, color = RefluxColors.contentTertiary) }
+                    if (app.updates.status == UpdateStatus.NoKey) Text(NO_KEY_SENTENCE, style = quiet, color = RefluxColors.contentTertiary)
                 }
-                Notices.refluxCopyright?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
+                Notices.refluxCopyright?.let { Text(it, style = quiet, color = RefluxColors.contentTertiary) }
                 // The maker, beneath the product: RSX Develops' own wordmark where the shell has it.
                 app.platform.publisherMark?.let { mark ->
                     // Read as text in its place ("Made by RSX Develops"), not as an image description, which a merged
                     // stop would put before the product's own name.
-                    Row(Modifier.padding(top = 6.dp).clearAndSetSemantics { text = AnnotatedString("Made by RSX Develops") }, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Made by", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                    Row(Modifier.clearAndSetSemantics { text = AnnotatedString("Made by RSX Develops") }, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Made by", style = quiet, color = RefluxColors.contentTertiary)
                         androidx.compose.foundation.Image(
                             mark, null,
                             Modifier.height(14.dp).aspectRatio(mark.width.toFloat() / mark.height),
@@ -100,85 +159,37 @@ internal fun AboutScreen(app: AppState) {
                 }
             }
         }
-        // What changed in this version, built in so it reads offline, once after an upgrade and always from here (UPD-10). A page of
-        // its own: the notes of a version run to many screens, and all of them here stood between a remote and everything below.
-        if (app.updates.whatsNew != null) {
-            item(key = "whats-new") {
-                val back = rememberFocusReturn("about/whats-new")
-                Link("What's new in ${build.version}", "Everything that changed in this version", back.modifier) {
-                    back.leaving()
-                    app.navigator.open(Destination.ReleaseNotes)
-                }
-            }
-        }
-        attribution?.let { credit -> item(key = "credits") { Credit(credit) } }
-        item(key = "privacy") {
-            Column(Modifier.fillMaxWidth().readable().semantics(mergeDescendants = true) {}.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Privacy", Modifier.semantics { heading() }, style = LocalTypography.current.bodyStrong)
-                Text(
-                    "Reflux has no account and sends nothing to the people who make it. Your library, your progress, and your downloads are kept on this device.",
-                    color = RefluxColors.contentSecondary,
-                )
-                Text(
-                    listOfNotNull(
-                        attribution?.let {
-                            "To recognize your movies and shows and fetch their artwork, Reflux sends ${it.name} their titles, " +
-                                "never where your files are or anything about you. \"Online metadata & artwork\" in Settings turns it off."
-                        },
-                        "A server or share you add sees what you browse and play from it, and a server keeps your progress on what you play from it.",
-                        // Only where the viewer turned update checks on: the one request Reflux makes of its own website (UPD-02).
-                        "With \"Check for updates\" on, Reflux asks its website for the list of versions once a day: the same request for everyone, with nothing about you or this device.".takeIf { app.updates.enabled },
-                    ).joinToString(" "),
-                    color = RefluxColors.contentSecondary,
-                )
-            }
-        }
-        // Reflux's own terms first, then the software it is built with: two rows, so neither reads as the other's.
-        if (Notices.refluxLicense != null) {
-            item(key = "license") {
-                val back = rememberFocusReturn("about/license")
-                Link("Copyright and license", "Free software · GPL-3.0-or-later", back.modifier) {
-                    back.leaving()
-                    app.navigator.open(Destination.Notice(REFLUX_NOTICE))
-                }
-            }
-        }
-        if (target != null) {
-            item(key = "notices") {
-                val back = rememberFocusReturn("about/notices")
-                val count = Notices.components(target).size
-                Link("Third-party software", "$count components Reflux is built with, each under its own license", back.modifier) {
-                    back.leaving()
-                    app.navigator.open(Destination.Notices)
-                }
-            }
-        }
-        if (target != null && Notices.credits(target).isNotEmpty()) {
-            item(key = "technology") {
-                val back = rememberFocusReturn("about/credits")
-                Link("Credits and technology", "What Reflux is built on, and the media servers and services it works with", back.modifier) {
-                    back.leaving()
-                    app.navigator.open(Destination.Credits)
-                }
-            }
-        }
-        // Last, help: where to ask, and a report to attach that Reflux makes only when asked and never sends.
-        item(key = "help") {
-            val back = rememberFocusReturn("about/help")
-            Link("Help and feedback", "Questions, problems, and ideas: ${SUPPORT_URL.removePrefix("https://")}", back.modifier) {
-                back.leaving()
-                app.openSupport()
-            }
-        }
-        if (app.canSaveSupportReport) {
-            item(key = "support-report") {
-                Link(
-                    "Save a support report",
-                    "The version, this device, how the last playback went, and recent problems, to attach to a report. No passwords, addresses, file paths, or titles; Reflux sends nothing itself.",
-                ) { app.saveSupportReport() }
-            }
-        }
     }
+}
+
+@Composable
+private fun PrivacyWords(app: AppState, attribution: ProviderAttribution?) {
+    Column(Modifier.fillMaxWidth().readable().semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Privacy", Modifier.semantics { heading() }, style = LocalTypography.current.bodyStrong)
+        Text(
+            "Reflux has no account and sends nothing to the people who make it. Your library, your progress, and your downloads are kept on this device.",
+            color = RefluxColors.contentSecondary,
+        )
+        Text(
+            listOfNotNull(
+                attribution?.let {
+                    "To recognize your movies and shows and fetch their artwork, Reflux sends ${it.name} their titles, " +
+                        "never where your files are or anything about you. \"Online metadata & artwork\" in Settings turns it off."
+                },
+                "A server or share you add sees what you browse and play from it, and a server keeps your progress on what you play from it.",
+                // Only where the viewer turned update checks on: the one request Reflux makes of its own website (UPD-02).
+                "With \"Check for updates\" on, Reflux asks its website for the list of versions once a day: the same request for everyone, with nothing about you or this device.".takeIf { app.updates.enabled },
+            ).joinToString(" "),
+            color = RefluxColors.contentSecondary,
+        )
+    }
+}
+
+/** A [Link] that is come back to. */
+@Composable
+private fun Lead(key: String, title: String, body: String, open: () -> Unit) {
+    val back = rememberFocusReturn("about/$key")
+    Link(title, body, back.modifier) { back.leaving(); open() }
 }
 
 /**
@@ -213,11 +224,12 @@ internal fun ProviderMark(logo: ProviderLogo, name: String, height: Dp) {
 /** A row that leads one step further in: what is there, a line about it, and the way in. */
 @Composable
 private fun Link(title: String, body: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = Shapes.large
+    val inCard = LocalInCard.current
+    val shape = if (inCard) Shapes.medium else Shapes.large
     Pressable(onClick, modifier.fillMaxWidth(), shape, lift = 0f) { active ->
         Row(
-            Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, shape).background(States.layer(if (active) 0.07f else 0f))
-                .padding(horizontal = 18.dp, vertical = 15.dp),
+            Modifier.fillMaxWidth().then(if (inCard) Modifier else Modifier.glass(MaterialRole.ELEVATED, shape)).background(States.layer(if (active) 0.07f else 0f))
+                .padding(horizontal = if (inCard) 14.dp else 18.dp, vertical = if (inCard) 11.dp else 15.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

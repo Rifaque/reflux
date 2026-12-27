@@ -44,8 +44,6 @@ class AboutWindowTest {
                 shell.scrollTo("About")
                 shell.click("About")
                 shell.await("About's settings") { shell.app.navigator.current == Destination.SettingsPage(SettingsCategory.ABOUT) }
-                shell.scrollTo("About Reflux")
-                shell.click("About Reflux")
                 // The build this window is: the version and the commit its build recorded.
                 shell.awaitShown("Version ${readBuildIdentity().label}")
                 // Beside the version, so read before the page goes down past what is new in it.
@@ -56,12 +54,12 @@ class AboutWindowTest {
                 // page is still arriving finds nothing to focus yet (slow under software rendering), so the first
                 // arrow is pressed again while nothing has focus; whichever one lands must land on the first stop.
                 shell.await("focus on the build", state = { "focused: ${shell.focused()}" }) { arrowUntilFocused(shell, "Reflux") }
-                // Down a stop at a time (B-045): what is new in this version, the provider's credits where there are any, then Privacy, then Reflux's
+                // Down a stop at a time (B-045): what is new in this version, updates, help, then Privacy, then Reflux's
                 // own terms. Each press is waited for, so one still being handled is not followed by the next.
                 var before: String? = null
                 var steps = 0
                 while (shell.focused() != "Copyright and license") {
-                    check(steps++ < 4) { "Reflux's own terms not reached within four stops (focused: ${shell.focused()})" }
+                    check(steps++ < 8) { "Reflux's own terms not reached within eight stops (focused: ${shell.focused()})" }
                     val from = shell.focused()
                     if (from != "Reflux") before = from
                     shell.key(KeyEvent.VK_DOWN)
@@ -93,9 +91,8 @@ class AboutWindowTest {
                 shell.awaitShown("Privacy")
                 shell.await("focus back on the notices row", state = { "focused: ${shell.focused()}" }) { arrowUntilFocused(shell, "Third-party software") }
                 shell.key(KeyEvent.VK_ESCAPE)
-                shell.await("Settings again") { shell.app.navigator.current == Destination.SettingsPage(SettingsCategory.ABOUT) }
-                shell.await("focus back on About", state = { "focused: ${shell.focused()}" }) { shell.focused() == "About Reflux" }
-                assertEquals(Destination.SettingsPage(SettingsCategory.ABOUT), shell.ui { shell.app.navigator.current })
+                shell.await("Settings again") { shell.app.navigator.current == Destination.Settings }
+                shell.await("focus back on About", state = { "focused: ${shell.focused()}" }) { shell.focused() == "About" }
             }
         } finally {
             root.toFile().deleteRecursively()

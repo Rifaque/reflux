@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -54,31 +55,45 @@ import dev.reflux.ui.theme.Text
 // The few choices that belong to downloading (docs/product/SETTINGS.md, "Downloads"): what is kept ready by itself, what happens to what was
 // watched, how much of the room automatic copies may take, and where copies are kept. The Downloads page has the copies themselves.
 
+/** The limit on copies Reflux makes by itself; a copy asked for by hand is not held to it, so the name says which. */
+internal const val AUTOMATIC_STORAGE = "Storage for automatic downloads"
+
 internal fun downloadSettings(app: AppState): List<Setting> = buildList {
     if (!app.keepsCopies) return@buildList
     val words = "download downloads offline copies keep"
     add(Setting("downloads-next", "Keep what's next ready", "$words next episodes automatic show series", SettingsCategory.DOWNLOADS, SettingScope.PROFILE) { modifier -> KeepNext(app, modifier) })
     add(Setting("downloads-finished", "When you've watched a copy", "$words watched remove delete finished after", SettingsCategory.DOWNLOADS, SettingScope.PROFILE) { modifier -> WhenFinished(app, modifier) })
-    add(Setting("downloads-limit", "Room for what Reflux keeps by itself", "$words limit space storage size gb automatic", SettingsCategory.DOWNLOADS, SettingScope.DEVICE) { modifier -> AutomaticLimit(app, modifier) })
+    add(Setting("downloads-limit", AUTOMATIC_STORAGE, "$words room limit space storage size gb automatic", SettingsCategory.DOWNLOADS, SettingScope.DEVICE) { modifier -> AutomaticLimit(app, modifier) })
     if (app.platform.offline?.offersFolders == true) {
         add(Setting("downloads-folder", "Where copies are kept", "$words folder drive disk location path move storage", SettingsCategory.DOWNLOADS, SettingScope.DEVICE) { modifier -> Kept(app) { extras -> FolderChoice(app, extras.places, modifier) } })
     }
-    add(Setting("downloads-space", "Where the room went", "$words space storage used size", SettingsCategory.DOWNLOADS, SettingScope.DEVICE, onPage = true) { modifier -> SpaceUsed(app, modifier) })
+    add(Setting("downloads-space", "Storage used", "$words room space storage used size", SettingsCategory.DOWNLOADS, SettingScope.DEVICE, onPage = true) { modifier -> SpaceUsed(app, modifier) })
 }
 
 /** What the page of copies knows besides them, for the settings about them. Nothing is drawn until it is read. */
 @Composable
 private fun Kept(app: AppState, content: @Composable (DownloadsExtras) -> Unit) {
-    val offline = app.platform.offline ?: return
-    val device = app.platform.device
-    val extras by app.offlineState { runCatching { downloadsExtras(offline, device).copy(places = storagePlaces(offline)) }.getOrNull() }
+    val extras = LocalKept.current ?: keptExtras(app)
     extras?.let { content(it) }
 }
 
+/** What Settings, Downloads read once for all of its settings (B-306); null where a setting stands by itself, as what a search found. */
+internal val LocalKept = staticCompositionLocalOf<DownloadsExtras?> { null }
+
+@Composable
+internal fun keptExtras(app: AppState): DownloadsExtras? {
+    val offline = app.platform.offline ?: return null
+    val device = app.platform.device
+    return app.offlineState { runCatching { downloadsExtras(offline, device).copy(places = storagePlaces(offline)) }.getOrNull() }.value
+}
+
+/** Where words begin in a card: under the names of its rows. */
+private val InCard = Modifier.padding(horizontal = 14.dp)
+
 @Composable
 private fun Titled(title: String, content: @Composable () -> Unit) {
-    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, Modifier.semantics { heading() }, style = LocalTypography.current.bodyStrong)
+    Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, Modifier.padding(horizontal = 14.dp).semantics { heading() }, style = LocalTypography.current.bodyStrong)
         content()
     }
 }
@@ -92,9 +107,9 @@ private fun KeepNext(app: AppState, modifier: Modifier) = Kept(app) { extras ->
     LaunchedEffect(ruled) { if (ruled) app.keepNextEpisodesNow { reports -> notes = reports.associateBy { it.show } } }
     Titled("Keep what's next ready") {
         if (extras.rules.isEmpty()) {
-            DownloadNote(OfflineWords.NO_RULES + " Shows you have downloaded something of are listed here.", modifier.readable(Shapes.medium))
+            DownloadNote(OfflineWords.NO_RULES + " Shows you have downloaded something of are listed here.", modifier.fillMaxWidth().readable(Shapes.medium).padding(horizontal = 14.dp, vertical = 8.dp))
         } else {
-            DownloadNote("Off until you switch it on for a show. Reflux then keeps the next ones after the last you watched, never more than the room and the limit below allow.")
+            DownloadNote("Off until you switch it on for a show. Reflux then keeps the next ones after the last you watched, never more than the storage and the limit below allow.", InCard)
             extras.rules.forEachIndexed { at, rule -> NextRule(app, rule, notes[rule.show], if (at == 0) modifier else Modifier) }
         }
     }
@@ -147,10 +162,10 @@ internal fun reportWords(report: NextEpisodesReport): String? {
 private fun WhenFinished(app: AppState, modifier: Modifier) = Kept(app) { extras ->
     Titled("When you've watched a copy") {
         fun mark(policy: FinishedPolicy) = if (extras.policy == policy) modifier else Modifier
-        Choice("Keep it", "Nothing is ever removed for you.", extras.policy == FinishedPolicy.KEEP, mark(FinishedPolicy.KEEP)) { app.chooseFinishedPolicy(FinishedPolicy.KEEP) }
-        Choice("Ask me", "Watched copies are listed on the Downloads page, with their size, for you to remove.", extras.policy == FinishedPolicy.ASK, mark(FinishedPolicy.ASK)) { app.chooseFinishedPolicy(FinishedPolicy.ASK) }
+        Choice(FinishedPolicy.KEEP, "Keep it", "Nothing is ever removed for you.", extras.policy == FinishedPolicy.KEEP, mark(FinishedPolicy.KEEP)) { app.chooseFinishedPolicy(FinishedPolicy.KEEP) }
+        Choice(FinishedPolicy.ASK, "Ask me", "Watched copies are listed on the Downloads page, with their size, for you to remove.", extras.policy == FinishedPolicy.ASK, mark(FinishedPolicy.ASK)) { app.chooseFinishedPolicy(FinishedPolicy.ASK) }
         Choice(
-            "Remove after watching",
+            FinishedPolicy.REMOVE, "Remove after watching",
             "What you have watched of a show goes in a day, or when Reflux next starts, and you can keep it until then. A film, or anything not watched to the end, stays.",
             extras.policy == FinishedPolicy.REMOVE, mark(FinishedPolicy.REMOVE),
         ) { app.chooseFinishedPolicy(FinishedPolicy.REMOVE) }
@@ -158,12 +173,13 @@ private fun WhenFinished(app: AppState, modifier: Modifier) = Kept(app) { extras
 }
 
 @Composable
-private fun Choice(title: String, body: String, selected: Boolean, modifier: Modifier = Modifier, onChoose: () -> Unit) {
+private fun Choice(policy: FinishedPolicy, title: String, body: String, selected: Boolean, modifier: Modifier = Modifier, onChoose: () -> Unit) {
     Pressable(onChoose, modifier.fillMaxWidth().semantics { this.selected = selected }, Shapes.medium, lift = 0f, role = androidx.compose.ui.semantics.Role.RadioButton) { active ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (selected) 0.1f else if (active) 0.07f else 0f)).padding(horizontal = 14.dp, vertical = 11.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
+            RetentionPicture(policy, selected)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = LocalTypography.current.bodyStrong, color = if (selected) RefluxColors.contentPrimary else RefluxColors.contentSecondary)
                 Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
@@ -180,12 +196,12 @@ private val LIMITS = listOf(2L, 5L, 10L, 20L, 50L)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AutomaticLimit(app: AppState, modifier: Modifier) = Kept(app) { extras ->
-    Titled("Room for what Reflux keeps by itself") {
+    Titled(AUTOMATIC_STORAGE) {
         DownloadNote(
-            "Up to ${Formatting.size(extras.limitBytes)} in all${if (extras.limitChosen) "" else ", a tenth of the free room"}. " +
-                "What you ask for yourself is not held to it, but Reflux asks first when it would pass it.",
+            "Up to ${Formatting.size(extras.limitBytes)} in all${if (extras.limitChosen) "" else ", a tenth of the free storage"}. " +
+                "What you ask for yourself is not held to it, but Reflux asks first when it would pass it.", InCard,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(InCard.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Tab("Automatic", !extras.limitChosen, if (!extras.limitChosen) modifier else Modifier) { app.limitAutomaticDownloads(null) }
             for (size in LIMITS) {
                 val chosen = extras.limitChosen && extras.limitBytes == size * GB
@@ -199,14 +215,14 @@ private fun AutomaticLimit(app: AppState, modifier: Modifier) = Kept(app) { extr
 @Composable
 private fun SpaceUsed(app: AppState, modifier: Modifier) = Kept(app) { extras ->
     Column(modifier.fillMaxWidth().readable(Shapes.medium), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (extras.storage.isNotEmpty()) Titled("Where the room went") {
+        if (extras.storage.isNotEmpty()) Titled("Storage used") {
             extras.storage.forEach { line ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(line.label, Modifier.weight(1f), style = LocalTypography.current.body, color = RefluxColors.contentSecondary)
                     Text(Formatting.size(line.bytes), style = LocalTypography.current.body, figures = true)
                 }
             }
         }
-        Titled("Offline") { DownloadNote(OfflineWords.EXPLAINED) }
+        Titled("Offline") { DownloadNote(OfflineWords.EXPLAINED, InCard.padding(bottom = 10.dp)) }
     }
 }

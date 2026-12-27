@@ -88,10 +88,7 @@ sealed interface Destination {
      */
     data class Connect(val kind: ConnectionKind, val editing: SourceId? = null, val type: String? = null, val adding: Boolean = false) : Destination
 
-    /** Reflux itself: its version and build, what it sends where, and its credits. Reached from the media sources. */
-    data object About : Destination
-
-    /** What changed in this version, from the changelog built in (UPD-10). Reached from About and from the line after an upgrade. */
+    /** What changed in this version, from the changelog built in (UPD-10). Reached from Settings, About, and from the line after an upgrade. */
     data object ReleaseNotes : Destination
 
     /** The third-party software in this build, each with its license. */
@@ -103,8 +100,11 @@ sealed interface Destination {
     /** One component's notice and license texts, by its [name] in the notices (or Reflux's own license). */
     data class Notice(val name: String) : Destination
 
-    /** One category of Settings: a page above it, so that Back comes back to the categories. */
-    data class SettingsPage(val category: SettingsCategory) : Destination
+    /** One category of Settings: a page above it, so that Back comes back to the categories. [at] is the setting to begin at, by its key. */
+    data class SettingsPage(val category: SettingsCategory, val at: String? = null) : Destination
+
+    /** The languages of the sound, or of the [subtitles], in the open profile's order (PROF-04). Reached from Settings, Audio and Subtitles. */
+    data class Languages(val subtitles: Boolean) : Destination
 
     /** Which of Home's rows the open profile shows, and in what order (RC 1 Part 2, L). Reached from the profile's settings. */
     data object HomeLayout : Destination
@@ -119,10 +119,14 @@ sealed interface Destination {
     data object WhatsNew : Destination
 }
 
-/** The categories of Settings, in its order (docs/product/SETTINGS.md). One with nothing for this device is not shown. */
+/**
+ * The categories of Settings, in its order (docs/product/SETTINGS.md). One with nothing for this device is not shown. Sources has none of
+ * its own: it is a place in the navigation, which Settings' search leads to.
+ */
 enum class SettingsCategory(val title: String) {
     APPEARANCE("Appearance"), PLAYBACK("Playback"), AUDIO("Audio"), SUBTITLES("Subtitles"), DOWNLOADS("Downloads"),
-    SOURCES("Sources"), NOTIFICATIONS("Notifications"), PRIVACY("Privacy"), ABOUT("About"),
+    SOURCES("Sources"), NOTIFICATIONS("Notifications"), PRIVACY("Privacy"),
+    INTEGRATIONS("Integrations"), ABOUT("About"),
 }
 
 /** The primary destinations (docs/product/NAVIGATION.md, section 1): the library itself, in the navigation's order. */
@@ -149,7 +153,7 @@ val Destinations: List<Destination.Section> = PrimaryDestinations + UtilityDesti
  */
 val Destination.aboutSources: Boolean
     get() = this is Destination.Sources || this is Destination.AddSource || this is Destination.Connect || this is Destination.SourceLibrary ||
-        this is Destination.About || this is Destination.ReleaseNotes || this is Destination.Notices || this is Destination.Credits || this is Destination.Notice
+        this is Destination.ReleaseNotes || this is Destination.Notices || this is Destination.Credits || this is Destination.Notice
 
 /**
  * Back-stack navigation (docs/product/NAVIGATION.md, section 2). Home is always the root: another section replaces

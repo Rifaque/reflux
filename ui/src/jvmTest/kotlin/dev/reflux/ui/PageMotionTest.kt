@@ -64,9 +64,9 @@ class PageMotionTest {
             Triple(at(Destination.Settings, 2), at(Destination.Movies, 2), PageRelation.ACROSS),
             Triple(at(Destination.Home, 1), at(card, 2), PageRelation.DEEPER),
             Triple(PageAt(card, 2, section = Destination.Home), at(Destination.Home, 1), PageRelation.BACK),
-            Triple(at(Destination.Settings, 2), at(Destination.About, 3), PageRelation.DEEPER),
-            Triple(PageAt(Destination.About, 3, section = Destination.Settings), at(Destination.Settings, 2), PageRelation.BACK),
-            Triple(at(Destination.About, 3), at(Destination.Notices, 4), PageRelation.DEEPER),
+            Triple(at(Destination.Settings, 2), at(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT), 3), PageRelation.DEEPER),
+            Triple(PageAt(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT), 3, section = Destination.Settings), at(Destination.Settings, 2), PageRelation.BACK),
+            Triple(at(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT), 3), at(Destination.Notices, 4), PageRelation.DEEPER),
             Triple(at(Destination.Sources, 2), at(Destination.AddSource, 3), PageRelation.DEEPER),
             // Finished, it is an arrival, wherever it ends; turned back from, it is the way back.
             Triple(at(Destination.AddSource, 3), PageAt(Destination.Home, 1, finished = true), PageRelation.ARRIVAL),

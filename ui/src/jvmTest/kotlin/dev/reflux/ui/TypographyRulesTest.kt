@@ -356,7 +356,7 @@ class TypographyRulesTest {
             kotlinx.coroutines.runBlocking { with(world.offline) { enqueue(planFor(listOf(world.ronin))) } }
             for ((name, destination, words) in listOf(
                 Triple("downloads", Destination.Downloads, "Ronin"), Triple("sources", Destination.Sources, "Add media"), Triple("profiles", Destination.Profiles, "Watching now"),
-                Triple("settings", Destination.Settings, "Search settings"), Triple("about", Destination.About, "Privacy"),
+                Triple("settings", Destination.Settings, "Search settings"), Triple("about", Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT), "Privacy"),
             )) {
                 runOnIdle { if (destination is Destination.Section) app.go(destination) else app.navigator.open(destination) }
                 awaitText(words)

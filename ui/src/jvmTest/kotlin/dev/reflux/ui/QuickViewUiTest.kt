@@ -188,7 +188,7 @@ class QuickViewUiTest {
         screen(populated(), width = 1440, height = 900) { app ->
             awaitText("Recently Added")
             openSettings(app, SettingsCategory.APPEARANCE)
-            awaitText("Media Atmosphere")
+            awaitText("Navigation")
             press(app, GamepadButton.DPAD_DOWN)
             press(app, GamepadButton.FACE_WEST)
             assertNull(app.quickView)

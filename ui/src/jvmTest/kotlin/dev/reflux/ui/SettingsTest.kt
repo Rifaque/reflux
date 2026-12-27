@@ -77,7 +77,7 @@ class SettingsTest {
         runOnIdle { app.go(Destination.Settings) }
         awaitText("Appearance")
         assertTrue(!saysAnywhere("Playback") && !saysAnywhere("Notifications"), "a category with nothing for this device is not shown")
-        val offered = runOnIdle { settings(app) }.map { it.category }.distinct().sorted()
+        val offered = runOnIdle { settings(app) }.filter { it.onPage || it.key == "about" }.map { it.category }.distinct().sorted()
         for (category in offered) {
             fun on() = onAllNodes(isFocused() and hasText(category.title)).fetchSemanticsNodes().isNotEmpty()
             repeat(12) { if (!on()) { runOnIdle { app.dispatch(SemanticAction.NAVIGATE_DOWN) }; waitForIdle() } }
@@ -139,10 +139,11 @@ class SettingsTest {
         awaitText("Recently Added")
         val expected = mapOf(
             SettingsCategory.APPEARANCE to listOf("Home", "Navigation", "Media Atmosphere", "More contrast", "Less motion", "Interface size", "Controller rumble"),
-            SettingsCategory.AUDIO to listOf("First audio language", "Menu sounds", "Menu sounds volume"),
-            SettingsCategory.SUBTITLES to listOf("Subtitle language", "Captions for the hard of hearing", "Subtitle appearance"),
+            SettingsCategory.AUDIO to listOf("Audio languages", "Menu sounds", "Menu sounds volume"),
+            SettingsCategory.SUBTITLES to listOf("Subtitle languages", "Captions for the hard of hearing", "Subtitle appearance"),
             SettingsCategory.PRIVACY to listOf("Clear watch history", "Online metadata & artwork", "Guests", "Ask who is watching at start"),
-            SettingsCategory.ABOUT to listOf("Add Reflux to Steam", "About Reflux"),
+            SettingsCategory.INTEGRATIONS to listOf("Add Reflux to Steam"),
+            SettingsCategory.ABOUT to listOf("Help and feedback", "Copyright and license"),
         )
         fun focused(): String = onAllNodes(SemanticsMatcher("focused") { it.config.getOrNull(SemanticsProperties.Focused) == true }).fetchSemanticsNodes()
             .joinToString(" ") { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text } + node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString(" ") }

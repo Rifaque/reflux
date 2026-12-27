@@ -218,7 +218,16 @@ internal fun SourcesScreen(app: AppState) {
                 )
             }
         }
-        // Settings (Media Atmosphere, online lookups) and About live in Settings since M8 (docs/product/NAVIGATION.md, section 1).
+        // Who is shown which source is the device's people's to agree on, and is with their other settings; this is the way there.
+        if (model.rows.isNotEmpty() && (app.guestOffered || app.profiles.size > 1)) {
+            item(key = "sight") {
+                val back = rememberFocusReturn("sources/sight")
+                Option(Icon.EYE, "Who sees which source", "Choose what guests${if (app.profiles.size > 1) " and each profile" else ""} are shown, in Settings", back.modifier, plate = false) {
+                    back.leaving()
+                    app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.PRIVACY, at = "source-guests"))
+                }
+            }
+        }
     }
 }
 
@@ -652,7 +661,7 @@ internal fun SwitchRow(title: String, body: String?, on: Boolean, modifier: Modi
     val shape = Shapes.medium
     Pressable(onToggle, modifier.fillMaxWidth().semantics { toggleableState = ToggleableState(on) }, shape, lift = 0f, role = Role.Switch) { active ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else if (LocalInCard.current) 0f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -707,9 +716,9 @@ internal fun AddSourceScreen(app: AppState) {
 }
 
 @Composable
-internal fun Option(icon: Icon, title: String, body: String, modifier: Modifier = Modifier, plate: Boolean = true, onClick: () -> Unit) {
-    val shape = Shapes.large
-    Pressable(onClick, modifier.fillMaxWidth(), shape, lift = 0.15f) { active ->
+internal fun Option(icon: Icon, title: String, body: String, modifier: Modifier = Modifier, plate: Boolean = !LocalInCard.current, onClick: () -> Unit) {
+    val shape = if (LocalInCard.current) Shapes.medium else Shapes.large
+    Pressable(onClick, modifier.fillMaxWidth(), shape, lift = if (LocalInCard.current) 0f else 0.15f) { active ->
         Row(
             Modifier.fillMaxWidth().then(if (plate) Modifier.glass(MaterialRole.ELEVATED, shape) else Modifier).background(States.layer(if (active) 0.07f else 0f))
                 .padding(horizontal = if (plate) 18.dp else 10.dp, vertical = if (plate) 18.dp else 10.dp),

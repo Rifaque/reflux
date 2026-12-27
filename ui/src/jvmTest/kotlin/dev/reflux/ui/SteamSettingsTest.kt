@@ -41,7 +41,7 @@ class SteamSettingsTest {
         val steam = FakeSteam().apply { running = true }
         screen(populated(), FakePlatform(steam = steam)) { app ->
             awaitText("Recently Added")
-            openSettings(app, SettingsCategory.ABOUT)
+            openSettings(app, SettingsCategory.INTEGRATIONS)
             onNodeWithText("Add Reflux to Steam").performScrollTo().performClick()
             awaitText("Close Steam first, then try again. Steam keeps its library open while it runs.")
             assertFalse(steam.inLibrary, "nothing changed while Steam ran")
@@ -61,9 +61,9 @@ class SteamSettingsTest {
     fun withoutSteamThereIsNoRow() {
         screen(populated()) { app ->
             awaitText("Recently Added")
-            openSettings(app, SettingsCategory.ABOUT)
-            awaitText("About Reflux")
-            assertFalse(saysAnywhere("Add Reflux to Steam"))
+            runOnIdle { app.go(dev.reflux.ui.state.Destination.Settings) }
+            awaitText("Appearance")
+            assertFalse(saysAnywhere("Integrations"), "a category with nothing in it is not shown")
         }
     }
 }

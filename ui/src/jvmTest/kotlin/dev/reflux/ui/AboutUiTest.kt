@@ -55,7 +55,7 @@ class AboutUiTest {
         await("focus on \"$text\"", { focusedText() }) { onAllNodes(isFocused() and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun DesktopComposeUiTest.openAbout(app: AppState) {
-        runOnIdle { app.navigator.open(Destination.About) }
+        runOnIdle { app.navigator.open(Destination.SettingsPage(SettingsCategory.ABOUT)) }
         awaitText("Privacy")
     }
 
@@ -65,17 +65,12 @@ class AboutUiTest {
             awaitText("Recently Added")
             // About is in the utility area, under Settings (docs/product/NAVIGATION.md, section 1).
             openSettings(app, SettingsCategory.ABOUT)
-            // The version alone on the way there; the build on the page.
-            awaitText("Version ${RefluxBuild.VERSION}, privacy, help, licenses, and credits")
-            onNodeWithText("About Reflux").performScrollTo().performClick()
             awaitText("Version ${RefluxBuild.VERSION} (8bd4bba)")
-            assertEquals(Destination.About, app.navigator.current)
             // Settings stays the destination the viewer is in.
             assertEquals(Destination.Settings, app.navigator.highlighted)
             save("about-${width}x$height")
             runOnIdle { app.navigator.back() }
-            awaitText("About Reflux")
-            assertEquals(Destination.SettingsPage(SettingsCategory.ABOUT), app.navigator.current)
+            await("Settings") { app.navigator.current == Destination.Settings }
         }
     }
 
@@ -93,7 +88,7 @@ class AboutUiTest {
     }
 
     @Test
-    fun theMetadataProviderIsCreditedAsItsTermsAsk() = screen(populated()) { app ->
+    fun theMetadataProviderIsCreditedAsItsTermsAsk() = screen(populated(), height = 1600) { app ->
         openAbout(app)
         // Word for word, as Trakt's API use policy asks, on the About page.
         awaitText("Reflux uses Trakt but is not endorsed or certified by Trakt.")
@@ -192,7 +187,8 @@ class AboutUiTest {
         // The first arrow starts on the page's first stop: who and what this is.
         runOnIdle { app.onKey(Key.ARROW_DOWN) }
         awaitFocusOn("Version ${RefluxBuild.VERSION}")
-        repeat(3) { runOnIdle { app.onKey(Key.ARROW_DOWN) } }
+        // What is new, help, the report and the privacy note, then Reflux's own terms.
+        repeat(8) { if (focusedText()?.contains("Copyright and license") != true) runOnIdle { app.onKey(Key.ARROW_DOWN) } }
         awaitFocusOn("Copyright and license")
         runOnIdle { app.onKey(Key.ARROW_DOWN) }
         awaitFocusOn("Third-party software")
@@ -217,14 +213,9 @@ class AboutUiTest {
     fun aRemoteReadsALicenseLongerThanTheScreenAndFindsItsWayBack() = television { app ->
         awaitText("Recently Added")
         openSettings(app, SettingsCategory.ABOUT)
-        awaitText("About Reflux")
-        // Down the settings page to Reflux itself.
-        repeat(12) { if (focusedText()?.contains("About Reflux") != true) remote(app, Key.ARROW_DOWN) }
-        awaitFocusOn("About Reflux")
-        remote(app, Key.DPAD_CENTER)
         // A television arrives on the page's first stop, not on the navigation above it.
         awaitFocusOn("Version ${RefluxBuild.VERSION}")
-        repeat(4) { remote(app, Key.ARROW_DOWN) }
+        repeat(9) { if (focusedText()?.contains("Third-party software") != true) remote(app, Key.ARROW_DOWN) }
         awaitFocusOn("Third-party software")
         remote(app, Key.DPAD_CENTER)
         awaitFocusOn("Kotlin and kotlinx libraries")
@@ -248,8 +239,7 @@ class AboutUiTest {
         remote(app, Key.BACK)
         awaitFocusOn("Third-party software")
         remote(app, Key.BACK)
-        awaitFocusOn("About Reflux")
-        assertEquals(Destination.SettingsPage(SettingsCategory.ABOUT), app.navigator.current)
+        await("Settings") { app.navigator.current == Destination.Settings }
     }
 
     @Test

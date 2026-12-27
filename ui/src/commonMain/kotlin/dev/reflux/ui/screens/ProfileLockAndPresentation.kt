@@ -4,16 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.reflux.library.CaptionStyle
-import dev.reflux.library.CardShape
 import dev.reflux.library.IdleLock
 import dev.reflux.library.LibraryPresentation
 import dev.reflux.library.OpeningPage
-import dev.reflux.library.PosterSize
 import dev.reflux.library.idleLock
 import dev.reflux.library.libraryPresentation
 import dev.reflux.library.locksOnLeaving
@@ -65,15 +63,14 @@ internal fun LibraryPresentationChoices(app: AppState, modifier: Modifier = Modi
     run {
         val chosen by app.libraryState { libraryPresentation() }
         val now = chosen ?: LibraryPresentation()
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Library", style = LocalTypography.current.bodyStrong)
-            Group("Poster size", PosterSize.entries, now.size, modifier = modifier, words = { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { app.choosePresentation(now.copy(size = it)) }
-            Group("Cards", CardShape.entries, now.shape, { if (it == CardShape.POSTER) "Posters" else "Wide" }) { app.choosePresentation(now.copy(shape = it)) }
-            Group(
-                "Captions", CaptionStyle.entries, now.captions,
-                { when (it) { CaptionStyle.TITLE_AND_YEAR -> "Title and year"; CaptionStyle.TITLE -> "Title"; CaptionStyle.NONE_ON_HOVER -> "None, shown when pointed at" } },
-            ) { app.choosePresentation(now.copy(captions = it)) }
-            Text("Without a caption a work's name is still read aloud, and cards keep their size to touch.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+            PicturedChoice("Poster size", PosterSizes, now.size, modifier) { app.choosePresentation(now.copy(size = it)) }
+            PicturedChoice("Cards", CardShapes, now.shape) { app.choosePresentation(now.copy(shape = it)) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                PicturedChoice("Captions", CaptionStyles, now.captions) { app.choosePresentation(now.copy(captions = it)) }
+                Text("Without a caption a work's name is still read aloud, and cards keep their size to touch.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+            }
             Group("Open on", OpeningPage.entries, now.opensOn, { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { app.choosePresentation(now.copy(opensOn = it)) }
         }
     }
@@ -83,7 +80,7 @@ internal fun LibraryPresentationChoices(app: AppState, modifier: Modifier = Modi
 @Composable
 private fun <T> Group(title: String, options: List<T>, selected: T, words: (T) -> String, modifier: Modifier = Modifier, choose: (T) -> Unit) {
     Column(Modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+        Text(title, style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (option in options) Tab(words(option), option == selected, if (option == selected) modifier else Modifier) { choose(option) }
         }

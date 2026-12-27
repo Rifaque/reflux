@@ -52,7 +52,7 @@ class PhonePagesTest {
         Visit("settings", open = { app, _ -> app.go(Destination.Settings) }),
         Visit("profiles", open = { app, _ -> app.go(Destination.Profiles) }),
         Visit("downloads", open = { app, _ -> app.go(Destination.Downloads) }),
-        Visit("about", open = { app, _ -> app.go(Destination.Settings); app.navigator.open(Destination.About) }),
+        Visit("about", open = { app, _ -> app.go(Destination.Settings); app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) }),
         Visit("add-media", open = { app, _ -> app.go(Destination.Sources); app.navigator.open(Destination.AddSource) }),
         Visit("connect", open = { app, _ -> app.go(Destination.Sources); app.navigator.open(Destination.Connect(ConnectionKind.SERVER)) }),
         Visit("quick-view", sheet = "Quick view", open = { app, world -> app.go(Destination.Movies); app.openQuickView(world.movie("Heat")) }, close = { app -> app.closeQuickView() }),

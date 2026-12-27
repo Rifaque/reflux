@@ -216,7 +216,7 @@ class ShellSurfaceTest {
     fun theCreditsNameWhatRefluxIsBuiltOnAndWorksWith() {
         screen(populated()) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.navigator.open(Destination.About) }
+            runOnIdle { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) }
             awaitText("Credits and technology")
             onNodeWithText("Credits and technology").performClick()
             await("the credits") { app.navigator.current == Destination.Credits }

@@ -475,9 +475,10 @@ fun FocusScrollsNothing(content: @Composable () -> Unit) = CompositionLocalProvi
 
 /**
  * Whatever inside this asks to be brought into view, all of this is: a card whose focusable part is its poster is seen with
- * the words beneath it (B2-017). [beyond] is how much further than its own edges, above and below, it draws, in pixels.
+ * the words beneath it (B2-017). [beyond] is how much further than its own edges, above and below, it draws, in pixels;
+ * [above] is what stands over it and is to be seen with it, as a page's heading is with its first control.
  */
-internal fun Modifier.bringsAllIntoView(beyond: () -> Float = { 0f }): Modifier = this then BringsAllIntoViewElement(beyond)
+internal fun Modifier.bringsAllIntoView(above: () -> Float = { 0f }, beyond: () -> Float = { 0f }): Modifier = this then BringsAllIntoViewElement(above, beyond)
 
 /**
  * A control that a press gave focus to, which is not shown, asks nothing of the page around it: half hidden, it stays half hidden
@@ -507,22 +508,23 @@ private class StaysForAPressNode(var shown: Boolean) : Modifier.Node(), BringInt
     }
 }
 
-private class BringsAllIntoViewElement(private val beyond: () -> Float) : ModifierNodeElement<BringsAllIntoViewNode>() {
-    override fun create() = BringsAllIntoViewNode(beyond)
+private class BringsAllIntoViewElement(private val above: () -> Float, private val beyond: () -> Float) : ModifierNodeElement<BringsAllIntoViewNode>() {
+    override fun create() = BringsAllIntoViewNode(above, beyond)
     override fun update(node: BringsAllIntoViewNode) {
+        node.above = above
         node.beyond = beyond
     }
     override fun hashCode() = beyond.hashCode()
-    override fun equals(other: Any?) = other is BringsAllIntoViewElement && other.beyond === beyond
+    override fun equals(other: Any?) = other is BringsAllIntoViewElement && other.beyond === beyond && other.above === above
 }
 
-private class BringsAllIntoViewNode(var beyond: () -> Float) : Modifier.Node(), BringIntoViewModifierNode, LayoutAwareModifierNode {
+private class BringsAllIntoViewNode(var above: () -> Float, var beyond: () -> Float) : Modifier.Node(), BringIntoViewModifierNode, LayoutAwareModifierNode {
     private var size = IntSize.Zero
     override fun onRemeasured(size: IntSize) {
         this.size = size
     }
     override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) =
-        beyond().let { reach -> bringIntoView { Rect(0f, -reach, size.width.toFloat(), size.height + reach) } }
+        beyond().let { reach -> bringIntoView { Rect(0f, -reach - above(), size.width.toFloat(), size.height + reach) } }
 }
 
 @OptIn(ExperimentalFoundationApi::class)

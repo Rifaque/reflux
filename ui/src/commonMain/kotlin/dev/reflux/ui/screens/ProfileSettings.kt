@@ -76,8 +76,8 @@ internal fun ProfileName(app: AppState, returns: PanelReturn) {
 /** The open profile's PIN, when it is asked for again, and its watch history on this device (PROF-07): Settings, Privacy. */
 internal fun privacySettings(app: AppState): List<Setting> = buildList {
     if (app.pinsAvailable) {
-        add(Setting("pin", "PIN", "lock password code private security protect", SettingsCategory.PRIVACY, SettingScope.PROFILE) { modifier -> PinRow(app, modifier) })
-        if (app.activeProfile?.hasPin == true) add(Setting("pin-idle", "Ask for the PIN again", "lock idle timeout background leave", SettingsCategory.PRIVACY, SettingScope.PROFILE) { modifier -> IdleLockChoices(app, modifier) })
+        add(Setting("pin", "PIN", "lock password code private security protect", SettingsCategory.PRIVACY, SettingScope.PROFILE, group = "pin") { modifier -> PinRow(app, modifier) })
+        if (app.activeProfile?.hasPin == true) add(Setting("pin-idle", "Ask for the PIN again", "lock idle timeout background leave", SettingsCategory.PRIVACY, SettingScope.PROFILE, group = "pin") { modifier -> IdleLockChoices(app, modifier) })
     }
     add(Setting("clear", "Clear watch history", "delete forget watched progress privacy reset", SettingsCategory.PRIVACY, SettingScope.PROFILE) { modifier -> ClearHistoryRow(app, modifier) })
 }
@@ -114,7 +114,7 @@ private fun PinRow(app: AppState, modifier: Modifier) {
             }
             else -> Option(Icon.LOCK, "Add a PIN", "Ask for a ${PinPolicy.LENGTH}-digit PIN before this profile opens. It keeps your profile private on a shared device.", modifier.returnsFocus(returns)) { setting = true }
         }
-        Text(PIN_LIMITS, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+        Text(PIN_LIMITS, Modifier.padding(horizontal = 14.dp).padding(bottom = 8.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
     }
 }
 

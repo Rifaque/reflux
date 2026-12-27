@@ -34,9 +34,7 @@ class UpdatesUiTest {
                 openSettings(app, SettingsCategory.ABOUT)
                 await("updated through $words") { shows("Updated through $words.", substring = true) }
                 assertFalse(shows("Check for updates"))
-                runOnIdle { app.navigator.open(Destination.About) }
-                awaitText("Privacy")
-                assertTrue(shows("Updated through $words."))
+                assertEquals(1, onAllNodes(androidx.compose.ui.test.hasText("Updated through $words", substring = true)).fetchSemanticsNodes().size, "said once")
             }
         }
     }
@@ -45,7 +43,7 @@ class UpdatesUiTest {
     fun aDevelopmentBuildShowsNothingAboutUpdates() = screen(populated(), FakePlatform(updates = UpdateSupport(InstallKind.DEVELOPMENT)), height = 2400) { app ->
         awaitText("Recently Added")
         openSettings(app, SettingsCategory.ABOUT)
-        awaitText("About Reflux")
+        awaitText("Help and feedback")
         assertFalse(shows("Check for updates") || shows("Updated through", substring = true))
     }
 
@@ -75,9 +73,6 @@ class UpdatesUiTest {
             openSettings(app, SettingsCategory.ABOUT)
             await("the reason") { shows("This build can't check for updates", substring = true) }
             assertFalse(shows("Check for updates") || shows("Check now"))
-            runOnIdle { app.navigator.open(Destination.About) }
-            awaitText("Privacy")
-            assertTrue(shows("This build can't check for updates", substring = true))
         }
 
 }

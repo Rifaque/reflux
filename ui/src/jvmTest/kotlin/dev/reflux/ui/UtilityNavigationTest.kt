@@ -79,12 +79,12 @@ class UtilityNavigationTest {
         await("About's settings") { app.navigator.current == Destination.SettingsPage(SettingsCategory.ABOUT) }
         // The last row: scrolled to the end by hand, it is whole above the bar, and takes a tap.
         repeat(6) { onRoot().performTouchInput { swipeUp(startY = 700f, endY = 250f) }; waitForIdle() }
-        val about = onNodeWithText("About Reflux").fetchSemanticsNode().boundsInRoot
+        val about = onNodeWithText("Credits and technology").fetchSemanticsNode().boundsInRoot
         val bar = onNodeWithContentDescription("Movies").fetchSemanticsNode().boundsInRoot
         assertTrue(about.bottom <= bar.top, "About $about is clear of the bar $bar")
-        onNodeWithText("About Reflux").performClick()
-        await("About") { app.navigator.current == Destination.About }
-        assertEquals(listOf(Destination.Home, Destination.Profiles, Destination.Settings, Destination.SettingsPage(SettingsCategory.ABOUT), Destination.About), app.navigator.path)
+        onNodeWithText("Credits and technology").performClick()
+        await("the credits") { app.navigator.current == Destination.Credits }
+        assertEquals(listOf(Destination.Home, Destination.Profiles, Destination.Settings, Destination.SettingsPage(SettingsCategory.ABOUT), Destination.Credits), app.navigator.path)
         for (expected in listOf(Destination.SettingsPage(SettingsCategory.ABOUT), Destination.Settings, Destination.Profiles, Destination.Home)) {
             runOnIdle { app.dispatch(SemanticAction.BACK) }
             await("back to $expected") { app.navigator.current == expected }
@@ -148,8 +148,8 @@ class UtilityNavigationTest {
         assertEquals(all.size, all.map { it.title }.toSet().size, "and no name twice")
         // Every category's page has its own settings, each once, under whose it is, and none of another's.
         val words = mapOf(
-            SettingsCategory.APPEARANCE to "Media Atmosphere", SettingsCategory.AUDIO to "First audio language", SettingsCategory.SUBTITLES to "When subtitles show",
-            SettingsCategory.SOURCES to "Your sources", SettingsCategory.PRIVACY to "Clear watch history", SettingsCategory.ABOUT to "About Reflux",
+            SettingsCategory.APPEARANCE to "Media Atmosphere", SettingsCategory.AUDIO to "Audio languages", SettingsCategory.SUBTITLES to "When subtitles show",
+            SettingsCategory.PRIVACY to "Clear watch history", SettingsCategory.ABOUT to "Help and feedback",
         )
         for ((category, own) in words) {
             openSettings(app, category)

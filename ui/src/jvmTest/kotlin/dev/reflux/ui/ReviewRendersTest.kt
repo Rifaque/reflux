@@ -40,7 +40,7 @@ class ReviewRendersTest {
             await("Sam's options") { onAllNodes(hasContentDescription("Manage Sam")).fetchSemanticsNodes().isNotEmpty() }
             onNodeWithContentDescription("Manage Sam").performScrollTo().performClick()
         }),
-        Page("about", "Reflux", { app, _ -> app.navigator.open(Destination.About) }),
+        Page("about", "Reflux", { app, _ -> app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) }),
         Page("details-film", "Ronin", { app, world -> app.navigator.open(Destination.Details(world.ronin)) }),
         Page("details-show", "Slow Horses", { app, world -> app.navigator.open(Destination.Details(world.show)) }),
         Page("quick-view", "Ronin", { app, world -> app.go(Destination.Movies); app.openQuickView(world.ronin) }, { it.closeQuickView() }),

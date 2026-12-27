@@ -609,7 +609,7 @@ class AccessibilityTest {
                     "sources" to { app.go(Destination.Sources) },
                     "profiles" to { app.go(Destination.Profiles) },
                     "settings" to { app.go(Destination.Settings) },
-                    "about" to { app.navigator.open(Destination.About) },
+                    "about" to { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) },
                 )
                 for ((name, open) in pages) {
                     runOnIdle { open() }

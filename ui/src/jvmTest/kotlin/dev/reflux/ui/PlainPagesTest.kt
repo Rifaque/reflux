@@ -39,7 +39,7 @@ class PlainPagesTest {
         Triple("settings", "Search settings", { it.go(Destination.Settings) }),
         Triple("profiles", "Watching now", { it.go(Destination.Profiles) }),
         Triple("sources", "Add media", { it.go(Destination.Sources) }),
-        Triple("about", "Privacy", { it.navigator.open(Destination.About) }),
+        Triple("about", "Help and feedback", { it.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) }),
     )
 
     @Test

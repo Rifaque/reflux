@@ -143,7 +143,6 @@ import dev.reflux.ui.state.offlineState
 import dev.reflux.library.visibleDownloads
 import dev.reflux.ui.screens.OfflinePanel
 import dev.reflux.ui.screens.SearchScreen
-import dev.reflux.ui.screens.AboutScreen
 import dev.reflux.ui.screens.AddSourceScreen
 import dev.reflux.ui.screens.NoticeScreen
 import dev.reflux.ui.screens.NoticesScreen
@@ -968,9 +967,9 @@ private fun Screen(app: AppState, destination: Destination) {
         Destination.AddSource -> AddSourceScreen(app)
         is Destination.Connect -> ConnectScreen(app, destination)
         Destination.Settings -> SettingsScreen(app)
-        is Destination.SettingsPage -> dev.reflux.ui.screens.SettingsCategoryScreen(app, destination.category)
+        is Destination.SettingsPage -> dev.reflux.ui.screens.SettingsCategoryScreen(app, destination.category, destination.at)
+        is Destination.Languages -> dev.reflux.ui.screens.LanguageScreen(app, destination.subtitles)
         Destination.Profiles -> ProfilesScreen(app)
-        Destination.About -> AboutScreen(app)
         Destination.ReleaseNotes -> dev.reflux.ui.screens.ReleaseNotesScreen(app)
         Destination.Notices -> NoticesScreen(app)
         Destination.Credits -> CreditsScreen(app)
@@ -2010,7 +2009,7 @@ private fun accessibleTitle(destination: Destination): String? = when (destinati
     is Destination.Connect -> "Connect"
     is Destination.SourceLibrary -> null
     is Destination.Pinned -> null
-    Destination.About -> "About Reflux"
+    is Destination.Languages -> if (destination.subtitles) "Subtitle languages" else "Audio languages"
     Destination.ReleaseNotes -> "What's new"
     Destination.Notices -> "Third-party software"
     Destination.Credits -> "Credits and technology"

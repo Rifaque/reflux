@@ -38,7 +38,7 @@ class ReturnPlaceTest {
         val notes = "### Playback\n" + (1..40).joinToString("\n") { "- Change $it: a sentence long enough to be broken over more than one line of the page it is read on, as most of them are." }
         screen(populated(), FakePlatform(updates = UpdateSupport(InstallKind.WINDOWS_SETUP, whatsNew = notes)), width = 1280, height = 720) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.onSignal(InputSignal.KeyPress(Key.ARROW_DOWN)); app.navigator.open(Destination.About) }
+            runOnIdle { app.onSignal(InputSignal.KeyPress(Key.ARROW_DOWN)); app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) }
             val row = "What's new in ${app.platform.build.version}"
             awaitText(row)
             runOnIdle { app.onKey(Key.ARROW_DOWN) }
@@ -56,7 +56,7 @@ class ReturnPlaceTest {
                 if (change < 40) runOnIdle { app.onKey(Key.ARROW_DOWN) }
             }
             runOnIdle { app.onKey(Key.ESCAPE) }
-            await("focus back on the row", state = { "focused: ${focusedText()}" }) { app.navigator.current == Destination.About && focusedText() == row }
+            await("focus back on the row", state = { "focused: ${focusedText()}" }) { app.navigator.current == Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT) && focusedText() == row }
         }
     }
 
@@ -66,7 +66,7 @@ class ReturnPlaceTest {
         val notes = (1..170).joinToString("\n") { "- Change $it: a sentence long enough to be broken over more than one line of the page it is read on, as most of them are, so that the whole is many windows tall." }
         screen(populated(), FakePlatform(updates = UpdateSupport(InstallKind.WINDOWS_SETUP, whatsNew = notes)), width = 1280, height = 720) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.onSignal(InputSignal.KeyPress(Key.ARROW_DOWN)); app.navigator.open(Destination.About) }
+            runOnIdle { app.onSignal(InputSignal.KeyPress(Key.ARROW_DOWN)); app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) }
             awaitText("What's new in ${app.platform.build.version}")
             runOnIdle { app.onKey(Key.ARROW_DOWN) }
             await("the build to have focus", state = { "focused: ${focusedText()}" }) { focusedText()?.startsWith("Reflux") == true }
@@ -92,8 +92,8 @@ class ReturnPlaceTest {
     @Test
     fun backBeforeThePageHasGoneComesBackToTheRowToo() = screen(populated(), FakePlatform(), width = 1280, height = 720) { app ->
         awaitText("Recently Added")
-        runOnIdle { app.onSignal(InputSignal.KeyPress(Key.ARROW_DOWN)); app.navigator.open(Destination.About) }
-        awaitText("Copyright and license")
+        runOnIdle { app.onSignal(InputSignal.KeyPress(Key.ARROW_DOWN)); app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT)) }
+        awaitText("Help and feedback")
         waitForIdle()
         var presses = 0
         while (focusedText() != "Copyright and license" && presses++ < 8) { runOnIdle { app.onKey(Key.ARROW_DOWN) }; waitForIdle() }
@@ -104,7 +104,7 @@ class ReturnPlaceTest {
         runOnUiThread { assertEquals(true, app.navigator.current is Destination.Notice); app.onKey(Key.ESCAPE) }
         mainClock.advanceTimeBy(80)
         mainClock.autoAdvance = true
-        await("focus back on the row", state = { "focused: ${focusedText()}" }) { app.navigator.current == Destination.About && focusedText() == "Copyright and license" }
+        await("focus back on the row", state = { "focused: ${focusedText()}" }) { app.navigator.current == Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.ABOUT) && focusedText() == "Copyright and license" }
     }
 
     /** By mouse: the last film of a list taller than the window, made a favorite on its page, and back. */
