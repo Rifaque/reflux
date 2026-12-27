@@ -36,7 +36,7 @@ Read:
 
 ## Building and testing
 
-Run `./gradlew check`; the wrapper downloads JDK 21 if needed. Installing libmpv and FFmpeg (or placing libmpv in `.reflux/native/`) enables the real-engine playback tests, which are skipped otherwise. Tests use file-backed databases, like production.
+Run `./gradlew check`; the wrapper downloads JDK 21 if needed. Installing libmpv and FFmpeg (or placing libmpv in `.reflux/native/`) enables the real-engine playback tests, which are skipped otherwise. The interface tests share up to six JVMs (`-Preflux.testForks=<n>` for another number) and paint only the frames a test looks at (`-Preflux.paintEveryFrame=true` for all). Tests use file-backed databases, like production.
 
 UI changes should be looked at, not only tested:
 

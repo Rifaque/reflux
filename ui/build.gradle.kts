@@ -147,13 +147,17 @@ tasks.withType<Test>().configureEach {
     }
     // -Preflux.screenshots=<dir> makes the screen tests save what they rendered, for visual review.
     providers.gradleProperty("reflux.screenshots").orNull?.let { systemProperty("reflux.screenshots", it) }
+    // -Preflux.paintEveryFrame=true paints every frame a test passes through, not only those it looks at (PixelsWhenRead).
+    providers.gradleProperty("reflux.paintEveryFrame").orNull?.let { systemProperty("reflux.paintEveryFrame", it) }
     // -Preflux.perf=true runs the screen-entry measurements on a large library (ScreenEntryPerformanceTest), skipped otherwise.
     providers.gradleProperty("reflux.perf").orNull?.let { systemProperty("reflux.perf", it) }
     // -Preflux.showcase=<dir> renders the website's product images (WebsiteShowcaseTest) from the artwork in <dir>/art.
     providers.gradleProperty("reflux.showcase").orNull?.let { systemProperty("reflux.showcase", it) }
-    // -Preflux.testForks=<n> runs the test classes in n JVMs at once on one machine, as CI's shards do on four (the classes are
-    // independent there, so they are here); nothing is left out or run twice. Unset, one JVM, as before.
-    providers.gradleProperty("reflux.testForks").orNull?.toIntOrNull()?.takeIf { it > 1 }?.let { maxParallelForks = it }
+    // How many JVMs share the test classes: they are independent, and nothing is left out or run twice. A third of the processors
+    // and at most six, where more were no faster; one where CI is set, whose runners each have a shard (B-079).
+    // -Preflux.testForks=<n> says another number.
+    maxParallelForks = providers.gradleProperty("reflux.testForks").orNull?.toIntOrNull()?.takeIf { it > 0 }
+        ?: if (providers.environmentVariable("CI").isPresent) 1 else (Runtime.getRuntime().availableProcessors() / 3).coerceIn(1, 6)
 }
 
 // -Preflux.uiTestShard=<n> runs one shard of the UI tests: the classes tools/ci/ui-test-shards.txt gives it, or, for the last,

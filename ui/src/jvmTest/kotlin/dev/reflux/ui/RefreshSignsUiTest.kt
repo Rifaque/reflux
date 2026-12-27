@@ -28,6 +28,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -81,17 +83,31 @@ class RefreshSignsUiTest {
 
     private fun phone(world: TestWorld, background: CoroutineDispatcher = Dispatchers.Default, test: DesktopComposeUiTest.(AppState) -> Unit) =
         screen(world, width = 412, height = 900, background = background) { app ->
+            began = world.clock + 60_000
+            world.clock = began
             runOnIdle { app.start() } // as a shell does
             test(app)
         }
 
+    /** When the start being tested began: later than the reading that made its library. */
+    private var began = 0L
+
+    /**
+     * The start has read every source, and nothing is being read. Nothing being read is not enough: that is so before the start
+     * has begun its reading too, and what a test does to the files then is done under it.
+     */
+    private fun DesktopComposeUiTest.startIsOver(app: AppState) = await("the start to be over", { "${app.activity.value} ${app.library.sources()}" }) {
+        app.activity.value == PipelineActivity.Idle && app.library.sources().all { (it.lastScanAtEpochMs ?: 0) >= began }
+    }
+
     /** AC-UX-23-1, the start: a library that is being read for its first page has the loader, and the mark steps aside. */
     @Test
     fun aStartHasTheLoaderAlone() {
+        // Held until the start has been looked at, however long that takes: not for a time the frames would have to beat.
+        val looked = CountDownLatch(1)
         val slow = object : CoroutineDispatcher() {
-            val opened = System.currentTimeMillis() + 2_500
-            override fun dispatch(context: CoroutineContext, block: Runnable) = Dispatchers.Default.dispatch(context) {
-                (opened - System.currentTimeMillis()).takeIf { it > 0 }?.let(Thread::sleep)
+            override fun dispatch(context: CoroutineContext, block: Runnable) = Dispatchers.IO.dispatch(context) {
+                looked.await(30, TimeUnit.SECONDS)
                 block.run()
             }
         }
@@ -100,6 +116,7 @@ class RefreshSignsUiTest {
             waitUntil("the loader", 5_000) { saysAnywhere("Loading your library") }
             settle()
             assertEquals(listOf("Loading your library"), moving())
+            looked.countDown()
             awaitText("Recently Added")
             settle()
             assertEquals(listOf("Scanning Media"), moving())
@@ -112,7 +129,7 @@ class RefreshSignsUiTest {
         val nas = Nas()
         phone(with(nas)) { app ->
             awaitText("Recently Added")
-            await("the start to be over") { app.activity.value == PipelineActivity.Idle }
+            startIsOver(app)
             val gate = CompletableDeferred<Unit>()
             nas.reading = gate
             runOnIdle { app.pullToRefresh() }
@@ -132,7 +149,7 @@ class RefreshSignsUiTest {
         val nas = Nas()
         phone(with(nas)) { app ->
             awaitText("Recently Added")
-            await("the start to be over") { app.activity.value == PipelineActivity.Idle }
+            startIsOver(app)
             nas.checking = CompletableDeferred()
             val asking = runOnIdle { app.refresh(nas.descriptor.id) }
             settle()
@@ -182,7 +199,7 @@ class RefreshSignsUiTest {
         val world = with(nas)
         phone(world) { app ->
             awaitText("Recently Added")
-            await("the start to be over", { "${app.activity.value} ${world.library.sources()}" }) { app.activity.value == PipelineActivity.Idle && world.library.source(nas.descriptor.id)?.lastScanAtEpochMs != null }
+            startIsOver(app)
             world.clock += 2 * 3_600_000
             nas.online = false
             val films = world.library.movies().size
@@ -207,7 +224,7 @@ class RefreshSignsUiTest {
         val world = with(*all.toTypedArray())
         phone(world) { app ->
             awaitText("Recently Added")
-            await("the start to be over") { app.activity.value == PipelineActivity.Idle }
+            startIsOver(app)
             all.forEach { it.online = false }
             // A folder that holds nothing of what it did is a drive that is not mounted.
             world.mediaRoot().listFiles()!!.forEach { it.deleteRecursively() }

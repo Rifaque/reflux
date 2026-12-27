@@ -72,10 +72,12 @@ internal fun screen(
     picture: androidx.compose.ui.graphics.ImageBitmap? = null,
     block: DesktopComposeUiTest.(AppState) -> Unit,
 ) = runDesktopComposeUiTest((width * density).toInt(), (height * density).toInt()) {
+    val work = BackgroundWork(background)
+    paintsWhenRead(work)
     var app: AppState? = null
     setContent {
         val scope = rememberCoroutineScope()
-        val state = remember { AppState(world.library, world.pipeline, world.registry::resolve, platform, scope, background).also { app = it } }
+        val state = remember { AppState(world.library, world.pipeline, world.registry::resolve, platform, scope, work).also { app = it } }
         // [width] and [height] are the canvas the layout sees; a denser screen only draws it with more pixels.
         CompositionLocalProvider(
             LocalDensity provides Density(density, fontScale),
@@ -126,11 +128,13 @@ internal fun component(
     platform: FakePlatform = FakePlatform(), width: Int = 800, height: Int = 600, density: Float = 1f, fontScale: Float = 1f,
     content: @Composable (AppState) -> Unit, block: DesktopComposeUiTest.(AppState) -> Unit,
 ) = runDesktopComposeUiTest((width * density).toInt(), (height * density).toInt()) {
+    val work = BackgroundWork(kotlinx.coroutines.Dispatchers.Default)
+    paintsWhenRead(work)
     val world = TestWorld(metadata = false)
     var app: AppState? = null
     setContent {
         val scope = rememberCoroutineScope()
-        val state = remember { AppState(world.library, world.pipeline, world.registry::resolve, platform, scope).also { app = it } }
+        val state = remember { AppState(world.library, world.pipeline, world.registry::resolve, platform, scope, work).also { app = it } }
         CompositionLocalProvider(LocalDensity provides Density(density, fontScale), LocalNowMs provides { mainClock.currentTime }) {
             RefluxTheme(state) { content(state) }
         }
