@@ -107,11 +107,11 @@ class HandheldControllerAuditTest {
                 await("${form.name}: ${page.name}") { page.ready(this, app) }
                 mainClock.advanceTimeBy(600)
                 waitForIdle()
-                press(app, GamepadButton.DPAD_DOWN)
+                press(app, if (page.name == "Player") GamepadButton.FACE_NORTH else GamepadButton.DPAD_DOWN)
                 if (page.name == "Player") {
                     // The player is worked by its keys, not by toolkit focus (INPUT_MODEL.md, "Desktop"): its lists move a
-                    // highlight of their own. Down opens them; the walk moves through lines and lists.
-                    await("${form.name}: the player's lists from down") { app.playback?.menu != null }
+                    // highlight of their own. Y opens them; the walk moves through lines and lists.
+                    await("${form.name}: the player's lists from Y") { app.playback?.menu != null }
                     val seen = linkedSetOf<String>()
                     for (button in walk) {
                         press(app, button)

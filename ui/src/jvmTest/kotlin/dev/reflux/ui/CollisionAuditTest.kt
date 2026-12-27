@@ -206,7 +206,7 @@ abstract class FocusRingAudit {
         audit("Sources", { app.go(Destination.Sources) }, { saysAnywhere("Add media") })
         audit("Profiles", { app.go(Destination.Profiles) }, { saysAnywhere("Add a profile") })
         audit("Settings", { app.go(Destination.Settings) }, { saysAnywhere("Appearance") })
-        audit("Player", { app.play(film) }, { saysAnywhere("Timeline") }, List(3) { GamepadButton.DPAD_DOWN } + List(8) { GamepadButton.DPAD_RIGHT } + List(8) { GamepadButton.DPAD_LEFT })
+        audit("Player", { app.play(film) }, { saysAnywhere("Timeline") }, listOf(GamepadButton.FACE_NORTH) + List(3) { GamepadButton.DPAD_DOWN } + List(8) { GamepadButton.DPAD_RIGHT } + List(8) { GamepadButton.DPAD_LEFT })
     }
 
     /** Runs [audit] with every ring drawn in the probe's colour, and puts the rings back as they are afterwards. */
