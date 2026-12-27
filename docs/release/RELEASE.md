@@ -89,6 +89,7 @@ One release identity, one tool, and no version typed anywhere but `reflux.versio
 | `release.py stage-public`, `notes`, `publish-record` (M11) | `stage-public`: the public release's files (the `github-release` artifacts and the three records), verified. `notes`: the GitHub release notes and the stores' plain "What's new" (500 characters) from the version's `CHANGELOG.md` section (`--allow-unreleased` for a rehearsal). `publish-record`: `release/published/<version>.json`, a byte-identical copy of a verified release's manifest, compared with GitHub's asset digests (`--github-release <tag>`); refuses a tampered manifest and any overwrite with different content |
 | `tools/ci/linux-check.sh package` | The Linux archive from the `tools/ci` container, with its `release-info.json` |
 | `.github/workflows/release.yml` | The same on GitHub, in these modes. **Rehearsal**, on every push: the release of the pushed commit, its Android packages signed by a throwaway key made in the runner ("not for distribution"), `release.py verify`, GitHub's signed build provenance (`actions/attest-build-provenance`) for every artifact, and `gh attestation verify` of each against this repository, this workflow, and this commit (`--source-digest`); no secret, tag, release, or uploaded app binary. **Release**, by hand on a tag: the same with the upload key from GitHub's encrypted secrets, a **draft** GitHub release (its own job, the only one that may write), and a job on another OS that downloads and verifies it. Publishing the draft is a person's decision after the release checklist. **Candidate**, by hand on `beta-3` or `main` with `candidate` (and on `rc-1`, for a release candidate's version `1.0.0-rc.N` only): the release build of that branch's head before its tag, signed and attested, kept 14 days as the run's artifacts, nothing drafted. **Promotion**, with `tag` and `candidate_run`: those very files, every check again (the tag annotated, on `main` or, for a release candidate, on `rc-1`, on the candidate's own commit; signer, hashes, attestations), then the same draft and verification; nothing is built. **Android-only candidate**, a candidate with `android_only` as well: the APK and the bundle alone, for the stores (below) |
+| `.github/workflows/packaging.yml` | A check of `beta-6`, not a way to release: on every push there it builds every package with a throwaway key and tries it, with a token that can only read, and publishes nothing (`tools/release/test_packaging_workflow.py` holds it to that) |
 | `release/published/<version>.json`, `release/stores.json` | What has been published (a copy of the manifest) and where each store listing stands; the website builds its download and release pages from these (WEBSITE.md) |
 | `tools/release/release_feed.py`, `release/advisories/<version>.json` | The signed release information the application reads (`releases.json` and `releases.json.sig`): built from the records, signed at release time with a key supplied on the command line, checked against the records. No key is in the repository or CI; a packaged release fails while `ReleaseKeys.kt` holds its placeholders (`:core:verifyReleaseKeys`; `release.py build --allow-placeholder-update-key` for a rehearsal). docs/release/UPDATES.md |
 
@@ -157,6 +158,34 @@ Never committed: keystores, passwords, certificates with private keys, signing t
 - **Linux**: `reflux-<version>-linux-x64.tar.gz`, run `bin/Reflux`. Needs the distribution's libmpv, which Reflux names on Play when it is missing, for the distribution it is on (`LinuxPlaybackSetup`): `sudo apt install libmpv2` (Ubuntu 23.04 and later, Debian 12 and later, and their derivatives), `sudo apt install libmpv1` (Ubuntu 22.04, Debian 11), `sudo dnf install mpv-libs` (Fedora), `sudo pacman -S mpv` (Arch), `sudo zypper install libmpv2` (openSUSE). Ubuntu 22.04 and 24.04, Debian 12, and Fedora 41 were checked in clean containers with exactly those packages (VERIFICATION.md, "Phase 1"). The library lives in `~/.local/share/reflux`. The `.deb` for Ubuntu 26.04 is the next section ([RC 1, Part 2, section E](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life)). Since RC 1 Part 8, an RPM (Fedora; EL 10 with EPEL) and an Arch package are made from this archive too. [LINUX-PACKAGES.md](LINUX-PACKAGES.md) covers every Linux format: installing, dependencies, codecs, building, qualification, and, since Beta 4, the AppImage and the Flatpak. **Why the tarball does not carry libmpv yet:** mpv's X11 support, which Reflux's Linux player uses, is GPL-only (2026-11-18). Since 2026-11-19 Reflux is GPL-3.0-or-later, so a GPL-enabled libmpv may be bundled and the native-window player kept (DECISIONS.md, 2026-11-19); that build is not made yet, and must first be configured and verified (its linked libraries' licenses, `--enable-nonfree` never, the developer's codec exclusion). Until then the distribution's libmpv is used.
 
 **Since Beta 5** the Linux files are Reflux Setup and the archive, and the release builds no packages ([LINUX-SETUP.md, "In the release"](LINUX-SETUP.md#in-the-release)).
+
+### A development build beside the everyday Reflux
+
+A development build may change the library's format, and the released Reflux then refuses to open it ([below](#a-library-from-a-newer-reflux)). So it never runs on the library in everyday use. `REFLUX_HOME` names the folder where Reflux keeps its library, settings, log and downloads; each folder is a Reflux of its own, and two can be open side by side.
+
+Windows, from the unpacked zip or `desktop/app/build/compose/binaries/main/app/Reflux` (`./gradlew :desktop:app:createDistributable`), in PowerShell:
+
+```powershell
+$env:REFLUX_HOME = "$env:LOCALAPPDATA\Reflux-dev"
+& .\Reflux.exe
+Remove-Item Env:REFLUX_HOME
+```
+
+Linux, from the unpacked archive. The two `XDG` folders keep the menu entry and the timer of background checks apart as well:
+
+```bash
+d="$HOME/.local/share/reflux-dev"
+REFLUX_HOME="$d" XDG_DATA_HOME="$d/xdg-data" XDG_CONFIG_HOME="$d/xdg-config" ./bin/Reflux
+```
+
+The commands follow from the code (`AppDirectories.data`, `SingleInstance`, `KeychainSeal`, `LinuxDesktopEntry`, `SystemdUserTimer`); they were written on 2026-12-27 and have not been tried as they stand here.
+
+- **Set it for that one start**, as above: never with `setx`, in the system's settings or in a shell profile, where the everyday Reflux would find it too. Give a full path that is not empty.
+- **Before the first use, check** that the new folder has appeared and that Reflux opens as on a first run. If it shows the everyday library, close it: the variable did not reach it.
+- **Do not use Setup for a development build.** It replaces the installed Reflux. Do not start the development build by a shortcut, a pinned icon, Steam or a file's "Open with" either: they pass no `REFLUX_HOME`.
+- **Leave notifications as they are in a development build on Windows.** The scheduled check has one name for the whole account (`Reflux\Background check`). Turned on there, it starts the development build without `REFLUX_HOME`, on the everyday library; turned off there, it takes the everyday Reflux's check away.
+- **Do not copy the everyday library in.** Add the sources again. Sign-ins are stored under the folder's own name, so the two never share one. What is not kept apart is what both reach: media folders and servers. Watch state sent to a server is the same account's, and a file deleted from a media folder is gone for both.
+- **To be rid of it:** remove its sources in Reflux first, which takes their sign-ins away, then close it and delete its folder.
 
 ### The Ubuntu package
 
