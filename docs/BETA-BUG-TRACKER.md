@@ -53,13 +53,14 @@
 
 As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; nothing was tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-324.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-330.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | B-290 (Android 17 and the home network: fixed for a new installation and an update from Beta 3; a phone that updates from 90035 or 90036 is told what to do, not yet seen on one); [B-139](#b-139) (sound ahead of the picture; not reproduced); [B-061](#b-061) (a crash after a Direct3D failure; an accepted known issue, provisional rating) |
-| Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-221, B-229, B-230, B-237, B-271, B-280, B-281, B-297, B-298, B-306 |
-| Beta 6, Phase 1 | Fixed: [B-310](#b-310) (a physical check owed), B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
+| Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-221, B-229, B-230, B-237, B-271, B-280, B-281, B-297, B-298 |
+| Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306. Fixed in part: [B-326](#b-326) (the player) |
+| Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
 | Open or watched, not reproduced | B-231, B-240, B-252, B-202, B-215, B-283, [B-015](#b-015), [B-081](#b-081), [B-094](#b-094), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130), [B-135](#b-135), [B-148](#b-148), [B-149](#b-149), [B-161](#b-161), [B-164](#b-164), [B-165](#b-165) |
@@ -4266,6 +4267,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-17 | **Run 3, the full regression of `1e6d39f9` triaged** ([triage](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/RUN-3-REGRESSION-TRIAGE.md)). New, and Fixed (automated) on `fix/run3-regression`: B-226 (`0c1d6206`), B-227 (`608e71c3`), B-228 (`d2583951`). The next free ID is B-229 | Run 3 |
 | 2026-12-25 | **Beta 5, built on `beta-5`** ([results](verification/VERIFICATION.md#beta-5-on-the-fire-tv-stick-physical-2026-12-25), [plan and state](roadmap/releases/BETA-5.md)). B-251, B-284, B-285, B-286, B-288, B-289 fixed. New and fixed: B-291 (niri), B-292 (the way back from a pinned place's menu). B-283 not reproduced; B-290 not started. No phone or tablet was used. The next free ID is B-293 | Beta 5 |
 | 2026-12-27 | **Beta 6 opened; the record put right, no code changed.** B-300: Fixed → Open, not reproduced (its status had been overwritten with B-307's text in `e3d56352a`; restored from `910c0c169`). B-027, B-038: Not Started → Fixed (automated), and B-040: Not Started → In Progress, from the feature records of Beta 4. A new [current status](#current-status); the next free ID stands there only | Beta 6 |
+| 2026-12-27 | **Beta 6, Phase 3, Sources and Settings.** B-310 closed by the developer's decision, its cause not established. New: B-324, B-325, B-327 to B-329 (implemented), B-326 (fixed but for the player). B-306 fixed | Beta 6 |
 | 2026-12-27 | **Beta 6, Phase 2, Downloads.** New: B-319 to B-321 and B-323 (implemented), B-322 (fixed) | Beta 6 |
 | 2026-12-27 | **Beta 6, Phase 1 begun.** The developer's 49 items are [listed](roadmap/releases/BETA-6.md#the-backlog); eight have entries. New: B-310 to B-315 and B-318 (fixed), B-316 and B-317 (implemented) | Beta 6 |
 <a id="b-156"></a>
@@ -6087,6 +6089,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What the second report adds:** the call came from the window's own thread (`AWT-EventQueue-0`), measuring the text of a button while a page was being put together for the first time. It breaks off before the list of threads, so it does not say whether the process was already ending. The check's log and the report's time, which has no fractions, agree with the moment of SIGTERM and do not prove it.
 - **Tried without Reflux, 2026-12-27** (WSL2, **VM**; Skiko 0.150.1's own Linux library, OpenJDK 21.0.13.1): a small program whose threads lay out text while the process ends. No crash in 60 ends during short layouts, 232 during the first layout, and 38 during layouts of a text of four million characters; nor in 106 ends by `halt`, which skips what a library does at its end. So the reading above is **not confirmed**. It is not ruled out either: Reflux has more libraries and threads at that moment, and was told to quit by a signal, which this program was not.
 - **In the second report** the address the library was about to call was no address but bytes that read as text, so the memory that held it had been freed or written over. The report does not say by what.
+- **Tried with Reflux itself, 2026-12-27** (WSL2, **VM**; the packaged Beta 5 candidate `36d845f6` on Ubuntu's OpenJDK 21, Xvfb): SIGTERM sent up to 1.5 s after the window's thread was first seen laying out text. 68 ends as they are, and 64 with that thread held before the process ended, so that nothing was laid out or drawn. **No crash in either, so there are no two behaviours or call stacks to compare.** It does not say that stopping the drawing helps, and nothing was changed for it.
+- **Another reading, not tested:** both reports break off at a call through an object of the text library that no longer held what it should. That can also come from an object let go too early while Reflux runs, with no ending involved.
 - **Next:** keep the whole report when it happens again, with the list of threads and the JVM's events, which would say whether the process was ending.
 - **Kept:** both reports, in `.reflux/kept/crashes/` (not in Git). The run's own copy goes on 2027-01-03.
 - **Status:** Open; seen twice, not reproduced at will, cause not confirmed · **Last updated:** 2026-12-27
@@ -6146,7 +6150,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Found:** 2026-12-26, with B-304.
 - **What happens:** each setting on the page reads for itself what is kept, and is drawn when it has. One that comes late moves those below it, by 150 dp where it was measured, so a click or a tap in the page's first moment can land where the row no longer is. The next one works, and what is chosen is saved. `DownloadsPagesUiTest.watchedCopiesAreOfferedOnlyWhenTheViewerAsksAndNothingGoesByDefault` fails now and then for this reason, with and without B-304's proposed fix.
 - **Proposed:** one reading for the whole page, drawn together; or, for the test alone, waiting until the page has settled.
-- **Status:** Open, cause found · **Last updated:** 2026-12-26
+- **Fixed** (`0162645bf`, 2026-12-27, with [B-327](#b-327)): what is kept is read once for the page, which is drawn whole when it is there.
+- **Test:** `SettingsPagesUiTest.downloadsSettingsAreThereAllAtOnceAndSayWhoseTheyAre` looks at every frame.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-27
 
 ### B-307: A test of a row pulled past its end fails now and then on a busy computer
 
@@ -6189,8 +6195,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `OfflineTest` (3 new), `DownloadNoticeTest`, `AfterStopTest`, `DownloadsPagesUiTest`; on the emulator `StoppedTransferOnDeviceTest` 3 of 3, and with the rule for "in view" taken out it fails in the state the tablet showed ([results](verification/VERIFICATION.md#beta-6-phase-1-2026-12-27)).
 - **On a physical tablet** (Android 16, debug build, 2026-12-27): the same test, 3 of 3. It proves what Reflux does when the job is stopped, not that Android will not stop it.
 - **A real download** of 9.96 GB on the same tablet finished in one go in about 10 minutes, in view and out of it. Android did not stop it.
-- **Still owed:** a download overnight on a physical tablet. Until then this is not verified. If it happens again, the log now has the reason.
-- **Status:** Fixed (automated; emulator; the stop itself on a physical tablet), a download overnight owed · **Last updated:** 2026-12-27
+- **Closed by the developer's decision, 2026-12-27.** It happened on one occasion and was not reproduced. The later download of 9.96 GB finished in view and out of it, with no stall, stop or restart. The developer considers it resolved and asks for no download overnight. **The exact cause was never conclusively established,** and closing it does not say what it was. If it happens again, the log now has the reason, and this entry is where to begin.
+- **Status:** Closed by the developer's decision; the fix is verified automatically, on an emulator, and for the stop itself on a physical tablet · **Last updated:** 2026-12-27
 
 <a id="b-311"></a>
 ### B-311: Settings: Left does not step an adjustable setting, it leaves the page
@@ -6326,6 +6332,70 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Done** (`90a51d7ea`): the button has a sign and a name for each state: Download, Downloading, Download paused, Download didn't finish, Downloaded. One that did not finish says why beneath the buttons. The panel at the top right is gone. What can be done opens at the button on a desktop and a large tablet, from the bottom on a phone, and at the side otherwise. Its heading is the state: "On this device" offers Play from this device and Remove from this device, which asks first; a copy on its way offers Pause and Cancel; one that stopped offers Try again.
 - **Found while checking:** a notice lay over the panel's buttons at large sizes. With the panel open, notices are at the top and beside it.
 - **Tests:** `DownloadStatesUiTest`, each state at six sizes; `OfflineUiTest`, `OneTapDownloadTest`, `PhonePagesTest`, `QuickViewFocusTest`, `AccessibilityTest`.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-27
+
+<a id="b-324"></a>
+### B-324: Sources: a card that does not light as one, buttons without an order, and addresses that are hard to read
+
+- **Kind:** UI · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, daily use ([items 13, 14, 15, 17 and 18](roadmap/releases/BETA-6.md#phase-3-sources-and-settings) of Beta 6).
+- **Done** (`9377be1a5`): the pointer anywhere on the head of a card lights all of it, the switch and Refresh included; each still does only its own. Open is the first action, the others are quiet, and Remove is told apart by its color. Where a sign-in has ended, Sign in again comes first. Remove asks in a window that names the source and starts on Keep; Back, a click outside and Keep all keep it, and focus is on Remove again ([B-289](#b-289-on-the-fire-tv-asking-to-remove-a-source-leaves-the-focus-on-add-media) holds). An address is one line, with the one in use marked and a small button to take it out, which asks first.
+- **Icons:** a folder on this device and storage on the web have icons of their own, and an address shows whether it is at home. While a source is read, an arc turns round its mark, drawn only then. **Product logos** (Jellyfin, Plex) were looked into and are not used: they are their owners' marks, and Reflux shows no one's logo without leave.
+- **Tests:** `SourceCardUiTest`, `SourcesUiTest`, `SourcesInlineAndBrandHomeTest`, `PointerTest`, `DirectionalInputTest`; six sizes, also at larger text.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-27
+
+<a id="b-325"></a>
+### B-325: A server's other address needs a whole new sign-in
+
+- **Kind:** Feature · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-27, the developer ([item 16](roadmap/releases/BETA-6.md#phase-3-sources-and-settings) of Beta 6).
+- **Done** (`f2e3a7a9d`, `9377be1a5`), for Jellyfin: "Add another address" on the source's card asks for the address alone.
+- **How the server is told.** Its id proves nothing, because every server tells it to anyone. So Reflux asks the signed-in server, at an address already in use, to begin a Quick Connect, which makes up a secret and a code. The new address must know the code that belongs to the secret. The Quick Connect is never approved, so the secret lets nobody in. Until the answer is right the new address is sent no token, no account and no device. A redirect is not followed: the address it leads to is offered instead.
+- **Where it cannot be told** (Quick Connect is off, or the known address does not answer) Reflux says so and asks for the sign-in there. Another account or server is then not taken in, and that session is ended. An address that is not the server gets no such offer.
+- **Limitation:** a server in between that passes everything on, as a reverse proxy does, cannot be told from the server. It is trusted by whoever types its address, as it is when signing in there.
+- **Not for** Plex, SMB and WebDAV: a source of these has one address.
+- **Tests:** `JellyfinAddressProofTest`, `SourceConnectionsTest`, `SourceCardUiTest`. `JellyfinAddressLiveTest` against a real Jellyfin 10.10.7 in a container: added through a relay with the sign-in it had; a copy of the server's public page refused; neither was sent the token to find out.
+- **Status:** Implemented; automated, and against a real server in a container. Not tried over the internet · **Last updated:** 2026-12-27
+
+<a id="b-326"></a>
+### B-326: A redirect to another server took the Plex sign-in with it
+
+- **Kind:** Security · **Platforms:** All · **Priority:** High
+- **Found:** 2026-12-27, while building [B-325](#b-325). Nobody reported it, and no case of it is known.
+- **What happened:** Java follows a redirect with the headers of the request. The version Reflux ships leaves out `Authorization` when the server changes, but not a header it does not know, such as `X-Plex-Token` (shown on this computer with JDK 21.0.12.1 and 25.0.5.1). A server that redirects elsewhere could so hand a sign-in to a third one.
+- **Fixed** (`e8ebe5ca9`): Reflux follows redirects itself and leaves every sign-in behind when the server changes. The same host going from HTTP to HTTPS keeps it.
+- **Downloads** (`71abd9f60`) follow the same rule.
+- **Still open: the video player.** libmpv and Android's player follow redirects by themselves and keep the headers given for the file, so a server that redirects a stream elsewhere still hands its sign-in on. It needs a way of its own: finding out where the address leads before the player is given it, without breaking a jump or a long pause.
+- **Tests:** `RedirectsTest`, `JdkHttpFetcherTest`, `HttpDownloadTransportTest`.
+- **Status:** Fixed for requests and downloads (automated); **open for the player** · **Last updated:** 2026-12-27
+
+<a id="b-327"></a>
+### B-327: Settings: the pages behind the categories are hard to read
+
+- **Kind:** UI · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-27, the developer ([items 19 to 22, 24, 27, 28 and 29](roadmap/releases/BETA-6.md#phase-3-sources-and-settings) of Beta 6).
+- **Done** (`0162645bf`): settings that belong together stand on one card. A row that leads somewhere looks like the rows of Settings' first page. Over each part a mark and a sentence say whose it is, and for Downloads what that means: what a profile wants kept, against files and storage that everybody shares. Poster size, cards and captions are chosen from pictures; all three ways of a caption are kept. What happens to a watched copy is drawn beside each choice.
+- **Sound for a receiver** says before it is opened that it is not in use and that this is right for most people. Opened, it begins with the question that decides it.
+- **Words:** "Storage for automatic downloads" instead of "Room for what Reflux keeps by itself", and "Storage used" instead of "Where the room went".
+- **Tests:** `SettingsPagesUiTest`, `SettingsTest`, `SettingsArrivalFocusTest`, `UtilityNavigationTest`.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-27
+
+<a id="b-328"></a>
+### B-328: Settings: a language is chosen from a long list that looks like a way elsewhere
+
+- **Kind:** UI · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-27, the developer ([item 26](roadmap/releases/BETA-6.md#phase-3-sources-and-settings) of Beta 6).
+- **Done** (`0162645bf`): the languages of the sound and of the subtitles each have a page. It shows those chosen in their order, which can be changed, and every language by name. Up to three can be chosen; before it was two. What is stored is as it was.
+- **Tests:** `SettingsPagesUiTest`, by pointer and by remote.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-27
+
+<a id="b-329"></a>
+### B-329: Settings: an entry that only leads to Sources, Steam under About, and About a step too far in
+
+- **Kind:** UI · **Platforms:** All; Steam on Linux · **Priority:** Low
+- **Found:** 2026-12-27, the developer ([items 30, 31 and 32](roadmap/releases/BETA-6.md#phase-3-sources-and-settings) of Beta 6).
+- **Done** (`0162645bf`): Settings has no Sources category; searching for it still leads to Sources. Its two other settings, the sources guests see and the sources each profile sees, are under Privacy with the other choices about people, and Sources has a way there. "Add Reflux to Steam" is under Integrations, which is shown only where there is a Steam to add it to. Nothing else in Settings is an integration. About shows Reflux itself at once: version, updates, help, privacy, then licenses and credits.
+- **Tests:** `SettingsPagesUiTest`, `SteamSettingsTest`, `AboutUiTest`, `UpdatesUiTest`, `UtilityNavigationTest`.
 - **Status:** Implemented; automated · **Last updated:** 2026-12-27
 
 The next free ID is in the [current status](#current-status).

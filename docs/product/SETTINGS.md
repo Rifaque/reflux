@@ -19,17 +19,26 @@ A profile that does not manage the device (PROF-10) sees its own settings, and o
 | --- | --- | --- |
 | **Appearance** | Home's rows and their order; Navigation (pins, icons, order, Collections' place); Library presentation; Media Atmosphere; More contrast; Less motion | Interface size; Controller hints; Interface haptics; Controller rumble |
 | **Playback** | — | HDR output (Windows and Linux) |
-| **Audio** | Languages of the sound; Use the device's languages | Menu sounds and their volume; *Sound for a receiver*, closed: one switch per format (Windows and Linux) |
-| **Subtitles** | Languages of the subtitles; When subtitles show; Captions for the hard of hearing; Subtitle appearance | — |
-| **Downloads** | Keep what's next ready; When you've watched a copy | Room for what Reflux keeps by itself; Where copies are kept (Windows and Linux); Where the room went |
-| **Sources** | — | Your sources (opens Sources); Sources each profile sees; Sources guests see |
+| **Audio** | Audio languages (a page of its own) | Menu sounds and their volume; *Sound for a receiver*, closed: one switch per format (Windows and Linux) |
+| **Subtitles** | Subtitle languages (a page of its own); When subtitles show; Captions for the hard of hearing; Subtitle appearance | — |
+| **Downloads** | Keep what's next ready; When you've watched a copy | Storage for automatic downloads; Where copies are kept (Windows and Linux); Storage used |
 | **Notifications** | Notify me of new media; What to be told; Sources to hear about; New in your library | Only on unmetered networks |
-| **Privacy** | PIN; Ask for the PIN again; Clear watch history | Online metadata & artwork; Guests; Ask who is watching at start; Who manages this device |
-| **About** | — | What's new; Updates; Add Reflux to Steam (Linux); About Reflux |
+| **Privacy** | PIN; Ask for the PIN again; Clear watch history | Online metadata & artwork; Guests; Sources guests see; Sources each profile sees; Ask who is watching at start; Who manages this device |
+| **Integrations** | — | Add Reflux to Steam (Linux, where Steam is there) |
+| **About** | — | The version; What's new; Updates; Help and feedback; Save a support report; Privacy; licenses and credits |
 
-Notifications is a ninth category beside the eight Beta 5 set out with: its settings belong to none of the others, and it appears only where Reflux can notify.
+Sources is not a category: it is a place of its own in the navigation, and Settings' search leads there. Beta 5 had one, whose first entry only opened Sources (B-329). Notifications appears only where Reflux can notify, and Integrations only where there is something to work with.
 
 A row appears only where it means something. A television has no Interface haptics; Android has no HDR output or receiver switches, because Android gives the sound to the television or receiver by itself ([PLAYBACK.md](PLAYBACK.md)).
+
+## How a page is drawn
+
+Since Beta 6 (B-327). Settings that belong together stand on one card, with a title where the card needs one. Over each of the two parts are a mark and a sentence that says whose it is; on Downloads the sentence says what that means there. A row that leads to another page has an icon and an arrow, like the rows of Settings' first page.
+
+- **A choice of looks is drawn.** Poster size, cards and captions are pictures of what they do, and so is what happens to a watched copy. The one in use has a tick and a white edge, and is told to a screen reader as selected.
+- **Languages** have a page: the chosen ones in their order, which can be changed, then every language by name. Up to three can be chosen; with none, the device's languages are used.
+- **A page appears whole.** Downloads waits for one reading of what is kept and is then drawn at once (B-306). A viewer who has gone to the navigation meanwhile is left there.
+- About's words about Reflux and about privacy stand on the page itself, not on a card.
 
 ## Where each setting was
 
@@ -39,11 +48,11 @@ No setting was removed, none changed its stored name, and none became another pr
 | --- | --- | --- |
 | Name | Profile page | Profile page; Settings' search leads there |
 | PIN, Ask for the PIN again, Clear watch history | Profile page | Privacy |
-| Languages of sound; Use the device's languages | Profile page | Audio |
+| Languages of sound; Use the device's languages | Profile page | Audio, Audio languages |
 | Languages and showing of subtitles, captions, Subtitle appearance | Profile page | Subtitles |
 | Library presentation, More contrast, Less motion | Profile page | Appearance |
 | Guests, Ask who is watching, Who manages this device | Profile page | Privacy |
-| Sources each profile sees, Sources guests see | Profile page | Sources |
+| Sources each profile sees, Sources guests see | Profile page (Beta 5: Sources) | Privacy; Sources has a way there |
 | Home, Navigation, Media Atmosphere, Interface size, Controller hints | Settings: Library, Appearance | Appearance |
 | Interface haptics, Controller rumble | Settings: Sound and touch | Appearance |
 | Menu sounds and volume | Settings: Sound and touch | Audio |
@@ -53,12 +62,12 @@ No setting was removed, none changed its stored name, and none became another pr
 | Notifications' settings | Settings: Notifications | Notifications |
 | Keep what's next, watched copies, room, folder, space used | Downloads page | Downloads; the Downloads page has a button to them |
 | Updates, What's new | Settings: Updates | About |
-| Add Reflux to Steam | Settings: Advanced | About |
+| Add Reflux to Steam | Settings: Advanced (Beta 5: About) | Integrations |
 | About Reflux | Settings | About |
 
 ## Sound for a receiver
 
-One closed group, not a list of format names among everyday settings. It says in words that Reflux decodes every kind of sound itself, that this is right for most people, that a switch belongs on only for a receiver or soundbar that decodes the format, and that Reflux goes back to decoding where the output does not take it. Every switch is off until turned on.
+One closed group, not a list of format names among everyday settings. Closed, it says whether it is in use, and that not using it is right for speakers, headphones and most televisions. Opened, it begins with the question that decides it. It says in words that Reflux decodes every kind of sound itself, that this is right for most people, that a switch belongs on only for a receiver or soundbar that decodes the format, and that Reflux goes back to decoding where the output does not take it. Every switch is off until turned on.
 
 ## Search
 
@@ -70,4 +79,4 @@ Put it under its subject, give it one owner (`SettingScope`), add it to `setting
 
 ## Tests
 
-`SettingsTest`, `UtilityNavigationTest`, `ProfileSecurityTest`, `PanelFocusTest`, `ProfileCriteriaTest`; rendered at desktop, television and phone sizes.
+`SettingsPagesUiTest`, `SettingsTest`, `SettingsArrivalFocusTest`, `UtilityNavigationTest`, `ProfileSecurityTest`, `PanelFocusTest`, `ProfileCriteriaTest`; rendered at desktop, television and phone sizes.

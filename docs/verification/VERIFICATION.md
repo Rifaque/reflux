@@ -3125,3 +3125,17 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 - **The whole check** (`./gradlew check`), first run, on `90a51d7ea`: 3,356 tests, 2 failed, 81 skipped. `MotionRulesTest` had met a fault in the product: the sidebar's icon changed without the usual transition. `DetailsPhoneCriteriaTest` looked for the old name of the sheet's action. Second run, on `c79a05786`, with both put right: passed, 3,356 tests, 0 failed, 81 skipped.
 - **Physical tablet, Android 16, debug build of `c79a05786`, seen by the developer:** the ring is centred on the icon with the arrow inside it; the time left said 8 minutes for a 9.7 GB film, and 7.7 minutes were left at the pace measured at that moment.
 - **Not run:** choosing copies and the title's sheet on a physical device; a phone; a television. The build is installed on a physical Fire TV and has not been opened there. The time left on a connection that changes much.
+
+## Beta 6, Phase 3: Sources and Settings (2026-12-27)
+
+On `beta-6`, on the Windows 11 development machine unless another environment is named. Interface tests in a virtual window; the remote is simulated.
+
+- **New:** `SourceCardUiTest`, `SettingsPagesUiTest`, `JellyfinAddressProofTest`, `RedirectsTest`, `HttpDownloadTransportTest`: passed.
+- **Looked at:** a source's card, its addresses and the question before removing, at the six review sizes and at larger text; the pages of Settings on a desktop, a tablet, a phone and a television. Faults found so and put right: the pictures of a choice stood in boxes too tall for them, and Remove went onto a second line on a television.
+- **Found by the tests and put right:** a television took focus back from the navigation when Settings, Downloads had been read; focus did not come back to Remove after the question.
+- **A real Jellyfin server, 10.10.7, in a container** (`JellyfinAddressLiveTest`): a second address through a relay was added with the sign-in there was; a server that copied the public page of the first was refused; neither had been sent the token or the device's id to find out. Not over the internet, and not with a server of the developer's.
+- **B-300, in WSL2 (VM):** 132 ends of the packaged Reflux right after its first layout, 64 of them with drawing stopped first: no crash ([entry](../BETA-BUG-TRACKER.md#b-300)).
+- **The Downloads closure:** B-310 was closed by the developer's decision; no download overnight was made or is planned.
+- **The whole check** (`./gradlew check`) on `0162645bf`: 3,392 tests, 3 failed, 81 skipped. `StepControlsTest` (2) and `KeyboardTasksTest` had met a fault in the product: on the longer Appearance page, Tab went round without the rows scrolled out of sight. With that put right, those classes and seven others about Settings passed, and so did all of `:core` (576) and `:library` (635) with the change to downloads. The whole check on the result: see the section on the checks' speed, below.
+- **Google TV emulator (Android 16, 1920 × 1080), debug build of `71abd9f60`:** `RunTwoFindingsWalkOnDeviceTest`, 3 of 3: every category of Settings opened and left by remote, with Back to its row; asked whether to remove a source, focus on Keep and then on Remove again; Settings, Downloads opened again and again with focus on its page.
+- **Not run:** Sources and Settings on a physical tablet, phone or television; an address over the internet; Plex behind a server that redirects.

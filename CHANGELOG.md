@@ -31,6 +31,24 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - When you arrange Home, the menu of a row near the foot of the window is whole.
 - Every row can be removed with "Remove from Home". Nothing is deleted, and the row can be put back.
 
+### Sources
+
+- A Jellyfin server you are signed in to can be given another address, such as the one for away from home, without its password. Reflux first makes sure that the same server answers there.
+- A source's card lights as one under the pointer, its actions have a clear order, and its addresses are easier to read and to take out.
+- Removing a source asks in a window that names it.
+
+### Settings
+
+- Settings are grouped in cards that say whether they are this profile's or for everyone on this device.
+- Poster size, cards, captions, and what happens to a watched download are chosen from pictures.
+- Audio languages and subtitle languages have a page each, with up to three languages in the order you want.
+- Which sources guests and other profiles see is now under Privacy. "Add Reflux to Steam" is under Integrations. About opens at once.
+- Settings, Downloads appears whole instead of in parts.
+
+### Security
+
+- A server's sign-in no longer goes along when that server sends Reflux on to another one.
+
 ## 0.9.0-beta.5 — 2026-12-26
 
 ### Playback & Media
