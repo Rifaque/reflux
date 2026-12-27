@@ -98,8 +98,10 @@ internal fun SourceLibraryScreen(app: AppState, opened: LibraryScope.OfSource, p
     val gone = model.name == null && record.lastScanAtEpochMs != null
     val title = model.name ?: lastKnown ?: scope.folder?.substringAfterLast('/') ?: "A $kind that is gone"
     val away = record.availability == Availability.UNAVAILABLE
+    // A pinned place is unpinned and changed where it is pinned: from its row in the navigation, or on Arrange navigation.
+    val pin: @Composable () -> Unit = { if (!gone && !app.pinned(scope)) PinButton(app, scope, title) }
     LibraryGrid(
-        app, page, scope,
+        app, page, scope, leading = pin,
         below = {
             PlaceNotes(app, model, scope, library, gone, title, works.isEmpty())
             val unsure = works.filter { it.unsure }
@@ -136,8 +138,8 @@ internal fun SourceLibraryScreen(app: AppState, opened: LibraryScope.OfSource, p
                     model.libraries.forEach { candidate -> Tab(candidate.name, section == candidate.id) { section = candidate.id } }
                 }
             }
-            // A pinned place is unpinned and changed where it is pinned: from its row in the navigation, or on Arrange navigation.
-            if (!gone && !app.pinned(scope)) PinButton(app, scope, title)
+            // With nothing in it there is no line of controls to stand in.
+            if (works.isEmpty()) pin()
         }
     }
 }

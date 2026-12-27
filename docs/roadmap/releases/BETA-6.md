@@ -62,6 +62,18 @@ Approved by the developer on 2026-12-27, as local commits. Every setting keeps i
 
 Found beside it: [B-326](../../BETA-BUG-TRACKER.md#b-326), a sign-in that went along with a redirect to another server.
 
+### The sidebar and What's New
+
+Built on 2026-12-28.
+
+| Item | Issue | State | Automated evidence | Still owed |
+| --- | --- | --- | --- | --- |
+| 3, 4, 5, 6, 10 | [B-331](../../BETA-BUG-TRACKER.md#b-331) | Implemented | Places and heights measured; pictures looked at | — |
+| 41, 42, 43 | [B-332](../../BETA-BUG-TRACKER.md#b-332) | Implemented | Twelve destinations on a television, scrolled and not; a tablet's rail | A look on a physical television and tablet |
+| 11, 12 | [B-333](../../BETA-BUG-TRACKER.md#b-333) | Implemented | Desktop, phone and television; a remote there and back; once only | An update on a device |
+| — | [B-271](../../BETA-BUG-TRACKER.md) | Fixed | Enter, Tab and an arrow after a click | — |
+| — | [B-330](../../BETA-BUG-TRACKER.md#b-330) | Fixed | Every interface size on four layouts | — |
+
 ### What is left
 
 Counted on 2026-12-27 before Phase 3: of the 49 items, 14 were built, one was closed by decision (34), one is testing that goes on throughout (44) and one was research (25). That left 32 items to build, and beside them three open issues that belong to none of them (B-300, B-306, B-271).
@@ -99,16 +111,16 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | --- | --- | --- | --- |
 | 1 | A pin that was taken off leaves its highlight behind | Implemented | [B-313](../../BETA-BUG-TRACKER.md#b-313) |
 | 2 | Taking off the pin of the open library goes to Home | Implemented | [B-314](../../BETA-BUG-TRACKER.md#b-314) |
-| 3 | The Pin button into the row of controls | Planned | — |
-| 4 | The notice after a pin is too tall | Planned | — |
-| 5 | A square highlight under the pointer | Planned | — |
-| 6 | The menu of a pinned library | Planned | — |
+| 3 | The Pin button into the row of controls | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
+| 4 | The notice after a pin is too tall | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
+| 5 | A square highlight under the pointer | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
+| 6 | The menu of a pinned library | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
 | 7 | The collapsed sidebar (low) | Planned | — |
 | 8 | Blurry text | To be measured on a device | — |
 | 9 | Slow movement on a phone | To be measured on a device | — |
-| 10 | The Browse buttons | Planned | — |
-| 11 | What's New as a notice for about 10 s, with its own window and a link to the notes | Planned | — |
-| 12 | That notice by controller and remote: it takes focus while it is shown, no permanent shortcut | Planned | — |
+| 10 | The Browse buttons | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
+| 11 | What's New as a notice for about 10 s, with its own window and a link to the notes | Implemented | [B-333](../../BETA-BUG-TRACKER.md#b-333) |
+| 12 | That notice by controller and remote: it takes focus while it is shown, no permanent shortcut | Implemented | [B-333](../../BETA-BUG-TRACKER.md#b-333) |
 | 13 | Sources: the width of the highlight | Implemented | [B-324](../../BETA-BUG-TRACKER.md#b-324) |
 | 14 | Sources: one style of button | Implemented | [B-324](../../BETA-BUG-TRACKER.md#b-324) |
 | 15 | Sources: Remove asks in a window | Implemented | [B-324](../../BETA-BUG-TRACKER.md#b-324) |
@@ -137,9 +149,9 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 38 | Downloads: where Keep is | Implemented | [B-321](../../BETA-BUG-TRACKER.md#b-321) |
 | 39 | Downloads: choosing posters | Implemented | [B-321](../../BETA-BUG-TRACKER.md#b-321) |
 | 40 | A title's page: the states of a download, and Watch offline | Implemented | [B-323](../../BETA-BUG-TRACKER.md#b-323), [B-322](../../BETA-BUG-TRACKER.md#b-322) |
-| 41 | A tablet's cutout | Planned | — |
-| 42 | Television: the size of text | Planned | — |
-| 43 | Television: a logo over other things | Planned | — |
+| 41 | A tablet's sidebar: the open page's mark over long names | Implemented | [B-332](../../BETA-BUG-TRACKER.md#b-332) |
+| 42 | Television: the size of text | Implemented | [B-332](../../BETA-BUG-TRACKER.md#b-332) |
+| 43 | Television: a logo over other things | Implemented | [B-332](../../BETA-BUG-TRACKER.md#b-332) |
 | 44 | Testing on virtual devices | Ongoing | — |
 | 45 | Home arrangement: the menu is cut off | Implemented | [B-312](../../BETA-BUG-TRACKER.md#b-312) |
 | 46 | Home arrangement: the words for taking a row off | Implemented | [B-315](../../BETA-BUG-TRACKER.md#b-315) |

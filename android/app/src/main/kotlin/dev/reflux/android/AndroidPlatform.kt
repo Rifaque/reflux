@@ -161,7 +161,10 @@ internal class AndroidPlatform(private val environment: AndroidEnvironment, over
      */
     override val updates: dev.reflux.ui.state.UpdateSupport by lazy {
         val fire = environment.context.packageManager.hasSystemFeature("amazon.hardware.fire_tv") || Build.MANUFACTURER.equals("Amazon", ignoreCase = true)
-        dev.reflux.ui.state.UpdateSupport(if (fire) dev.reflux.core.update.InstallKind.AMAZON_APPSTORE else dev.reflux.core.update.InstallKind.GOOGLE_PLAY)
+        val store = if (fire) dev.reflux.core.update.InstallKind.AMAZON_APPSTORE else dev.reflux.core.update.InstallKind.GOOGLE_PLAY
+        // What changed in this version, built in (generateWhatsNew); none for a version not yet written up.
+        val whatsNew = runCatching { environment.context.assets.open("whats-new.md").use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
+        dev.reflux.ui.state.UpdateSupport(store, whatsNew = whatsNew)
     }
 
     override val notices: NoticeTarget get() = NoticeTarget.ANDROID

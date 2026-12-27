@@ -226,14 +226,11 @@ internal fun HomeScreen(app: AppState) {
                         }
                     }
                 }
-                // A release to update to, or the one just updated to (UPD-02, UPD-10, UPD-11): a quiet standing line under the hero, never a
+                // A release to update to (UPD-02, UPD-11): a quiet standing line under the hero, as wide as the rows' own content, never a
                 // dialog, and nothing at all while checks are off or nothing is new. It is not one of the rows the page places.
                 val updateLine = app.hasUpdateLine()
                 if (updateLine) item(key = "updates") {
-                    androidx.compose.foundation.layout.Column(Modifier.besideNavigation().padding(end = contentStart), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        UpdateNotice(app)
-                        UpdatedLine(app)
-                    }
+                    Box(Modifier.besideNavigation().padding(horizontal = LocalLayout.current.safeMarginDp.dp)) { UpdateNotice(app) }
                 }
                 // The rows are placed by their index in the list (a television scrolls to them): the hero and the update line come first.
                 val first = (if (featured == null) 0 else 1) + (if (updateLine) 1 else 0)
@@ -654,8 +651,18 @@ private fun Hero(
     // screen a phone shows no arrows: a swipe moves on, and each dot is a tap to its suggestion (the way that needs no drag, WCAG
     // 2.5.7); the pause stays (2.2.2). A phone driven by keys or a controller keeps them.
     val touch = layout.modality == dev.reflux.core.input.InputModality.TOUCH
-    val dotsWithButtons = compact
     val arrows = !(compact && touch)
+    // How wide the buttons are: what is bottom right keeps clear of them, whatever the window and the interface's size.
+    var buttonsWidth by remember { mutableIntStateOf(0) }
+    val beyond = with(LocalDensity.current) { buttonsWidth.toDp() } + layout.safeMarginDp.dp + LocalChromeInsets.current.contentStart + 20.dp
+    val control = if (touch) maxOf(32f, layout.minTargetDp).dp else 32.dp
+    val others = control * ((if (arrows) 2 else 0) + (if (reduce) 0 else 1))
+    // At the largest text not even a count fits beside the buttons (B-330): it goes above them then, as on a phone.
+    val density = LocalDensity.current
+    val crowded by remember(beyond, others, density) {
+        derivedStateOf { swipe.width > 0f && with(density) { swipe.width.toDp() } - beyond - layout.safeMarginDp.dp < COUNTER_LEAST * density.fontScale.coerceAtLeast(1f) + others }
+    }
+    val dotsWithButtons = compact || crowded
     val toNext = if (directional && !compact && carousel.count > 1) Modifier.focusProperties { right = next } else Modifier
     // At least this tall: a large text size makes it taller rather than running its words up under the navigation.
     Box(
@@ -705,7 +712,6 @@ private fun Hero(
                     ) { HeroWords(beside.suggestion, away, compact, low, beside.suggestion.card.entry.watchState?.inProgress == true) }
                 }
             }
-            val control = if (touch) maxOf(32f, layout.minTargetDp).dp else 32.dp
             val many = dotsWithButtons && carousel.count > 1
             val dots: (@Composable () -> Unit)? = if (many) {
                 { HeroDots(carousel, titles, reduce, Modifier.arrivingFromBelowGoesTo(main), next, arrows) }
@@ -714,10 +720,9 @@ private fun Hero(
             val counted: (@Composable () -> Unit)? = if (many) {
                 { HeroDots(carousel, titles, reduce, Modifier.arrivingFromBelowGoesTo(main), next, arrows, counter = true) }
             } else null
-            val others = control * ((if (arrows) 2 else 0) + (if (reduce) 0 else 1))
             val dotsLeast = DOT_LEAST * carousel.count + others
             ButtonsAndDots(dots, dotsLeast, counted, COUNTER_LEAST + others, Modifier.padding(top = 8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.onSizeChanged { buttonsWidth = it.width }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Home starts on the hero's main action; where it cannot play now, on Details beside it (B-062): a disabled
                 // button cannot take focus, which left a television's focus in the navigation with nothing to its right.
                 val playable = !card.offline
@@ -741,7 +746,10 @@ private fun Hero(
         }
         // Bottom right, level with the buttons, wherever the hero is larger than a phone's.
         if (!dotsWithButtons && carousel.count > 1) {
-            HeroDots(carousel, titles, reduce, Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = 10.dp).arrivingFromBelowGoesTo(main), next, arrows)
+            HeroDots(
+                carousel, titles, reduce,
+                Modifier.align(Alignment.BottomEnd).padding(start = beyond, end = layout.safeMarginDp.dp, bottom = 10.dp).arrivingFromBelowGoesTo(main), next, arrows, countsWhereNarrow = true,
+            )
         }
     }
 }
@@ -779,7 +787,7 @@ private fun HeroWords(suggestion: HeroSuggestion, away: Boolean, compact: Boolea
  * that needs no gesture (WCAG 2.5.1, 2.5.7). [next] is the arrow a remote reaches from the buttons in one press (H13).
  */
 @Composable
-private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier, next: FocusRequester? = null, arrows: Boolean = true, counter: Boolean = false) {
+private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier, next: FocusRequester? = null, arrows: Boolean = true, counter: Boolean = false, /** A count in place of the dots where they do not fit. */ countsWhereNarrow: Boolean = false) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
     // Ten suggestions are wider than a small phone: the dots stand closer then, and the controls after them keep their room.
     val controls = (if (arrows) 2 else 0) + (if (reduce) 0 else 1)
@@ -789,11 +797,12 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
     val control = if (touch) maxOf(32f, layout.minTargetDp).dp else 32.dp
     val room = (maxWidth - control * controls) / carousel.count.coerceAtLeast(1)
     val gap = if (room >= 28.dp) 2.dp else 0.dp
+    val counted = counter || countsWhereNarrow && room < DOT_LEAST
     val slot = (room - gap * 2).coerceIn(DOT_LEAST, 26.dp)
     Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
         if (arrows) IconButton(Icon.BACK, "Previous suggestion", { carousel.step(-1) }, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
-        if (counter) HeroCounter(carousel, titles, control)
-        if (!counter) for (index in 0 until carousel.count) {
+        if (counted) HeroCounter(carousel, titles, control)
+        if (!counted) for (index in 0 until carousel.count) {
             val on = index == carousel.current
             val width by androidx.compose.animation.core.animateDpAsState(if (on) 18.dp else 6.dp, Motion.heroMark.tween(), label = "dot")
             Pressable(

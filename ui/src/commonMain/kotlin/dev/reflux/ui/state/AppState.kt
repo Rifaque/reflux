@@ -951,7 +951,7 @@ class AppState(
     internal var focusNavigation: (() -> Boolean)? = null
 
     /** Puts focus where the page starts, when what had it is gone. */
-    internal var focusPage: (() -> Unit)? = null
+    internal var focusPage: (() -> Boolean)? = null
 
     /**
      * Y's way to the navigation and back (F-P2), where the navigation is beside the page; null where it is not (a phone's
@@ -1553,6 +1553,33 @@ class AppState(
         }
     }
 
+    /** What changed in this version, open over the page. */
+    var releaseNotesOpen by mutableStateOf(false)
+        private set
+
+    private var toldOfUpdate = false
+
+    /** Whether the viewer is still to be told that Reflux is a newer one than last time: once, where the build has the words for it (UPD-10). */
+    val updateToTell: Boolean get() = !toldOfUpdate && updates.upgradedFrom != null && updates.whatsNew != null
+
+    /** Says so in a notice that leads to what changed, and leaves by itself; Settings goes on offering it until it was opened. */
+    fun tellOfUpdate() {
+        if (!updateToTell) return
+        toldOfUpdate = true
+        notify("Reflux was updated to ${platform.build.version}", NoticeAction("See what's new", takesFocus = true, opens = true) { openReleaseNotes() })
+    }
+
+    fun openReleaseNotes() {
+        if (updates.whatsNew == null) return
+        notice = null
+        updates.whatsNewSeen()
+        releaseNotesOpen = true
+    }
+
+    fun closeReleaseNotes() {
+        releaseNotesOpen = false
+    }
+
     // Input --------------------------------------------------------------------------------------
 
     private val modality = InputModalityTracker(InputModality.POINTER, platform.television)
@@ -1873,6 +1900,10 @@ class AppState(
             dispatch(SemanticAction.NAVIGATE_DOWN)
             return true
         }
+        // Nothing on a page a pointer opened has focus (B-271): Tab begins on the page itself, as an arrow does.
+        val begins = beginsOnPage == navigator.current
+        beginsOnPage = null
+        if (browsing && begins && key == Key.TAB && focusPage?.invoke() == true) return true
         val action = InputMapping.map(key, context) ?: return false
         if (browsing && panelWaits() && (action in MOVES || action == SemanticAction.SELECT)) {
             dispatch(action)
@@ -2041,6 +2072,9 @@ class AppState(
 
     /** Steps the focused control, wired by the shell's composition: whether it had a step left, or null where it has none at all. */
     internal var stepFocused: (forward: Boolean) -> Boolean? = { null }
+
+    /** The page a pointer has just opened, on which nothing has focus: the first Tab goes to its start (B-271). */
+    internal var beginsOnPage: Destination? = null
 
     /** Whether a panel over the page has not got focus yet, so that a press is for it and not for what is behind (B-109). */
     internal var panelWaits: () -> Boolean = { false }
@@ -3190,6 +3224,9 @@ val UI_SCALES = listOf(90, 100, 110, 125, 150)
 /** Where people get help and send feedback: the website's support page. */
 const val SUPPORT_URL = "https://reflux.rsxdevelops.dev/support"
 
+/** Every version's patch notes, on the website. */
+const val PATCH_NOTES_URL = "https://reflux.rsxdevelops.dev/patch-notes"
+
 /** Asking who is watching ([AppState.profileGate]). */
 sealed interface ProfileGate {
     /** Whether it has to be answered: at start, or for a launcher card; Back then leaves Reflux rather than getting past it. */
@@ -3232,11 +3269,13 @@ internal class NoticeAction(
     val undoes: Boolean = false,
     /** What had focus went with what was removed, so focus may come here: a remote without Menu reaches it as well. */
     val takesFocus: Boolean = false,
+    /** What the whole notice is about is behind it: offered with a remote and a controller too, with its button named, and a press anywhere on it. */
+    val opens: Boolean = false,
     private val action: () -> Unit,
 ) {
     val run: () -> Unit = { action() }
 
-    constructor(label: String, action: () -> Unit) : this(label, undoes = false, takesFocus = false, action = action)
+    constructor(label: String, action: () -> Unit) : this(label, undoes = false, takesFocus = false, opens = false, action = action)
 }
 
 /** What the kept Home's read found: [model] is null when there was none to draw, and it is [viewer]'s (null when none is open). */

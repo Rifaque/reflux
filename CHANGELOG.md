@@ -25,10 +25,15 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - In Settings, Left and Right change a value such as Interface size with a controller, a remote and a keyboard. Left no longer jumps to the sidebar.
 - While something plays, Up and Down on a controller change the volume. Y and Menu open the player's options, and X skips an intro, a recap or credits. A TV remote works as before.
 - Unpinning the library you are in takes you Home, and an unpinned library leaves nothing behind in the sidebar.
+- Pin is beside sort and view on a library's page, and a pinned library's menu says which library it is for.
+- On a TV more of the sidebar fits on the screen, and nothing runs over the Reflux name when it scrolls.
+- After a click opens a page, Enter no longer opens something in the sidebar.
 
 ### Home
 
 - When you arrange Home, the menu of a row near the foot of the window is whole.
+- After an update a notice offers what is new, and the notes open over the page. On Android they are part of the app now.
+- With a larger interface size the arrows through the suggestions no longer cover the buttons beside them.
 - Every row can be removed with "Remove from Home". Nothing is deleted, and the row can be put back.
 
 ### Sources

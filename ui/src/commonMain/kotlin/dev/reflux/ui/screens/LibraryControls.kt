@@ -148,7 +148,7 @@ internal enum class ViewPanelForm {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun LibraryControls(app: AppState, page: LibraryPage, startsHere: Modifier = Modifier) {
+internal fun LibraryControls(app: AppState, page: LibraryPage, startsHere: Modifier = Modifier, /** What the page itself offers, at the start of the line. */ leading: @Composable () -> Unit = {}) {
     val listing = page.listing ?: return
     val model = page.model ?: return
     if (model.works.isEmpty()) return
@@ -176,6 +176,8 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, startsHere: Modif
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            val phone = layout.formFactor == FormFactor.PHONE
+            if (!phone) leading()
             if (model.mixed) {
                 // On a phone a line of its own: what is shown, then how.
                 Row(Modifier.selectableGroup().then(if (layout.formFactor == FormFactor.PHONE) Modifier.fillMaxWidth() else Modifier), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -187,6 +189,7 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, startsHere: Modif
             val order = "${page.label(listing.sort)}, ${direction(listing.sort, shownDescending(page))}"
             val active = page.active()
             val inForce = if (active.isEmpty()) "none in force" else "${active.size} in force: " + active.joinToString(", ") { it.label }
+            if (phone) leading()
             // Marks alone, beside the page's name: what each does is its name to a pointer and to a screen reader, and what is in force
             // is in the chips beneath. A television has the one panel for both.
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {

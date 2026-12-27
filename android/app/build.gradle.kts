@@ -316,6 +316,39 @@ val generateBuildIdentity = tasks.register<GenerateBuildIdentity>("generateBuild
 }
 
 /**
+ * "What's new" (UPD-10): this version's section of CHANGELOG.md, unchanged, built in as an asset so it is there offline, as the desktop has
+ * it. No section (a version not yet written up) leaves no file, and the application shows nothing for it.
+ */
+abstract class GenerateWhatsNew : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val changelog: RegularFileProperty
+
+    @get:Input
+    abstract val version: Property<String>
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val lines = changelog.get().asFile.readLines()
+        val v = version.get()
+        val file = output.get().file("whats-new.md").asFile
+        val start = lines.indexOfFirst { it.startsWith("## ") && it.drop(3).trim().let { h -> h == v || (h.startsWith("$v ") && h.drop(v.length).trimStart().firstOrNull() in listOf('\u2014', '-')) } }
+        val end = if (start < 0) -1 else (start + 1 until lines.size).firstOrNull { lines[it].startsWith("## ") } ?: lines.size
+        val body = if (start < 0) "" else lines.subList(start + 1, end).joinToString("\n").trim()
+        if (body.isEmpty()) file.delete() else file.writeText(body, Charsets.UTF_8)
+    }
+}
+
+val generateWhatsNew = tasks.register<GenerateWhatsNew>("generateWhatsNew") {
+    changelog.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+    version.set(providers.gradleProperty("reflux.version"))
+    output.set(layout.buildDirectory.dir("generated/whatsNew"))
+}
+
+/**
  * The engine is plain JVM code shared with the desktop and compiled against a current JDK, so nothing stops it
  * calling a Java method the oldest supported Android lacks: Fire OS 8 (Android 11) failed on `Stream.toList()`,
  * which Android added in 14 and no emulator at a current API level could show. This reads the built package
@@ -413,6 +446,7 @@ androidComponents {
         // The library the published Beta 3 wrote (QA-01), for Android's own SQLite to bring through.
         variant.androidTest?.sources?.assets?.addStaticSourceDirectory(rootProject.file("library/src/jvmTest/resources/beta-3").path)
         variant.sources.assets?.addGeneratedSourceDirectory(generateBuildIdentity, GenerateBuildIdentity::output)
+        variant.sources.assets?.addGeneratedSourceDirectory(generateWhatsNew, GenerateWhatsNew::output)
     }
     beforeVariants(selector().withBuildType("release")) { it.enable = !softwareAudio }
     onVariants(selector().withBuildType("debug")) { variant ->

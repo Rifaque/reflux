@@ -42,13 +42,16 @@ object TypeScale {
     val utility = TypeSpec(12f, 600, 1.3f, 0.02f)
 
     /** A destination's name beside its icon (a sidebar, a television's open rail). */
-    val navigation = TypeSpec(15f, 600, 1.3f, -0.005f)
+    val navigation = TypeSpec(14f, 600, 1.3f, -0.005f)
 
     /** A destination's name beneath its icon (a tablet's rail): small, so the rail stays narrow. */
     val navigationCompact = TypeSpec(12f, 600, 1.25f, 0.01f)
 
-    /** What has focus says its name on a television, read from across the room. */
-    val tvLabel = TypeSpec(16f, 600, 1.3f)
+    /**
+     * A destination's name in a television's open rail, read from across the room. A television draws it a tenth larger again: about 32
+     * pixels of a 1080 line picture, which lets the ten destinations of a full navigation stand without scrolling.
+     */
+    val tvLabel = TypeSpec(14.5f, 600, 1.3f)
 
     /** Every role but [display], largest first: the hierarchy a test holds. */
     val hierarchy: List<TypeSpec> get() = listOf(pageTitle, sectionTitle, body, metadata, caption, utility)

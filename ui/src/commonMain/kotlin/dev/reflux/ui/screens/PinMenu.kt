@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,6 +47,7 @@ import dev.reflux.ui.components.takesFocus
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.cards
+import dev.reflux.ui.state.describedAs
 import dev.reflux.ui.state.pageState
 import dev.reflux.ui.state.pinIcon
 import dev.reflux.ui.theme.LocalLayout
@@ -83,23 +85,42 @@ internal fun PinMenu(app: AppState, place: PinnedPlace, /** Told whether its row
     val scope = place.pin.scope
     var marking by remember { mutableStateOf(false) }
     val index = app.pins.indexOfFirst { it.pin.scope == scope }
-    DetailsSheet(app, if (marking) "Icon of ${place.name}" else place.name, { if (marking) marking = false else onClose(true) }, width = if (marking) 380.dp else 280.dp) {
+    DetailsSheet(app, if (marking) "Icon of ${place.name}" else place.name, { if (marking) marking = false else onClose(true) }, width = if (marking) 380.dp else 280.dp, header = if (marking) null else ({ PinMenuHead(app, place) })) {
         if (marking) {
             Column(Modifier.weight(1f, fill = false).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom)) {
                 PinMarkChoices(app, place, startsHere = true) { onClose(true) }
             }
         } else {
+            // How it looks and where it stands, then where it is shown, then the one that takes it away: what is alike is together.
             Column(Modifier.weight(1f, fill = false).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom).testTag(PIN_MENU), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                MenuRow(Icon.LIBRARY, "Change icon", Modifier.takesFocus()) { marking = true }
+                MenuRow(Icon.MARK_STAR, "Change icon", Modifier.takesFocus()) { marking = true }
                 if (index > 0) MenuRow(Icon.CHEVRON_UP, "Move up") { app.movePin(scope, -1) }
                 if (index in 0 until app.pins.lastIndex) MenuRow(Icon.CHEVRON_DOWN, "Move down") { app.movePin(scope, 1) }
+                MenuRule()
                 MenuRow(Icon.EYE_OFF, "Hide from navigation") { onClose(false); app.setPinHidden(scope, true) }
-                MenuRow(Icon.PIN, "Arrange navigation") { onClose(false); app.navigator.open(Destination.NavigationLayout) }
+                MenuRow(Icon.SORT, "Arrange navigation") { onClose(false); app.navigator.open(Destination.NavigationLayout) }
+                MenuRule()
                 MenuRow(Icon.PIN_FILLED, "Unpin") { onClose(false); app.setPinned(scope, false, vanishes = true) }
             }
         }
     }
 }
+
+/** What heads a pinned place's menu: its picture, its name, and in smaller words what it is and whose. */
+@Composable
+private fun PinMenuHead(app: AppState, place: PinnedPlace) {
+    Row(Modifier.fillMaxWidth().padding(start = 11.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(11.dp), verticalAlignment = Alignment.CenterVertically) {
+        PinGlyph(app, place, 20.dp, RefluxColors.contentPrimary, marksAway = true)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(place.name, Modifier.heading(), style = LocalTypography.current.bodyStrong, maxLines = 2)
+            Text(place.describedAs().replaceFirstChar { it.uppercase() }, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+        }
+    }
+}
+
+/** What parts the groups of a menu. */
+@Composable
+internal fun MenuRule() = Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).height(1.dp).background(RefluxColors.divider))
 
 /** A line of a menu: a mark and what it does. */
 @Composable

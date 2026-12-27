@@ -27,11 +27,8 @@ import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Shapes
 import dev.reflux.ui.theme.Text
 
-/** Whether Home has an update line to show ([UpdateNotice] or [UpdatedLine]): without one, Home gives it no place at all. */
-internal fun AppState.hasUpdateLine(): Boolean {
-    val available = updates.status as? UpdateStatus.Available
-    return available?.quiet == true || (updates.upgradedFrom != null && updates.whatsNew != null)
-}
+/** Whether Home has a newer version to show ([UpdateNotice]): without one, Home gives it no place at all. */
+internal fun AppState.hasUpdateLine(): Boolean = (updates.status as? UpdateStatus.Available)?.quiet == true
 
 /**
  * The one quiet notice of a newer version (UPD-02, UPD-08, UPD-11): the version and what changed, in the words of its kind, with
@@ -87,7 +84,7 @@ internal fun UpdateNotice(app: AppState, modifier: Modifier = Modifier, stays: B
 /**
  * The quiet line after an upgrade (UPD-10, AC-UPD-10-1): "Reflux was updated to 1.0.0. See what's new", once, leading to them.
  * It shows only where a build has the text and the version really changed from the one that ran before; a new installation never
- * has it. Home and Settings place it; it is never a dialog.
+ * has it. Settings places it, until what changed was read; Home says it in a notice that leaves by itself ([AppState.tellOfUpdate]).
  */
 @Composable
 internal fun UpdatedLine(app: AppState, modifier: Modifier = Modifier) {
@@ -95,7 +92,7 @@ internal fun UpdatedLine(app: AppState, modifier: Modifier = Modifier) {
     if (app.updates.whatsNew == null) return
     Box(modifier) {
         Option(Icon.INFO, "Reflux was updated to ${app.platform.build.version}", "You had $from. See what's new.") {
-            app.navigator.open(dev.reflux.ui.state.Destination.ReleaseNotes)
+            app.openReleaseNotes()
         }
     }
 }

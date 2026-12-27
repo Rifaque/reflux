@@ -73,6 +73,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
@@ -642,6 +644,13 @@ fun RefluxApp(
             if (entry.afterPanel == null && !entry.inChrome) entry.afterPanel = focused.requester
             focus.clearFocus()
         }
+        // A page opened by a pointer or a finger is handed no focus, and leaves none behind in the navigation: Enter would open a
+        // destination nothing on screen says it is on, and Tab go on from there (B-271). The next key begins on the page.
+        LaunchedEffect(app.navigator.current) {
+            if (showsFocusNow || !entry.inChrome || app.covered || app.watching != null) return@LaunchedEffect
+            focus.clearFocus()
+            app.beginsOnPage = app.navigator.current
+        }
         // The pinned places follow the library (a source renamed, away, or gone) and whoever is watching.
         LaunchedEffect(app) { androidx.compose.runtime.snapshotFlow { app.revision to app.activeProfile?.id }.collect { runCatching { app.loadPins() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it else app.platform.report("Reading the pinned places failed", it) } } }
         val sidebarLayout = LocalLayout.current
@@ -995,6 +1004,23 @@ private fun Modifier.reachingUp(up: Dp): Modifier = layout { measurable, constra
     layout(placeable.width, placeable.height - by) { placeable.place(0, -by) }
 }
 
+/**
+ * What is scrolled up in a navigation goes under the head of its column, where Reflux's name stands, and never over it: it is gone before
+ * it reaches the name. Drawn on the column's one solid surface, so its color laid over the edge is all that is needed.
+ */
+private fun Modifier.goesUnder(scroll: androidx.compose.foundation.ScrollState): Modifier = drawWithContent {
+    if (scroll.value == 0) return@drawWithContent drawContent()
+    val edge = -UNDER_NAME.toPx()
+    clipRect(-size.width, edge, size.width * 2, size.height * 2) { this@drawWithContent.drawContent() }
+    drawRect(
+        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(RefluxColors.surface, RefluxColors.surface.copy(alpha = 0f)), startY = edge, endY = 0f),
+        androidx.compose.ui.geometry.Offset(0f, edge), androidx.compose.ui.geometry.Size(size.width, -edge),
+    )
+}
+
+/** How far over the list's head what is scrolled up is still seen, on its way out: less than what parts the list from Reflux's name. */
+private val UNDER_NAME = 5.dp
+
 /** Tags the navigation column as a whole: its surface from the window's edge to its hairline, for the tests of where it and the page stand. */
 internal const val NAVIGATION_COLUMN = "navigation-column"
 
@@ -1089,6 +1115,14 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
             app.viewPanel?.let { shown = it }
             shown?.let { panel -> ViewPanelOverlay(app, panel) { form -> Modifier.fromItsEdge(this, form) } }
         }
+        // What changed in this version, asked for from the notice that says Reflux was updated (UPD-10). The notice waits until Home is there to
+        // look at, with nothing over it and no other notice to take the place of.
+        if (app.releaseNotesOpen) dev.reflux.ui.screens.ReleaseNotesSheet(app)
+        val tells = app.updateToTell && app.homeIsShown && app.navigator.current == Destination.Home && app.profileGate == null && app.watching == null && !app.covered && app.keyboard == null && app.notice == null
+        if (tells) LaunchedEffect(Unit) {
+            kotlinx.coroutines.delay(UPDATE_TOLD_AFTER_MS)
+            app.tellOfUpdate()
+        }
         // What a page opens over itself (a show's seasons, an episode's actions, artwork): the same frame as sorting and filtering.
         AnimatedVisibility(app.pageSheet != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
             var shown by remember { mutableStateOf(app.pageSheet) }
@@ -1155,15 +1189,16 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                 },
             ) { message ->
                 if (message != null) {
+                    val opens = app.noticeAction?.takeIf { it.opens && app.notice == message }
                     Box(
-                        Modifier.widthIn(max = 640.dp).glass(MaterialRole.MODAL, Shapes.xlarge).absorbsPointer()
-                            .padding(horizontal = 22.dp, vertical = 13.dp),
+                        Modifier.testTag(NOTICE).widthIn(max = 640.dp).glass(MaterialRole.MODAL, Shapes.xlarge).absorbsPointer()
+                            .then(if (opens != null) Modifier.pointerInput(opens) { detectTapGestures { opens.run() } } else Modifier),
                     ) {
                         // With a controller or a remote what can be done is on the page (Sources' "Try again"): focus never goes to
                         // something that is about to leave. What takes something back is also X's and Menu's, and takes focus only where
                         // what had it has gone (UX-06).
                         val directional = app.input.modality == InputModality.DIRECTIONAL
-                        val action = app.noticeAction.takeIf { app.notice == message && (!directional || it?.undoes == true) }
+                        val action = app.noticeAction.takeIf { app.notice == message && (!directional || it?.undoes == true || it?.opens == true) }
                         val undo = remember(action) { FocusRequester() }
                         if (action?.takesFocus == true && app.input.modality.let { it == InputModality.DIRECTIONAL || it == InputModality.KEYBOARD }) {
                             LaunchedEffect(action) { withFrameNanos { }; runCatching { undo.requestFocus() } }
@@ -1173,12 +1208,18 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                         val held = remember { booleanArrayOf(false) }
                         val leaving = app.notice != message
                         LaunchedEffect(leaving) { if (leaving && held[0]) app.focusPage?.invoke() }
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(message, Modifier.weight(1f, fill = false), style = LocalTypography.current.bodyStrong, align = TextAlign.Center)
+                        // As tall with something to do as without: the button stands in the height every notice has, with room for its ring.
+                        val tall = maxOf(NOTICE_HEIGHT, layout.minTargetDp.dp + if (layout.showsFocus) (FocusRingReach + 2.dp) * 2 else 0.dp)
+                        Row(
+                            Modifier.heightIn(min = tall).padding(start = 22.dp, end = if (action != null) 8.dp else 22.dp),
+                            horizontalArrangement = Arrangement.spacedBy(if (action != null && !directional) 6.dp else 14.dp), verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(message, Modifier.weight(1f, fill = false).padding(vertical = 10.dp), style = LocalTypography.current.bodyStrong, align = TextAlign.Center)
                             if (action != null) {
                                 val family = app.input.controllerFamily
-                                if (directional && action.undoes && family != null && family != dev.reflux.core.input.ControllerFamily.TV_REMOTE) {
-                                    dev.reflux.ui.components.KeyCap(GamepadButton.FACE_WEST, family, null)
+                                // Undo is X's from anywhere; what opens something is pressed where focus is, so its own button is named (a remote's is OK).
+                                if (directional && family != null && (action.opens || action.undoes && family != dev.reflux.core.input.ControllerFamily.TV_REMOTE)) {
+                                    dev.reflux.ui.components.KeyCap(if (action.opens) GamepadButton.FACE_SOUTH else GamepadButton.FACE_WEST, family, null)
                                 }
                                 Button(action.label, action.run, Modifier.focusRequester(undo).onFocusChanged { if (it.isFocused) held[0] = true else if (app.notice == message) held[0] = false }, style = ButtonStyle.QUIET)
                             }
@@ -1533,11 +1574,12 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
             // With six pinned places a short window, or a television, has more destinations than height: the list scrolls under
             // Reflux's name, and what has focus is brought into sight (AC-SRC-01-3). Where there is room the utility area keeps the foot.
             // The ring's room at its head is taken from the space under the name, so the destinations keep their places.
-            val gap = if (style == NavigationStyle.SIDEBAR) 4.dp else 6.dp
-            Box(Modifier.weight(1f).reachingUp(if (compact) RailRingRoom else RailRingRoom - gap).focusRoom(vertical = FocusRoom - RailRingRoom)) { RailScroll { Column(
-                Modifier.fillMaxSize().semantics { testTag = NAVIGATION_RAIL }.verticalScroll(rememberScrollState()).padding(vertical = FocusRoom)
+            val gap = if (style == NavigationStyle.SIDEBAR || television) 4.dp else 6.dp
+            val scroll = rememberScrollState()
+            Box(Modifier.weight(1f).then(if (compact) Modifier else Modifier.goesUnder(scroll)).reachingUp(if (compact) RailRingRoom else RailRingRoom - gap).focusRoom(vertical = FocusRoom - RailRingRoom)) { RailScroll { Column(
+                Modifier.fillMaxSize().semantics { testTag = NAVIGATION_RAIL }.verticalScroll(scroll).padding(vertical = FocusRoom)
                     // Where the viewer is: one lit shape with a bar at its leading edge, which travels between destinations.
-                    .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact),
+                    .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact, barAt = RAIL_ICON_CENTRE.takeIf { style == NavigationStyle.RAIL }),
                 verticalArrangement = Arrangement.spacedBy(gap),
                 horizontalAlignment = if (sidebar || open) Alignment.Start else Alignment.CenterHorizontally,
             ) {
@@ -1726,9 +1768,11 @@ private fun NavigationItem(
         val tint = tabColor(selected || active)
         val fill by animateColorAsState(States.layer(if (active) StateLayers.HOVER else 0f), Motion.focusChange.tween())
         val background = Modifier.background(fill)
+        // Its menu's button takes its place at the end of the row, and the name what is left of it: neither lies over the other.
+        val offers = onContext != null && active && shown == NavigationLabel.BESIDE
         if (shown == NavigationLabel.BESIDE || shown == NavigationLabel.HIDDEN) {
             Row(
-                background.fillMaxWidth().heightIn(min = maxOf(layout.minTargetDp.dp, if (unfolded != null) SIDEBAR_ROW else 44.dp)).padding(start = if (unfolded != null) SIDEBAR_ICON_INSET else 10.dp, end = if (unfolded != null) 0.dp else 10.dp),
+                background.fillMaxWidth().heightIn(min = if (television) TV_ROW else maxOf(layout.minTargetDp.dp, if (unfolded != null) SIDEBAR_ROW else 44.dp)).padding(start = if (unfolded != null) SIDEBAR_ICON_INSET else 10.dp, end = if (unfolded != null) 0.dp else 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(if (unfolded != null) 0.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1739,26 +1783,26 @@ private fun NavigationItem(
                     if (shown == NavigationLabel.BESIDE || there) {
                         Text(
                             label,
-                            Modifier.atItsFullWidth(SIDEBAR_LABEL).padding(start = 12.dp)
+                            Modifier.atItsFullWidth(if (offers) SIDEBAR_LABEL - ROW_MENU else SIDEBAR_LABEL).padding(start = 12.dp)
                                 .graphicsLayer { alpha = ((unfolded() - LABEL_FADES_BELOW) / (1f - LABEL_FADES_BELOW)).coerceIn(0f, 1f) }
                                 .then(if (shown == NavigationLabel.BESIDE) Modifier else Modifier.clearAndSetSemantics { }),
                             style = LocalTypography.current.navigation, color = tint, maxLines = 1,
                         )
                     }
                 } else if (shown == NavigationLabel.BESIDE) {
-                    Text(label, style = if (television) LocalTypography.current.tvLabel else LocalTypography.current.navigation, color = tint, maxLines = 1)
+                    Text(label, Modifier.padding(end = if (offers) ROW_MENU - 10.dp else 0.dp), style = if (television) LocalTypography.current.tvLabel else LocalTypography.current.navigation, color = tint, maxLines = 1)
                 }
             }
             // Where the menu is: a pointer presses it; with a remote or a controller it says that the row has one (its Menu, or X).
-            if (onContext != null && active && shown == NavigationLabel.BESIDE) {
-                Box(Modifier.align(Alignment.CenterEnd).background(RefluxColors.surface).background(States.layer(StateLayers.HOVER))) {
-                    if (television) Icon(Icon.MORE, Modifier.padding(10.dp), size = 16.dp, tint = RefluxColors.contentSecondary)
-                    else IconButton(Icon.MORE, "Options for $label", onContext, Modifier.focusProperties { canFocus = false }.testTag(PIN_OPTIONS), size = 32.dp, iconSize = 16.dp, compact = true, tint = RefluxColors.contentSecondary)
+            if (offers) {
+                Box(Modifier.align(Alignment.CenterEnd).width(ROW_MENU), contentAlignment = Alignment.Center) {
+                    if (television) Icon(Icon.MORE, size = 16.dp, tint = RefluxColors.contentSecondary)
+                    else IconButton(Icon.MORE, "Options for $label", onContext!!, Modifier.focusProperties { canFocus = false }.testTag(PIN_OPTIONS), size = 28.dp, iconSize = 16.dp, compact = true, tint = RefluxColors.contentSecondary)
                 }
             }
         } else {
             Column(
-                background.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp),
+                background.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = RAIL_TOP),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             ) {
@@ -1797,6 +1841,12 @@ private val SIDEBAR_ICON = 20.dp
 private val SIDEBAR_ROW = 36.dp
 private val SIDEBAR_ICON_INSET = 14.dp
 
+/** A television's row: moved to, not hit, so it is as tall as its name needs and a full navigation stands without scrolling. */
+private val TV_ROW = 38.dp
+
+/** The end of a pinned row while its menu can be opened: the round button, with the same room around it on every side. */
+private val ROW_MENU = 36.dp
+
 /** The room a full sidebar has for a name: what is left of its 216 dp after its edges, its rows' padding and the icon. */
 private val SIDEBAR_LABEL = NavigationStyle.SIDEBAR.widthDp.dp - SIDEBAR_INSET * 2 - SIDEBAR_ICON_INSET - SIDEBAR_ICON - 8.dp
 
@@ -1812,11 +1862,22 @@ private fun Modifier.atItsFullWidth(room: Dp): Modifier = layout { measurable, c
 @Composable
 private fun BoxScope.BusyDot() = DownloadSignMark(LocalDownloadSign.current, DOWNLOAD_RING_SIZE)
 
+/** How long Home is there before a notice says that Reflux was updated: what was opened is seen first. */
+private const val UPDATE_TOLD_AFTER_MS = 1_200L
+
+/** Tags the notice on screen, for the tests of its place and its size. */
+internal const val NOTICE = "notice"
+
+/** How tall a notice of one line is. */
+private val NOTICE_HEIGHT = 48.dp
+
 /** The widest a panel down the side is ([dev.reflux.ui.screens.ChoiceSheet]). */
 private val SIDE_PANEL_MOST = 380.dp
 
-/** A rail's icon, over its name. */
+/** A rail's icon, over its name, and how far down the row its middle is: the mark of where the viewer is stands beside it, clear of the name. */
 private val RAIL_ICON = 22.dp
+private val RAIL_TOP = 8.dp
+private val RAIL_ICON_CENTRE = RAIL_TOP + RAIL_ICON / 2
 
 /** The ring of what is on its way, a little larger than the icon it takes the place of, and the arrow in it. */
 private val DOWNLOAD_RING_SIZE = 26.dp

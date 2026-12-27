@@ -53,13 +53,14 @@
 
 As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; nothing was tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-330.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-334.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | B-290 (Android 17 and the home network: fixed for a new installation and an update from Beta 3; a phone that updates from 90035 or 90036 is told what to do, not yet seen on one); [B-139](#b-139) (sound ahead of the picture; not reproduced); [B-061](#b-061) (a crash after a Direct3D failure; an accepted known issue, provisional rating) |
-| Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-221, B-229, B-230, B-237, B-271, B-280, B-281, B-297, B-298 |
+| Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-221, B-229, B-230, B-237, B-280, B-281, B-297, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306. Fixed in part: [B-326](#b-326) (the player) |
+| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: B-271, [B-330](#b-330) |
 | Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
@@ -5768,7 +5769,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-23, in the Windows 11 VM with the installer of `5102548c`: a film's page opened by a click has nothing focused, as decided (a pointer is never handed focus), yet Enter opened Home, and Tab continued from the navigation.
 - **Cause:** a click on a card does not move the focus, so it stays, unseen, on the item of the navigation that last had it. B-109's rule, that a key is never for something the viewer cannot see, is not kept there.
 - **Workaround:** the pointer works throughout; an arrow key shows where the focus is.
-- **Status:** Not Started · **Last updated:** 2026-12-23
+- **Reproduced and fixed (2026-12-28):** `UnseenFocusTest` puts focus in the navigation with keys, opens a film's page by a click and presses Enter. A page opened by a pointer or a finger now takes the focus that shows nowhere out of the navigation, so Enter does nothing there, and the first Tab or arrow begins on the page itself. A keyboard, a controller and a remote, which show focus, are as they were.
+- **Status:** Fixed (automated); not tried again in a real window · **Last updated:** 2026-12-28
 
 ### B-272: The heart covers the watched mark on a card under the pointer
 
@@ -6397,5 +6399,50 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Done** (`0162645bf`): Settings has no Sources category; searching for it still leads to Sources. Its two other settings, the sources guests see and the sources each profile sees, are under Privacy with the other choices about people, and Sources has a way there. "Add Reflux to Steam" is under Integrations, which is shown only where there is a Steam to add it to. Nothing else in Settings is an integration. About shows Reflux itself at once: version, updates, help, privacy, then licenses and credits.
 - **Tests:** `SettingsPagesUiTest`, `SteamSettingsTest`, `AboutUiTest`, `UpdatesUiTest`, `UtilityNavigationTest`.
 - **Status:** Implemented; automated · **Last updated:** 2026-12-27
+
+<a id="b-330"></a>
+### B-330: Home's hero: the arrow through the suggestions lies on "Details"
+
+- **Kind:** Bug, layout · **Platforms:** Televisions, tablets and small windows at a larger interface size · **Priority:** Medium
+- **Found:** 2026-12-28, on a Fire TV Stick 4K (physical) with Interface size at 125 %, in the debug build of Beta 6 and with the same code in Beta 5.
+- **Cause:** the row of dots stood at the bottom right by itself and knew nothing of the buttons at the left. At 125 % and 150 % the two are wider than the page.
+- **Fix:** the row keeps clear of the buttons, whatever their width. Where the dots do not fit in what is left, a count ("3 / 10") takes their place, as on a phone.
+- **Tests:** `HeroControlsFitTest`: a television, a desktop, a tablet and a small window at every interface size.
+- **Status:** Fixed (automated); to be looked at on the television · **Last updated:** 2026-12-28
+
+<a id="b-331"></a>
+### B-331: Pinned libraries: the control apart from the others, a tall notice, a square under the pointer, a bare menu
+
+- **Kind:** UI · **Platforms:** All · **Priority:** Low to medium
+- **Found:** 2026-12-27, the developer (items 3, 4, 5, 6 and 10 of [Beta 6](roadmap/releases/BETA-6.md#the-sidebar-and-whats-new)).
+- **Done:**
+  - Pin is on the library's line of controls, first, before sort and view. A page with nothing in it keeps it in its heading.
+  - A notice with an action is 48 dp tall, as one without. It was as tall as a television's focus ring needs on every device.
+  - The button for a pinned library's menu is round, and the name gives it room. A square lit there before.
+  - The menu says what it is for: the library's icon, its name and where it is, then the order, then taking it off, with lines between and an icon for each.
+  - In Downloads, Browse movies and Browse shows have one style.
+- **Tests:** `SidebarPolishTest`, `PinsUiTest`. Pictures looked at.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-28
+
+<a id="b-332"></a>
+### B-332: The sidebar: large text on a television, entries over Reflux's name, the open page's mark over long names
+
+- **Kind:** UI · **Platforms:** Televisions and tablets · **Priority:** Medium
+- **Found:** 2026-12-27, the developer, on a Fire TV and a tablet (items 41, 42 and 43 of [Beta 6](roadmap/releases/BETA-6.md#the-sidebar-and-whats-new)).
+- **Cause:** a television's rows were 44 dp with text of 16 sp, so nine destinations already scrolled. The list scrolled to the very edge beneath the name. The mark stood at the pill's edge, where "Collections" and "Downloads" begin.
+- **Done:** a television's rows are 38 dp and 4 dp apart, the text 14.5 sp (14 sp on a computer). Twelve destinations are reached with little scrolling, and what scrolls fades out beneath the name. On a tablet's rail the mark stands beside the icon, not beside the name.
+- **Why not smaller:** at 1080p 14.5 sp is 29 px high in its em, a little above the text of the rows beside it. Interface size still makes all of it larger.
+- **Tests:** `SidebarPolishTest`; `PinsUiTest` now asks for a target of 36 dp there, not 44: a remote does not aim, and the ring and the row's light show the place.
+- **Status:** Implemented; automated, to be looked at on the television and the tablet · **Last updated:** 2026-12-28
+
+<a id="b-333"></a>
+### B-333: What's New is a line on Home that a remote has to look for
+
+- **Kind:** UI · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-27, the developer (items 11 and 12 of [Beta 6](roadmap/releases/BETA-6.md#the-sidebar-and-whats-new)). While it was built: on Android the notes were never in the package, so it had nothing to show.
+- **Done:** after an update a notice on Home says so for ten seconds and offers "See what's new". With a remote or a controller it has focus while it is there; it waits for any other notice first and is said once. What changed opens in a window over the page, with the address of every version's notes, and Back returns to where the viewer was. Settings still offers it. The line on Home stays for an update that is waiting, not for one that is done.
+- **Not done, on purpose:** a permanent shortcut (decided on 2026-12-27).
+- **Tests:** `UpdatedNoticeUiTest`, `ReturnPlaceTest`. Pictures of a desktop, a phone and a television looked at.
+- **Status:** Implemented; automated, an update on a device not yet seen · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

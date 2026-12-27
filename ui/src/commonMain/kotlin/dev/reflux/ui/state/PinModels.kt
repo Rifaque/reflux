@@ -18,8 +18,10 @@ internal fun List<PinnedPlace>.shownName(place: PinnedPlace): String =
     if (count { it.name.equals(place.name, ignoreCase = true) } > 1 && place.name != place.sourceName) "${place.name} · ${place.sourceName}" else place.name
 
 /** All of it, for a screen reader: the name, the kind, whose it is, and whether it is there. */
-internal fun PinnedPlace.spokenName(): String = listOfNotNull(
-    name,
+internal fun PinnedPlace.spokenName(): String = "$name, ${describedAs()}"
+
+/** What kind of place it is, whose, and whether it is there: what stands under its name on its menu. */
+internal fun PinnedPlace.describedAs(): String = listOfNotNull(
     if (name == sourceName && pin.scope.kindWord == "source") "pinned source" else "${pin.scope.kindWord} of $sourceName",
     when {
         gone -> "no longer there"

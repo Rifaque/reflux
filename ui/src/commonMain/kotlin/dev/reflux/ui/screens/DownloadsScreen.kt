@@ -202,7 +202,7 @@ internal fun DownloadsScreen(app: AppState) {
             item(key = "empty") {
                 EmptyState("Nothing is downloaded", "Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.") {
                     Button("Browse movies", { app.go(Destination.Movies) }, Modifier.initialFocus(), icon = Icon.MOVIES)
-                    Button("Browse shows", { app.go(Destination.Shows) }, icon = Icon.SHOWS, style = ButtonStyle.QUIET)
+                    Button("Browse shows", { app.go(Destination.Shows) }, icon = Icon.SHOWS)
                 }
             }
         }

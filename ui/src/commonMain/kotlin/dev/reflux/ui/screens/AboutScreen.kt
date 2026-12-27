@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.text
@@ -56,6 +58,10 @@ import dev.reflux.ui.components.readable
 import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.legal.Notices
 import dev.reflux.ui.legal.ThirdPartyComponent
+import dev.reflux.ui.components.Button
+import dev.reflux.ui.components.ButtonStyle
+import dev.reflux.ui.components.focusRoom
+import dev.reflux.ui.components.takesFocus
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.SUPPORT_URL
 import dev.reflux.ui.state.Destination
@@ -374,6 +380,51 @@ internal fun ReleaseNotesScreen(app: AppState) {
                     color = RefluxColors.contentSecondary,
                 )
             }
+        }
+    }
+}
+
+/** Room for a line's focus ring at the ends of the notes, which are close under their title: less than what parts the two. */
+private val NOTES_ROOM = 7.dp
+
+/** Tags what changed in this version, open over the page. */
+internal const val RELEASE_NOTES = "release-notes"
+
+/**
+ * What changed in this version, over the page the viewer is on: the same words as [ReleaseNotesScreen], and the way to every version's
+ * on the website. A television has no browser to open it in, so it says the address.
+ */
+@Composable
+internal fun ReleaseNotesSheet(app: AppState) {
+    val notes = app.updates.whatsNew ?: return
+    val blocks = remember(notes) { Changelog.blocks(notes) }
+    val first = blocks.indexOfFirst { it is WhatsNewBlock.Item }
+    val address = dev.reflux.ui.state.PATCH_NOTES_URL
+    DetailsSheet(app, "What's new in ${app.platform.build.version}", app::closeReleaseNotes, width = 560.dp, asks = true) {
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        dev.reflux.ui.components.FocusScrollInsets(NOTES_ROOM, NOTES_ROOM) {
+            androidx.compose.foundation.lazy.LazyColumn(
+                Modifier.weight(1f, fill = false).focusRoom(horizontal = NOTES_ROOM, vertical = NOTES_ROOM).testTag(RELEASE_NOTES), state = list,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(NOTES_ROOM), verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                itemsIndexed(blocks) { index, block ->
+                    when (block) {
+                        is WhatsNewBlock.Heading -> Text(block.text, Modifier.padding(top = if (index == 0) 0.dp else 8.dp).semantics { heading() }, style = LocalTypography.current.bodyStrong)
+                        is WhatsNewBlock.Item -> Row(
+                            Modifier.fillMaxWidth().then(if (index == first) Modifier.takesFocus() else Modifier).readable().semantics(mergeDescendants = true) {}.padding(horizontal = 4.dp, vertical = 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text("\u2022", Modifier.clearAndSetSemantics { }, color = RefluxColors.contentTertiary)
+                            Text(block.text, color = RefluxColors.contentSecondary)
+                        }
+                    }
+                }
+            }
+        }
+        if (app.platform.television) Text("Every version's patch notes: ${address.removePrefix("https://")}", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+        FlowRow(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!app.platform.television) Button("Patch notes on the website", { if (!app.platform.openLink(address)) app.notify(address.removePrefix("https://")) }, style = ButtonStyle.QUIET)
+            Button("Close", app::closeReleaseNotes)
         }
     }
 }

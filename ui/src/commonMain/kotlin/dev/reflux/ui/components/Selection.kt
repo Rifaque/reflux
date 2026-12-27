@@ -62,9 +62,10 @@ internal fun Modifier.selectionPlace(track: SelectionTrack, key: Any): Modifier 
  * It goes last in the container's modifiers, after its padding, so it draws in the space the destinations are placed in.
  *
  * @param radius the lit shape's corner; null for a pill.
+ * @param barAt how far down the destination the middle of the bar is; null for the middle of the destination.
  */
 @Composable
-internal fun Modifier.selectionMark(track: SelectionTrack, selected: Any?, radius: Dp? = null, bar: Boolean = false): Modifier {
+internal fun Modifier.selectionMark(track: SelectionTrack, selected: Any?, radius: Dp? = null, bar: Boolean = false, barAt: Dp? = null): Modifier {
     val target = selected?.let { track.places[it] }
     val bounds = remember { Animatable(target ?: Rect.Zero, Rect.VectorConverter) }
     val presence = remember { Animatable(0f) }
@@ -104,7 +105,7 @@ internal fun Modifier.selectionMark(track: SelectionTrack, selected: Any?, radiu
             val width = 3.dp.toPx()
             drawRoundRect(
                 line.copy(alpha = line.alpha * shown),
-                topLeft = Offset(place.left, place.top + (place.height - height) / 2),
+                topLeft = Offset(place.left, place.top + (barAt?.toPx() ?: (place.height / 2)) - height / 2),
                 size = Size(width, height),
                 cornerRadius = CornerRadius(width / 2),
             )

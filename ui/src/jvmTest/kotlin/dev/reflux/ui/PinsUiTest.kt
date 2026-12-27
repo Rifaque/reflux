@@ -219,7 +219,7 @@ class PinsUiTest {
                     remote(app, Key.ARROW_DOWN)
                 }
                 val at = onNode(isFocused()).fetchSemanticsNode().boundsInRoot
-                assertTrue(at.top >= 0f && at.bottom <= (TV_HEIGHT - 28) * TV_DENSITY && at.height >= 44 * TV_DENSITY, "$name is in sight: $at")
+                assertTrue(at.top >= 0f && at.bottom <= (TV_HEIGHT - 28) * TV_DENSITY && at.height >= 36 * TV_DENSITY, "$name is in sight: $at")
             }
             save("pins-TV-end")
         }

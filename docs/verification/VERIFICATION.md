@@ -3139,3 +3139,13 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 - **The whole check** (`./gradlew check`) on `0162645bf`: 3,392 tests, 3 failed, 81 skipped. `StepControlsTest` (2) and `KeyboardTasksTest` had met a fault in the product: on the longer Appearance page, Tab went round without the rows scrolled out of sight. With that put right, those classes and seven others about Settings passed, and so did all of `:core` (576) and `:library` (635) with the change to downloads. The whole check on the result: see the section on the checks' speed, below.
 - **Google TV emulator (Android 16, 1920 × 1080), debug build of `71abd9f60`:** `RunTwoFindingsWalkOnDeviceTest`, 3 of 3: every category of Settings opened and left by remote, with Back to its row; asked whether to remove a source, focus on Keep and then on Remove again; Settings, Downloads opened again and again with focus on its page.
 - **Not run:** Sources and Settings on a physical tablet, phone or television; an address over the internet; Plex behind a server that redirects.
+
+## Beta 6: the checks' speed, the sidebar and What's New (2026-12-28)
+
+On `beta-6`, on the Windows 11 development machine unless another environment is named.
+
+- **The full check, made faster** ([what changed](../engineering/CI-PERFORMANCE-AUDIT.md#14-the-full-check-on-a-developers-machine-and-the-ui-tests-everywhere-2026-12-28)): 27 min 32 s before, 11 min 46 s after, 3,399 tests, 0 failed. A later run without the home network failed in the 13 tests that ask a real Jellyfin server and in no other; with the network back that module passed (121 tests, 12 skipped).
+- **The shards:** a dry run of each of the eight and of the whole suite: 1,342 tests, none left out, none twice.
+- **The website's layout check:** 47 pages at 7 sizes, no problem, one page at a time and three at a time.
+- **The UI suite with the sidebar, What's New and B-271 in it:** 1,342 tests, 2 failed, 15 skipped. `ShellSurfaceTest` holds the shell's geometry, and a television's rows were made smaller on purpose: its baseline is written again, only that line differs. `ResponsiveLabelsTest` found the hero's count cut at twice the text size on a small tablet; put right, and both classes and three about the hero passed (30 tests).
+- **Fire TV Stick 4K (physical), a build compiled as a release from before the hero's fix:** opened with the library that was there; B-330 seen on it.
