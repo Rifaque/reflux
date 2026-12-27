@@ -4,6 +4,7 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -40,6 +41,7 @@ import dev.reflux.library.FileDownloadStore
 import dev.reflux.library.Offline
 import dev.reflux.library.libraryView
 import dev.reflux.library.downloads
+import dev.reflux.ui.screens.OFFLINE_SHEET
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import kotlinx.coroutines.CompletableDeferred
@@ -313,8 +315,8 @@ class OfflineUiTest {
             assertFalse(app.offlineOpen, "one tap, and no sheet to confirm")
             save("offline-phone-details")
             onNodeWithContentDescription("Downloaded").performTouchInput { click() }
-            await("the sheet", { "open=${app.offlineOpen} review=${app.offlineReview}" }) { onAllNodesWithText("Watch offline").fetchSemanticsNodes().isNotEmpty() }
-            val sheet = onNodeWithText("Watch offline").fetchSemanticsNode().boundsInRoot
+            await("the sheet", { "open=${app.offlineOpen} review=${app.offlineReview}" }) { onAllNodes(hasTestTag(OFFLINE_SHEET)).fetchSemanticsNodes().isNotEmpty() }
+            val sheet = onNode(hasTestTag(OFFLINE_SHEET)).fetchSemanticsNode().boundsInRoot
             assertTrue(sheet.left >= 0f && sheet.right <= 412f)
             // A notice said while the sheet is open is said above it, never over the sheet's own buttons.
             runOnIdle { app.notify("A notice while the sheet is open.") }
@@ -349,7 +351,7 @@ class OfflineUiTest {
             save("offline-tv-details")
             // OK on it again opens the sheet, with focus inside; Back closes it.
             remote(app, Key.DPAD_CENTER)
-            awaitText("Watch offline")
+            awaitText("Play from this device")
             await("focus in the sheet") { onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty() }
             save("offline-tv-sheet")
             remote(app, Key.BACK)

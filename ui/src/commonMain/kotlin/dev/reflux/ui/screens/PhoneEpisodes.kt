@@ -30,11 +30,11 @@ import androidx.compose.ui.unit.dp
 import dev.reflux.core.model.Episode
 import dev.reflux.ui.components.heading
 import dev.reflux.core.offline.DownloadState
+import dev.reflux.ui.components.DownloadGlyph
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.IconSwap
 import dev.reflux.ui.components.Pressable
-import dev.reflux.ui.components.ProgressRing
 import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
@@ -130,16 +130,8 @@ internal fun PhoneEpisodeItem(
                             // Small marks, each named with the row (its state is said there).
                             if (watched) Icon(Icon.CHECK, size = 14.dp, tint = RefluxColors.contentSecondary)
                             mark?.state?.let { kept ->
-                                if (kept == DownloadState.QUEUED || kept == DownloadState.PREPARING || kept == DownloadState.DOWNLOADING || kept == DownloadState.PAUSED) {
-                                    // On its way: a ring that moves with the copy, so how far it is can be read without leaving the list.
-                                    ProgressRing(mark.progress ?: 0f, Modifier.size(14.dp), stroke = 1.5.dp, color = if (kept == DownloadState.PAUSED) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
-                                } else {
-                                    IconSwap(
-                                        if (kept == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD,
-                                        size = 14.dp,
-                                        tint = if (kept == DownloadState.FAILED || kept == DownloadState.UNAVAILABLE) RefluxColors.unavailable else RefluxColors.contentSecondary,
-                                    )
-                                }
+                                // On its way: a ring that moves with the copy, so how far it is can be read without leaving the list.
+                                DownloadGlyph(kept, mark.progress, 16.dp, tint = if (kept == DownloadState.COMPLETED) RefluxColors.contentSecondary else RefluxColors.contentPrimary)
                             }
                         }
                     }
@@ -210,7 +202,9 @@ private fun EpisodeSheet(app: AppState, episode: MediaCard, title: String, watch
             if (described && overview != null) Text(overview, Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = LocalTypography.current.body, color = RefluxColors.contentSecondary, maxLines = 14)
             if (mark != null) {
                 val kept = phoneStateWords(false, mark).firstOrNull()
-                SheetAction(if (mark.state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD, "Download", kept) {
+                val moving = mark.state == DownloadState.QUEUED || mark.state == DownloadState.PREPARING || mark.state == DownloadState.DOWNLOADING
+                // Named by what a touch leads to: the copy there is, or a download.
+                SheetAction(if (mark.state == DownloadState.COMPLETED) Icon.DOWNLOADED else if (moving) Icon.DOWNLOADING else if (mark.state == DownloadState.PAUSED) Icon.RESUME else Icon.DOWNLOAD, if (mark.state == DownloadState.COMPLETED || moving) "Manage download" else "Download", kept) {
                     onClose()
                     app.downloadOrManage(episode.id, libraryScope)
                 }
@@ -253,8 +247,8 @@ private val HEADER_PICTURE = 96.dp
 
 /** One thing a sheet offers: its icon, what it does, and a line more where there is something to say. */
 @Composable
-internal fun SheetAction(icon: Icon, label: String, detail: String?, onClick: () -> Unit) {
-    Pressable(onClick, Modifier.fillMaxWidth().semantics { contentDescription = listOfNotNull(label, detail).joinToString(", ") }, Shapes.medium, lift = 0.15f) { active ->
+internal fun SheetAction(icon: Icon, label: String, detail: String?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Pressable(onClick, modifier.fillMaxWidth().semantics { contentDescription = listOfNotNull(label, detail).joinToString(", ") }, Shapes.medium, lift = 0.15f) { active ->
         Row(
             Modifier.fillMaxWidth().background(States.layer(if (active) 0.1f else 0f)).defaultMinSize(minHeight = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),

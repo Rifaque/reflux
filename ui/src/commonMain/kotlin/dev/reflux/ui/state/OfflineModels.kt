@@ -22,6 +22,7 @@ import dev.reflux.core.source.SourceLocality
 import dev.reflux.library.DownloadPaths
 import dev.reflux.library.Library
 import dev.reflux.library.Offline
+import dev.reflux.library.activeIsGuest
 import dev.reflux.library.copyOf
 import dev.reflux.library.visibleDownloads
 import dev.reflux.library.downloadsOf
@@ -51,6 +52,8 @@ data class OfflineStatus(
     /** What to say next to the action, when there is something to say. */
     val label: String?,
     val progress: Float?,
+    /** Where the copy that says most about it stands: the one on its way, else one that stopped, else the finished ones; null when none is kept. */
+    val state: DownloadState? = null,
 )
 
 /** One line of the offline sheet: something proposed, or a download that exists. */
@@ -62,6 +65,18 @@ data class OfflineLine(
     val detail: String,
     val state: DownloadState? = null,
     val progress: Float? = null,
+    /** The work it is a copy of, for playing it; null for something proposed. */
+    val itemId: MediaId? = null,
+    /** The copy as a version of its work, so that Play plays this one; null until it is finished. */
+    val copy: dev.reflux.core.model.VersionId? = null,
+    /** What it takes on the device. */
+    val bytes: Long? = null,
+    /** Whether the active profile keeps it; one that only somebody else keeps is not this profile's to remove. */
+    val kept: Boolean = true,
+    /** The other people who keep it, by name: the file stays for them. */
+    val alsoKeptBy: List<String> = emptyList(),
+    /** What the viewer can do about a copy that did not finish, in words. */
+    val advice: String? = null,
     /** Why this version, for something proposed: one short sentence, or nothing when there was no choice to make. */
     val note: String? = null,
 )
@@ -81,7 +96,22 @@ data class OfflineModel(
     val room: String?,
     /** The copies of the reviewed work; none for the general sheet (they are on the Downloads page). */
     val downloads: List<OfflineLine>,
+    /** The one copy there is of a film or an episode, which the sheet is then about; null for a season, a show, several versions, or none. */
+    val single: OfflineLine? = null,
+    /** It is about a show or a season, episode by episode. */
+    val collection: Boolean = false,
+    /** A guest plays what is kept and changes nothing. */
+    val guest: Boolean = false,
 )
+
+/** What the control that keeps a work says it is, by where its copy stands. */
+fun OfflineStatus.controlName(): String = when {
+    downloaded -> "Downloaded"
+    state == DownloadState.PAUSED -> "Download paused"
+    busy -> "Downloading"
+    failed -> "Download didn't finish"
+    else -> "Download"
+}
 
 /** A work's title as a line says it: "Heat", or "Breaking Bad" with "S1 · E2 · Cat's in the Bag..." beneath. */
 private fun Library.lineTitle(itemId: MediaId): Pair<String, String?> = item(itemId)?.let { heading(it) } ?: ("No longer in your library" to null)
@@ -107,6 +137,7 @@ internal fun Library.offlineStatus(itemId: MediaId, offline: Offline, scope: dev
             label = when {
                 waiting != null -> listOfNotNull(
                     if (coverage.pending > 1) "Downloading ${episodes(coverage.pending)}" else Formatting.downloadState(waiting),
+                    if (coverage.pending > 1) null else Formatting.timeLeft(offline.timeLeftMs(waiting)),
                     "${coverage.kept} of $all on this device".takeIf { coverage.kept > 0 },
                 ).joinToString("  ·  ")
                 stopped != null -> if (coverage.failed > 1) "${episodes(coverage.failed)} didn't finish" else "An episode didn't finish downloading"
@@ -115,6 +146,7 @@ internal fun Library.offlineStatus(itemId: MediaId, offline: Offline, scope: dev
                 else -> null
             },
             progress = waiting?.progress,
+            state = waiting?.state ?: stopped?.state ?: DownloadState.COMPLETED.takeIf { coverage.complete },
         )
     }
     val completed = downloads.count { it.state == DownloadState.COMPLETED }
@@ -127,12 +159,15 @@ internal fun Library.offlineStatus(itemId: MediaId, offline: Offline, scope: dev
         busy = waiting != null,
         failed = waiting == null && stopped != null,
         label = when {
-            waiting != null -> Formatting.downloadState(waiting)
-            stopped != null -> "Download didn't finish"
+            waiting != null -> listOfNotNull(Formatting.downloadState(waiting), Formatting.timeLeft(offline.timeLeftMs(waiting))).joinToString("  ·  ")
+            // A copy that is away was finished once: what is wrong with it is where it is, not how it was made.
+            stopped?.state == DownloadState.UNAVAILABLE -> Formatting.downloadState(stopped)
+            stopped != null -> listOfNotNull("Download didn't finish", stopped.failure?.takeIf { it != DownloadFailure.UNKNOWN }?.let(Problems::download)).joinToString("  ·  ")
             completed > 0 -> "On this device"
             else -> null
         },
         progress = waiting?.progress,
+        state = waiting?.state ?: stopped?.state ?: DownloadState.COMPLETED.takeIf { completed > 0 },
     )
 }
 
@@ -169,9 +204,24 @@ internal fun Library.episodeOffline(showId: MediaId, offline: Offline): Map<Medi
     return keepable + copies
 }
 
-private fun Library.line(download: Download): OfflineLine {
+private fun Library.line(download: Download, offline: Offline, kept: Boolean, others: List<String>): OfflineLine {
     val (title, caption) = lineTitle(download.itemId)
-    return OfflineLine(download.id, title, caption, Formatting.downloadDetail(download), download.state, download.progress.takeIf { download.state != DownloadState.COMPLETED })
+    val finished = download.state == DownloadState.COMPLETED
+    return OfflineLine(
+        download.id, title, caption,
+        listOfNotNull(Formatting.downloadDetail(download), Formatting.timeLeft(offline.timeLeftMs(download))).joinToString("  ·  "),
+        download.state, download.progress.takeIf { !finished },
+        itemId = download.itemId,
+        copy = if (finished) copyOf(download)?.version?.id else null,
+        bytes = download.totalBytes ?: download.bytesDownloaded.takeIf { it > 0 },
+        kept = kept,
+        alsoKeptBy = others,
+        advice = when (download.state) {
+            DownloadState.FAILED -> Problems.downloadAdvice(download)
+            DownloadState.UNAVAILABLE -> Problems.copyAway(DownloadPaths.folderOf(download.path)?.let(::folderName))
+            else -> null
+        },
+    )
 }
 
 internal fun Library.offlineModel(offline: Offline, reviewing: MediaId? = null, scope: dev.reflux.library.LibraryScope = dev.reflux.library.LibraryScope.Unified): OfflineModel {
@@ -182,6 +232,9 @@ internal fun Library.offlineModel(offline: Offline, reviewing: MediaId? = null, 
     val names = mutableMapOf<SourceId, String?>()
     // Every copy is on the Downloads page; the sheet lists those of the work it is about.
     val copies = if (reviewing != null) downloadsOf(reviewing) else emptyList()
+    val mine = if (copies.isEmpty()) emptySet() else keptDownloads().mapTo(HashSet()) { it.id }
+    val profile = activeProfile()
+    val people = profileNames()
     return OfflineModel(
         reviewing = reviewing,
         subject = when (reviewed) {
@@ -223,9 +276,11 @@ internal fun Library.offlineModel(offline: Offline, reviewing: MediaId? = null, 
             }
         },
         room = plan.takeUnless { it.empty }?.let { "${Formatting.size(it.requiredBytes)} needed, ${Formatting.size(it.usableBytes)} available" },
-        downloads = copies.sortedBy { it.createdAtEpochMs }.map { line(it) }
+        downloads = copies.sortedBy { it.createdAtEpochMs }.map { line(it, offline, it.id in mine, otherKeepers(it, profile, people)) }
             .let { lines -> if (collection) lines.map { it.copy(title = it.caption ?: it.title, caption = null) } else lines },
-    )
+        collection = collection,
+        guest = activeIsGuest(),
+    ).let { model -> model.copy(single = model.downloads.singleOrNull().takeIf { reviewing != null && !collection }) }
 }
 
 /** One copy on the Downloads page: what it is a copy of, which version, and where it stands. */
@@ -380,7 +435,7 @@ internal fun Library.downloadsModel(offline: Offline, device: dev.reflux.core.pl
             version = (version?.let { Formatting.offlineVersion(it) }.orEmpty() + listOfNotNull(size, from?.let { "from $it" })).joinToString("  ·  "),
             state = download.state,
             status = when (download.state) {
-                DownloadState.DOWNLOADING -> listOfNotNull(Formatting.downloadState(download), download.totalBytes?.let { "${Formatting.size(download.bytesDownloaded)} of ${Formatting.size(it)}" }).joinToString("  ·  ")
+                DownloadState.DOWNLOADING -> listOfNotNull(Formatting.downloadState(download), download.totalBytes?.let { "${Formatting.size(download.bytesDownloaded)} of ${Formatting.size(it)}" }, Formatting.timeLeft(offline.timeLeftMs(download))).joinToString("  ·  ")
                 else -> Formatting.downloadState(download)
             },
             // How far it got is worth showing while it is on its way, or paused; not once it stopped or finished.

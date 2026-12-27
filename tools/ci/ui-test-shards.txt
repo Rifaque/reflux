@@ -107,6 +107,7 @@ skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on r
 7 dev.reflux.ui.CardLayoutTest
 7 dev.reflux.ui.CollectionsUiTest
 7 dev.reflux.ui.DetailsRenderTest
+7 dev.reflux.ui.DownloadStatesUiTest
 7 dev.reflux.ui.DownloadsPagesUiTest
 7 dev.reflux.ui.HomeFocusTest
 7 dev.reflux.ui.KeyboardRendersTest

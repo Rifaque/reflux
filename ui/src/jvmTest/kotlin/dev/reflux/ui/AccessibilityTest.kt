@@ -115,11 +115,11 @@ class AccessibilityTest {
             runOnIdle { app.navigator.open(Destination.Details(offline.movie("Heat"))) }
             awaitText("Versions")
             runOnIdle { app.reviewDownload(offline.movie("Heat")) }
-            await("the sheet") { onAllNodes(titled("Watch offline")).fetchSemanticsNodes().isNotEmpty() }
+            await("the sheet") { onAllNodes(titled("Download")).fetchSemanticsNodes().isNotEmpty() }
             assertTrue(onAllNodesWithText("Versions").fetchSemanticsNodes().isEmpty(), "the page is behind the sheet")
             assertTrue(onAllNodesWithText("Home").fetchSemanticsNodes().isEmpty(), "the navigation is too")
-            assertTrue(SemanticsActions.Dismiss in onNode(titled("Watch offline")).fetchSemanticsNode().config, "and a screen reader can close it without tapping outside")
-            onNode(titled("Watch offline")).performSemanticsAction(SemanticsActions.Dismiss)
+            assertTrue(SemanticsActions.Dismiss in onNode(titled("Download")).fetchSemanticsNode().config, "and a screen reader can close it without tapping outside")
+            onNode(titled("Download")).performSemanticsAction(SemanticsActions.Dismiss)
             await("the sheet to close") { !app.offlineOpen }
             awaitText("Versions")
         }
@@ -487,7 +487,7 @@ class AccessibilityTest {
             runOnIdle { app.onKey(Key.TAB) }
             await("a keyboard") { app.input.modality == InputModality.KEYBOARD }
             onNodeWithContentDescription("Downloaded").performSemanticsAction(SemanticsActions.OnClick)
-            await("the sheet to take focus") { app.offlineOpen && onAllNodes(isFocused() and hasText("Done")).fetchSemanticsNodes().isNotEmpty() }
+            await("the sheet to take focus") { app.offlineOpen && onAllNodes(isFocused() and hasContentDescription("Play from this device")).fetchSemanticsNodes().isNotEmpty() }
             runOnIdle { assertTrue(app.dispatch(SemanticAction.BACK)) }
             await("focus to come back") { onAllNodes(isFocused() and hasContentDescription("Downloaded")).fetchSemanticsNodes().isNotEmpty() }
         }

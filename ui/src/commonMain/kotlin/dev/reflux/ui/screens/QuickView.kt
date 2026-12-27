@@ -35,6 +35,7 @@ import dev.reflux.ui.LocalSystemBars
 import dev.reflux.ui.components.ArtworkImage
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
+import dev.reflux.ui.components.DownloadGlyph
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.TitlePlaceholder
@@ -46,6 +47,7 @@ import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.pane
 import dev.reflux.ui.components.takesFocus
 import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.controlName
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.quickViewModel
 import dev.reflux.ui.state.libraryState
@@ -131,10 +133,11 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
                 if (offline?.offered == true) {
                     IconButton(
                         if (offline?.downloaded == true) Icon.DOWNLOADED else Icon.DOWNLOAD,
-                        if (offline?.downloaded == true) "Downloaded" else "Download",
+                        offline?.controlName() ?: "Download",
                         { app.closeQuickView(); app.downloadOrManage(card.id) },
                         glass = true,
                         selected = offline?.downloaded == true,
+                        glyph = { DownloadGlyph(offline?.state, offline?.progress, if (offline?.busy == true) it * 1.2f else it) },
                     )
                 }
                 Button("Details", { app.closeQuickView(); app.navigator.open(Destination.Details(card.id)) }, style = ButtonStyle.QUIET)

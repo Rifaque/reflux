@@ -98,7 +98,7 @@ class OneTapDownloadTest {
             runOnIdle { app.navigator.open(Destination.Details(downloads.ronin)) }
             await("the action") { has("Downloading") }
             onNodeWithContentDescription("Downloading").performClick()
-            await("the sheet, for a copy under way") { app.offlineOpen && shows("Watch offline") }
+            await("the sheet, for a copy under way") { app.offlineOpen && shows("Cancel download") }
             assertEquals(1, app.library.downloads().size, "nothing more was started")
             runOnIdle { app.offlineOpen = false }
 
@@ -106,7 +106,7 @@ class OneTapDownloadTest {
             await("the copy to be here") { app.library.downloads().single().state == DownloadState.COMPLETED }
             await("the action") { has("Downloaded") }
             onNodeWithContentDescription("Downloaded").performClick()
-            await("the sheet, for a complete copy") { app.offlineOpen && shows("Watch offline") }
+            await("the sheet, for a complete copy") { app.offlineOpen && shows("Remove from this device") }
             assertEquals(1, app.library.downloads().size)
         }
     }

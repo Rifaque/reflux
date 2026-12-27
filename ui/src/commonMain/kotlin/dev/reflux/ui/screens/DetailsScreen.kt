@@ -108,6 +108,7 @@ import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Chip
 import dev.reflux.ui.components.EmptyState
+import dev.reflux.ui.components.DownloadGlyph
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.IconSwap
@@ -124,6 +125,7 @@ import dev.reflux.ui.components.pane
 import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.components.titleTones
 import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.controlName
 import dev.reflux.ui.state.ArtworkChoice
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.DetailsModel
@@ -678,17 +680,13 @@ private fun HeaderActions(app: AppState, details: DetailsModel, offline: Offline
                     val entry = LocalFocusEntry.current
                     IconButton(
                         if (offline.downloaded) Icon.DOWNLOADED else Icon.DOWNLOAD,
-                        when {
-                            offline.downloaded -> "Downloaded"
-                            offline.busy -> "Downloading"
-                            offline.failed -> "Download didn't finish"
-                            else -> "Download"
-                        },
+                        offline.controlName(),
                         // One tap keeps it; what is kept or on its way opens the sheet, with what can be done about it.
                         { app.downloadOrManage(card.id, libraryScope) { entry?.afterPanel = download } },
                         Modifier.focusRequester(download),
                         glass = true,
                         selected = offline.downloaded,
+                        glyph = { DownloadGlyph(offline.state, offline.progress, if (offline.busy) it * 1.2f else it) },
                     )
                 }
             }
@@ -711,8 +709,8 @@ private fun HeaderActions(app: AppState, details: DetailsModel, offline: Offline
     // Said once, quietly, like progress: that it is on this device, or on its way.
     offline?.label?.let { label ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            offline.progress?.let { ProgressBar(it, Modifier.width(120.dp)) }
-            Text(label, style = LocalTypography.current.caption, color = if (offline.failed) RefluxColors.unavailable else RefluxColors.contentSecondary, maxLines = 1)
+            offline.progress?.let { ProgressBar(it, Modifier.width(120.dp)) } ?: if (offline.state != null) DownloadGlyph(offline.state, null, 16.dp, tint = RefluxColors.contentSecondary) else Unit
+            Text(label, style = LocalTypography.current.caption, color = if (offline.failed) RefluxColors.unavailable else RefluxColors.contentSecondary, maxLines = 2, figures = true)
         }
     }
 }

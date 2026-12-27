@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +59,7 @@ import dev.reflux.ui.components.Tab
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.pane
 import dev.reflux.ui.components.rememberFocusReturn
+import dev.reflux.core.model.ArtworkLocator
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.DownloadGroup
@@ -165,24 +166,34 @@ internal fun DownloadsScreen(app: AppState) {
         kept(context, model)
     } else Page {
         item(key = "heading") {
-            // With large text a phone held upright has no room for the buttons beside the name: they go beneath it, and the name stays one word.
-            val beneath = LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR && LocalDensity.current.fontScale > 1.3f
-            if (beneath) Heading("Downloads", if (model.empty) null else model.summary)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (!beneath) Box(Modifier.weight(1f)) { Heading("Downloads", if (model.empty) null else model.summary) }
-                if (!extras.guest && copies.isNotEmpty()) Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads")
-                IconButton(Icon.SETTINGS, "Download settings", { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.DOWNLOADS)) }, tint = RefluxColors.contentSecondary)
+            // A phone held upright has the profile's button in the corner and little room beside the name: the page's own go beneath it.
+            val upright = LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR
+            // What there is and what room is left are a line of their own, under the name: beside the buttons it broke.
+            Column(Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val summary: @Composable () -> Unit = { if (!model.empty) Text(model.summary, color = RefluxColors.contentSecondary) }
+                val selects = !extras.guest && copies.isNotEmpty()
+                val keeps = !extras.guest && suggestion == true
+                // The settings alone are no line of their own: they stand at the end of the summary's.
+                val alone = !selects && !keeps
+                if (upright) { PageName(); if (!alone) summary() }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (!upright) Box(Modifier.weight(1f)) { PageName() }
+                    if (selects) Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads")
+                    if (upright) Box(Modifier.weight(1f)) { if (alone) summary() }
+                    if (keeps) KeepWatching(brief = upright) { app.offlineOpen = true }
+                    IconButton(Icon.SETTINGS, "Download settings", { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.DOWNLOADS)) }, tint = RefluxColors.contentSecondary)
+                }
+                if (!upright) summary()
             }
         }
         if (question != null) item(key = "export-question") { ExportAsks(app, question) }
         if (exporting != null) item(key = "export") { ExportPanel(app, exporting) }
         if (extras.guest) item(key = "guest") { DownloadNote(OfflineWords.GUEST) }
-        if (!extras.guest && (suggestion == true || anyRunning || anyPaused || anyFailed)) {
+        if (!extras.guest && (anyRunning || anyPaused || anyFailed)) {
             item(key = "actions") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (suggestion == true) Button("Keep what you're watching", { app.offlineOpen = true }, if (first == null) Modifier.initialFocus() else Modifier, icon = Icon.DOWNLOAD)
                     if (anyRunning) Button("Pause all", { app.pauseAllDownloads() }, icon = Icon.PAUSE, style = ButtonStyle.QUIET)
-                    if (anyPaused) Button("Resume all", { app.resumeAllDownloads() }, icon = Icon.DOWNLOAD, style = ButtonStyle.QUIET)
+                    if (anyPaused) Button("Resume all", { app.resumeAllDownloads() }, icon = Icon.RESUME, style = ButtonStyle.QUIET)
                     if (anyFailed) Button("Retry all that stopped", { app.retryAllFailedDownloads() }, icon = Icon.REFRESH, style = ButtonStyle.QUIET)
                 }
             }
@@ -190,7 +201,7 @@ internal fun DownloadsScreen(app: AppState) {
         if (model.empty) {
             item(key = "empty") {
                 EmptyState("Nothing is downloaded", "Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.") {
-                    Button("Browse movies", { app.go(Destination.Movies) }, if (suggestion == true) Modifier else Modifier.initialFocus(), icon = Icon.MOVIES)
+                    Button("Browse movies", { app.go(Destination.Movies) }, Modifier.initialFocus(), icon = Icon.MOVIES)
                     Button("Browse shows", { app.go(Destination.Shows) }, icon = Icon.SHOWS, style = ButtonStyle.QUIET)
                 }
             }
@@ -214,6 +225,21 @@ internal fun DownloadsScreen(app: AppState) {
     }
     val menu = menuOf?.let { id -> copies.firstOrNull { it.id == id } }
     if (menu != null) CopyMenu(context, menu) { menuOf = null }
+}
+
+/** The page's name, by itself: what is beside and beneath it is the page's own. */
+@Composable
+private fun PageName() = Text("Downloads", Modifier.semantics { heading() }, style = LocalTypography.current.headline)
+
+/**
+ * Keeps what is being watched, from the head of the page beside its settings: a quiet button, or its icon alone
+ * ([brief]) on a phone held upright, which has not the room for its words.
+ */
+@Composable
+private fun KeepWatching(brief: Boolean, onOpen: () -> Unit) {
+    val name = "Keep what you're watching"
+    if (brief) IconButton(Icon.DOWNLOAD, name, onOpen, tint = RefluxColors.contentSecondary)
+    else Button(name, onOpen, icon = Icon.DOWNLOAD, style = ButtonStyle.QUIET)
 }
 
 /** Downloads' page when there is no list to show: why, and, where reading again may help, a way to. */
@@ -287,7 +313,7 @@ private fun LazyListScope.kept(context: DownloadsContext, model: DownloadsModel)
         if (group.show != null) {
             item(key = "show-kept-$index-${group.show}") {
                 val chosen = context.selection
-                if (chosen == null) ShowHeading(group) else GroupChoice(context, chosen, group.title.orEmpty(), group.title.orEmpty(), group.detail, group.items, strong = true)
+                if (chosen == null) ShowHeading(group) else GroupChoice(context, chosen, group.title.orEmpty(), group.items, Modifier.padding(top = 10.dp)) { GroupFacts(group.poster, group.title.orEmpty(), group.detail) }
             }
             val seasons = model.extras.seasons[group.show].orEmpty()
             var season: Int? = null
@@ -319,7 +345,12 @@ private fun SeasonHeading(context: DownloadsContext, group: DownloadGroup, numbe
     val phone = LocalLayout.current.formFactor == FormFactor.PHONE
     val asked = context.removing == key
     context.selection?.let { chosen ->
-        Column { GroupChoice(context, chosen, "$title of ${group.title.orEmpty()}", title, listOfNotNull(counted, Formatting.size(bytes)).joinToString("  ·  "), group.items.filter { (it.season ?: 0) == number }) }
+        GroupChoice(context, chosen, "$title of ${group.title.orEmpty()}", group.items.filter { (it.season ?: 0) == number }) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = LocalTypography.current.bodyStrong)
+                Text(listOfNotNull(counted, Formatting.size(bytes)).joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, figures = true)
+            }
+        }
         return
     }
     if (asked) {
@@ -342,33 +373,36 @@ private fun SeasonHeading(context: DownloadsContext, group: DownloadGroup, numbe
 /** A work with more than one finished copy: one card's worth of words, "2 versions", then each version by its quality. */
 @Composable
 private fun VersionsHeading(group: DownloadGroup) {
-    Column(Modifier.fillMaxWidth().padding(start = 8.dp, top = 10.dp, bottom = 2.dp).semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(listOfNotNull(group.title, group.items.first().caption).joinToString(", "), style = LocalTypography.current.bodyStrong)
-        group.detail?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, figures = true) }
-    }
+    Row(
+        Modifier.fillMaxWidth().padding(start = 8.dp, top = 10.dp, bottom = 2.dp).semantics(mergeDescendants = true) { heading() },
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+    ) { GroupFacts(group.items.first().poster, listOfNotNull(group.title, group.items.first().caption).joinToString(", "), group.detail) }
 }
 
 /** A show whose episodes follow: its poster, its name, and how many of them there are and their size. */
 @Composable
 private fun ShowHeading(group: DownloadGroup) {
-    val phone = LocalLayout.current.formFactor == FormFactor.PHONE
-    val width = if (phone) 44.dp else 52.dp
     Row(
         Modifier.fillMaxWidth().padding(start = 8.dp, top = 10.dp, bottom = 2.dp).semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val poster = Shapes.small
-        Box(Modifier.width(width).aspectRatio(2f / 3f).clip(poster)) {
-            ArtworkImage(group.poster, width, Modifier.fillMaxSize()) {
-                LetterTile(group.title.orEmpty())
-            }
-            Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), poster))
+    ) { GroupFacts(group.poster, group.title.orEmpty(), group.detail) }
+}
+
+/** The poster, the name and the count that head what belongs together, on the page and while several are chosen alike. */
+@Composable
+internal fun RowScope.GroupFacts(art: ArtworkLocator?, title: String, detail: String?) {
+    val width = if (LocalLayout.current.formFactor == FormFactor.PHONE) 44.dp else 52.dp
+    val poster = Shapes.small
+    Box(Modifier.width(width).aspectRatio(2f / 3f).clip(poster)) {
+        ArtworkImage(art, width, Modifier.fillMaxSize()) {
+            LetterTile(title)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(group.title.orEmpty(), style = LocalTypography.current.bodyStrong, maxLines = 2)
-            group.detail?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, figures = true) }
-        }
+        Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), poster))
+    }
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(title, style = LocalTypography.current.bodyStrong, maxLines = 2)
+        detail?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, figures = true) }
     }
 }
 
@@ -439,40 +473,7 @@ private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: 
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val poster = Shapes.small
-                    val width = if (phone) 44.dp else 52.dp
-                    // An episode, and a version beneath its work's heading, sit under a poster they do not repeat: their line starts where the name does.
-                    if (episode || version) Spacer(Modifier.width(width)) else Box(Modifier.width(width).aspectRatio(2f / 3f).clip(poster)) {
-                        // Too small for a title of its own, and the title is beside it: its letter stands in.
-                        ArtworkImage(item.poster, width, Modifier.fillMaxSize()) {
-                            LetterTile(item.title)
-                        }
-                        Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), poster))
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        // Under its show, an episode is its number and name; the show's name is the heading above it. A version is named by its quality.
-                        Text(
-                            if (version) item.quality ?: "This version" else if (episode) item.caption ?: item.title else item.title,
-                            style = LocalTypography.current.bodyStrong, maxLines = 2,
-                        )
-                        if (!episode && !version) item.caption?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2) }
-                        // Whole, however many facts there are: a line of facts that is cut says nothing (review finding).
-                        if (item.version.isNotEmpty()) Text(item.version, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, figures = true)
-                        // Under "On this device" a kept copy needs no line saying so.
-                        if (item.state != DownloadState.COMPLETED) {
-                            Text(
-                                item.waits ?: item.status,
-                                style = LocalTypography.current.caption,
-                                color = if (item.state == DownloadState.FAILED || item.state == DownloadState.UNAVAILABLE) RefluxColors.unavailable else RefluxColors.contentSecondary,
-                                figures = true,
-                            )
-                        }
-                        item.advice?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary) }
-                        item.reached?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary) }
-                        if (item.automatic && item.state != DownloadState.COMPLETED) Text("Kept ready by Reflux", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
-                        if (item.removalDue) Text("Chosen to be removed after watching", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
-                        item.progress?.let { ProgressBar(it, Modifier.padding(top = 3.dp)) }
-                    }
+                    CopyFacts(item, episode, version)
                 }
             }
             val play: @Composable () -> Unit = {
@@ -486,7 +487,7 @@ private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: 
                 // One button per place, whatever the state: its icon changes in it (UX-04) instead of one button being replaced by another.
                 val primary: Triple<Icon, String, () -> Unit>? = when (item.state) {
                     DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING -> Triple(Icon.PAUSE, "Pause the download of $name") { app.pauseDownload(item.id) }
-                    DownloadState.PAUSED -> Triple(Icon.DOWNLOAD, "Continue the download of $name") { app.resumeDownload(item.id) }
+                    DownloadState.PAUSED -> Triple(Icon.RESUME, "Continue the download of $name") { app.resumeDownload(item.id) }
                     DownloadState.FAILED, DownloadState.UNAVAILABLE -> Triple(Icon.REFRESH, "Try the download of $name again") { app.resumeDownload(item.id) }
                     else -> null
                 }
@@ -532,6 +533,46 @@ private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: 
                 if (item.privateCopy) Text("Private to the people who keep it", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
             }
         }
+    }
+}
+
+/** A copy as its line shows it, on the page and while several are chosen alike: its poster, its name, the version kept, and where it stands. */
+@Composable
+internal fun RowScope.CopyFacts(item: DownloadItem, episode: Boolean, version: Boolean) {
+    val phone = LocalLayout.current.formFactor == FormFactor.PHONE
+    val poster = Shapes.small
+    val width = if (phone) 44.dp else 52.dp
+    // An episode, and a version beneath its work's heading, sit under a poster they do not repeat: their line starts where the name does.
+    if (episode || version) Spacer(Modifier.width(width)) else Box(Modifier.width(width).aspectRatio(2f / 3f).clip(poster)) {
+        // Too small for a title of its own, and the title is beside it: its letter stands in.
+        ArtworkImage(item.poster, width, Modifier.fillMaxSize()) {
+            LetterTile(item.title)
+        }
+        Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), poster))
+    }
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        // Under its show, an episode is its number and name; the show's name is the heading above it. A version is named by its quality.
+        Text(
+            if (version) item.quality ?: "This version" else if (episode) item.caption ?: item.title else item.title,
+            style = LocalTypography.current.bodyStrong, maxLines = 2,
+        )
+        if (!episode && !version) item.caption?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2) }
+        // Whole, however many facts there are: a line of facts that is cut says nothing (review finding).
+        if (item.version.isNotEmpty()) Text(item.version, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, figures = true)
+        // Under "On this device" a kept copy needs no line saying so.
+        if (item.state != DownloadState.COMPLETED) {
+            Text(
+                item.waits ?: item.status,
+                style = LocalTypography.current.caption,
+                color = if (item.state == DownloadState.FAILED || item.state == DownloadState.UNAVAILABLE) RefluxColors.unavailable else RefluxColors.contentSecondary,
+                figures = true,
+            )
+        }
+        item.advice?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary) }
+        item.reached?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary) }
+        if (item.automatic && item.state != DownloadState.COMPLETED) Text("Kept ready by Reflux", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+        if (item.removalDue) Text("Chosen to be removed after watching", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+        item.progress?.let { ProgressBar(it, Modifier.padding(top = 3.dp)) }
     }
 }
 

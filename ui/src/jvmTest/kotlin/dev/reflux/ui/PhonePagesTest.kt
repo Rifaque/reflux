@@ -57,7 +57,7 @@ class PhonePagesTest {
         Visit("connect", open = { app, _ -> app.go(Destination.Sources); app.navigator.open(Destination.Connect(ConnectionKind.SERVER)) }),
         Visit("quick-view", sheet = "Quick view", open = { app, world -> app.go(Destination.Movies); app.openQuickView(world.movie("Heat")) }, close = { app -> app.closeQuickView() }),
         Visit("filter-sheet", sheet = "Filter", open = { app, _ -> app.go(Destination.Movies); await("the page's controls") { app.pageControls != null }; app.pageControls!!(ViewPanel.Kind.FILTER) }, close = { app -> app.closeViewPanel() }),
-        Visit("offline-sheet", sheet = "Watch offline", open = { app, world -> app.go(Destination.Home); app.reviewDownload(world.movie("Heat")) }, close = { app -> app.offlineOpen = false }),
+        Visit("offline-sheet", sheet = "Download", open = { app, world -> app.go(Destination.Home); app.reviewDownload(world.movie("Heat")) }, close = { app -> app.offlineOpen = false }),
     )
 
     /** What a node is called in a failure: what it says, or the tag it carries, and where it is. */
@@ -110,12 +110,9 @@ class PhonePagesTest {
             if (sheet == null) found += "no sheet \"$title\" was drawn"
             else {
                 val at = sheet.boundsInRoot
-                // The offline sheet rises from the bottom above the navigation bar (10 + 56 + 12 dp), which stays in reach; on its side it hangs from the top of the page.
-                val gap = if (title == "Watch offline" && phone.upright) 80f else 1f
-                val bottom = at.bottom >= window.bottom - gap
+                val bottom = at.bottom >= window.bottom - 1f
                 val side = at.right >= window.right - 1f && at.top <= 1f && at.bottom >= window.bottom - 1f
-                val hanging = title == "Watch offline" && !phone.upright
-                if (!hanging && !(bottom && (phone.upright || at.width >= window.width * 0.5f)) && !(!phone.upright && side)) found += "not a sheet from the bottom (${"%.0f,%.0f %.0fx%.0f".format(at.left, at.top, at.width, at.height)} in $window)"
+                if (!(bottom && (phone.upright || at.width >= window.width * 0.5f)) && !(!phone.upright && side)) found += "not a sheet from the bottom (${"%.0f,%.0f %.0fx%.0f".format(at.left, at.top, at.width, at.height)} in $window)"
                 if (phone.upright && at.width < window.width * 0.88f) found += "a sheet that is not the width of the phone (${at.width})"
                 if (at.left < -1f || at.right > window.right + 1f || at.top < -1f) found += "the sheet is outside the window: $at"
             }

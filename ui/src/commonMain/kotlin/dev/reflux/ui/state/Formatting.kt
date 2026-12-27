@@ -113,6 +113,22 @@ object Formatting {
         return if (minutes >= 60) "${runtime(minutes)} left" else "$minutes min left"
     }
 
+    /**
+     * How long a download still takes, no finer than it can be known: to the minute under twenty, then to five, and to ten from an hour on.
+     * "About 12 min left", "About 1h 20m left"; null where there is nothing honest to say.
+     */
+    fun timeLeft(ms: Long?): String? {
+        if (ms == null || ms < 0) return null
+        val minutes = (ms / 60_000.0).let { kotlin.math.ceil(it).toLong() }
+        return when {
+            ms < 50_000 -> "Less than a minute left"
+            minutes <= 20 -> "About $minutes min left"
+            minutes <= 57 -> "About ${(minutes + 2) / 5 * 5} min left"
+            minutes < 24 * 60 -> "About ${runtime(((minutes + 5) / 10 * 10).toInt())} left"
+            else -> "More than a day left"
+        }
+    }
+
     fun resolution(nominalHeight: Int?): String? = when {
         nominalHeight == null -> null
         nominalHeight >= 4320 -> "8K"

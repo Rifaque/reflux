@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -194,25 +195,23 @@ internal fun ChoiceRow(context: DownloadsContext, selection: Selection, item: Do
             focus.focused()
         }
     }
-    ChoiceLine(
-        context, if (item.id in selection.ids) ToggleableState.On else ToggleableState.Off, item.named(version),
-        if (version) item.quality ?: "This version" else if (episode) item.caption ?: item.title else item.title,
-        listOfNotNull(item.caption.takeIf { !episode && !version }, item.version.takeIf { it.isNotEmpty() }).joinToString("  ·  "),
-        Modifier.padding(start = if (episode || version) 20.dp else 0.dp).focusRequester(requester),
-    ) { selection.toggle(item.id) }
+    ChoiceLine(context, if (item.id in selection.ids) ToggleableState.On else ToggleableState.Off, item.named(version), Modifier.focusRequester(requester), { selection.toggle(item.id) }) {
+        CopyFacts(item, episode, version)
+    }
 }
 
-/** A show or a season while choosing: everything of it at once. */
+/** A show or a season while choosing: everything of it at once, as its heading looks on the page. */
 @Composable
-internal fun GroupChoice(context: DownloadsContext, selection: Selection, spoken: String, title: String, detail: String?, items: List<DownloadItem>, strong: Boolean = false) {
+internal fun GroupChoice(context: DownloadsContext, selection: Selection, spoken: String, items: List<DownloadItem>, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     val ids = items.map { it.id }
     val count = ids.count { it in selection.ids }
     val state = when (count) { 0 -> ToggleableState.Off; ids.size -> ToggleableState.On; else -> ToggleableState.Indeterminate }
-    ChoiceLine(context, state, "All of $spoken", title, detail, Modifier.padding(start = if (strong) 0.dp else 10.dp)) { selection.set(ids, on = state != ToggleableState.On) }
+    ChoiceLine(context, state, "All of $spoken", modifier, { selection.set(ids, on = state != ToggleableState.On) }, content)
 }
 
+/** A line of the page with its box at the left, all of them in one column; what follows is what the page shows of it when nothing is being chosen. */
 @Composable
-private fun ChoiceLine(context: DownloadsContext, state: ToggleableState, name: String, title: String, detail: String?, modifier: Modifier, onToggle: () -> Unit) {
+private fun ChoiceLine(context: DownloadsContext, state: ToggleableState, name: String, modifier: Modifier, onToggle: () -> Unit, content: @Composable RowScope.() -> Unit) {
     val showsFocus = LocalLayout.current.showsFocus
     Pressable(
         onToggle,
@@ -224,14 +223,11 @@ private fun ChoiceLine(context: DownloadsContext, state: ToggleableState, name: 
     ) { active ->
         Row(
             Modifier.fillMaxWidth().background(States.layer(if (state == ToggleableState.On) 0.10f else if (active) 0.07f else 0f))
-                .heightIn(min = maxOf(48f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                .heightIn(min = maxOf(48f, LocalLayout.current.minTargetDp).dp).padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             ChoiceMark(state)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = LocalTypography.current.bodyStrong, maxLines = 2)
-                if (!detail.isNullOrEmpty()) Text(detail, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, figures = true)
-            }
+            content()
         }
     }
 }

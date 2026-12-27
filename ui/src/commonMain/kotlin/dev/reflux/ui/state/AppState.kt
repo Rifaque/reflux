@@ -125,6 +125,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -550,6 +551,14 @@ class AppState(
                 offline.changes.collect {
                     downloadRevision++
                     delay(DOWNLOAD_PROGRESS_MS)
+                }
+            }
+            // A transfer that stands still changes nothing, and what was said of its time left would stay: it is read once more then (B-320).
+            scope.launch {
+                offline.changes.collectLatest {
+                    if (!offline.arriving) return@collectLatest
+                    delay(Offline.STALLED_MS + 1_000)
+                    downloadRevision++
                 }
             }
         }
@@ -1069,12 +1078,6 @@ class AppState(
     fun pauseDownload(id: String): Job = changeDownload { it.pause(id) }
 
     fun resumeDownload(id: String): Job = changeDownload { it.resume(id) }
-
-    /** Removes a download and its copy from the device. The work and what was watched of it stay. */
-    fun removeDownload(id: String): Job = changeDownload { it.remove(id) }
-
-    /** Removes several downloads at once (every episode of a season kept on the device). */
-    fun removeDownloads(ids: List<String>): Job = changeDownload { offline -> ids.forEach { offline.remove(it) } }
 
     /** Opens Downloads, or leaves it for Home when it is the destination already shown. */
     fun toggleDownloads() {

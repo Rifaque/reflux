@@ -55,6 +55,7 @@ import dev.reflux.library.Offline
 import dev.reflux.library.downloads
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.releaseDownload
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -76,6 +77,9 @@ internal class ShowServer(private val secondFilm: Boolean = false) : CatalogSour
 
     /** A transfer whose address contains the key waits half-way until the value completes. */
     val holds = HashMap<String, CompletableDeferred<Unit>>()
+
+    /** With this, a transfer comes in pieces of this many bytes; what is called before each may wait, or move the clock. */
+    var pieces: Pair<Int, suspend (Int) -> Unit>? = null
 
     /** Transfers whose address contains one of these find the source gone. */
     val failing = HashSet<String>()
@@ -114,6 +118,11 @@ internal class ShowServer(private val secondFilm: Boolean = false) : CatalogSour
             if (failing.any { it in target.uri }) throw DownloadException(DownloadFailure.SOURCE_UNAVAILABLE)
             val bytes = files.getValue(target.uri)
             receiver.started(0, bytes.size.toLong())
+            pieces?.let { (size, arrived) ->
+                val piece = ByteArray(size)
+                repeat(bytes.size / size) { arrived(it); receiver.bytes(piece, size) }
+                return
+            }
             receiver.bytes(bytes, bytes.size / 2)
             holds.entries.firstOrNull { it.key in target.uri }?.value?.await()
             receiver.bytes(bytes, bytes.size / 2)
@@ -393,6 +402,7 @@ class DownloadsUiTest {
             await("the episode to be kept") { app.library.downloads().any { it.state == DownloadState.COMPLETED } }
             assertFalse(app.offlineOpen, "no sheet to confirm")
             save("downloads-phone-show")
+            await("the season's action again") { shows("Download season") }
             onNodeWithText("Download season").performScrollTo().performTouchInput { click() }
             await("the season to be kept", { "${app.library.downloads().map { it.state to it.failure }}, the sheet open ${app.offlineOpen}, at ${app.navigator.current}" }) { app.library.downloads().count { it.state == DownloadState.COMPLETED } == 4 }
 
@@ -562,7 +572,7 @@ class DownloadsUiTest {
             await("the navigation, on Downloads") { onAllNodes(isFocused() and destination("Downloads")).fetchSemanticsNodes().isNotEmpty() }
             // The first copy goes while the viewer is on the navigation: the page's first line is now another.
             val first = app.library.downloads().single { it.itemId == downloads.episode(1, 1) }.id
-            runOnIdle { app.removeDownload(first) }
+            runOnIdle { app.releaseDownload(first) }
             await("the copy to be gone") { app.library.downloads().size == 1 }
             await("the next copy to be the page's first line") {
                 onAllNodesWithText("Half Loop", substring = true).fetchSemanticsNodes().isNotEmpty() &&
@@ -591,11 +601,11 @@ class DownloadsUiTest {
             remote(app, Key.ARROW_RIGHT)
             await("focus on the kept mark", { focused() }) { onAllNodes(isFocused() and hasContentDescription("is on this device", substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
-            // The sheet lists the copy; focus starts on Done, and the copy's removal is above it.
+            // The sheet is about the one copy: focus starts on playing it, and its removal is beneath.
             remote(app, Key.DPAD_CENTER)
-            await("focus on Done", { focused() }) { onAllNodes(isFocused() and hasText("Done")).fetchSemanticsNodes().isNotEmpty() }
-            remote(app, Key.ARROW_UP)
-            await("focus on the removal", { focused() }) { onAllNodes(isFocused() and hasContentDescription("from this device", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            await("focus on Play", { focused() }) { onAllNodes(isFocused() and hasContentDescription("Play from this device")).fetchSemanticsNodes().isNotEmpty() }
+            remote(app, Key.ARROW_DOWN)
+            await("focus on the removal", { focused() }) { onAllNodes(isFocused() and hasContentDescription("Remove from this device", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             remote(app, Key.DPAD_CENTER)
             // Asked, focus is on keeping it, inside the sheet; then on removing it.
             await("focus on Keep", { focused() }) { onAllNodes(isFocused() and hasText("Keep")).fetchSemanticsNodes().isNotEmpty() }
@@ -603,11 +613,7 @@ class DownloadsUiTest {
             remote(app, Key.ARROW_LEFT)
             await("focus on Remove", { focused() }) { onAllNodes(isFocused() and hasText("Remove")).fetchSemanticsNodes().isNotEmpty() }
             remote(app, Key.DPAD_CENTER)
-            await("the copy to be gone") { app.library.downloads().isEmpty() }
-            // The sheet stays, now proposing to keep it again, with focus on that.
-            await("focus on Download in the sheet", { focused() }) { onAllNodes(isFocused() and hasText("Download")).fetchSemanticsNodes().isNotEmpty() }
-            assertTrue(app.offlineOpen)
-            remote(app, Key.BACK)
+            await("the copy to be gone") { app.library.downloads().isEmpty() && !app.offlineOpen }
             await("focus back on the mark", { focused() }) { onAllNodes(isFocused() and hasContentDescription("Download S1 · E1", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         }
     }

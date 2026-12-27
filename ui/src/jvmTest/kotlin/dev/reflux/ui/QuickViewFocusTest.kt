@@ -245,10 +245,10 @@ class QuickViewFocusTest {
             press(app, GamepadButton.FACE_WEST)
             await("focus in Quick View") { focusedNode()?.isIn("Quick view") == true }
             runOnIdle { app.closeQuickView(); app.offlineOpen = true }
-            await("the sheet") { onAllNodes(SemanticsMatcher("the sheet") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Watch offline" }).fetchSemanticsNodes().isNotEmpty() && !open() }
+            await("the sheet") { onAllNodes(SemanticsMatcher("the sheet") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Keep what you're watching" }).fetchSemanticsNodes().isNotEmpty() && !open() }
             for (direction in directions) {
                 press(app, direction)
-                assertTrue(assertNotNull(focusedNode(), "$direction: something has focus").isIn("Watch offline"), "$direction: focus is in the sheet, not on ${focusedNode()?.named()}")
+                assertTrue(assertNotNull(focusedNode(), "$direction: something has focus").isIn("Keep what you're watching"), "$direction: focus is in the sheet, not on ${focusedNode()?.named()}")
             }
             press(app, GamepadButton.FACE_EAST)
             await("the sheet closed, and focus on $card") { !app.offlineOpen && focusedNode()?.named() == card }

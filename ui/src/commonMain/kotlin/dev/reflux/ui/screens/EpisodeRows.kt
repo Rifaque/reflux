@@ -83,13 +83,12 @@ import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Chip
 import dev.reflux.ui.components.EmptyState
+import dev.reflux.ui.components.DownloadGlyph
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
-import dev.reflux.ui.components.IconSwap
 import dev.reflux.ui.components.LocalFocusEntry
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.ProgressBar
-import dev.reflux.ui.components.ProgressRing
 import dev.reflux.ui.components.SectionHeader
 import dev.reflux.ui.components.TitleBackdrop
 import dev.reflux.ui.components.TitlePlaceholder
@@ -223,16 +222,7 @@ private fun EpisodeDownload(app: AppState, episode: MediaCard, mark: EpisodeOffl
             Modifier.size(target).background(States.layer((if (state == DownloadState.COMPLETED) 0.18f else 0f) + (if (active) 0.14f else 0f))),
             contentAlignment = Alignment.Center,
         ) {
-            if (busy) ProgressRing(mark.progress ?: 0f, Modifier.size(target * 0.74f), color = if (state == DownloadState.PAUSED) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
-            IconSwap(
-                if (state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD,
-                size = target * if (busy) 0.36f else 0.46f,
-                tint = when {
-                    stopped -> RefluxColors.unavailable
-                    state == null -> RefluxColors.contentSecondary
-                    else -> RefluxColors.contentPrimary
-                },
-            )
+            DownloadGlyph(state, mark.progress, target * if (busy) 0.6f else 0.46f, tint = if (state == null) RefluxColors.contentSecondary else RefluxColors.contentPrimary)
         }
     }
 }
@@ -252,10 +242,10 @@ internal fun SeasonDownload(app: AppState, seasonId: MediaId, status: OfflineSta
         }
         status.progress?.let { ProgressBar(it, Modifier.width(72.dp)) }
         Button(
-            if (status.downloaded) "Season on this device" else "Download season",
+            if (status.downloaded) "Season on this device" else if (status.busy && status.state != DownloadState.PAUSED) "Downloading season" else "Download season",
             { app.downloadOrManage(seasonId, libraryScope) { entry?.afterPanel = requester } },
             Modifier.focusRequester(requester),
-            icon = if (status.downloaded) Icon.DOWNLOADED else Icon.DOWNLOAD,
+            icon = if (status.downloaded) Icon.DOWNLOADED else if (status.state == DownloadState.PAUSED) Icon.RESUME else if (status.busy) Icon.DOWNLOADING else Icon.DOWNLOAD,
             style = ButtonStyle.QUIET,
         )
     }

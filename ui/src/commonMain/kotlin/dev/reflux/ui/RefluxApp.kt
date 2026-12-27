@@ -1075,10 +1075,6 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                 }
             }
         }
-        // A click outside the open panel closes it and goes no further.
-        if (app.offlineOpen) {
-            Box(Modifier.fillMaxSize().pointerInput(app) { detectTapGestures { app.offlineOpen = false } })
-        }
         // Media Quick View (F-P3): over the page, which steps back; a click outside closes it.
         AnimatedVisibility(app.quickView != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
             var shown by remember { mutableStateOf(app.quickView) }
@@ -1113,6 +1109,10 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                 }
             }
         }
+        // What is kept on the device, and what would be: the same frame, by the control that opened it (B-323).
+        AnimatedVisibility(app.offlineOpen, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
+            OfflinePanel(app) { form -> Modifier.fromItsEdge(this, form) }
+        }
         // Choosing a folder takes the whole screen's attention: the page behind it steps back.
         AnimatedVisibility(app.folderPicker != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
             var shown by remember { mutableStateOf(app.folderPicker) }
@@ -1127,28 +1127,19 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
             }
         }
         Box(margin) {
-            // On a phone the sheet rises from the bottom, under the thumb; elsewhere it hangs from the top of the page.
-            val sheetTravel = LocalMotion.current.sheetTravel
-            AnimatedVisibility(
-                visible = app.offlineOpen,
-                modifier = if (bottomBar) {
-                    Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp + NavigationBarHeight + 12.dp)
-                } else {
-                    Modifier.align(Alignment.TopEnd).padding(top = PageBarHeight + 4.dp)
-                },
-                enter = fadeIn(Motion.sheetEnter.tween()) + slideInVertically(Motion.sheetEnter.tween()) { (it * sheetTravel).toInt() * (if (bottomBar) 1 else -1) }.unlessStill(),
-                // Back the way it came.
-                exit = fadeOut(Motion.sheetExit.tween()) + slideOutVertically(Motion.sheetExit.tween()) { (it * sheetTravel).toInt() * (if (bottomBar) 1 else -1) }.unlessStill(),
-            ) {
-                OfflinePanel(app)
+            // A notice never covers an open sheet, which rises from the bottom or hangs beneath its button: it is said at the top instead,
+            // and beside a panel down the side.
+            val aboveSheet = app.offlineOpen
+            val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+            val besidePanel = when (ViewPanelForm.of(layout.formFactor, layout.navigation, wide = window.width > window.height)) {
+                ViewPanelForm.SIDE, ViewPanelForm.STEPS -> SIDE_PANEL_MOST
+                else -> 0.dp
             }
-            // A notice never covers an open sheet: on a phone, where the sheet rises from the bottom, it is said at the top instead.
-            val aboveSheet = bottomBar && app.offlineOpen
             AnimatedContent(
                 targetState = app.notice,
                 modifier = (
                     if (aboveSheet) {
-                        Modifier.align(Alignment.TopCenter).padding(top = 12.dp + 44.dp + 12.dp)
+                        Modifier.align(Alignment.TopCenter).padding(top = if (bottomBar) 12.dp + 44.dp + 12.dp else 12.dp).padding(start = if (bottomBar) 0.dp else layout.navigationWidthDp.dp, end = besidePanel)
                     } else {
                         // Never over the mini-player: above it on a phone, beside it where it is in the page's corner.
                         val docked = layout.dock?.takeIf { app.docked != null }
@@ -1820,6 +1811,9 @@ private fun Modifier.atItsFullWidth(room: Dp): Modifier = layout { measurable, c
 
 @Composable
 private fun BoxScope.BusyDot() = DownloadSignMark(LocalDownloadSign.current, DOWNLOAD_RING_SIZE)
+
+/** The widest a panel down the side is ([dev.reflux.ui.screens.ChoiceSheet]). */
+private val SIDE_PANEL_MOST = 380.dp
 
 /** A rail's icon, over its name. */
 private val RAIL_ICON = 22.dp

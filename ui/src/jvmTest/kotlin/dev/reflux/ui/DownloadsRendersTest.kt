@@ -1,6 +1,7 @@
 package dev.reflux.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
 import dev.reflux.core.offline.DownloadState
 import dev.reflux.library.downloads
 import dev.reflux.ui.state.Destination
@@ -42,6 +43,7 @@ class DownloadsRendersTest {
                     }
                 }
                 await("the queue and what did not finish", { downloads.world.library.downloads().map { it.state } }) { downloads.world.library.downloads().any { it.state == DownloadState.FAILED } && downloads.world.library.downloads().any { it.state == DownloadState.DOWNLOADING } }
+                await("the page to have read it") { onAllNodesWithText("Nothing is downloaded").fetchSemanticsNodes().isEmpty() }
                 waitForIdle(); mainClock.advanceTimeBy(600); waitForIdle()
                 save("review-downloads-queue-$name$suffix")
                 downloads.server.failing.clear(); downloads.server.release()
@@ -50,6 +52,7 @@ class DownloadsRendersTest {
                 runBlocking { downloads.offline.enqueue(downloads.offline.planFor(listOf(downloads.episode(1, 3), downloads.episode(2, 2)))) }
                 await("kept, in seasons") { downloads.world.library.downloads().none { it.state != DownloadState.COMPLETED } && downloads.world.library.downloads().size >= 6 }
                 runOnIdle { app.invalidate() }
+                await("the page to have read it") { onAllNodesWithText("On this device").fetchSemanticsNodes().isNotEmpty() }
                 waitForIdle(); mainClock.advanceTimeBy(600); waitForIdle()
                 save("review-downloads-kept-$name$suffix")
             }
