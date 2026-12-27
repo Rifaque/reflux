@@ -7,7 +7,7 @@ Rules for adding to it:
 - One section per milestone or validation cycle, dated, on the tree it names.
 - Say what ran (command, device, server, by hand or automated) and the result, including what was **not** verified and why.
 - A result from an emulator, a container, or a fixture is never recorded as a physical-device, live-service, or real-hardware result.
-- Linux desktop acceptance takes place in the Ubuntu QA VM (`Reflux-QA-Ubuntu-26.04`; DECISIONS.md, 2026-12-04, "RC 1 Part 1: how it is accepted"): a pass there is recorded as **Verified (Linux VM)** and closes an issue's Linux acceptance; it is never called physical, and a container result never stands for it.
+- Linux desktop acceptance takes place in the Ubuntu QA VM (DECISIONS.md, 2026-12-04, "RC 1 Part 1: how it is accepted"): a pass there is recorded as **Verified (Linux VM)** and closes an issue's Linux acceptance; it is never called physical, and a container result never stands for it.
 - Do not edit an old section to make it current; add a new one. Test counts in old sections are counts at that time.
 - Milestone labels are those of the day a section was written. Before 2026-11-02, "M2" means release engineering (now M6) and "M3" real-world validation (now M7); the archived [ROADMAP-M0-M13.md, "Earlier numbering"](../history/BETA-1.md#earlier-numbering) maps every one.
 

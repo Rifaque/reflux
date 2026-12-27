@@ -2444,6 +2444,10 @@ The developer added this to Beta 5: Reflux is installed by a window or by one co
 - **Packaging is checked separately**, by a workflow for `beta-6` that can only read the repository and publishes nothing.
 - **The stability rule of 2026-12-26, in detail:** two consecutive calendar days of genuine use without a new bug being discovered. A newly discovered, reproducible bug or regression starts the count again, once its fix has been verified. Reports of known issues, preferences and faults of the environment do not by themselves, and the reason is written down. A change to the code does not by itself either. No set of platforms is required. The count begins only when the developer starts qualification against a named build or commit. The record is in [BETA-6.md](../roadmap/releases/BETA-6.md#stability).
 - **Beta 6 may become the final beta**, depending on its qualification and the developer's decision. That is not decided.
+- **`beta-3` builds no candidate any more**; the beta branches build betas only, and a further Android package of a tagged beta comes only from that beta's own branch. `beta-3` itself is kept.
+- **`main` and every `beta-*` branch** can be neither deleted nor force-pushed on GitHub. No pull request and no status check is required. Dependabot tells of known vulnerabilities; it changes nothing by itself.
+- **The names of test devices and of the development machine are not published.** Current documents name categories; the names are in a local file. Dated records keep the names of their day.
+- **The number DOWN-10 had been given twice.** The rules for network, battery and space, which had it first, keep it; Beta 5's sharing, export and several at once is DOWN-13. Records and commits from before say DOWN-10 for both.
 
 <a id="beta-4-programme"></a>
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104

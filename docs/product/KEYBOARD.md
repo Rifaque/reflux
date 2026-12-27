@@ -360,9 +360,9 @@ Never lost on a switch: the text, cursor, selection (none today), Shift (ONCE or
 | System layout mapping: Windows `ToUnicodeEx` table builder against recorded layouts (US, French AZERTY, German QWERTZ, Swiss, UK ISO); XKB keysym tables; fallback paths | Unit tests (recorded tables), and walks with real layouts | CI; Windows PC; Linux VM |
 | Physical typing with the panel open: no hide, no virtual press, cursor follows | UI test | CI |
 | Windows, physical: controller and mouse, switching, two DPIs | Walk | Owner's PC |
-| Linux VM (`Dev-Ubuntu`): mouse layout, the morph | Walk (VM) | Labelled VM |
+| Linux VM: mouse layout, the morph | Walk (VM) | Labelled VM |
 | Google TV emulator; Fire TV (physical): the controller layout, the remote | Instrumented walks | Labelled per device |
-| Pad 7 and Phone 2a with a controller (physical) | Walks | Labelled physical |
+| Tablet and phone with a controller (physical) | Walks | Labelled physical |
 | Window resizing, 125–200% scaling, long text (200 characters), the address and secret kinds | UI tests and walks | CI and PC |
 
 ---

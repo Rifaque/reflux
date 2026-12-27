@@ -129,7 +129,7 @@ This is a record of evidence, **never an input to logic**. Capabilities come fro
 | **None** | Not available there |
 | ? | Unverified |
 
-Columns: Desktop is libmpv 0.41-dev on Windows (Linux headless only, as noted). Pad 7 is SM7675, API 36, read 2026-11-01. Fire TV is `AFTMA08C15`, API 30, 32-bit only (`armeabi-v7a`), read 2026-11-01, plus what VERIFICATION.md recorded. The Nothing Phone 2a was not attached and the Google TV emulator was not started: they are `?` until the validation in section 12, and an emulator says nothing of hardware decoding.
+Columns: Desktop is libmpv 0.41-dev on Windows (Linux headless only, as noted). Pad 7 is SM7675, API 36, read 2026-11-01. Fire TV is a Fire TV stick, API 30, 32-bit only (`armeabi-v7a`), read 2026-11-01, plus what VERIFICATION.md recorded. The Nothing Phone 2a was not attached and the Google TV emulator was not started: they are `?` until the validation in section 12, and an emulator says nothing of hardware decoding.
 
 ### Video
 
@@ -736,7 +736,7 @@ Run after the planner and negotiation exist: the meaningful combinations by what
 | Xiaomi Pad 7 | Attached; decoders read only so far |
 | Nothing Phone 2a | Used with Reflux before (VERIFICATION.md); not attached on 2026-11-01, decoders not read |
 | Google TV emulator | Available; software decoders only |
-| Fire TV `AFTMA08C15` | Reachable at its current address; read only so far |
+| Fire TV | Reachable at its current address; read only so far |
 
 Each run records: started, first-frame latency, seeking, buffering, dropped frames, CPU and GPU where measurable, delivery, audio and video preservation, subtitles, HDR where relevant, and the real server mode. Results go in VERIFICATION.md.
 
