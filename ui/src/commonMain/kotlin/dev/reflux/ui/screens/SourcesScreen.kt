@@ -177,6 +177,7 @@ internal fun SourcesScreen(app: AppState) {
     val connections = app.platform.connections
     val loaded by app.pageState("sources") { sourcesModel(connections, app.sources) }
     val model = loaded ?: return
+    val keptFromHome = app.keptFromHome()
     val reading by app.reading.collectAsState()
     val metadataUnreachable by app.metadataUnreachable.collectAsState()
     // Kept across a visit to a page it leads to (its libraries, signing in again), so coming back finds it open.
@@ -196,6 +197,7 @@ internal fun SourcesScreen(app: AppState) {
                 }
             }
         }
+        if (keptFromHome.isNotEmpty()) item(key = "home-network") { HomeNetworkNotice(app, keptFromHome) }
         val open = model.rows.filter { it.keptOpen }
         if (open.isNotEmpty()) item(key = "kept-open") { OpenSignInsNotice(app, open) }
         items(model.rows, key = { it.id.value }) { row ->
@@ -855,12 +857,20 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
                 }
             }
         }
-        if (setup.homeNetworkClosed) {
+        val permission = app.platform.homeNetwork
+        if (permission != null && permission.state.closed && (setup.homeNetworkClosed || permission.state == LocalNetworkAccess.State.ASKABLE)) {
             item(key = "home-network") {
+                // Why the system is about to ask, before it does; and where it will not ask again, the way to its setting (SRC-10).
+                val asks = permission.state == LocalNetworkAccess.State.ASKABLE
+                val words = if (asks) LocalNetworkAccess.EXPLANATION else LocalNetworkAccess.REFUSAL
                 Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // Said on its own: around the button too, a screen reader would not find the button.
-                    Text(LocalNetworkAccess.MAYBE_REFUSED, Modifier.announces(LocalNetworkAccess.MAYBE_REFUSED), color = RefluxColors.contentPrimary)
-                    Button("Open Android's settings", { app.platform.openApplicationSettings() }, style = ButtonStyle.QUIET, icon = Icon.SETTINGS)
+                    if (asks && !setup.homeNetworkClosed) Text(words, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+                    else if (asks) Text(words, Modifier.announces(words), color = RefluxColors.contentPrimary)
+                    else {
+                        Text(words, Modifier.announces(words), color = RefluxColors.contentPrimary)
+                        Button("Open Android's settings", { permission.openSettings() }, style = ButtonStyle.QUIET, icon = Icon.SETTINGS)
+                    }
                 }
             }
         }

@@ -5,6 +5,11 @@
     <!-- Metadata, artwork, and network sources. Local playback and browsing never need it. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!--
+        Android 17 (SRC-10). Below its target the system asks for no declaration, but a phone that had a build with one keeps the refusal
+        recorded then, and only an app that declares the permission can ask for it (B-290). Reflux says why, then the system asks.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!--
         Downloads continue with Reflux out of sight (DOWN-01): the network state for the rule about metered networks, a foreground service of
         the data-sync kind with its notification (Android below 14, televisions and Fire OS), and the user-initiated transfer job (Android 14 and later).
         The notification needs the notification permission from Android 13; without it the work still runs, shown only in the system's task manager.

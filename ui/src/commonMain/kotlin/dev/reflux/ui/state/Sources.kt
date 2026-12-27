@@ -90,6 +90,12 @@ data class SourcesModel(val rows: List<SourceRow>, val canConnect: Boolean)
 @Immutable
 data class SourceAddress(val address: String, val inUse: Boolean)
 
+/** The names of the sources that are reached, or may be, at an address of the home network. */
+internal fun Library.homeNetworkSources(connections: SourceConnections?): List<String> = if (connections == null) emptyList() else userSources().filter { record ->
+    val known = connections.addresses(record.id).ifEmpty { listOfNotNull(connections.describe(record)?.request?.address) }
+    known.any(LocalNetworkAccess::atHome)
+}.map { it.displayName }
+
 internal fun Library.sourcesModel(
     connections: SourceConnections?,
     /** The live adapter of a source, for which of its addresses is in use. */
@@ -208,7 +214,7 @@ class SourceSetup internal constructor(
     var problemField: Field? by mutableStateOf(null)
         private set
 
-    /** Whether a home address did not answer on a system that may be keeping Reflux from the home network: the way to its setting is offered. */
+    /** Whether it was a home address that did not answer: where the system keeps Reflux from the home network, the form then says so. */
     var homeNetworkClosed by mutableStateOf(false)
         private set
 
@@ -236,6 +242,16 @@ class SourceSetup internal constructor(
         problemField = null
         homeNetworkClosed = false
         leadsTo = null
+        // The form has said why (SRC-10). Refused, the address is tried all the same: a VPN may lead there.
+        if (app.platform.homeNetwork?.state == LocalNetworkAccess.State.ASKABLE && LocalNetworkAccess.atHome(address)) {
+            var answered = false
+            try {
+                app.askForHomeNetwork()
+                answered = true
+            } finally {
+                if (!answered) connecting = false
+            }
+        }
         if (!signsIn && editing != null) return@attempt add(editing)
         val result = try {
             val request = ConnectionRequest(address.trim(), username.trim().ifEmpty { null }, password.ifEmpty { null })
@@ -261,7 +277,7 @@ class SourceSetup internal constructor(
                     ConnectionProblem.INVALID_ADDRESS, ConnectionProblem.UNREACHABLE, ConnectionProblem.NOT_FOUND, ConnectionProblem.ANOTHER_ACCOUNT -> Field.ADDRESS
                     else -> null
                 }
-                homeNetworkClosed = result.problem == ConnectionProblem.UNREACHABLE && app.platform.homeNetworkMayBeClosed && LocalNetworkAccess.atHome(address)
+                homeNetworkClosed = result.problem == ConnectionProblem.UNREACHABLE && LocalNetworkAccess.atHome(address)
                 refusals++
             }
         }
@@ -284,7 +300,7 @@ class SourceSetup internal constructor(
         problem = Problems.address(refused, to.displayName, kind, product, examples)
         problemField = Field.ADDRESS.takeUnless { refused.problem == AddressProblem.SECURE_STORAGE || refused.problem == AddressProblem.UNKNOWN }
         leadsTo = refused.leadsTo
-        homeNetworkClosed = refused.problem == AddressProblem.UNREACHABLE && app.platform.homeNetworkMayBeClosed && LocalNetworkAccess.atHome(typed)
+        homeNetworkClosed = refused.problem == AddressProblem.UNREACHABLE && LocalNetworkAccess.atHome(typed)
         refusals++
     }
 }

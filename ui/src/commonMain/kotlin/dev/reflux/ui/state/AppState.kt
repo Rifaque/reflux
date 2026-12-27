@@ -562,6 +562,7 @@ class AppState(
                 }
             }
         }
+        platform.homeNetwork?.let { scope.launch { followHomeNetwork(it) } }
         scope.launch {
             // What was away when Reflux last ran has not been asked yet (B2-016); then it is.
             runCatching { read { forgetUnavailable { sources(it) != null } } }.onFailure { if (it is CancellationException) throw it else platform.report("Starting to check the sources failed", it) }
@@ -694,6 +695,22 @@ class AppState(
     private suspend fun say(reports: List<ScanReport>, again: () -> Unit) {
         val result = read { refreshResult(reports) }
         notify(result.message, NoticeAction("Try again", again).takeIf { result.canRetry })
+    }
+
+    /** Puts the system's question about the home network (SRC-10), after the viewer read why and chose Allow. */
+    fun allowHomeNetwork(): Job = scope.launch { askForHomeNetwork() }
+
+    internal suspend fun askForHomeNetwork() {
+        platform.homeNetwork?.ask()
+    }
+
+    /** What could not be asked while the system kept Reflux from the home network is asked as soon as it is allowed, however it was. */
+    private suspend fun followHomeNetwork(permission: HomeNetworkPermission) {
+        var closed = permission.state.closed
+        androidx.compose.runtime.snapshotFlow { permission.state.closed }.collect { now ->
+            if (closed && !now) refresh()
+            closed = now
+        }
     }
 
     fun refresh(sourceId: SourceId? = null): Job = refresh { pipeline.refresh(sourceId, it) }

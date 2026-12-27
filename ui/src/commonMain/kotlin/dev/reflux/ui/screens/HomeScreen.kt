@@ -196,6 +196,8 @@ internal fun HomeScreen(app: AppState) {
         val afterPicture = rememberHeroPicture(after?.card, aspect, width)
         val atmosphere = if (featured != null) rememberPageTone(heroImage ?: heroPoster, featured.title, app.mediaAtmosphere) else RefluxColors.background
         val list = rememberLazyListState()
+        val keptFromHome = app.keptFromHome()
+        val closedOff = keptFromHome.isNotEmpty() && app.platform.homeNetwork?.putAway == false
         val focusEntry = dev.reflux.ui.components.LocalFocusEntry.current
         val focusScreen = dev.reflux.ui.components.LocalFocusScreen.current
         KeepsPlaceAsCardsChange(list) { focusEntry?.left?.get(focusScreen)?.let { on -> home.rows.firstOrNull { on.startsWith("${it.id}/") }?.id } }
@@ -228,12 +230,17 @@ internal fun HomeScreen(app: AppState) {
                 }
                 // A release to update to (UPD-02, UPD-11): a quiet standing line under the hero, as wide as the rows' own content, never a
                 // dialog, and nothing at all while checks are off or nothing is new. It is not one of the rows the page places.
+                val top = if (featured == null) 0 else 1
                 val updateLine = app.hasUpdateLine()
                 if (updateLine) item(key = "updates") {
-                    Box(Modifier.besideNavigation().padding(horizontal = LocalLayout.current.safeMarginDp.dp)) { UpdateNotice(app) }
+                    Box(place(top).besideNavigation().padding(horizontal = LocalLayout.current.safeMarginDp.dp)) { UpdateNotice(app) }
                 }
-                // The rows are placed by their index in the list (a television scrolls to them): the hero and the update line come first.
-                val first = (if (featured == null) 0 else 1) + (if (updateLine) 1 else 0)
+                // Android 17 keeps Reflux from the servers at home until it is allowed (SRC-10, B-290).
+                if (closedOff) item(key = "home-network") {
+                    Box(place(top + if (updateLine) 1 else 0).besideNavigation().padding(horizontal = LocalLayout.current.safeMarginDp.dp)) { HomeNetworkNotice(app, keptFromHome, putAway = { app.platform.homeNetwork?.putAway = true }) }
+                }
+                // The rows are placed by their index in the list (a television scrolls to them): the hero and these lines come first.
+                val first = top + (if (updateLine) 1 else 0) + (if (closedOff) 1 else 0)
                 itemsIndexed(home.rows, key = { _, row -> row.id }) { index, row -> Box(place(first + index).besideNavigation()) { RowSection(app, row) } }
             }
         }

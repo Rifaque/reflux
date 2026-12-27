@@ -178,11 +178,8 @@ interface Platform {
     /** Opens the system's notification settings for this application; false where there are none. */
     fun openNotificationSettings(): Boolean = false
 
-    /** Whether the system may be keeping Reflux from the home network without a way to see it (Android 17, B-290). */
-    val homeNetworkMayBeClosed: Boolean get() = false
-
-    /** Opens Reflux's own page in the system's settings, where its permissions are; false where there is none. */
-    fun openApplicationSettings(): Boolean = false
+    /** The system's permission to reach the home network, where it has one (Android 17, SRC-10); null elsewhere. */
+    val homeNetwork: HomeNetworkPermission? get() = null
 
     /** Background checks and notifications of new media (BG-02 to BG-05, NOTIF-01); null where this platform has no way to run while closed. */
     val monitoring: MonitoringPlatform? get() = null
@@ -370,3 +367,18 @@ interface SystemAuthentication {
 
 /** What the system said. Only [CONFIRMED] authorises anything. */
 enum class SystemConfirmation { CONFIRMED, CANCELLED, FAILED, UNAVAILABLE }
+
+/** The system's permission to reach servers and shares at home (SRC-10). */
+interface HomeNetworkPermission {
+    /** Where it stands now; a change, also one made in the system's settings, is seen by whoever reads it. */
+    val state: dev.reflux.core.net.LocalNetworkAccess.State
+
+    /** Whether the viewer put the notice about it away on Home. Kept. */
+    var putAway: Boolean
+
+    /** Puts the system's question, and comes back with where the permission then stands. */
+    suspend fun ask(): dev.reflux.core.net.LocalNetworkAccess.State
+
+    /** Opens Reflux's own page in the system's settings, where its permissions are; false where there is none. */
+    fun openSettings(): Boolean
+}

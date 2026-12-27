@@ -361,10 +361,8 @@ class FakePlatform(
     val unlocks = java.util.concurrent.atomic.AtomicInteger()
     override fun unlockSignIns() { unlocks.incrementAndGet() }
 
-    /** A phone whose system may be keeping Reflux from the home network (B-290), and how often its settings were opened. */
-    override var homeNetworkMayBeClosed = false
-    var applicationSettingsOpened = 0
-    override fun openApplicationSettings(): Boolean { applicationSettingsOpened++; return true }
+    /** The permission of a phone with Android 17 to reach the home network (SRC-10); null for every other device. */
+    override var homeNetwork: FakeHomeNetwork? = null
 
     /** How many times the experience layer asked the system for its window, and whether the system said yes. */
     var systemRequests = 0
@@ -684,4 +682,14 @@ class FakeSystemVolume(initial: dev.reflux.core.playback.MasterVolume? = dev.ref
     override fun close() {
         closed = true
     }
+}
+
+/** Android 17's permission: it answers [answers] in turn, one for each question. */
+class FakeHomeNetwork(state: dev.reflux.core.net.LocalNetworkAccess.State, vararg val answers: dev.reflux.core.net.LocalNetworkAccess.State) : dev.reflux.ui.state.HomeNetworkPermission {
+    override var state by androidx.compose.runtime.mutableStateOf(state)
+    override var putAway by androidx.compose.runtime.mutableStateOf(false)
+    var asked = 0
+    var settingsOpened = 0
+    override suspend fun ask(): dev.reflux.core.net.LocalNetworkAccess.State { state = answers[asked++]; return state }
+    override fun openSettings(): Boolean { settingsOpened++; return true }
 }

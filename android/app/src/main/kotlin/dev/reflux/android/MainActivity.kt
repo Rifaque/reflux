@@ -234,7 +234,9 @@ class MainActivity : ComponentActivity() {
             it.askNotifications = ::askForNotifications
             it.notificationsOff = { !getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled() }
             it.notificationSettings = ::openNotificationSettings
-            it.applicationSettings = { runCatching { startActivity(LocalNetworkPermission(this).settingsIntent()) }.isSuccess }
+            if (Build.VERSION.SDK_INT >= dev.reflux.core.net.LocalNetworkAccess.ENFORCED_FROM_SDK) it.homeNetwork = LocalNetworkPermission(
+                this, ::shouldShowRequestPermissionRationale, ::askForHomeNetwork, ::startActivity,
+            )
             it.browse = ::browse
             it.systemLock = SystemLock(this)
             it.haptics = AndroidDeviceHaptics(this)
@@ -321,6 +323,21 @@ class MainActivity : ComponentActivity() {
     private val storagePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pendingStorage?.complete(granted)
         pendingStorage = null
+    }
+
+    private var pendingHomeNetwork: CompletableDeferred<Unit>? = null
+    private val homeNetworkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        pendingHomeNetwork?.complete(Unit)
+        pendingHomeNetwork = null
+    }
+
+    /** The system's question about the home network; it ends when it is answered. */
+    private suspend fun askForHomeNetwork(permission: String) {
+        val answer = pendingHomeNetwork ?: CompletableDeferred<Unit>().also {
+            pendingHomeNetwork = it
+            homeNetworkPermission.launch(permission)
+        }
+        answer.await()
     }
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -689,6 +706,12 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         if (begun) platform.player?.wake()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The permission may have been changed in the system's settings meanwhile.
+        if (begun) platform.homeNetwork?.read()
     }
 
     override fun onPause() {

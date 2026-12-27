@@ -224,11 +224,8 @@ internal class AndroidPlatform(private val environment: AndroidEnvironment, over
     override val downloadNotificationsOff: Boolean get() = notificationsOff?.invoke() == true
     override fun openNotificationSettings(): Boolean = notificationSettings?.invoke() == true
 
-    /** Set by the activity: opens the system's page for Reflux, with its permissions. */
-    var applicationSettings: (() -> Boolean)? = null
-    override val homeNetworkMayBeClosed: Boolean =
-        dev.reflux.core.net.LocalNetworkAccess.mayBeRefusedUnseen(android.os.Build.VERSION.SDK_INT, environment.context.applicationInfo.targetSdkVersion)
-    override fun openApplicationSettings(): Boolean = applicationSettings?.invoke() == true
+    /** Set by the activity: Android 17's permission to reach the home network (SRC-10). */
+    override var homeNetwork: LocalNetworkPermission? = null
 
     /** Background checks for new media and their notifications (BG-02, NOTIF-01): WorkManager's periodic work. */
     override val monitoring: dev.reflux.ui.state.MonitoringPlatform by lazy {
