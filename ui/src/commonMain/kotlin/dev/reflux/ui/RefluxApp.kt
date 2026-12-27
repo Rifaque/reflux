@@ -1702,11 +1702,12 @@ private fun NavigationItem(
 ) {
     val sign = LocalDownloadSign.current
     val name = spoken ?: if (busy) sign.named(label) else label
+    val moving = busy && sign.running
     if (shown == NavigationLabel.NONE) {
         // An icon alone still names itself to assistive technology and, to a resting pointer, to the eye.
         Box(place) {
             // The focus requester goes on the button itself: a box around it cannot take focus.
-            IconButton(icon, name, onClick, modifier, size = 44.dp, tint = tabColor(selected), selected = selected, role = Role.Tab, lit = false)
+            IconButton(if (moving) Icon.DOWNLOADING else icon, name, onClick, modifier, size = 44.dp, iconSize = if (moving) DOWNLOAD_ARROW else null, tint = tabColor(selected), selected = selected, role = Role.Tab, lit = false)
             if (busy) BusyDot()
         }
         return
@@ -1740,7 +1741,7 @@ private fun NavigationItem(
                 horizontalArrangement = Arrangement.spacedBy(if (unfolded != null) 0.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box { if (viewer != null) ProfileMark(viewer, 20.dp, lit = selected) else if (drawn != null) drawn(20.dp, tint) else Icon(icon, size = 20.dp, tint = tint); if (busy) BusyDot() }
+                Box(Modifier.size(SIDEBAR_ICON), contentAlignment = Alignment.Center) { if (viewer != null) ProfileMark(viewer, SIDEBAR_ICON, lit = selected) else if (drawn != null) drawn(SIDEBAR_ICON, tint) else NavigationIcon(icon, SIDEBAR_ICON, tint, moving); if (busy) BusyDot() }
                 if (unfolded != null) {
                     // On its way in or out the name is there for the eye; what a screen reader hears is the state it is going to.
                     val there by remember(unfolded) { derivedStateOf { unfolded() > 0f } }
@@ -1770,7 +1771,7 @@ private fun NavigationItem(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             ) {
-                Box { if (viewer != null) ProfileMark(viewer, 22.dp, lit = selected) else if (drawn != null) drawn(22.dp, tint) else Icon(icon, size = 22.dp, tint = tint); if (busy) BusyDot() }
+                Box(Modifier.size(RAIL_ICON), contentAlignment = Alignment.Center) { if (viewer != null) ProfileMark(viewer, RAIL_ICON, lit = selected) else if (drawn != null) drawn(RAIL_ICON, tint) else NavigationIcon(icon, RAIL_ICON, tint, moving); if (busy) BusyDot() }
                 // The rail is as wide as its longest name at the viewer's text size (railNameWidth), so this is whole.
                 Text(label, style = LocalTypography.current.navigationCompact, color = tint, maxLines = 1)
             }
@@ -1818,7 +1819,19 @@ private fun Modifier.atItsFullWidth(room: Dp): Modifier = layout { measurable, c
 }
 
 @Composable
-private fun BoxScope.BusyDot() = DownloadSignMark(LocalDownloadSign.current, 26.dp)
+private fun BoxScope.BusyDot() = DownloadSignMark(LocalDownloadSign.current, DOWNLOAD_RING_SIZE)
+
+/** A rail's icon, over its name. */
+private val RAIL_ICON = 22.dp
+
+/** The ring of what is on its way, a little larger than the icon it takes the place of, and the arrow in it. */
+private val DOWNLOAD_RING_SIZE = 26.dp
+private val DOWNLOAD_ARROW = DOWNLOAD_RING_SIZE * dev.reflux.ui.components.ARROW_IN_RING
+
+/** An entry's icon; while something is on its way ([moving]), the arrow alone, which the ring round it leaves room for. */
+@Composable
+private fun NavigationIcon(icon: Icon, size: Dp, tint: Color, moving: Boolean) =
+    if (moving) Icon(Icon.DOWNLOADING, size = DOWNLOAD_ARROW, tint = tint) else Icon(icon, size = size, tint = tint)
 
 /** Whether the navigation has anything to say of downloading: something on its way, or a copy that did not finish (DOWN-02). */
 @Composable

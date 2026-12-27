@@ -20,8 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.offline.DownloadState
@@ -104,12 +106,19 @@ internal fun downloadSign(app: AppState): DownloadSign {
 @Composable
 internal fun BoxScope.DownloadSignMark(sign: DownloadSign, size: Dp, modifier: Modifier = Modifier) {
     if (!sign.shown) return
+    // Laid over what it is on, at that size, whatever its own is: a ring that took room of its own made the icon's box larger than the
+    // icon, which then sat in its corner, and moved the name beside it (B-319).
+    Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) { DrawnSign(sign, size, modifier) }
+}
+
+@Composable
+private fun BoxScope.DrawnSign(sign: DownloadSign, size: Dp, modifier: Modifier) {
     val target = arcTarget(sign.progress, MotionPolicy.reduced)
     val sweep by animateFloatAsState(target, Motion.focusChange.tween<Float>(), label = "download progress")
     val ink = RefluxColors.contentPrimary
     val track = States.layer(0.18f)
     if (sign.running) {
-        Canvas(modifier.requiredSize(size).align(Alignment.Center)) {
+        Canvas(modifier.requiredSize(size).testTag(DOWNLOAD_RING)) {
             val stroke = 1.5.dp.toPx()
             val arc = Size(this.size.width - stroke, this.size.height - stroke)
             drawArc(track, 0f, 360f, false, Offset(stroke / 2, stroke / 2), arc, style = Stroke(stroke))
@@ -121,16 +130,45 @@ internal fun BoxScope.DownloadSignMark(sign: DownloadSign, size: Dp, modifier: M
 
 /** A small disc with a bar and a dot in it, in the colour of what did not work: its shape says it, not its colour alone. */
 @Composable
-private fun FailureMark(modifier: Modifier = Modifier) {
+private fun FailureMark(modifier: Modifier = Modifier, across: Dp = 10.dp) {
     val ground = RefluxColors.background
-    Box(modifier.size(10.dp).background(RefluxColors.unavailable, CircleShape)) {
-        Canvas(Modifier.size(10.dp)) {
+    Box(modifier.size(across).background(RefluxColors.unavailable, CircleShape)) {
+        Canvas(Modifier.size(across)) {
             val x = size.width / 2
-            drawLine(ground, Offset(x, size.height * 0.2f), Offset(x, size.height * 0.55f), strokeWidth = 1.4.dp.toPx(), cap = StrokeCap.Round)
-            drawCircle(ground, 0.8.dp.toPx(), Offset(x, size.height * 0.78f))
+            drawLine(ground, Offset(x, size.height * 0.2f), Offset(x, size.height * 0.55f), strokeWidth = size.width * 0.14f, cap = StrokeCap.Round)
+            drawCircle(ground, size.width * 0.08f, Offset(x, size.height * 0.78f))
         }
     }
 }
+
+/** Tags the ring of the navigation's sign, for the tests that measure where it is. */
+internal const val DOWNLOAD_RING = "download-ring"
+
+/**
+ * Where a copy stands, as every place that shows it draws it (DOWN-02): an arrow over a line where there is none, an arrow in a ring that
+ * fills while it is on its way, the ring dimmed while it is paused, a filled disc once it is here, and the first of them in the colour of
+ * what did not work, with its mark, after it stopped. [size] is across the whole of it.
+ */
+@Composable
+internal fun DownloadGlyph(state: DownloadState?, progress: Float?, size: Dp, modifier: Modifier = Modifier, tint: Color = RefluxColors.contentPrimary) {
+    val paused = state == DownloadState.PAUSED
+    val moving = paused || state == DownloadState.QUEUED || state == DownloadState.PREPARING || state == DownloadState.DOWNLOADING
+    val stopped = state == DownloadState.FAILED || state == DownloadState.UNAVAILABLE
+    val ink = if (stopped) RefluxColors.unavailable else if (paused) RefluxColors.contentTertiary else tint
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        if (moving) ProgressRing(progress ?: 0f, Modifier.size(size), stroke = size * RING_STROKE, color = ink)
+        IconSwap(
+            if (moving) Icon.DOWNLOADING else if (state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD,
+            size = if (moving) size * ARROW_IN_RING else size, tint = ink,
+        )
+        // Under this it is a spot, not a mark: the colour and the words beside it say it.
+        if (stopped && size >= 18.dp) FailureMark(Modifier.align(Alignment.TopEnd), size * 0.45f)
+    }
+}
+
+/** The arrow's size in a ring, and the ring's line, as shares of the ring. */
+internal const val ARROW_IN_RING = 0.6f
+private const val RING_STROKE = 0.08f
 
 /** How far round the arc is drawn: the progress itself, or, with motion reduced, the last eighth of a turn reached; a quarter while no size is known. */
 internal fun arcTarget(progress: Float?, reduced: Boolean): Float =

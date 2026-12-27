@@ -586,6 +586,8 @@ fun IconButton(
     drawn: Dp? = null,
     /** Why it cannot be pressed now, where that is not plain: shown to a pointer in place of its name and said to a screen reader (UX-05). */
     disabledReason: String? = null,
+    /** Drawn in place of [icon], at the size the icon would have: a sign made of more than one part (a download's ring). */
+    glyph: (@Composable (Dp) -> Unit)? = null,
 ) {
     val layout = LocalLayout.current
     val why = disabledReason?.takeIf { !enabled && it.isNotBlank() }
@@ -618,7 +620,8 @@ fun IconButton(
                     .background(States.layer((if (selected && lit) StateLayers.ON else 0f) + (if (active) StateLayers.ACTIVE_ON_GLASS else 0f)), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                IconSwap(icon, size = iconSize ?: ((if (drawn != null) minOf(target, size) else target).value * 0.5f).dp, tint = if (enabled) tint else RefluxColors.contentTertiary)
+                val across = iconSize ?: ((if (drawn != null) minOf(target, size) else target).value * 0.5f).dp
+                if (glyph != null) glyph(across) else IconSwap(icon, size = across, tint = if (enabled) tint else RefluxColors.contentTertiary)
             }
         }
     }

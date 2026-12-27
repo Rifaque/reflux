@@ -25,7 +25,7 @@ import dev.reflux.ui.theme.RefluxColors
 enum class Icon {
     PLAY, PAUSE, NEXT, PREVIOUS, REWIND, FORWARD,
     BACK, CHEVRON_LEFT, CHEVRON_RIGHT, CHEVRON_UP, CHEVRON_DOWN, CLOSE, CHECK, PLUS, SEARCH,
-    HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADED, EXPORT, SHARE, SERVER, NETWORK,
+    HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADING, DOWNLOADED, RESUME, EXPORT, SHARE, SERVER, NETWORK,
     VOLUME, VOLUME_LOW, VOLUME_MEDIUM, VOLUME_HIGH, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
     HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
     SORT, FILTER, PIN, PIN_FILLED, LIBRARY, UNWATCHED, WATCHED, EYE, EYE_OFF,
@@ -88,6 +88,17 @@ private val watched: Path by lazy {
     Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, disc, check)
 }
 
+/** The ring of a download's progress, full: a filled disc with the arrow cut out of it. The copy is here. */
+private val downloaded: Path by lazy {
+    val disc = path { addOval(Rect(Offset(12f, 12f), 9.5f)) }
+    val shaft = path { addRect(Rect(11.05f, 6.6f, 12.95f, 15.2f)) }
+    val head = path {
+        moveTo(7.3f, 12.5f); lineTo(8.65f, 11.15f); lineTo(12f, 14.5f); lineTo(15.35f, 11.15f); lineTo(16.7f, 12.5f); lineTo(12f, 17.2f); close()
+    }
+    val arrow = Path.combine(androidx.compose.ui.graphics.PathOperation.Union, shaft, head)
+    Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, disc, arrow)
+}
+
 private fun DrawScope.eye(color: Color) {
     stroke(color) {
         moveTo(3f, 12f); cubicTo(6f, 6.8f, 9f, 5.6f, 12f, 5.6f); cubicTo(15f, 5.6f, 18f, 6.8f, 21f, 12f)
@@ -129,10 +140,13 @@ internal fun DrawScope.draw(icon: Icon, color: Color) {
             moveTo(7.5f, 10.5f); lineTo(12f, 15f); lineTo(16.5f, 10.5f)
             moveTo(5.5f, 19f); lineTo(18.5f, 19f)
         }
-        Icon.DOWNLOADED -> stroke(color) {
-            moveTo(6f, 10.5f); lineTo(10.2f, 14.7f); lineTo(18f, 6.5f)
-            moveTo(5.5f, 19f); lineTo(18.5f, 19f)
+        // The arrow alone: the ring of its progress goes round it.
+        Icon.DOWNLOADING -> stroke(color) {
+            moveTo(12f, 4f); lineTo(12f, 19.5f)
+            moveTo(5.5f, 13.2f); lineTo(12f, 19.7f); lineTo(18.5f, 13.2f)
         }
+        Icon.DOWNLOADED -> drawPath(downloaded, color)
+        Icon.RESUME -> solid(color) { bar(5f, 5.2f, 2.8f, 13.6f); moveTo(10.4f, 5.2f); lineTo(20f, 12f); lineTo(10.4f, 18.8f); close() }
         Icon.EXPORT -> stroke(color) {
             moveTo(12f, 4.5f); lineTo(12f, 15f)
             moveTo(7.5f, 9f); lineTo(12f, 4.5f); lineTo(16.5f, 9f)

@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -30,6 +32,7 @@ import dev.reflux.library.setSourceHidden
 import dev.reflux.library.startGuest
 import dev.reflux.library.switchProfile
 import dev.reflux.library.waitingDownloads
+import dev.reflux.ui.components.DOWNLOAD_RING
 import dev.reflux.ui.components.arcTarget
 import dev.reflux.ui.state.Destination
 import kotlinx.coroutines.CompletableDeferred
@@ -96,6 +99,41 @@ class DownloadsPagesUiTest {
             awaitText("Didn't finish")
             runOnIdle { app.navigator.show(Destination.Home) }
             await("the mark gone once Downloads was opened") { signState() == "" }
+        }
+    }
+
+    /** B-319: the ring is round the icon, in the icon's own place, and the names beside it stay in one line, in every form of the navigation. */
+    @Test
+    fun theRingIsRoundTheIconAndMovesNothing() {
+        val forms = listOf("sidebar" to (1440 to 900), "wide" to (1920 to 1080), "tablet" to (1280 to 800), "rail" to (960 to 600))
+        for ((form, size) in forms) for (shrunk in if (form == "rail") listOf(false) else listOf(false, true)) {
+            val downloads = DownloadsWorld()
+            screen(downloads.world, downloads.platform, width = size.first, height = size.second) { app ->
+                awaitText("Recently Added")
+                with(downloads) { begin(app) }
+                if (shrunk) runOnIdle { app.toggleNavigationCollapsed() }
+                waitForIdle(); mainClock.advanceTimeBy(600); waitForIdle()
+                fun row(name: String) = onNode(destination(name)).fetchSemanticsNode().boundsInRoot
+                fun label(name: String) = onAllNodes(hasText(name), useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }.firstOrNull { row(name).overlaps(it) }
+                val before = row("Downloads") to label("Downloads")
+                downloads.server.holds["ronin"] = CompletableDeferred()
+                downloads.keep(listOf(downloads.ronin))
+                await("the ring") { onAllNodes(hasTestTag(DOWNLOAD_RING), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+                waitForIdle(); mainClock.advanceTimeBy(600); waitForIdle()
+                val ring = onNode(hasTestTag(DOWNLOAD_RING), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                save("downloads-ring-$form${if (shrunk) "-shrunk" else ""}")
+                assertEquals(before, row("Downloads") to label("Downloads"), "$form: nothing moves for it")
+                val name = label("Downloads")
+                if (form == "rail") {
+                    assertEquals(row("Downloads").center.x, ring.center.x, 0.6f, "$form: over the name, in the middle")
+                } else {
+                    // The icon's place: 14 dp into the row, 20 dp across, in the middle of its height.
+                    assertEquals(row("Downloads").left + 24f, ring.center.x, 0.6f, "$form, shrunk $shrunk: the ring's middle is the icon's")
+                    assertEquals(row("Downloads").center.y, ring.center.y, 0.6f, "$form, shrunk $shrunk")
+                    if (!shrunk) assertEquals(label("Sources")!!.left, name!!.left, 0.6f, "$form: the names begin in one line")
+                }
+                downloads.server.release()
+            }
         }
     }
 
