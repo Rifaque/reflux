@@ -39,6 +39,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 
 ### Sources
 
+- Android 17: Reflux asks for permission to reach your home network, and says why first. This also helps where an early Beta 4 left servers and shares at home out of reach; the switch in Android's settings is no longer needed.
 - A Jellyfin server you are signed in to can be given another address, such as the one for away from home, without its password. Reflux first makes sure that the same server answers there.
 - A source's card lights as one under the pointer, its actions have a clear order, and its addresses are easier to read and to take out.
 - Removing a source asks in a window that names it.

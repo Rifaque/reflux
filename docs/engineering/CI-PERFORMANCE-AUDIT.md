@@ -403,3 +403,5 @@ No test, assertion, limit or platform was taken away, and no retry was added.
 | Every job of the run | 49 to 88 min | 25 min |
 
 Four jobs failed, and each for a reason of its own, none of them the way of painting: three layouts that the hosted Linux font makes wider had never been seen there, because the Beta 6 work had not been pushed before (one of them a real fault, [B-334](../BETA-BUG-TRACKER.md#b-334), two of them tests that took a narrow font for granted), and a window test that B-271 changed the premise of. All three layouts fail in WSL2 (VM) with the same font and pass there after the change; so does the whole UI suite.
+
+**Hosted, second push** (CI 52173573991, `a9147396f`): every job passed, 14 min in all. Linux UI shards took 6 to 7 min, Windows UI shards 7 to 12 min. Packaging took 17 min.

@@ -68,7 +68,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [SRC-07](#src-07-plex-home-managed-users) | Plex Home managed users | Missing | Approved | P2 | M | 7 / 2 |
 | [SRC-08](#src-08-open-with-reflux) | Open with Reflux | Missing | Approved | P2 | M | 7 / 2 |
 | [SRC-09](#src-09-casting-reassessment) | Casting reassessment | Implemented and verified | Rejected with explicit justification | P3 | XL | 0 / 2 |
-| [SRC-10](#src-10-access-to-the-local-network-on-android-17) | Access to the local network on Android 17 | Missing | Proposed | P1 | M | 7 / 13 |
+| [SRC-10](#src-10-access-to-the-local-network-on-android-17) | Access to the local network on Android 17 | Built (Beta 6) | In Beta 6 | P1 | M | 7 / 13 |
 | [SRC-11](#src-11-folders-as-pages-and-pins) | Folders as pages and pins | Implemented and verified | Approved | P1 | M | 1 / 2 |
 | [SRC-12](#src-12-source-library-folder-and-collection-told-apart) | Source, library, folder and collection told apart | Implemented and verified | Approved | P1 | S | 1 / 2 |
 | [SRC-13](../roadmap/releases/BETA-5.md#src-13-sources-and-pinned-places) | Sources and pinned places | Implemented, needs refinement | Approved for Beta 5 | P1 | M | Beta 5 |
@@ -887,10 +887,10 @@ Accepted when:
 | Origin | Sources research 2026-12-13 |
 | Problem | For an app that targets Android 17, every connection to a home server is blocked until a new permission is granted. |
 | Objective | Raising the target never silently cuts people off from their servers. |
-| Status today | Missing |
-| Evidence | `targetSdk = 36`; no `ACCESS_LOCAL_NETWORK` in the manifest |
-| Tests today | None |
-| Tests missing | Granted, denied and revoked states |
+| Status today | Built for Beta 6 (2026-12-28) at target 36; target 37 is not tried |
+| Evidence | [B-290](../BETA-BUG-TRACKER.md#b-290): four ways to the build on an Android 17 emulator |
+| Tests today | `LocalNetworkAccessTest`, `HomeNetworkUiTest`, `LocalNetworkManifestTest` |
+| Tests missing | A physical phone with Android 17; target 37 |
 | Required behaviour | Reflux asks when a local server is added or first needed, says why, and says plainly when it was refused, with the way to the system setting. |
 | Platforms | Android; Fire OS when it adopts it (not established) |
 | Depends on | Nothing |

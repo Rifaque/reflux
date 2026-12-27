@@ -37,6 +37,7 @@ Every permission the Android app declares, and what for (AC-SEC-05-2). None give
 | Permission | What for | Asked of the user |
 | --- | --- | --- |
 | `INTERNET` | The user's own servers and shares, Trakt when "Online metadata & artwork" is on | No |
+| `ACCESS_LOCAL_NETWORK` (Beta 6, Android 17) | The user's own servers and shares at home. Android calls the group "Nearby devices"; Reflux looks for no devices and determines no position | Yes, when a server at home is added, or from a card on Home when there is one already |
 | `ACCESS_NETWORK_STATE` (Beta 4) | Whether the network is metered, so automatic copies and background checks wait for one that is not | No |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` (Beta 4) | A copy for offline the user started, with a notification showing its progress and a way to stop it | No |
 | `RUN_USER_INITIATED_JOBS`, `BIND_JOB_SERVICE` (Beta 4) | The same copies as user-initiated jobs on Android 14 and later, and their retries | No |

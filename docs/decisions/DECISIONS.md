@@ -2450,6 +2450,13 @@ The developer added this to Beta 5: Reflux is installed by a window or by one co
 - **The number DOWN-10 had been given twice.** The rules for network, battery and space, which had it first, keep it; Beta 5's sharing, export and several at once is DOWN-13. Records and commits from before say DOWN-10 for both.
 
 <a id="beta-4-programme"></a>
+## 2026-12-28 — Beta 6: choices made while stabilising
+
+Made during the stabilisation of Beta 6 under the developer's standing instructions of that day. Each can be changed before Beta 6 is released.
+
+- **Reflux asks for the home network on Android 17 (B-290, SRC-10).** The permission is declared at target 36 and asked for, after Reflux has said why. This replaces way B of [BETA-5.md](../roadmap/releases/BETA-5.md#b-290-the-decision-that-is-asked-for), which only said what to change by hand. *Why:* it is the only way that lifts a refusal Android already recorded, and it is what target 37 will need anyway. *Against it:* everyone with Android 17 is asked once, also those who never had the fault, and Android's advice for target 36 is not to declare it. *Not chosen:* target 37 now (it changes more than this), and leaving it to the settings. Once a released build declares it, taking it out again brings the fault back for whoever refused. D-36 (when the target becomes 37) is open as before.
+- **A television's focus glow is a kept picture (B-221)** and not 32 outlines drawn in every frame. *Not chosen:* a simpler glow or none on televisions, which would have looked different.
+
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 
 The numbered decisions of the Beta 4 programme, moved here whole when it closed. "Stage", "Phase" and "Run" are its own divisions ([record](../history/BETA-4.md)).

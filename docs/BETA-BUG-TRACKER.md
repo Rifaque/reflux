@@ -57,10 +57,10 @@ As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases
 
 | Disposition | IDs |
 | --- | --- |
-| Open, rated High | B-290 (Android 17 and the home network: fixed for a new installation and an update from Beta 3; a phone that updates from 90035 or 90036 is told what to do, not yet seen on one); [B-139](#b-139) (sound ahead of the picture; not reproduced); [B-061](#b-061) (a crash after a Direct3D failure; an accepted known issue, provisional rating) |
+| Open, rated High | [B-139](#b-139) (sound ahead of the picture; not reproduced); [B-061](#b-061) (a crash after a Direct3D failure; an accepted known issue, provisional rating) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-297, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306. Fixed in part: [B-326](#b-326) (the player) |
-| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: B-271, [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag) |
+| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: B-271, [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
 | Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
@@ -5968,6 +5968,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `RunTwoFindingsWalkOnDeviceTest.askingToRemoveASourcePutsFocusOnKeep`: 10 of 10 on the Fire TV Stick (physical); the build before the fix fails with focus on Add media.
 - **Status:** Fixed; Verified (physical, Fire TV Stick, debug build of `9a5b30c7`), in two full passes · **Last updated:** 2026-12-25
 
+<a id="b-290"></a>
 ### B-290: On Android 17, Beta 4 cannot reach the home network until a permission is given by hand
 
 - **Kind:** Bug, regression from Beta 3 · **Platforms:** Android 17 (Nothing Phone (2a), physical). Android 16 is not affected (Pad 7, physical) · **Priority:** High
@@ -5992,7 +5993,21 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **In Beta 5 (built 2026-12-26):** where a home address does not answer on Android 17, Reflux says that Android may be keeping it from the home network, and a button opens its page in Android's settings. Android does not tell an application with target 36 of the refusal, so the words say "may". No permission is declared or asked for, and the target is unchanged ([the ways](roadmap/releases/BETA-5.md#b-290-the-decision-that-is-asked-for)). Shown by `LocalNetworkAccessTest` and `SourcesUiTest`, which first failed: a screen reader could not find the button, fixed in `583127e3`.
 - **Still owed:** a phone with Android 17, updated from 90036 and 90037 with the refusal recorded.
 - **Why it was missed:** the copy that showed the fix was newly installed, not updated from a build with the declaration.
-- **Status:** Open; fixed for new installations and updates from Beta 3, not for updates from 90035 and 90036; for those, Beta 5 says what to do, not yet seen on a phone · **Last updated:** 2026-12-26
+- **In Beta 6 (2026-12-28), a fix that asks:** the manifest declares the permission again, at target 36, and Reflux asks for it. Found first with a probe on an emulator with Android 17: without the declaration a request comes back at once as granted and changes nothing, so nothing Reflux does can lift the refusal; with it Android puts its question also on the phone that kept the refusal, and Allow opens the home network at once.
+- **What the viewer sees:** someone with a server or a share at home finds a card on Home, and in Sources, that says why and has "Allow"; the system's question comes after that. The sources are then read without a restart. "Not now" puts the card away on Home; it stays in Sources. Where a server is added, the form says why before Connect, and Connect asks. Refused once, it can be asked again; refused for good, Reflux says so and opens its page in Android's settings. A refused home address is still tried, because a VPN may lead there.
+- **What it costs:** everyone with Android 17 is asked once, also those who never had the fault: the declaration closes the home network until it is allowed. The reasons are in [DECISIONS.md](decisions/DECISIONS.md#2026-12-28--beta-6-choices-made-while-stabilising).
+
+| Way to Beta 6's build (**emulator**, Android 17, API 37) | Before the question | After Allow |
+| --- | --- | --- |
+| Newly installed | Closed; the form says why | Connects |
+| From Beta 5's manifest, with a share that worked | Closed; the card on Home | Read again at once |
+| 90036's manifest, then Beta 5's, the refusal kept (`REVOKED_COMPAT`) | Closed, as in Beta 5 | Connects |
+| Refused twice, then allowed in the settings | Says it is turned off, with the way there | Connects without a restart |
+
+- **Tests:** `HomeNetworkUiTest` (six: the card, the settings, a television's remote, nothing said elsewhere, the form, a refusal and a VPN), `LocalNetworkAccessTest`, `LocalNetworkManifestTest` (declared and asked for belong together).
+- **Found on the way:** on a television Home did not scroll to a card between the hero and the rows when it took focus; put right for this card and the one for updates.
+- **Still owed:** the phone with Android 17, updated by the store or with a debug build beside it.
+- **Status:** Fixed (verified on emulator); a physical phone with Android 17 is owed · **Last updated:** 2026-12-28
 
 ### B-291: Linux: under niri, Reflux keeps a size of its own and is drawn too large
 
