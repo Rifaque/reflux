@@ -168,6 +168,7 @@ internal fun SettingsCategoryScreen(app: AppState, category: SettingsCategory, a
         Page(goTo = at?.let { key -> cards.firstOrNull { (_, card) -> card.any { it.key == key } } }?.takeIf { it != lead }?.let { "card/${it.key}" }) {
             // The page's name, whose the first settings are, and the first card are one item: come back up to, the page is at its start.
             item(key = "lead") {
+                StaysInReach()
                 var above by remember { mutableStateOf(0) }
                 val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 72.dp.toPx() }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -182,9 +183,9 @@ internal fun SettingsCategoryScreen(app: AppState, category: SettingsCategory, a
                 val here = cards.filter { it.key.first == scope && it != lead }
                 val few = rows.filter { it.advanced && it.scope == scope }
                 if (here.isEmpty() && few.isEmpty()) return@forEach
-                if (scope != SettingScope.REFLUX && scope != lead?.key?.first) item(key = "scope/$scope") { ScopeHeading(app, category, scope) }
-                here.forEach { card -> item(key = "card/${card.key}") { CardOf(card.value) } }
-                if (few.isNotEmpty()) item(key = "advanced/$scope") { SettingCard { AdvancedRows(app, few) } }
+                if (scope != SettingScope.REFLUX && scope != lead?.key?.first) item(key = "scope/$scope") { StaysInReach(); ScopeHeading(app, category, scope) }
+                here.forEach { card -> item(key = "card/${card.key}") { StaysInReach(); CardOf(card.value) } }
+                if (few.isNotEmpty()) item(key = "advanced/$scope") { StaysInReach(); SettingCard { AdvancedRows(app, few) } }
             }
         }
     }
@@ -193,6 +194,19 @@ internal fun SettingsCategoryScreen(app: AppState, category: SettingsCategory, a
 @Composable
 internal fun CardOf(settings: List<Setting>, first: Modifier = Modifier) {
     SettingCard(settings.firstNotNullOfOrNull { it.groupTitle }) { settings.forEachIndexed { at, setting -> androidx.compose.runtime.key(setting.key) { setting.row(if (at == 0) first else Modifier) } } }
+}
+
+/**
+ * Keeps this part of the page there once it has been shown. A list lets go of what is scrolled out of sight, and Tab, going round
+ * from the navigation, then began at whatever was in sight: the first rows of a long page were never come back to.
+ */
+@Composable
+private fun StaysInReach() {
+    val place = androidx.compose.ui.layout.LocalPinnableContainer.current
+    androidx.compose.runtime.DisposableEffect(place) {
+        val pinned = place?.pin()
+        onDispose { pinned?.release() }
+    }
 }
 
 /** Whose the settings beneath are, by name and by a mark: who is watching, or the device; and what that means for them. */
