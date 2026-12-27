@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -175,12 +176,17 @@ internal fun DownloadsScreen(app: AppState) {
                 val keeps = !extras.guest && suggestion == true
                 // The settings alone are no line of their own: they stand at the end of the summary's.
                 val alone = !selects && !keeps
+                // The name is one line. Where the words beside it leave too little room (a larger interface, a wide font), what is
+                // beside it is its icon alone, as on a phone; asked again when the room or the size of the text changes,
+                // and not when only the input does: the button being pressed would be replaced under the pointer.
+                val room = LocalLayout.current
+                var tight by remember(room.columns, room.posterWidthDp, room.navigationWidthDp, LocalDensity.current, selects, keeps) { mutableStateOf(false) }
                 if (upright) { PageName(); if (!alone) summary() }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (!upright) Box(Modifier.weight(1f)) { PageName() }
+                    if (!upright) Box(Modifier.weight(1f)) { PageName { if (it > 1) tight = true } }
                     if (selects) Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads")
                     if (upright) Box(Modifier.weight(1f)) { if (alone) summary() }
-                    if (keeps) KeepWatching(brief = upright) { app.offlineOpen = true }
+                    if (keeps) KeepWatching(brief = upright || tight) { app.offlineOpen = true }
                     IconButton(Icon.SETTINGS, "Download settings", { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.DOWNLOADS)) }, tint = RefluxColors.contentSecondary)
                 }
                 if (!upright) summary()
@@ -229,7 +235,8 @@ internal fun DownloadsScreen(app: AppState) {
 
 /** The page's name, by itself: what is beside and beneath it is the page's own. */
 @Composable
-private fun PageName() = Text("Downloads", Modifier.semantics { heading() }, style = LocalTypography.current.headline)
+private fun PageName(lines: (Int) -> Unit = {}) =
+    Text("Downloads", Modifier.semantics { heading() }, style = LocalTypography.current.headline, onTextLayout = { lines(it.lineCount) })
 
 /**
  * Keeps what is being watched, from the head of the page beside its settings: a quiet button, or its icon alone

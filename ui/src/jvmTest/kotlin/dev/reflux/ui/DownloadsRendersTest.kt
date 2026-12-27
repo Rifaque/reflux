@@ -52,7 +52,10 @@ class DownloadsRendersTest {
                 runBlocking { downloads.offline.enqueue(downloads.offline.planFor(listOf(downloads.episode(1, 3), downloads.episode(2, 2)))) }
                 await("kept, in seasons") { downloads.world.library.downloads().none { it.state != DownloadState.COMPLETED } && downloads.world.library.downloads().size >= 6 }
                 runOnIdle { app.invalidate() }
-                await("the page to have read it") { onAllNodesWithText("On this device").fetchSemanticsNodes().isNotEmpty() }
+                // By the line under the page's name or by the show's own: at the largest text a television has moved on to its first copy, and
+                // the heading between them can be out of what is drawn.
+                val copies = downloads.world.library.downloads().size
+                await("the page to have read it") { listOf("$copies on this device", "${copies - 1} episodes").any { onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() } }
                 waitForIdle(); mainClock.advanceTimeBy(600); waitForIdle()
                 save("review-downloads-kept-$name$suffix")
             }

@@ -149,13 +149,9 @@ class SourceCardUiTest {
             fun on(words: String) = onAllNodes(isFocused() and hasText(words)).fetchSemanticsNodes().isNotEmpty()
             repeat(12) { if (!on("Open")) remote(app, Key.ARROW_DOWN) }
             assertTrue(on("Open"), "down from the switches is Open")
-            repeat(8) {
-                if (!on("Remove")) {
-                    val was = onAllNodes(isFocused()).fetchSemanticsNodes().map { it.id }
-                    remote(app, Key.ARROW_RIGHT)
-                    if (onAllNodes(isFocused()).fetchSemanticsNodes().map { it.id } == was) remote(app, Key.ARROW_DOWN)
-                }
-            }
+            // At the end of the line, or, with a font too wide for all of them, below Open.
+            fun placed(words: String) = onNode(hasText(words) and androidx.compose.ui.test.hasClickAction()).fetchSemanticsNode().boundsInRoot
+            if (placed("Remove").top >= placed("Open").bottom) remote(app, Key.ARROW_DOWN) else repeat(8) { if (!on("Remove")) remote(app, Key.ARROW_RIGHT) }
             assertTrue(on("Remove"), "Remove is reached")
             for (back in listOf(false, true, false)) {
                 remote(app, Key.DPAD_CENTER)

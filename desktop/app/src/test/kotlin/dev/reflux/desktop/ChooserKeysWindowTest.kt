@@ -128,6 +128,8 @@ class ChooserKeysWindowTest {
                 // Nothing focused, a field not typed in: none is gone into.
                 shell.click("Home")
                 shell.await("Home") { shell.app.navigator.current == Destination.Home && !shell.app.textInputActive }
+                // A click leaves no focus in the navigation (B-271).
+                shell.await("no focus left behind") { shell.focused() == null }
                 forward("nothing")
                 assertFalse(shell.ui { shell.app.textInputActive }, "no field was gone into")
             }
