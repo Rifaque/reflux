@@ -1029,8 +1029,11 @@ class AppState(
         val offline = platform.offline ?: return@attempt
         platform.askForDownloadNotifications()
         val (plan, resumed) = withContext(background) {
-            val plan = offline.planFor(listOf(itemId), scope).also(offline::enqueue)
-            plan to offline.resumeStopped(listOf(itemId), scope)
+            val plan = offline.planFor(listOf(itemId), scope)
+            // Picked up before the new ones are queued: one paused the moment it was queued is the viewer's pause, and stays (B-318).
+            val resumed = offline.resumeStopped(listOf(itemId), scope)
+            offline.enqueue(plan)
+            plan to resumed
         }
         notify(
             when {
