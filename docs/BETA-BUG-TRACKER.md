@@ -53,14 +53,14 @@
 
 As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; nothing was tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-334.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-335.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | B-290 (Android 17 and the home network: fixed for a new installation and an update from Beta 3; a phone that updates from 90035 or 90036 is told what to do, not yet seen on one); [B-139](#b-139) (sound ahead of the picture; not reproduced); [B-061](#b-061) (a crash after a Direct3D failure; an accepted known issue, provisional rating) |
-| Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-221, B-229, B-230, B-237, B-280, B-281, B-297, B-298 |
+| Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-297, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306. Fixed in part: [B-326](#b-326) (the player) |
-| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: B-271, [B-330](#b-330) |
+| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: B-271, [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag) |
 | Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
@@ -5012,7 +5012,11 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Measured after** (median, 90th percentile): opening and closing the sidebar 105, 121 → **44, 57 ms**; moving in the sidebar 61, 113 → **26, 48 ms**; moving along a row 53, 101 → **31, 53 ms**; to Movies and back 53, 121 → **38, 61 ms**. Beta 4 is now faster here than the version before Phase 1.
 - **What remains:** most frames are still later than the screen's 16.7 ms, so movement is better and not smooth. Artwork with a real picture was not measured apart. Going further means drawing the whole hero once and moving it, which is a change for a later step.
 - **Tests:** `ArtworkShadeTest` compares the television's shade with the one drawn elsewhere, pixel by pixel, and was seen to fail on a first version that left a line at the lower edge.
-- **Status:** Fixed in part (measured on the physical Fire TV Stick 4K Plus); a known limitation remains · **Last updated:** 2026-12-14
+- **Again on 2026-12-28, with a real library** (Fire TV Stick 4K, physical, 1920 × 1080, a build compiled as a release; each layer switched off by itself in a throwaway build): the application's own work is about 3 ms of a frame, the graphics chip's 29 to 36 ms. The largest part was the focus glow ([B-221](#b-221)), which cost nothing in the measurement of 2026-12-14 because it was then six outlines and not 32. Next came the page's wash, a gradient from a color to the same color while Media Atmosphere is off, and the shade under the top bar.
+- **Fix:** the glow is a kept picture; the wash is not drawn where it is the page's own color; the top bar's shade is a kept strip on a television. The pictures are the same: `FocusGlowPictureTest` holds the glow to one level of 255.
+- **Before and after** (`dumpsys gfxinfo`, medians of three rounds, late frames and 95th percentile): along a row 66 %, 36 ms → **0 %, 12 ms**; down Movies 50 %, 42 ms → **8 %, 20 ms**; up Movies 52 %, 40 ms → **0 %, 12 ms**; down Home 57 %, 44 ms → **36 %, 26 ms**; in the sidebar 72 %, 48 ms → **34 %, 32 ms**.
+- **What remains:** opening the sidebar (100 % late, 95th percentile 42 ms) and a change of page (59 to 67 % late, 77 to 93 ms), where a whole page is made and laid out.
+- **Status:** Fixed in part (measured on the physical Fire TV Stick 4K); the sidebar's opening and a change of page are still late · **Last updated:** 2026-12-28
 
 ### B-201: Continue Watching shows a finished film without the progress of its new viewing
 
@@ -5205,6 +5209,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** `fb66ce14`. The head of Movies, TV Shows and Collections is the page's name and count, as before B-214, with Sort and filter beneath. Tests: `NavigationTest` (14), `ScreensTest` (23), `PinsUiTest` (11) pass (JVM, 2026-12-19); renders `phone-movies`, `navigation-phone-bar-five` looked at. **Device check owed:** the head of Movies on the Fire TV and a phone.
 - **Status:** Fixed (automated), device check owed · **Last updated:** 2026-12-19
 
+<a id="b-219"></a>
 ### B-219: The focus glow looks like several translucent rings, not a soft glow
 
 - **Kind:** Reported (defect) · **Platforms:** All with directional focus (televisions, controllers, keyboards); most visible on the Fire TV; the developer recalls it from early in Reflux
@@ -5230,13 +5235,18 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Verification:** unit (desktop toolkit). **Device check owed:** the Fire TV, first and last tab, the pinned row on a phone, the player's menus.
 - **Status:** Fixed in source, device check owed · **Last updated:** 2026-12-16
 
+<a id="b-221"></a>
 ### B-221: The interface sometimes lags while a direction is held on the Fire TV
 
 - **Kind:** Reported · **Platforms:** Seen on the Fire TV Stick 4K Plus; others not known
 - **Reported or found:** 2026-12-16, by the developer, during B-203's listening check (physical, debug build of `b56ebddb`, Movies, 182 films): the sounds keep up, the focus movement and page sometimes do not.
 - **Context:** related to B-200 (frame delays on the stick); the audio and the drawing are measured separately, their causes not assumed to be shared. A debug build's speed is not the release's (HOME-11, 2026-12-16), so it is measured on a release-compiled build as well.
 - **First measurement, 2026-12-16 (Fire TV Stick 4K Plus, physical, debug build of `b56ebddb`, Movies grid, 30 Down keys sent in one `adb shell input keyevent` call, `dumpsys gfxinfo` reset before each burst):** Down: 66 frames, 92 % janky, median 113 ms, 90th 150 ms, 45 slow UI-thread frames; Up: 66 frames, 97 % janky, median 65 ms, 44 slow UI-thread frames; a second Down: 88 % janky, median 69 ms. A debug build; the release-compiled build is still to be measured, and the cause is not yet found.
-- **Status:** Open · **Last updated:** 2026-12-16
+- **Cause (2026-12-28, the same kind of stick, a build compiled as a release):** the focus glow. The fix of [B-219](#b-219) drew it as 32 outlines in every frame, and made the outlines anew in every frame of its fading in, though they were meant to be made once. With the glow switched off the median frame along a row went from 31 to 11 ms; no other layer came near it. The device check of its speed that B-219 owed had not been made.
+- **Fix:** the bands are drawn once into a picture, shared by controls of one size and bounded by the pixels it holds; a frame only lays it down with the glow's strength, without composing anything.
+- **Measured after:** along a row no late frames (66 % before), the Movies grid 0 to 8 % (50 to 52 %). More in [B-200](#b-200).
+- **Tests:** `FocusGlowPictureTest` (the picture against the bands drawn as before, at four densities and six shapes; one for a row of cards; bounded), `FocusGlowTest`, `FocusRoomTest`.
+- **Status:** Fixed (measured on the physical Fire TV Stick 4K); a direction held on the remote itself is still to be tried by hand · **Last updated:** 2026-12-28
 
 ### B-222: A fast run of Down presses in the Movies grid loses the column
 
@@ -6408,7 +6418,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the row of dots stood at the bottom right by itself and knew nothing of the buttons at the left. At 125 % and 150 % the two are wider than the page.
 - **Fix:** the row keeps clear of the buttons, whatever their width. Where the dots do not fit in what is left, a count ("3 / 10") takes their place, as on a phone.
 - **Tests:** `HeroControlsFitTest`: a television, a desktop, a tablet and a small window at every interface size.
-- **Status:** Fixed (automated); to be looked at on the television · **Last updated:** 2026-12-28
+- **Seen fixed** on the Fire TV Stick 4K (physical) at 125 %.
+- **Status:** Fixed (seen on a physical Fire TV) · **Last updated:** 2026-12-28
 
 <a id="b-331"></a>
 ### B-331: Pinned libraries: the control apart from the others, a tall notice, a square under the pointer, a bare menu
@@ -6444,5 +6455,15 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not done, on purpose:** a permanent shortcut (decided on 2026-12-27).
 - **Tests:** `UpdatedNoticeUiTest`, `ReturnPlaceTest`. Pictures of a desktop, a phone and a television looked at.
 - **Status:** Implemented; automated, an update on a device not yet seen · **Last updated:** 2026-12-28
+
+<a id="b-334"></a>
+### B-334: Downloads: the page's name breaks into "Download" and "s"
+
+- **Kind:** Bug, layout · **Platforms:** Televisions with a wide font or a larger interface size; Linux · **Priority:** Low
+- **Found:** 2026-12-28 by hosted CI on Linux, whose font is wider, on the first push of the Downloads work.
+- **Cause:** the words "Keep what you're watching" beside the name left it too little room.
+- **Fix:** where the name does not fit on one line, that button is its icon alone, as on a phone.
+- **Tests:** `DownloadStatesUiTest`, on Windows and with the hosted font on Linux.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

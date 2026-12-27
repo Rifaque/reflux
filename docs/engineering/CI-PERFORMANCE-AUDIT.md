@@ -394,4 +394,12 @@ No test, assertion, limit or platform was taken away, and no retry was added.
 
 **Looked at and not done:** a remote build cache (another service and its secret, for one developer); larger runners (they cost money); leaving out tests by what changed (it would weaken the check); more than one test JVM on a hosted runner (four processors, and B-079).
 
-**Hosted measurements:** below.
+**Hosted, first push** (CI 52166981527, `2d719984d`, 2026-12-27 20:28 to 20:53 UTC, 25 min, nothing of the tests from a cache):
+
+| Job | Before (cold, CI 51720439455) | This run |
+| --- | --- | --- |
+| The slowest Linux UI shard | 56 min | 8 min |
+| The slowest Windows UI shard | — | 17 min |
+| Every job of the run | 49 to 88 min | 25 min |
+
+Four jobs failed, and each for a reason of its own, none of them the way of painting: three layouts that the hosted Linux font makes wider had never been seen there, because the Beta 6 work had not been pushed before (one of them a real fault, [B-334](../BETA-BUG-TRACKER.md#b-334), two of them tests that took a narrow font for granted), and a window test that B-271 changed the premise of. All three layouts fail in WSL2 (VM) with the same font and pass there after the change; so does the whole UI suite.
