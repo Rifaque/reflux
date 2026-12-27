@@ -21,16 +21,39 @@ Download reliability first, then the ways a viewer gets stuck. Each is accepted 
 
 | Item | Issue | State | Platforms | Automated evidence | Still owed |
 | --- | --- | --- | --- | --- | --- |
-| 34 | [B-310](../../BETA-BUG-TRACKER.md#b-310) | Implemented | Android | Library, interface and notification tests; an emulator with Android stopping the job | A long download overnight on a physical tablet |
-| 23 | [B-311](../../BETA-BUG-TRACKER.md#b-311) | In progress | All | — | — |
-| 45 | [B-312](../../BETA-BUG-TRACKER.md#b-312) | In progress | Desktop, large tablets | — | — |
-| 1 | [B-313](../../BETA-BUG-TRACKER.md#b-313) | In progress | All with a sidebar | — | — |
-| 2 | [B-314](../../BETA-BUG-TRACKER.md#b-314) | In progress | All | — | — |
-| 46 | [B-315](../../BETA-BUG-TRACKER.md#b-315) | In progress | All | — | — |
-| 49 | [B-316](../../BETA-BUG-TRACKER.md#b-316) | Investigating | With a controller | — | The way to an offered skip is to be settled first |
-| 48 | [B-317](../../BETA-BUG-TRACKER.md#b-317) | Investigating | Desktop | — | — |
+| 34 | [B-310](../../BETA-BUG-TRACKER.md#b-310) | Implemented (`8e260c016`) | Android | Library, interface and notification tests; an emulator with Android stopping the job | **A long download overnight on a physical tablet** |
+| 23 | [B-311](../../BETA-BUG-TRACKER.md#b-311) | Implemented (`a63bea88e`) | All | Keyboard, controller and remote, simulated | A look on a television |
+| 45 | [B-312](../../BETA-BUG-TRACKER.md#b-312) | Implemented (`8117c53b4`) | Desktop, large tablets | Three window sizes, every row; pictures looked at | — |
+| 1 | [B-313](../../BETA-BUG-TRACKER.md#b-313) | Implemented (`3cab8d9a3`) | All | The mark's places | — |
+| 2 | [B-314](../../BETA-BUG-TRACKER.md#b-314) | Implemented (`3cab8d9a3`) | All | Window and television | — |
+| 46 | [B-315](../../BETA-BUG-TRACKER.md#b-315) | Implemented (`8117c53b4`) | All | The arrangement's tests | — |
+| 49 | [B-316](../../BETA-BUG-TRACKER.md#b-316) | Planned | With a controller | — | [A question](#the-players-volume-items-48-and-49) |
+| 48 | [B-317](../../BETA-BUG-TRACKER.md#b-317) | Planned | Desktop | — | — |
 
 [B-300](../../BETA-BUG-TRACKER.md#b-300) is looked into beside it.
+
+### The player's volume: items 48 and 49
+
+Looked into on 2026-12-27; neither is built.
+
+**What is there.** One player for every platform. A button becomes an action in `InputMapping`, and `PlaybackSession.handle` says what it does. A controller there counts as a remote, so Down opens the options and Up takes an offered skip; Y and Menu already open the options. Over a bare picture a desktop shows a small level, and Android, while a finger moves it, an upright bar at the right. Both are in `VolumeOverlay.kt`.
+
+| Controller, in the player | Today | Planned |
+| --- | --- | --- |
+| D-pad and left stick, Left and Right | Seek | The same |
+| D-pad and left stick, Up and Down | Skip an intro that is offered; options | Volume up and down |
+| Y, Menu | Options | The same |
+| X | Skip an intro, a recap or credits while that is offered; otherwise nothing | **Open question** |
+| Right stick, Left and Right | Scenes | The same |
+| Right stick, Up and Down | Nothing | Nothing. Kept for the brightness planned for 1.1 |
+
+- **A remote keeps today's map.** It has no Y, and many have no Menu key. The player will tell a controller from a remote by what was pressed last, as the hints do.
+- **Open question:** X is described as unused, but it takes an offered skip, and once Up is the volume it is the only button that does. Proposed: it keeps doing that while the offer is shown, and nothing else.
+- **In an open list** Up and Down move through the list, as today. During the scenes nothing changes.
+- **Where a device has no volume of its own** (a stick on HDMI) Up and Down do nothing.
+- **Item 48** uses Android's upright bar for the desktop's bare picture, for the wheel, the keys and a controller alike. The level in the controls stays. It keeps clear of the subtitles.
+- **Item 23** shares nothing with this but the buttons: it is about focus on a page, this is the player, which has none. Each is accepted by itself.
+- **Tests:** the mapping for every kind of controller; Up and Down held, at both ends, muted, with controls shown and hidden, in a list and in the scenes; a remote unchanged; the bar's place, going away and size in three windows. What only a controller in the hand shows is recorded as not checked.
 
 ### The backlog
 
@@ -38,8 +61,8 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 
 | Item | What | State | Issue |
 | --- | --- | --- | --- |
-| 1 | A pin that was taken off leaves its highlight behind | Phase 1 | [B-313](../../BETA-BUG-TRACKER.md#b-313) |
-| 2 | Taking off the pin of the open library goes to Home | Phase 1 | [B-314](../../BETA-BUG-TRACKER.md#b-314) |
+| 1 | A pin that was taken off leaves its highlight behind | Implemented | [B-313](../../BETA-BUG-TRACKER.md#b-313) |
+| 2 | Taking off the pin of the open library goes to Home | Implemented | [B-314](../../BETA-BUG-TRACKER.md#b-314) |
 | 3 | The Pin button into the row of controls | Planned | — |
 | 4 | The notice after a pin is too tall | Planned | — |
 | 5 | A square highlight under the pointer | Planned | — |
@@ -60,7 +83,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 20 | Settings: rows that lead somewhere | Planned | — |
 | 21 | Settings: what applies to a profile and what to the device | Planned | — |
 | 22 | Settings: appearance | Planned | — |
-| 23 | Settings: Left and Right on an adjustable control | Phase 1 | [B-311](../../BETA-BUG-TRACKER.md#b-311) |
+| 23 | Settings: Left and Right on an adjustable control | Implemented | [B-311](../../BETA-BUG-TRACKER.md#b-311) |
 | 24 | Library previews. The caption choices stay as they are | Planned | — |
 | 25 | Playback settings: research only, reviewed before anything is built | Researched | — |
 | 26 | The language page | Planned | — |
@@ -71,7 +94,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 31 | Integrations (Steam) | Planned | — |
 | 32 | About | Planned | — |
 | 33 | Profiles: polish only; managing them is for about 1.4 | Planned | — |
-| 34 | Downloads stop by themselves | Phase 1 | [B-310](../../BETA-BUG-TRACKER.md#b-310) |
+| 34 | Downloads stop by themselves | Implemented, a physical check owed | [B-310](../../BETA-BUG-TRACKER.md#b-310) |
 | 35 | Downloads: the time left | Planned | — |
 | 36 | Downloads: the ring is out of line | Planned | — |
 | 37 | Downloads: the icon | Planned | — |
@@ -82,11 +105,11 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 42 | Television: the size of text | Planned | — |
 | 43 | Television: a logo over other things | Planned | — |
 | 44 | Testing on virtual devices | Ongoing | — |
-| 45 | Home arrangement: the menu is cut off | Phase 1 | [B-312](../../BETA-BUG-TRACKER.md#b-312) |
-| 46 | Home arrangement: the words for taking a row off | Phase 1 | [B-315](../../BETA-BUG-TRACKER.md#b-315) |
+| 45 | Home arrangement: the menu is cut off | Implemented | [B-312](../../BETA-BUG-TRACKER.md#b-312) |
+| 46 | Home arrangement: the words for taking a row off | Implemented | [B-315](../../BETA-BUG-TRACKER.md#b-315) |
 | 47 | Home without repeats, off by default. Continue Watching is exempt; an earlier row keeps the title | Planned, with B-040 | — |
-| 48 | Desktop player: the volume over a bare picture | Investigating | [B-317](../../BETA-BUG-TRACKER.md#b-317) |
-| 49 | Player: a controller's directions, Y and Menu | Investigating | [B-316](../../BETA-BUG-TRACKER.md#b-316) |
+| 48 | Desktop player: the volume over a bare picture | Planned | [B-317](../../BETA-BUG-TRACKER.md#b-317) |
+| 49 | Player: a controller's directions, Y and Menu | Planned | [B-316](../../BETA-BUG-TRACKER.md#b-316) |
 
 ## Stages
 

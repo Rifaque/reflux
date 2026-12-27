@@ -53,13 +53,13 @@
 
 As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; nothing was tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-318.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-319.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | B-290 (Android 17 and the home network: fixed for a new installation and an update from Beta 3; a phone that updates from 90035 or 90036 is told what to do, not yet seen on one); [B-139](#b-139) (sound ahead of the picture; not reproduced); [B-061](#b-061) (a crash after a Direct3D failure; an accepted known issue, provisional rating) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-221, B-229, B-230, B-237, B-271, B-280, B-281, B-297, B-298, B-306 |
-| Beta 6, Phase 1 | B-310 (fixed, a physical check owed), B-311 to B-315 (in progress), B-316 and B-317 (being looked into) |
+| Beta 6, Phase 1 | Fixed: [B-310](#b-310) (a physical check owed), B-311 to B-315. Planned: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
 | Open or watched, not reproduced | B-231, B-240, B-252, B-202, B-215, B-283, [B-015](#b-015), [B-081](#b-081), [B-094](#b-094), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130), [B-135](#b-135), [B-148](#b-148), [B-149](#b-149), [B-161](#b-161), [B-164](#b-164), [B-165](#b-165) |
@@ -1645,6 +1645,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Until 2026-12-13:** researched, not implemented ([V1.1-LIBRARY-RESEARCH.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/research/V1.1-LIBRARY-RESEARCH.md)).
 - **2026-12-27, from the feature records (nothing was run again):** the rows are [HOME-01](product/FEATURES.md#home-01-discovery-rows) and [HOME-05](product/FEATURES.md#home-05-rows-that-explain-themselves). The records disagreed: their "Status today" said "Missing" until they were corrected the same day, while [CRITERIA.md](product/CRITERIA.md) names passing tests for all six criteria, four of them "10 Complete"; AC-HOME-01-3 stands at "8 Consolidated automated passed" and AC-HOME-01-5 at "7 Targeted tests passed". Not called Fixed on that.
 - **Outstanding work:** the consolidated run AC-HOME-01-5 waits for.
+- **2026-12-27, beside Beta 6's item 47** (Home without repeats): they are two things. This entry's rules choose rows that differ, and only keep a row from opening with the same four titles as another; a title may still be in several rows. Item 47 takes a title out of every row after the first that has it, as the last step, on the rows as they are shown, and is off unless switched on. It needs a rule of its own for a row it leaves nearly empty.
 
 <a id="b-041"></a>
 ### B-041: Cross-platform performance audit
@@ -4265,7 +4266,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-17 | **Run 3, the full regression of `1e6d39f9` triaged** ([triage](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/RUN-3-REGRESSION-TRIAGE.md)). New, and Fixed (automated) on `fix/run3-regression`: B-226 (`0c1d6206`), B-227 (`608e71c3`), B-228 (`d2583951`). The next free ID is B-229 | Run 3 |
 | 2026-12-25 | **Beta 5, built on `beta-5`** ([results](verification/VERIFICATION.md#beta-5-on-the-fire-tv-stick-physical-2026-12-25), [plan and state](roadmap/releases/BETA-5.md)). B-251, B-284, B-285, B-286, B-288, B-289 fixed. New and fixed: B-291 (niri), B-292 (the way back from a pinned place's menu). B-283 not reproduced; B-290 not started. No phone or tablet was used. The next free ID is B-293 | Beta 5 |
 | 2026-12-27 | **Beta 6 opened; the record put right, no code changed.** B-300: Fixed → Open, not reproduced (its status had been overwritten with B-307's text in `e3d56352a`; restored from `910c0c169`). B-027, B-038: Not Started → Fixed (automated), and B-040: Not Started → In Progress, from the feature records of Beta 4. A new [current status](#current-status); the next free ID stands there only | Beta 6 |
-| 2026-12-27 | **Beta 6, Phase 1 begun.** The developer's 49 items are [listed](roadmap/releases/BETA-6.md#the-backlog); eight have entries. New: B-310 (fixed), B-311 to B-317 | Beta 6 |
+| 2026-12-27 | **Beta 6, Phase 1 begun.** The developer's 49 items are [listed](roadmap/releases/BETA-6.md#the-backlog); eight have entries. New: B-310 to B-315 and B-318 (fixed), B-316 and B-317 (planned) | Beta 6 |
 <a id="b-156"></a>
 ### B-156: Phone: Left or Right at the end of a row drops focus into the top or bottom bar
 
@@ -6083,6 +6084,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not known:** whether it can happen when Reflux is closed by its own window, on a physical computer, or on Windows; whether anything written at that moment could suffer. Not the same as [B-061](#b-061), which is Direct3D on Windows.
 - **Seen again, 2026-12-27, by itself:** in [Packaging run 52081864395](https://github.com/Rifaque/reflux/actions/runs/52081864395) (`31b1a52d7`), in the same check at the same place: SIGSEGV 3.4 s after the start, in `SkBidiICUFactory::bidi_openSized`, called from the very address in `SkBidiFactory::ExtractBidi` where the first one broke. Every check of the run passed, the library was as it was, and the run before it, of `4488feb67`, left no report. The code is Beta 5's.
 - **What the second report adds:** the call came from the window's own thread (`AWT-EventQueue-0`), measuring the text of a button while a page was being put together for the first time. It breaks off before the list of threads, so it does not say whether the process was already ending. The check's log and the report's time, which has no fractions, agree with the moment of SIGTERM and do not prove it.
+- **Tried without Reflux, 2026-12-27** (WSL2, **VM**; Skiko 0.150.1's own Linux library, OpenJDK 21.0.13.1): a small program whose threads lay out text while the process ends. No crash in 60 ends during short layouts, 232 during the first layout, and 38 during layouts of a text of four million characters; nor in 106 ends by `halt`, which skips what a library does at its end. So the reading above is **not confirmed**. It is not ruled out either: Reflux has more libraries and threads at that moment, and was told to quit by a signal, which this program was not.
+- **In the second report** the address the library was about to call was no address but bytes that read as text, so the memory that held it had been freed or written over. The report does not say by what.
+- **Next:** keep the whole report when it happens again, with the list of threads and the JVM's events, which would say whether the process was ending.
 - **Kept:** both reports, in `.reflux/kept/crashes/` (not in Git). The run's own copy goes on 2027-01-03.
 - **Status:** Open; seen twice, not reproduced at will, cause not confirmed · **Last updated:** 2026-12-27
 - **Correction, 2026-12-27 (the record only):** from `e3d56352a` until this date the entry ended with the cause, the fix, the runs and the status "Fixed" of [B-307](#b-307-a-test-of-a-row-pulled-past-its-end-fails-now-and-then-on-a-busy-computer), written over this one's status by mistake. None of it is about this crash. The status was put back to the one recorded in `910c0c169`, Open and not reproduced; later the same day the crash was seen again (above).
@@ -6191,7 +6195,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Functional bug · **Platforms:** All, with a keyboard, a remote or a controller · **Priority:** Medium
 - **Found:** 2026-12-27, the developer, daily use ([item 23](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
 - **Cause:** every key and button reaches Reflux's own focus movement before the control that has focus. Left goes to the navigation, and the row's own handling of Left and Right is never asked.
-- **Status:** In progress · **Last updated:** 2026-12-27
+- **Fix** (`a63bea88e`): a control with steps has Left and Right to itself, asked before focus moves; the row's own key handler, which could never run, is gone. At the first and last step it stays where it is, so that a held Left does not end in the navigation. Up, Down, Back and Y leave it as before. It holds for every row of this kind: Interface size, Menu sounds volume, Update channel.
+- **Tests:** `StepControlsTest`, by keyboard, controller and a television's remote; all three fail without the change ([results](verification/VERIFICATION.md#beta-6-phase-1-2026-12-27)).
+- **Not seen on a device:** a Fire TV, a Google TV, a controller in the hand.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-27
 
 <a id="b-312"></a>
 ### B-312: Home arrangement: the menu of a low row is cut off at the window's edge
@@ -6200,7 +6207,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Found:** 2026-12-27, the developer, daily use ([item 45](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
 - **Seen:** at 1920 × 1200, on "Collections" near the bottom, "Hide from Home" shows only its top edge.
 - **Cause:** the menu always opens beneath its row, with whatever height is left there, and its content does not scroll.
-- **Status:** In progress · **Last updated:** 2026-12-27
+- **Fix** (`8117c53b4`): every menu of this frame opens beneath its row, over it where there is no room beneath, and inside the window where neither side has enough; it scrolls then. The menus of a season and an episode, which had the same frame and no scrolling either, have both.
+- **Tests:** `MenuRoomTest` (window heights 200 to 2160), `HomeEditorUiTest.everyRowsMenuIsWholeInsideTheWindowWhereverTheRowIs` at 1920 × 1200, 1280 × 720 and 1000 × 480; the pictures were looked at.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-27
 
 <a id="b-313"></a>
 ### B-313: Sidebar: a pin that was taken off leaves its highlight behind
@@ -6208,7 +6217,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** UI bug · **Platforms:** All with a sidebar or a rail · **Priority:** Medium
 - **Found:** 2026-12-27, the developer, daily use ([item 1](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
 - **Cause:** the navigation remembers where each destination was drawn and never forgets one that has gone, so the mark can still be drawn there.
-- **Status:** In progress · **Last updated:** 2026-12-27
+- **Fix** (`3cab8d9a3`): a destination that leaves the navigation takes its place along. The bar along a phone's bottom had the same fault and has the same fix.
+- **Tests:** `SelectionTrackTest`; it fails without the change.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-27
 
 <a id="b-314"></a>
 ### B-314: Taking off the pin of the library that is open leaves the viewer on it
@@ -6216,7 +6227,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Functional bug · **Platforms:** All · **Priority:** Medium
 - **Found:** 2026-12-27, the developer, daily use ([item 2](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
 - **Decided** (the developer, 2026-12-27): go to Home. Undo puts the pin back where it was and stays on Home. Focus is somewhere visible.
-- **Status:** In progress · **Last updated:** 2026-12-27
+- **Fix** (`3cab8d9a3`): as decided. Focus arrives on Home as it does from the navigation; Undo stays X's, Menu's and Ctrl+Z's while the notice is up. Unpinning another library, or one that was opened from Sources, leaves the viewer where they are. So does unpinning from a title's page inside that library.
+- **Tests:** `PinsUiTest.unpinningTheLibraryThatIsOpenGoesHomeAndUndoStaysThere` (window and television), `unpinningAnotherLibraryLeavesTheViewerWhereTheyAre`.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-27
 
 <a id="b-315"></a>
 ### B-315: Home arrangement: "Hide from Home" and "Not on Home" read as two different things
@@ -6224,7 +6237,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Wording · **Platforms:** All · **Priority:** Low
 - **Found:** 2026-12-27, the developer, daily use ([item 46](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
 - **Decided** (the developer, 2026-12-27): rows can already be taken off and put back, so only the words change.
-- **Status:** In progress · **Last updated:** 2026-12-27
+- **Fix** (`8117c53b4`): "Remove from Home" for every row, with "Nothing is deleted" and where it can be had back. It was "Hide from Home" for Reflux's own rows and "Take off Home" for added ones. What it does is unchanged: only the arrangement of this profile.
+- **Tests:** `HomeEditorUiTest`, `HomeChoicesTest`, `KeyboardTasksTest`.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-27
 
 <a id="b-316"></a>
 ### B-316: Player: a controller's Up and Down do not change the volume
@@ -6234,7 +6249,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** not an accident of focus. The player gives a controller the same map as a television's remote (B-132): Down opens the options, Up takes an offered skip.
 - **Asked for:** Left and Right (cross or left stick) seek; Up and Down change the volume; Y and the Menu button open the options; X does nothing. The right stick's Up and Down stay free for the brightness planned for 1.1.
 - **To settle before it is built:** X takes an offered skip of an intro today, and Up does too. With both gone a controller needs another way to it. A remote has no Y, so it keeps its map.
-- **Status:** Investigating · **Last updated:** 2026-12-27
+- **Plan:** [Beta 6, the player's volume](roadmap/releases/BETA-6.md#the-players-volume-items-48-and-49). Not built; one question is open there.
+- **Status:** Planned · **Last updated:** 2026-12-27
 
 <a id="b-317"></a>
 ### B-317: Desktop player: the volume shown over a bare picture does not look like Android's
@@ -6242,6 +6258,18 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** UI · **Platforms:** Desktop · **Priority:** Medium
 - **Found:** 2026-12-27, the developer, daily use ([item 48](roadmap/releases/BETA-6.md#the-backlog) of Beta 6).
 - **Found so far:** both are in the shared player (`VolumeOverlay.kt`); Android's upright bar can be used as it is. The bar in the player's controls stays.
-- **Status:** Investigating · **Last updated:** 2026-12-27
+- **Plan:** [Beta 6, the player's volume](roadmap/releases/BETA-6.md#the-players-volume-items-48-and-49). Not built.
+- **Status:** Planned · **Last updated:** 2026-12-27
+
+<a id="b-318"></a>
+### B-318: A download paused right after a tap on Download goes on by itself
+
+- **Kind:** Bug, downloads · **Platforms:** All · **Priority:** Low
+- **Found:** 2026-12-27, `OneTapDownloadTest.aTapOnAPausedCopyContinuesIt` failed once in a full run. Older than Beta 6.
+- **Cause:** a tap on Download queued the new copy and only then picked up what had been paused before. A pause made between the two counted as one from before, and was undone.
+- **Fix** (`53ebe9fe7`): what was stopped is picked up first, then the new copy is queued.
+- **Evidence:** with the moment between the two made 300 ms long, the paused copy was downloading again 600 ms later; with the new order and the same delay it stayed paused. Both changes for the trial were taken out again, so no test holds the order by itself: the one above meets it only by chance.
+- **Not the cause of [B-310](#b-310):** the moment is a few milliseconds long, right after the tap.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-27
 
 The next free ID is in the [current status](#current-status).

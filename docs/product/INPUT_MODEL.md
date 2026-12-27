@@ -105,6 +105,7 @@ These keys have stated exceptions:
 - **Phone, in Search:** Back puts the keyboard away (the system's), then clears the search, then leaves. Moving the results by hand puts the keyboard away too and keeps what was typed. Settings' search is cleared by Back before the page is left.
 - **Undo:** while a notice offers Undo (a favourite removed, an entry unpinned), a controller's X, a remote's or keyboard's Menu and Ctrl+Z (Command+Z on a Mac) take it back; in a text field Ctrl+Z is the field's, for as long as it is offered. They do what they did before when nothing is on offer. A controller's Start never undoes.
 - **Up and Down** leave a one-line field.
+- **A value among steps** (Interface size, Menu sounds volume, Update channel) has Left and Right to itself, from a keyboard, a remote and a controller, and stays focused at its first and last step (B-311). Up, Down, Back and Y leave it. A control says that it has steps with `Modifier.stepsWithDirections`; a key handler of its own is never reached.
 - **Ctrl+1 to 6** stay global while typing.
 - **Tab in a panel** goes round: from the last control to the first, and back with Shift. A direction stops at its edge.
 - **Media keys** always reach what plays.
@@ -161,7 +162,7 @@ What each button means in each context. A button gets a meaning only where one i
   - **Quick View (F-P3)** opens from a focused film or show's card with X, a remote's or keyboard's Menu, a pointer's right-click, or a long touch. It opens on Play (or Resume), and Back, X, Menu or a click outside closes it, focus returning to the card. With nothing to show (a setting, a button) X and Menu do what they did: nothing, and Sources.
   - **Menu and Sources, reconciled:** a controller's Start is never a context key: it shrinks the sidebar where there is one (F-P1) and opens Sources where there is none (OD-3, 2026-12-01); a remote has no Start, and its Menu on a card is the card's context. Sources stays reachable from a remote through the navigation and from Menu anywhere else.
   - **Long press of OK** is not a Quick View trigger: Reflux acts on OK when it is pressed (the interaction contract, B-025), so a long press would first open the card. A remote's Menu is its way in.
-  - **The right stick (B-029)** has a meaning only in the full player. A scene navigation never moves playback until A; the D-pad's seeking and the player's other buttons are unchanged outside it.
+  - **The right stick (B-029)** has a meaning only in the full player. A scene navigation never moves playback until A; the D-pad's seeking and the player's other buttons are unchanged outside it. Its Up and Down have none, and are not to be given one: they are kept for the brightness planned for 1.1.
 
 ## Haptics (F-001, F-002)
 

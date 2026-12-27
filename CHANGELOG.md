@@ -11,6 +11,16 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - Android: a download goes on when the system stops its background work while Reflux is open. One stopped while Reflux was closed goes on when it is opened again, and says that the system paused it.
 - A long download over a connection that keeps breaking is no longer given up while it still gets further.
 
+### Navigation & Controllers
+
+- In Settings, Left and Right change a value such as Interface size with a controller, a remote and a keyboard. Left no longer jumps to the sidebar.
+- Unpinning the library you are in takes you Home, and an unpinned library leaves nothing behind in the sidebar.
+
+### Home
+
+- When you arrange Home, the menu of a row near the foot of the window is whole.
+- Every row can be removed with "Remove from Home". Nothing is deleted, and the row can be put back.
+
 ## 0.9.0-beta.5 — 2026-12-26
 
 ### Playback & Media

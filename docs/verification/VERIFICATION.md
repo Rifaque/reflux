@@ -3094,3 +3094,15 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 - Phone emulator, Android 16, debug build: `StoppedTransferOnDeviceTest` 3 of 3. Android's own command (`cmd jobscheduler timeout`) stops the real transfer job: in view the copy advances and has a job again once Reflux is left; out of sight it is paused for the system and goes on when Reflux is opened; the retry's job makes the copy by itself.
 - The same with the rule for "in view" taken out: 1 of 3 fails, `PAUSED` and `SYSTEM_STOPPED` with Reflux in view, which is what the tablet's screenshot shows.
 - **Not run:** a long download overnight on a physical tablet; Android 13 and older, and televisions, which use the service instead of the job.
+
+**B-311 to B-315, settings, navigation and Home's arrangement.** Interface tests in a virtual window; the controller and the remote are simulated.
+
+- New: `StepControlsTest` 3, `SelectionTrackTest` 1, `MenuRoomTest` 3, one in `HomeEditorUiTest`, two in `PinsUiTest`: passed. Against the interface's code from before: `StepControlsTest` 3 of 3, `SelectionTrackTest`, the one in `HomeEditorUiTest` (its menu does not scroll) and `unpinningTheLibraryThatIsOpenGoesHomeAndUndoStaysThere` fail.
+- 22 test classes around them (sheets, settings, focus, navigation, gallery, typography, accessibility, television): passed.
+- Looked at: the menu of a low row at 1920 × 1200, which is over its row and whole; a side panel at 1000 × 480; Home after an unpin on a television, focus on Play and nothing left in the rail.
+- **Not run:** a television, a tablet or a controller in the hand.
+
+**The whole check** (`./gradlew check`, Windows development machine), 2026-12-27.
+
+- First run, on `3cab8d9a3`: failed, 2 of 1,299 interface tests. `HomeRowsChosenUiTest` looked for the old words "Take off Home"; the test was changed with them. `OneTapDownloadTest.aTapOnAPausedCopyContinuesIt` had met a fault in the product, [B-318](../BETA-BUG-TRACKER.md#b-318).
+- Second run, on `53ebe9fe7`: passed. 0 tests in the result files, 0 failed, 0 skipped.
