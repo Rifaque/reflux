@@ -1,0 +1,228 @@
+# Packaging check for beta-6: builds every package a release has and tries it, and publishes nothing.
+#
+# It is not the Release workflow (release.yml), and cannot stand in for it:
+#   - its token can only read the repository, no step is given it, and it is given no secret and no repository variable;
+#   - the Android packages are signed with a key made on the runner and thrown away with it;
+#   - the packages stay on the runner. Uploaded are Reflux's own libmpv for the Windows job (a day, the least GitHub allows), and
+#     checksums, the manifest and crash reports (a week).
+# tools/release/test_packaging_workflow.py holds it to that: a change here fails CI until the test is changed with it.
+#
+# It starts on a push to beta-6 and in no other way. Run one again with "Re-run jobs".
+name: Packaging
+
+on:
+  push:
+    branches: [beta-6]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packaging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # As in release.yml: the pinned build, from the cache where it is there, and checked against its pins either way.
+  libmpv:
+    name: Windows libmpv from source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The libmpv build's cache key
+        id: key
+        run: echo "value=$(bash tools/ci/libmpv_cache_key.sh)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: build/libmpv
+          key: ${{ steps.key.outputs.value }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/libmpv-sources
+          key: libmpv-sources-${{ hashFiles('tools/libmpv/sources.txt') }}
+      - name: Fetch and verify the libmpv sources
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: python3 -I tools/ci/fetch_libmpv_sources.py tools/libmpv/sources.txt "$RUNNER_TEMP/libmpv-sources"
+      - name: Build libmpv
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          docker build -t reflux-libmpv tools/libmpv
+          mkdir -p build/libmpv
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/build/libmpv:/out" -v "$RUNNER_TEMP/libmpv-sources:/cache:ro" reflux-libmpv
+      - name: libmpv is the pinned one
+        run: |
+          pin() { sed -n "s/^$1=//p" desktop/app/packaging/libmpv-windows.properties; }
+          echo "$(pin dllSha256)  build/libmpv/libmpv-2.dll" | sha256sum -c
+          echo "$(pin sourceSha256)  build/libmpv/libmpv-source.tar.xz" | sha256sum -c
+      # The LGPL library and its source, for the Windows job; not a build of Reflux.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: libmpv
+          path: build/libmpv/
+          retention-days: 1
+          if-no-files-found: error
+
+  linux:
+    name: Linux archive and Reflux Setup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+      # With the update keys a release has, not the placeholder a rehearsal may carry.
+      - name: Build the archive
+        run: ./gradlew --no-configuration-cache releaseInfo :desktop:app:packageDesktopArchive -Preflux.android=false
+      - name: The archive, extracted and started (Ubuntu 24.04, Fedora 45, Arch containers)
+        run: |
+          release=desktop/app/build/release
+          archive=$(basename "$(ls "$release"/*.tar.gz)")
+          for row in "deb ubuntu:24.04" "rpm fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c" \
+                     "arch archlinux@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899"; do
+            docker run --rm -v "$PWD:/src:ro" -v "$PWD/$release:/pkgs:ro" "${row#* }" \
+              bash /src/tools/packaging/linux/portable.sh "${row%% *}" "/pkgs/$archive"
+          done
+      - name: What the checks need
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools xvfb xauth dbus-x11 libmpv2
+      # setup.sh and install-command.sh work in a home folder they make and remove; setup-packages.sh in a container.
+      - name: Reflux Setup, from the archive
+        run: |
+          release=desktop/app/build/release
+          bash tools/packaging/linux/build-appimage.sh "$(ls "$release"/*.tar.gz)" "$release" setup
+          bash tools/packaging/linux/setup.sh "$release"/*-linux-x64-setup.AppImage
+          bash tools/packaging/linux/install-command.sh "$release"/*-linux-x64-setup.AppImage
+          setup=$(basename "$(ls "$release"/*-linux-x64-setup.AppImage)")
+          for image in ubuntu:24.04 fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c \
+                       archlinux@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899; do
+            docker run --rm -v "$PWD:/src:ro" -v "$PWD/$release:/p:ro" "$image" bash /src/tools/packaging/linux/setup-packages.sh "/p/$setup"
+          done
+      - name: Checksums
+        run: |
+          mkdir records
+          (cd desktop/app/build/release && sha256sum ./*.tar.gz ./*-linux-x64-setup.AppImage) | tee records/SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-checksums
+          path: records/SHA256SUMS
+          retention-days: 7
+          if-no-files-found: error
+      # Also after a pass: a crash as Reflux is told to quit leaves a report and fails no check (B-300).
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-crash-reports
+          path: hs_err_pid*.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  windows-android:
+    name: Windows and Android packages
+    needs: [libmpv]
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: libmpv
+          path: build/libmpv
+      - name: Inno Setup, pinned
+        shell: bash
+        run: |
+          python -I tools/release/inno_setup.py --dir "$RUNNER_TEMP/inno" | tee "$RUNNER_TEMP/inno.txt"
+          echo "REFLUX_ISCC=$(tail -n 1 "$RUNNER_TEMP/inno.txt" | tr -d '\r')" >> "$GITHUB_ENV"
+      # The key's certificate says "Reflux internal dry run (not for distribution)". No store would take these packages.
+      - name: Build, sign with a throwaway key, checksum, and describe
+        shell: bash
+        run: |
+          python -I tools/release/make-dry-run-key.py
+          python -I tools/release/release.py build --signing-env "$(python -I -c "import pathlib; print(pathlib.Path.home() / '.reflux-release' / 'dry-run.env')")" --out out
+      - name: Verify the packages
+        shell: bash
+        run: python -I tools/release/release.py verify out
+      - name: Reflux closes as one process
+        shell: pwsh
+        run: tools/release/check_windows_lifecycle.ps1 -Archive (Get-ChildItem out -Filter 'reflux-*-windows-x64.zip' | Select-Object -First 1).FullName
+      # The update starts from the newest published version older than the one in gradle.properties. Until Beta 6 has a version of
+      # its own that is Beta 4, not Beta 5.
+      - name: Reflux Setup installs, updates, repairs, reinstalls and uninstalls
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem out -Filter 'reflux-*-windows-x64-setup.exe' | Select-Object -First 1).FullName
+          $before = python -I tools/packaging/windows/earlier_setup.py $setup "$env:RUNNER_TEMP\earlier" | Select-Object -Last 1
+          if ($LASTEXITCODE) { exit 1 }
+          tools/packaging/windows/setup.ps1 -Setup $setup -Before $before -Disposable
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item (Join-Path $env:LOCALAPPDATA 'Reflux') -Recurse -Force
+          tools/packaging/windows/setup.ps1 -Setup $setup -Shell pwsh -Disposable
+          exit $LASTEXITCODE
+      # What a release would show, put together and checked here, and left here.
+      - name: The public files and the release notes can be made
+        shell: bash
+        run: |
+          version=$(sed -n 's/^reflux.version=//p' gradle.properties)
+          python -I tools/release/release.py stage-public out --out public
+          (cd public && sha256sum -c SHA256SUMS)
+          if ls public/*.apk public/*.aab > /dev/null 2>&1; then echo "an Android package is among the public files"; exit 1; fi
+          mkdir notes
+          python -I tools/release/release.py notes --version "$version" --allow-unreleased --out-notes notes/notes.md --out-store notes/store-whats-new.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-android-records
+          path: |
+            out/SHA256SUMS
+            out/manifest.json
+          retention-days: 7
+          if-no-files-found: error
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-crash-reports
+          path: hs_err_pid*.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The one result to look at. It fails when a job failed, was cancelled, was skipped, or is not among those expected.
+  packaging-passed:
+    name: Packaging passed
+    if: always()
+    needs: [libmpv, linux, windows-android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, sys
+          results = {job: value["result"] for job, value in json.loads(os.environ["RESULTS"]).items()}
+          for job, result in sorted(results.items()):
+              print(f"{job}: {result}")
+          expected = {"libmpv", "linux", "windows-android"}
+          if set(results) != expected:
+              sys.exit(f"the jobs reported are not the jobs expected: {sorted(set(results) ^ expected)}")
+          failed = sorted(job for job, result in results.items() if result != "success")
+          sys.exit(f"not successful: {', '.join(failed)}" if failed else 0)
+          PY
