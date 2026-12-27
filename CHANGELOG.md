@@ -18,6 +18,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 
 ### Playback & Media
 
+- On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture: frames that come too late are skipped.
 - On a computer, a change of the volume with the controls hidden shows an upright bar at the right, as on Android.
 
 ### Navigation & Controllers

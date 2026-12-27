@@ -170,6 +170,18 @@ class MpvEngineTest {
         assertTrue(!Files.exists(logFile), "and the engine writes no file of its own")
     }
 
+    /** B-139: a decoder that is too slow skips late frames, or the picture falls further and further behind the sound. */
+    @Test
+    fun theDecoderMaySkipFramesThatAreLate() {
+        val file = TestMedia.multiTrackMkv(directory)
+        headless().use { player ->
+            player.load(PlaybackRequest(target = PlaybackTarget(file.toUri().toString()), title = "Sample"))
+            player.await { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 }
+            assertEquals("decoder+vo", player.property("framedrop"))
+            assertEquals("0", player.property("decoder-frame-drop-count"), "none is skipped where it keeps up")
+        }
+    }
+
     /** B-326: the engine follows a redirect with the headers it was given, so it is given an address that has none to lose. */
     @Test
     fun aServerThatSendsOnElsewhereKeepsItsSignIn() {

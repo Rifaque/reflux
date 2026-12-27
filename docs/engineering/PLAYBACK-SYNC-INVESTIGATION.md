@@ -140,6 +140,8 @@ The timing log's first version reached for `java.management`, which the packaged
 
 ## 8. Status
 
+*As of 2026-12-05. What was found since: [section 10](#10-a-decoder-slower-than-the-film-beta-6-2026-12-28).*
+
 **Open. Not reproduced; cause not confirmed; no playback change made.** No setting was changed: the measurements give no reason to change `video-sync`, decoding or the audio output, and the report's environment is unknown.
 
 Ruled out in the environments measured: a clock drifting over time (A/V offset bounded, correction constant); a leak or growing work per frame in the integrated renderer (memory and render time flat over 30 minutes); the synthetic files' timestamps, CFR and VFR (no drift with any).
@@ -164,3 +166,20 @@ Not run: Android phone and tablet, Android TV, and Fire TV (no device attached; 
 - **No speculative change:** `video-sync`, the audio backend and hardware decoding are as they were. Section 8's list of what is ruled out, what is not, and the evidence that would settle it is unchanged.
 
 B-139 is not closed; its release impact stays unknown until one of section 8's pieces of evidence exists.
+
+## 10. A decoder slower than the film (Beta 6, 2026-12-28)
+
+**The report's symptom reproduced, one cause found and put right.** Every machine measured before decoded faster than the film plays. Here libmpv was held to a few processor cores while it decoded in software: HEVC, 10 bit, 3840 × 2160, 60 frames a second, full of noise (about 100 Mbit/s), no picture or sound output. "Behind" is how far the picture is behind the sound at the end of 28 seconds; it grew all the time without the change.
+
+| Where | Cores | Behind, before | Behind, after | Skipped before decoding |
+| --- | --- | --- | --- | --- |
+| Windows 11 (physical), Reflux's libmpv | 2 | 2.94 s, growing | 0.03 s | 126 |
+| Windows 11 (physical), Reflux's libmpv | 1 | over 10 s, growing | 6.07 s, growing | 622 |
+| WSL2 Ubuntu 24.04 (**VM**), its libmpv 0.37 | 2 | 2.98 s, growing | 0.12 s | 140 |
+| WSL2 Ubuntu 24.04 (**VM**), its libmpv 0.37 | 3 | 0.00 s (0.29 s between) | 0.00 s | 20 |
+
+- **Why:** libmpv's own choice (`framedrop=vo`) drops late frames after they are decoded. That saves nothing where decoding is what takes the time, so the picture shows fewer frames and falls ever further behind the sound: what the tester described.
+- **The change:** `framedrop=decoder+vo`: frames that are already late are skipped before they are decoded, those that no other frame needs first.
+- **Where decoding keeps up nothing changes:** the same file and a 24-frame one on all cores, in software and with `d3d11va-copy`: no frame dropped and no offset, before and after.
+- **What it cannot do:** a computer that is slower than about half of what a film needs still falls behind (the second row).
+- **Still not known:** whether this was the tester's case. A Linux computer whose graphics card does not decode the film, or whose distribution leaves the codec out of it, is where it would show. Android was not measured: its player drops late frames by its own rules.

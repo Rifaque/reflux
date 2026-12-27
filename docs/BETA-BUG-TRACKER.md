@@ -57,7 +57,7 @@ As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases
 
 | Disposition | IDs |
 | --- | --- |
-| Open, rated High | [B-139](#b-139) (sound ahead of the picture; not reproduced) |
+| Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-297, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: [B-061](#b-061) (a lost graphics device on Windows), B-271, [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
@@ -3872,6 +3872,8 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Found on the way:** the log's first version ended Reflux as playback started when it was on (the packaged runtime has no `java.management`); fixed in `188f240`, before any release.
 - **Status:** Open (not reproduced; release impact unknown until the tester's evidence or a physical Linux run).
 - **RC 1 Part 3 (2026-12-08), physical Linux** (Ubuntu 26.04.1, GNOME 50 on Wayland, Intel Arrow Lake drawing and decoding with `vaapi-copy`, NVIDIA RTX 5060 driving the external display, PipeWire): C1, 30 minutes untouched, H.264 1080p 23.976 windowed, the `.deb` from `5e2b2a2`: 0 dropped frames (output, decoder), no delayed frame, A/V offset at most 0.017 ms, libmpv's correction constant, memory and render time flat, longest gap between draws 83 ms; standalone libmpv 10 minutes alike; eight codecs for 20 s each and about 40 short plays of real films without drift. The only stalls seen were [B-158](#b-158)'s (the screen locking during the film, now fixed): about half a second as the screen went and as it came back, the mechanism measured above. **Not reproduced on physical Linux with this hardware**; stays open for the tester's own log ([results](history/RC1-REHEARSAL.md#part-3-physical-linux-qualification)).
+- **Beta 6 (2026-12-28): the symptom reproduced, one cause fixed.** Where decoding is slower than the film, libmpv as Reflux set it up showed fewer and fewer frames and fell further behind the sound without end: 2.94 s after 28 s on Windows, 2.98 s in Linux (VM), with the processor cores held to two. It dropped late frames only after decoding them. It may now skip them before (`framedrop=decoder+vo`): 0.03 s and 0.12 s. Where decoding keeps up nothing changed: no frame dropped, no offset ([measurements](engineering/PLAYBACK-SYNC-INVESTIGATION.md#10-a-decoder-slower-than-the-film-beta-6-2026-12-28)). `MpvEngineTest.theDecoderMaySkipFramesThatAreLate` holds the setting.
+- **Status now:** Fixed for a decoder that is too slow, which fits the report in every point; that it was the tester's case is not shown, as their system is not known. Late drawing and their sound path stay possible. **Last updated:** 2026-12-28
 
 <a id="b-140"></a>
 ### B-140: The Downloads page was sometimes blank, then worked again

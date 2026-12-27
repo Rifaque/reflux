@@ -393,6 +393,10 @@ class MpvPlayer private constructor(
             "hwdec" to "auto-safe",
             // gpu-next first; plain outputs keep playback working without usable GPU drivers (VMs, remote desktops).
             "vo" to if (os.startsWith("Windows")) "gpu-next,gpu" else "gpu-next,gpu,xv,x11",
+            // Where decoding is slower than the film, frames that are already late are skipped before they are decoded too. With
+            // libmpv's own choice they are only dropped afterwards, which saves no time: the picture falls ever further behind
+            // the sound (B-139). A film that is decoded in time is played as before.
+            "framedrop" to "decoder+vo",
             // A missing or disconnected audio device must not stop video playback.
             "audio-fallback-to-null" to "yes",
         ).apply {
