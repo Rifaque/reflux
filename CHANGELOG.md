@@ -27,6 +27,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - Unpinning the library you are in takes you Home, and an unpinned library leaves nothing behind in the sidebar.
 - Pin is beside sort and view on a library's page, and a pinned library's menu says which library it is for.
 - On a TV more of the sidebar fits on the screen, and nothing runs over the Reflux name when it scrolls.
+- Moving with the remote is much smoother on a Fire TV, most of all along a row and through Movies and Shows.
 - After a click opens a page, Enter no longer opens something in the sidebar.
 
 ### Home

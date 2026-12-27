@@ -209,6 +209,7 @@ import dev.reflux.ui.player.MiniPlayerDock
 import dev.reflux.ui.state.PlaybackSession
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.screens.SourceLibraryScreen
+import dev.reflux.ui.screens.shadeInOnePass
 import androidx.compose.runtime.derivedStateOf
 import dev.reflux.ui.components.returnsFocus
 
@@ -859,17 +860,15 @@ fun RefluxApp(
                         // page meets the bar without an edge. It is there only once the page has moved.
                         val band = insets.top + TopBarScrimFade
                         val barEnd = insets.top / band
-                        Box(
-                            Modifier.fillMaxWidth().height(band).graphicsLayer { alpha = fade }
-                                .background(
-                                    Brush.verticalGradient(
-                                        0f to background,
-                                        barEnd * 0.6f to background.copy(alpha = 0.97f),
-                                        barEnd to background.copy(alpha = 0.9f),
-                                        1f to Color.Transparent,
-                                    ),
-                                ),
+                        val shade = Brush.verticalGradient(
+                            0f to background,
+                            barEnd * 0.6f to background.copy(alpha = 0.97f),
+                            barEnd to background.copy(alpha = 0.9f),
+                            1f to Color.Transparent,
                         )
+                        val across = Modifier.fillMaxWidth().height(band).graphicsLayer { alpha = fade }
+                        // Over every row that scrolls on a television, whose graphics are slow at gradients (B-200).
+                        Box(across.then(if (layout.formFactor == FormFactor.TV) Modifier.shadeInOnePass(shade) else Modifier.background(shade)))
                     }
                     // Edge to edge, the system's status bar sits over the page: a soft protection keeps its icons
                     // readable over bright artwork and posters scrolling beneath it, without a band of its own.

@@ -235,7 +235,7 @@ fun Pressable(
     val press by animateFloatAsState(if (enabled && pressed) 1f else 0f, Motion.press.tween())
     val sunk = sinks && layout.formFactor != FormFactor.TV && !MotionPolicy.reduced
     // From a sofa a hairline is not enough: what a controller or a remote has focus on is also lit from behind.
-    val glow by animateFloatAsState(if (glows && ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
+    val glow = animateFloatAsState(if (glows && ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
     Box(
         modifier
             .graphicsLayer {
@@ -312,7 +312,7 @@ fun Modifier.readable(shape: Shape = Shapes.medium): Modifier {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val ring = focused && layout.showsFocus && !LocalFocusWithheld.current
-    val glow by animateFloatAsState(if (ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
+    val glow = animateFloatAsState(if (ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
     return this.focusGlow(shape, glow).then(if (ring) Modifier.focusRing(shape) else Modifier).focusable(interactionSource = interaction)
 }
 
@@ -351,8 +351,8 @@ internal object FocusRingProbe {
     var color by mutableStateOf<Color?>(null)
 }
 
-private val RING_GAP = 3.dp
-private val RING_WIDTH = 2.dp
+internal val RING_GAP = 3.dp
+internal val RING_WIDTH = 2.dp
 private val RING_WIDTH_STRONG = 3.dp
 
 /** How far a focus ring reaches outside its control. A list that clips leaves this much room at its ends. */
@@ -366,52 +366,14 @@ val FocusRingReach = RING_GAP + RING_WIDTH + 1.dp
 fun liftReach(height: androidx.compose.ui.unit.Dp, focusScale: Float, lift: Float = 1f, ring: Boolean = true): androidx.compose.ui.unit.Dp =
     height * ((focusScale - 1f) * lift / 2f) + if (ring) FocusRingReach else 0.dp
 
-/**
- * A soft light around [shape], fading outwards from the focus ring. Drawn outside the control's own bounds.
- *
- * It is one gradient, not a few rings (B-219): the light is drawn in bands a pixel wide, so that what each band differs from
- * the next by is no more than a level or two of the display's own 256, and its strength follows a smooth S-curve
- * (zero slope at the ring and again at the far edge), so neither end shows an edge. The outlines are made once per size
- * ([drawWithCache]); a frame of the animation only draws them again with its strength, so a weak GPU's cost is the strokes alone.
- */
-private fun Modifier.focusGlow(shape: Shape, strength: Float, inset: Dp = 0.dp): Modifier = if (strength <= 0f) this else drawWithCache {
-    val band = maxOf(1f, GLOW_REACH.toPx() / GLOW_BANDS_MAX)
-    val bands = (GLOW_REACH.toPx() / band).toInt().coerceAtLeast(1)
-    val start = (RING_GAP + RING_WIDTH - inset).toPx()
-    val base = shape.createOutline(size, layoutDirection, this)
-    val outlines = List(bands) { index ->
-        val spread = start + index * band + band / 2
-        // A band is the shape grown by [spread] all round, corners included: a rounded corner's radius grows with it, so
-        // the bands stay parallel to each other and meet no gap there. Another kind of shape is only drawn larger.
-        when (base) {
-            is Outline.Rounded -> base.roundRect.grown(spread).let { Outline.Rounded(it) } to 0f
-            is Outline.Rectangle -> Outline.Rectangle(base.rect.inflate(spread)) to 0f
-            else -> shape.createOutline(Size(size.width + spread * 2, size.height + spread * 2), layoutDirection, this) to spread
-        }
-    }
-    onDrawBehind {
-        outlines.forEachIndexed { index, (outline, offset) ->
-            val along = (index + 0.5f) / bands
-            val eased = 1f - along * along * (3f - 2f * along)
-            val color = States.layer(GLOW_PEAK * strength * eased)
-            if (offset == 0f) drawOutline(outline, color, style = Stroke(band)) else translate(-offset, -offset) { drawOutline(outline, color, style = Stroke(band)) }
-        }
-    }
-}
-
-private fun RoundRect.grown(by: Float): RoundRect {
-    fun CornerRadius.grown() = if (x <= 0f && y <= 0f) this else CornerRadius(x + by, y + by)
-    return RoundRect(left - by, top - by, right + by, bottom + by, topLeftCornerRadius.grown(), topRightCornerRadius.grown(), bottomRightCornerRadius.grown(), bottomLeftCornerRadius.grown())
-}
-
 /** How far the glow reaches beyond its start, just outside the ring. */
-private val GLOW_REACH = 16.dp
+internal val GLOW_REACH = 16.dp
 
 /** The glow's strength next to the ring, before it fades. */
-private const val GLOW_PEAK = 0.16f
+internal const val GLOW_PEAK = 0.16f
 
 /** The most bands the glow is drawn in, on a screen so dense that a pixel is finer than it needs. */
-private const val GLOW_BANDS_MAX = 32
+internal const val GLOW_BANDS_MAX = 32
 
 /**
  * How far everything a focused control draws reaches beyond its own bounds: the ring and its glow. A scroller that clips

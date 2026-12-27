@@ -308,6 +308,9 @@ internal fun PageAtmosphere(tone: () -> Color, heroHeight: Dp) {
         Modifier.fillMaxSize().drawBehind {
             val start = heroHeight.toPx()
             val color = tone()
+            // A page that takes no color from its artwork is the plain page, which is there already: nothing over it, and no gradient
+            // from a color to itself, which cost a television as much as any other (B-200).
+            if (color == background) return@drawBehind
             // The gradient only where there is one: above it the tone is even, and a gradient over the whole page costs a
             // television's graphics as much as the rest of the page (B-200).
             drawRect(color, size = Size(size.width, start.coerceAtMost(size.height)))
@@ -354,6 +357,15 @@ private fun Modifier.scrimsInOnePass(tone: () -> Color, left: Float, right: Floa
         }
         drawRect(color, Offset(0f, size.height - 1f), Size(size.width, 2f))
     }
+}
+
+/** A shade that is the same all the way across, kept as a picture one pixel wide and laid down in one pass. */
+internal fun Modifier.shadeInOnePass(shade: Brush): Modifier = drawWithCache {
+    val height = size.height.roundToInt().coerceAtLeast(1)
+    val strip = ImageBitmap(1, height)
+    CanvasDrawScope().draw(this, layoutDirection, Canvas(strip), Size(1f, height.toFloat())) { drawRect(shade) }
+    val whole = IntSize(size.width.roundToInt(), height)
+    onDrawBehind { drawImage(strip, IntOffset.Zero, IntSize(1, height), IntOffset.Zero, whole) }
 }
 
 /** How much smaller than the artwork a television's shade is kept. It has no detail to lose. */
