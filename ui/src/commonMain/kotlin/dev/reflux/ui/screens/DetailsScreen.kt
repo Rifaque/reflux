@@ -153,7 +153,8 @@ import androidx.compose.ui.BiasAlignment
  */
 @Composable
 internal fun DetailsScreen(app: AppState, itemId: MediaId, scope: LibraryScope = LibraryScope.Unified, season: Int? = null, episode: MediaId? = null) {
-    val sheets = remember { SheetHost() }
+    val sheetOf = rememberSaveable { mutableStateOf<String?>(null) }
+    val sheets = remember { SheetHost(sheetOf) }
     CompositionLocalProvider(LocalLibraryScope provides scope, LocalSheetHost provides sheets) { DetailsPage(app, itemId, scope, season, episode) }
 }
 
@@ -490,7 +491,13 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         if (seasonSheet) SeasonSheet(app, details.seasons, season, choose) { seasonSheet = false }
         seasonActions?.let { at -> details.seasons.getOrNull(at)?.let { SeasonActionsSheet(app, it) { seasonActions = null } } }
         // An episode's sheet, over the page and not inside the row that opened it.
-        LocalSheetHost.current?.content?.invoke()
+        val sheets = LocalSheetHost.current
+        sheets?.episode?.let { id -> details.seasons.firstNotNullOfOrNull { season -> season.episodes.firstOrNull { it.id.value == id } } }?.let { episode ->
+            key(episode.id) {
+                EpisodeSheet(app, episode, if (phone) episode.numberedTitle() else episode.caption ?: episode.title, app.isWatched(episode.id, episode.watched), versions[episode.id], marks[episode.id]) { sheets.episode = null }
+            }
+        }
+        sheets?.content?.invoke()
     }
 }
 

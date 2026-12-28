@@ -177,9 +177,9 @@ class DetailsPhoneCriteriaTest {
     }
 
     /**
-     * AC-DETAIL-04-4: an open description stays open when the screen turns, and again when it turns back. The turn is the
-     * same page in another shape, as the toolkit lays it out; across a recreated activity the state is `rememberSaveable`'s,
-     * keyed by the episode.
+     * AC-DETAIL-04-4: an episode's sheet, with what the episode is about, stays open when the screen turns, and again when it turns
+     * back. The turn is the same page in another shape, as the toolkit lays it out; across a recreated activity the state is
+     * `rememberSaveable`'s, keyed by the episode.
      */
     @Test
     fun anOpenDescriptionStaysOpenAfterARotation() {
@@ -188,20 +188,15 @@ class DetailsPhoneCriteriaTest {
         var landscape by mutableStateOf(false)
         screen(world, FakePlatform(), 780, 780, around = { content -> Box(Modifier.size(if (landscape) 780.dp else 360.dp, if (landscape) 360.dp else 780.dp)) { content() } }) { app ->
             runOnIdle { app.navigator.open(Destination.Details(show)) }
-            val description = hasContentDescription("Description of 1. Pilot")
-            reach(description)
-            fun state() = onNode(description).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
-            onNode(description).performSemanticsAction(SemanticsActions.OnClick)
-            await("it to open") { state() == "Shown in full" }
+            reach(hasContentDescription("More for 1. Pilot"))
+            fun open() = onAllNodes(hasText("In which Pilot happens.", substring = true) and hasAnyAncestor(hasTestTag(DETAILS_SHEET))).fetchSemanticsNodes().any { it.boundsInRoot.height > 0f }
+            onNodeWithContentDescription("More for 1. Pilot").performSemanticsAction(SemanticsActions.OnClick)
+            await("the sheet with its description") { open() }
             runOnIdle { landscape = true }
-            waitForIdle()
-            reach(description)
-            assertEquals("Shown in full", state(), "still open on its side")
+            await("still open on its side") { open() }
             save("episode-phone-description-open-landscape")
             runOnIdle { landscape = false }
-            waitForIdle()
-            reach(description)
-            assertEquals("Shown in full", state(), "and upright again")
+            await("and upright again") { open() }
         }
     }
 }

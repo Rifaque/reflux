@@ -90,6 +90,7 @@ import dev.reflux.ui.components.LocalFocusEntry
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.ProgressBar
 import dev.reflux.ui.components.SectionHeader
+import dev.reflux.ui.components.StateMark
 import dev.reflux.ui.components.TitleBackdrop
 import dev.reflux.ui.components.TitlePlaceholder
 import dev.reflux.ui.components.heading
@@ -146,8 +147,8 @@ internal fun EpisodeItem(
     val libraryScope = LocalLibraryScope.current
     val modifier = modifier.onFocusChanged { if (it.hasFocus) onFocused() }
     val layout = LocalLayout.current
-    // A phone has a row of its own (DETAIL-04): its picture and title, a description that opens, and a button for the rest.
-    if (layout.formFactor == FormFactor.PHONE) return PhoneEpisodeItem(app, episode, versions, mark, modifier, entry)
+    // A phone has a row of its own (DETAIL-04): its picture, title and length, and a button for the rest.
+    if (layout.formFactor == FormFactor.PHONE) return PhoneEpisodeItem(app, episode, mark, width, modifier, entry)
     val gap = if (layout.formFactor == FormFactor.TV) 24.dp else 12.dp
     // What a long press or a right-click opens has a button too (AC-UX-25-3). A remote and a controller have a key for it.
     val more = layout.formFactor != FormFactor.TV
@@ -157,7 +158,8 @@ internal fun EpisodeItem(
     val words = (width - beside - still - ROW_PADDING * 2 - ROW_GAP).coerceAtMost(EPISODE_MEASURE * LocalDensity.current.fontScale.coerceAtLeast(1f))
     val title = episode.caption ?: episode.title
     // A long touch, a right-click, a controller's X or a remote's Menu, or the button: the episode's sheet, with its description in full.
-    val sheet = episodeSheet(app, episode, title, app.isWatched(episode.id, episode.watched), versions, mark, described = true)
+    val sheets = LocalSheetHost.current
+    val sheet = { sheets?.episode = episode.id.value }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
         EpisodeRow(app, episode, mark, next, still, words, sheet, Modifier.then(if (entry != null) Modifier.focusRequester(entry) else Modifier))
         if (room) {
@@ -298,9 +300,9 @@ private fun EpisodeRow(app: AppState, episode: MediaCard, mark: EpisodeOffline?,
     }
 }
 
-/** An episode's picture, 16:9 and [width] wide, with how far it was watched on it. */
+/** An episode's picture, 16:9 and [width] wide, with how far it was watched on it, and the mark a watched title has where [watched]. */
 @Composable
-internal fun EpisodeThumbnail(episode: MediaCard, width: Dp) {
+internal fun EpisodeThumbnail(episode: MediaCard, width: Dp, watched: Boolean = false) {
     val thumbnail = Shapes.small
     Box(Modifier.width(width).aspectRatio(16f / 9f).clip(thumbnail)) {
         ArtworkImage(episode.wide, width, Modifier.fillMaxSize()) { EpisodePlaceholder(episode) }
@@ -308,6 +310,7 @@ internal fun EpisodeThumbnail(episode: MediaCard, width: Dp) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
             ProgressBar(it, Modifier.align(Alignment.BottomCenter).padding(6.dp))
         }
+        if (watched) StateMark(Icon.WATCHED, Modifier.align(Alignment.TopEnd), inset = 4.dp)
         Box(Modifier.matchParentSize().border(1.dp, States.layer(0.07f), thumbnail))
     }
 }

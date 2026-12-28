@@ -393,11 +393,11 @@ internal const val CARD_CAPTION = "card-caption"
 /** Tags a Continue Watching card's picture, for the tests that keep it and its words one thing (B2-019). */
 internal const val CARD_PICTURE = "card-picture"
 
-/** One state mark: an icon in a small dark circle, the same size wherever it is. */
+/** One state mark: an icon in a small dark circle, the same size wherever it is, [inset] from the picture's edges. */
 @Composable
-private fun StateMark(icon: Icon, modifier: Modifier) {
+internal fun StateMark(icon: Icon, modifier: Modifier, inset: Dp = STATE_MARK_INSET) {
     Box(
-        modifier.padding(STATE_MARK_INSET).size(STATE_MARK_SIZE).background(MARK_GROUND, CircleShape),
+        modifier.padding(inset).size(STATE_MARK_SIZE).background(MARK_GROUND, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, size = if (icon == Icon.WATCHED) 15.dp else 13.dp, within = STATE_MARK_SIZE)

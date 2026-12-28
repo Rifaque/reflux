@@ -22,7 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** An episode on a phone (DETAIL-04): numbered title, room for the text, a description that opens, and a sheet for the rest. */
+/** An episode on a phone (DETAIL-04): numbered title, room for the text, and a sheet for the rest, its description among it. */
 @OptIn(ExperimentalTestApi::class)
 class PhoneEpisodesTest {
     private val world = populated()
@@ -48,16 +48,13 @@ class PhoneEpisodesTest {
     }
 
     @Test
-    fun theDescriptionOpensWhereItIsAndClosesAgain() = screen(world, FakePlatform(), 360, 780) { app ->
+    fun theDescriptionIsNotInTheListAndIsWholeInTheSheet() = screen(world, FakePlatform(), 360, 780) { app ->
         runOnIdle { app.navigator.open(Destination.Details(show)) }
-        val description = hasContentDescription("Description of 1. Pilot")
-        reach(description)
-        fun state() = onNode(description).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
-        assertEquals("Shortened", state())
-        onNode(description).performSemanticsAction(SemanticsActions.OnClick)
-        await("it to open") { state() == "Shown in full" }
-        onNode(description).performSemanticsAction(SemanticsActions.OnClick)
-        await("it to close") { state() == "Shortened" }
+        val description = hasText("In which Pilot happens.", substring = true)
+        reach(hasContentDescription("More for 1. Pilot"))
+        assertTrue(onAllNodes(description, useUnmergedTree = true).fetchSemanticsNodes().isEmpty(), "nothing stands between one episode and the next")
+        onNodeWithContentDescription("More for 1. Pilot").performTouchInput { click() }
+        await("the description in the sheet") { onAllNodes(description and hasAnyAncestor(hasTestTag(DETAILS_SHEET))).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

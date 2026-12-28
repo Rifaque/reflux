@@ -36,7 +36,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** A server with one show, whose episodes say what they are about. */
@@ -57,13 +56,14 @@ private class DescribedShow : CatalogSource {
 }
 
 /**
- * Two criteria that only the application on a device can show, in its own window: an episode's opened description after the
- * device is turned (AC-DETAIL-04-4), and the background chosen for subtitles, in a capture of the screen (AC-SUB-01-1). It adds sources of its own to the installed library and takes them away again: for the debug build.
+ * Two criteria that only the application on a device can show, in its own window: an episode's open sheet, with its description,
+ * after the device is turned (AC-DETAIL-04-4), and the background chosen for subtitles, in a capture of the screen (AC-SUB-01-1). It adds sources of its own to the installed library and takes them away again: for the debug build.
  */
 @RunWith(AndroidJUnit4::class)
 class PhoneCriteriaOnDeviceTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val environment get() = (context.applicationContext as RefluxApplication).environment
+    private val about = "comes in further than anybody"
     private val shots = File(context.getExternalFilesDir(null), "walks").also { it.mkdirs() }
 
     private fun until(what: String, timeoutMs: Long = 30_000, condition: () -> Boolean) {
@@ -100,19 +100,22 @@ class PhoneCriteriaOnDeviceTest {
         return picture.copy(Bitmap.Config.ARGB_8888, false)
     }
 
-    /** The row that opens and says whether it is open; what it is called is on a part of it. */
-    private fun description() = nodes().firstOrNull { it.contentDescription?.startsWith("Description of 1.") == true }?.let { if (it.stateDescription != null) it else it.parent }
+    /** The button at the end of the first episode's row. */
+    private fun more() = nodes().firstOrNull { it.contentDescription?.startsWith("More for 1.") == true }
 
-    /** The first episode's description, scrolled to: it may be below the window's lower edge. */
+    /** The first episode's description, which only its sheet has. */
+    private fun described() = nodes().any { it.isVisibleToUser && (it.text ?: it.contentDescription)?.toString().orEmpty().contains(about) }
+
+    /** The first episode's button, scrolled to: it may be below the window's lower edge. */
     private fun reached(): AccessibilityNodeInfo {
-        until("the first episode's description") {
-            description() != null || run {
+        until("the first episode's button") {
+            more() != null || run {
                 nodes().filter { it.isScrollable }.maxByOrNull { android.graphics.Rect().also(it::getBoundsInScreen).height() }?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
                 Thread.sleep(400)
                 false
             }
         }
-        return description()!!
+        return more()!!
     }
 
     @Test
@@ -129,20 +132,21 @@ class PhoneCriteriaOnDeviceTest {
             val show = environment.library.shows().first { it.item.title == "Harbour Wall" }.item.id
             activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             instrumentation.runOnMainSync { appOf(activity!!).navigator.open(Destination.Details(show)) }
-            assertEquals("Shortened", reached().stateDescription?.toString())
-            reached().performAction(AccessibilityNodeInfo.ACTION_CLICK)
-            until("it to open") { description()?.stateDescription?.toString() == "Shown in full" }
+            val button = reached()
+            assertTrue(!described(), "what the episode is about is not in the list")
+            (if (button.isClickable) button else button.parent).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            until("the sheet with its description") { described() }
             capture("description-upright")
 
             instrumentation.uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_90)
             until("the window on its side") { context.resources.displayMetrics.run { widthPixels > heightPixels } || resumed()!!.window.decorView.run { width > height } }
             Thread.sleep(1_000)
-            assertEquals("Shown in full", reached().stateDescription?.toString(), "still open on its side")
+            until("the sheet still open on its side") { described() }
             capture("description-on-its-side")
             instrumentation.uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_0)
             until("the window upright") { resumed()?.window?.decorView?.run { height > width } == true }
             Thread.sleep(1_000)
-            assertEquals("Shown in full", reached().stateDescription?.toString(), "and upright again")
+            until("and upright again") { described() }
         } finally {
             instrumentation.uiAutomation.setRotation(if (turns) UiAutomation.ROTATION_UNFREEZE else UiAutomation.ROTATION_FREEZE_0)
             instrumentation.runOnMainSync { activity?.finish() }

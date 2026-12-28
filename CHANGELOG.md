@@ -53,6 +53,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - Reflux starts sooner on a Fire TV and other Android devices, soon after it was installed or updated.
 - Back from a title you found in Search returns to it in the results, not to the search field.
 - After a click opens a page, Enter no longer opens something in the sidebar.
+- On a phone a season's episodes are easier to look through: picture, title, length and date, without the description between them. What an episode is about is behind its "…" button, and stays open when the phone is turned.
 
 ### Home
 

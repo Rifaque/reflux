@@ -40,6 +40,9 @@ internal object SuitsCatalog : MetadataProvider {
     override val id = "trakt"
     override val attribution = FakeCatalog.attribution
 
+    /** The episode of season 1 whose title does not fit on a line anywhere. */
+    const val LONG_TITLE = 8
+
     private const val LONG = "Mike juggles his work obligations with his promise to help a family, while Harvey asks for Louis's discretion in a sensitive matter and Donna vets a possible addition to the firm, which none of the partners can agree about."
     private val names = listOf("Arrival at the Firm", "Errors and Omissions", "Inside Track", "Dirty Little Secrets", "Bail Out")
 
@@ -66,6 +69,7 @@ internal object SuitsCatalog : MetadataProvider {
             episodes = (1..count).map { n ->
                 val name = when {
                     ref.id == "Solo" -> "Only One"
+                    seasonNumber == 1 && n == LONG_TITLE -> "The One Where Nobody at the Firm Can Agree on What the Case Was Called"
                     seasonNumber == 1 -> names.getOrNull(n - 1) ?: "Episode name $n"
                     seasonNumber == 2 -> "Short $n"
                     else -> "Bare $n"

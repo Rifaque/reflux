@@ -1679,7 +1679,7 @@ Accepted when:
 | Evidence | A 176 dp thumbnail and a 56 dp mark (`DetailsScreen.kt:574`, `:694`) leave the text about 60 dp on a 360 dp wide phone, by arithmetic |
 | Tests today | `DetailsFocusTest` |
 | Tests missing | A render at 360 dp with long titles; the sheet |
-| Required behaviour | Each row has a thumbnail of about 112 dp with the progress on it, and beside it "3. Title" in at most two lines and the length. The description is one line below that opens in place. Touching the row plays; a button at its end opens a sheet with download, watched and versions. A downloaded or watched episode has a small mark with a name. Tablets, desktops and televisions keep the wider row. |
+| Required behaviour | Each row has a thumbnail of 108 to 144 dp with the progress on it, and beside it "3. Title" in at most two lines, the length and the date. No description stands in the list (the developer, 2026-12-29): it is whole in the sheet. Touching the row plays; a button at its end opens a sheet with the description, download, watched and versions. A downloaded or watched episode has a small mark with a name. Tablets, desktops and televisions keep the wider row. |
 | Platforms | Phone |
 | Depends on | [UX-16](#ux-16-components-refined-not-replaced), [UX-25](#ux-25-a-phone-interface-of-its-own) |
 | Security and privacy | None of its own |
@@ -1697,7 +1697,7 @@ Accepted when:
 - **AC-DETAIL-04-1** At 360 dp the text has at least 160 dp, and no word is cut at normal size.
 - **AC-DETAIL-04-2** At 200 % text the row grows and nothing overlaps.
 - **AC-DETAIL-04-3** Download state can be read and changed without leaving the list.
-- **AC-DETAIL-04-4** An open description stays open after a rotation.
+- **AC-DETAIL-04-4** An episode's open sheet, with its description, stays open after a rotation (until 2026-12-29: the description opened in the list).
 
 ### DETAIL-05 Changing the season
 

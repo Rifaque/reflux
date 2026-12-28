@@ -264,7 +264,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-DETAIL-04-1 | DETAIL-04 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-DETAIL-04-2 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `DetailsPhoneCriteriaTest.atTwiceTheTextTheRowGrowsAndNothingOverlaps` |  |  |
 | AC-DETAIL-04-3 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `DetailsPhoneCriteriaTest.downloadStateIsReadAndChangedWithoutLeavingTheList` | FR-01: cause found (a 40 dp layout shift under the finger) and fixed in `295147dd`, JVM evidence; that fix held the whole page and regressed B-209, corrected in `af9f791b` (JVM). Phone walk `EpisodeListOnDeviceTest` written (`d6729240`), not yet run |  |
-| AC-DETAIL-04-4 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | 2026-12-23: `PhoneCriteriaOnDeviceTest` turns the device; the description stays open, on the phone and tablet emulators | — |  |
+| AC-DETAIL-04-4 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-29, the criterion changed with the list: `DetailsPhoneCriteriaTest.anOpenDescriptionStaysOpenAfterARotation` keeps the sheet open. `PhoneCriteriaOnDeviceTest` the same on a phone (**physical**) | — |  |
 | AC-DETAIL-05-1 | DETAIL-05 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `SeasonSwitchTest`, `SeasonChoiceTest` |  |  |
 | AC-DETAIL-05-2 | DETAIL-05 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `SeasonSwitchTest`, `SeasonChoiceTest` |  |  |
 | AC-DETAIL-05-3 | DETAIL-05 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `SeasonSwitchTest`, `SeasonChoiceTest` |  |  |
