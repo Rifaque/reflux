@@ -36,6 +36,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 ### Navigation & Controllers
 
 - The Collections button over Movies and Shows is gone. "Collections page" in Settings, Appearance, Navigation shows or hides the page; on a phone it stands between Shows and Search. Hiding it deletes nothing.
+- With the mouse over a watched film or show, the heart stands beside the watched mark, in a circle of the same size.
 - With a controller, a remote or the keyboard, what is selected has one clear outline that follows its shape, instead of an outline, a light and a glow together.
 - The sidebar and the buttons no longer become so large with a controller, and the Back button's outline is no longer cut off at the top of the window.
 - Opening and closing the sidebar moves the whole page with it: no black strip on Home, no posters jumping between rows, and a controller's hints stay where they are.

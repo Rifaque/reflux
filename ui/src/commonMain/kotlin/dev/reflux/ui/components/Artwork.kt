@@ -1,5 +1,6 @@
 package dev.reflux.ui.components
 
+import androidx.compose.foundation.layout.wrapContentSize
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.animation.animateColorAsState
@@ -368,19 +369,19 @@ fun TitlePlaceholder(title: String, caption: String?, modifier: Modifier = Modif
  * A card's states over its artwork (B-032): not connected and watched are the same small round mark, each in its own
  * corner (not connected at the start, watched at the end), so they never meet or cut each other short, however narrow
  * the card. Not connected also dims the artwork. The words are the card's own description ("…, not connected,
- * watched"), and the work's page says them in full.
+ * watched"), and the work's page says them in full. [corner] is put on the mark in the end corner, for what stands beside it.
  */
 @Composable
-private fun StateBadges(card: MediaCard, modifier: Modifier = Modifier, counts: Boolean = false) {
+private fun StateBadges(card: MediaCard, modifier: Modifier = Modifier, counts: Boolean = false, corner: Modifier = Modifier) {
     Box(modifier.fillMaxSize()) {
         if (card.offline) {
             Box(Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = 0.55f)))
             StateMark(Icon.OFFLINE, Modifier.align(Alignment.TopStart))
         }
-        if (card.watched) StateMark(Icon.WATCHED, Modifier.align(Alignment.TopEnd))
+        if (card.watched) StateMark(Icon.WATCHED, Modifier.align(Alignment.TopEnd).then(corner))
         // A show in Latest, how many of its new episodes are still to see (B-210), where the card has no line to say it on. A show
         // with any is not watched, so the two never share the corner.
-        else if (counts) card.fresh?.let { NewMark(it, Modifier.align(Alignment.TopEnd)) }
+        else if (counts) card.fresh?.let { NewMark(it, Modifier.align(Alignment.TopEnd).then(corner)) }
         card.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp, vertical = 8.dp)) }
     }
 }
@@ -433,6 +434,9 @@ internal const val CARD_NEW = "card-new"
 internal val STATE_MARK_SIZE = 22.dp
 internal val STATE_MARK_INSET = 8.dp
 
+/** Between two marks side by side in a corner. */
+private val STATE_MARK_GAP = 6.dp
+
 /** The name a card without words beneath it says on its picture, for tests. */
 internal const val CARD_NAME = "card-name"
 
@@ -483,6 +487,9 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
     // The heart (P1): a film's or a show's, offered where a pointer rests on the card; a screen reader has it as an action.
     val favorite = LocalFavoriteToggle.current?.takeIf { card.entry.item is dev.reflux.core.model.Movie || card.entry.item is dev.reflux.core.model.Show }
     val hovered by interaction.collectIsHoveredAsState()
+    // How wide the mark in the end corner is, with its inset on both sides: the heart stands beside it.
+    val marked = card.watched || (!saysNew && card.fresh != null)
+    var corner by remember { mutableStateOf(0) }
     Column((if (fill) modifier.fillMaxWidth() else modifier.width(width)).bringsAllIntoView { reach() }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Box {
         Pressable(
@@ -515,7 +522,7 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
                 if (card.progress != null) {
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.78f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
                 }
-                StateBadges(card, counts = !saysNew)
+                StateBadges(card, counts = !saysNew, corner = Modifier.onSizeChanged { corner = it.width })
                 // Without words beneath it, the card says its name where the viewer is: under a pointer, or with focus.
                 if (captions == dev.reflux.library.CaptionStyle.NONE_ON_HOVER && active && image != null && layout.modality != dev.reflux.core.input.InputModality.TOUCH) {
                     NameOnPicture(card.title)
@@ -526,14 +533,24 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
         }
         // Over the poster, not inside it (a control within a control is two targets in one): a pointer's alone, so it is
         // no stop for focus, and kept while the pointer is on it.
-        if (favorite != null && LocalLayout.current.hoverShows && hovered) {
-            // Beneath the state mark where that corner has one, so that neither covers the other (B-272).
-            val taken = card.watched || (!saysNew && card.fresh != null)
-            MarkButton(
-                Mark.FAVORITE, card.entry.favorite, { favorite(card.entry) },
-                Modifier.align(Alignment.TopEnd).padding(top = if (taken) STATE_MARK_INSET + STATE_MARK_SIZE else 0.dp).padding(4.dp).focusProperties { canFocus = false }.hoverable(interaction),
-                size = 36.dp, iconSize = 16.dp, compact = true, drawn = 30.dp,
-            )
+        if (favorite != null && layout.hoverShows) {
+            // It is lifted with the poster, as the marks on the poster are, so the two stay level as the card grows.
+            val scale = animateFloatAsState(if (hovered) layout.focusScale else 1f, Motion.focusChange.tween())
+            if (hovered) Box(Modifier.matchParentSize().graphicsLayer { scaleX = scale.value; scaleY = scale.value }) {
+                // A mark like the others, in the corner or beside the mark that has it (B-272, B-380).
+                Box(
+                    Modifier.align(Alignment.TopEnd)
+                        .offset { androidx.compose.ui.unit.IntOffset(if (marked) STATE_MARK_INSET.roundToPx() * 2 - corner - STATE_MARK_GAP.roundToPx() else 0, 0) }
+                        .padding(STATE_MARK_INSET).size(STATE_MARK_SIZE).background(RefluxColors.background.copy(alpha = 0.78f), CircleShape),
+                ) {
+                    // Its target is larger than the mark, and ends where the next one begins.
+                    MarkButton(
+                        Mark.FAVORITE, card.entry.favorite, { favorite(card.entry) },
+                        Modifier.wrapContentSize(unbounded = true).focusProperties { canFocus = false }.hoverable(interaction),
+                        size = STATE_MARK_SIZE + STATE_MARK_GAP * 2, iconSize = 13.dp, compact = true, drawn = STATE_MARK_SIZE, lit = false,
+                    )
+                }
+            }
         }
       }
         // Two lines are always reserved so rows line up; a placeholder already says the title, so only the caption follows it.

@@ -53,7 +53,7 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-380.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-381.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
@@ -5805,6 +5805,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reproduced and fixed (2026-12-28):** `UnseenFocusTest` puts focus in the navigation with keys, opens a film's page by a click and presses Enter. A page opened by a pointer or a finger now takes the focus that shows nowhere out of the navigation, so Enter does nothing there, and the first Tab or arrow begins on the page itself. A keyboard, a controller and a remote, which show focus, are as they were.
 - **Status:** Fixed (automated); not tried again in a real window · **Last updated:** 2026-12-28
 
+<a id="b-272"></a>
 ### B-272: The heart covers the watched mark on a card under the pointer
 
 - **Kind:** Bug, appearance · **Platforms:** Windows, Linux, and Android with a pointer · **Priority:** Low
@@ -7045,5 +7046,15 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `PlayerPanelTest`: six lists at six window sizes, with forty chapters, scrolled by finger and wheel; `PlayerMenusTest` for keyboard, controller and remote.
 - **Seen on** a phone, a tablet and a Fire TV Stick (physical), in the pictures of `PlayerPicturesOnDeviceTest`.
 - **Status:** Verified on physical devices · **Last updated:** 2026-12-28
+
+<a id="b-380"></a>
+### B-380: The heart on a watched card does not line up with the watched mark
+
+- **Kind:** Bug · **Platforms:** Desktop, wherever a pointer is used · **Priority:** Low
+- **Reported:** 2026-12-28, the developer, with a picture of a watched film under the pointer.
+- **Cause:** the heart was put beneath the watched mark on purpose ([B-272](#b-272)), without the mark's dark circle and at a size of its own. It was also drawn over the card and not in it, so it stayed where it was while the poster and its mark grew under the pointer.
+- **Fix:** the heart is a mark like the others: the same circle, 22 dp, 8 dp from the top. It stands in the corner, or 6 dp to the left of the mark that is there (watched, or the count of new episodes), whose measured width it follows, and it is lifted with the poster. Its target is 34 dp. It is still shown only under a pointer; Quick View and a screen reader's action are as they were.
+- **Tests:** `MarksAndUndoTest.theHeartStandsBesideTheWatchedMark`: watched and favorite, either and neither, on posters, large posters and wide cards.
+- **Status:** Fixed, verified by automated tests and their pictures · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

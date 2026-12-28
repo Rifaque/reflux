@@ -101,16 +101,17 @@ enum class Mark(internal val off: Icon, internal val on: Icon, internal val add:
 
 /**
  * The one control that puts [mark] on a work and takes it off (UX-02, UX-03): the icon fills and the control lights, its name and
- * its state say so at once. Where a page has its own look for buttons it says only [glass], [size] and where it sits.
+ * its state say so at once. Where a page has its own look for buttons it says only [glass], [size] and where it sits;
+ * not [lit] where it stands among marks that are not, and the filled icon says it alone.
  */
 @Composable
 fun MarkButton(
     mark: Mark, on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier,
-    glass: Boolean = false, size: Dp = 40.dp, iconSize: Dp? = null, compact: Boolean = false, drawn: Dp? = null,
+    glass: Boolean = false, size: Dp = 40.dp, iconSize: Dp? = null, compact: Boolean = false, drawn: Dp? = null, lit: Boolean = true,
 ) = IconButton(
     if (on) mark.on else mark.off, if (on) mark.remove else mark.add, onToggle,
     modifier.semantics { if (on) stateDescription = mark.state },
-    size = size, glass = glass, selected = on, iconSize = iconSize, compact = compact, drawn = drawn,
+    size = size, glass = glass, selected = on, iconSize = iconSize, compact = compact, drawn = drawn, lit = lit,
 )
 
 /** A switch's mark: its thumb travels from one side to the other, and on is filled as well as to the right (UX-16). */

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.performClick
 import dev.reflux.core.identify.ParsedKind
 import dev.reflux.core.identify.ParsedMedia
@@ -29,7 +30,11 @@ import dev.reflux.core.source.SourceCapability
 import dev.reflux.core.source.SourceDescriptor
 import dev.reflux.core.source.SourceLocality
 import dev.reflux.core.source.WatchStateSyncSource
+import dev.reflux.library.CardShape
+import dev.reflux.library.LibraryPresentation
+import dev.reflux.library.PosterSize
 import dev.reflux.library.createProfile
+import dev.reflux.library.setLibraryPresentation
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import kotlinx.coroutines.CompletableDeferred
@@ -144,26 +149,44 @@ class MarksAndUndoTest {
         }
     }
 
-    /** The heart a pointer is offered shares a card's corner with the mark of a watched film, and covers none of it (B-272). */
+    /**
+     * The heart a pointer is offered is a mark like the watched one: in the corner where that is free, else beside the watched
+     * mark and level with it, in a card of any size and shape, and it is lifted with the poster (B-272, B-380).
+     */
     @Test
-    fun theHeartStandsClearOfTheWatchedMark() {
+    fun theHeartStandsBesideTheWatchedMark() {
         val world = populated()
-        world.library.setWatched(world.movie("Heat").item.id, true)
-        screen(world) { app ->
-            runOnIdle { app.navigator.open(Destination.Movies) }
-            fun poster(title: String) = onAllNodes(SemanticsMatcher("$title's card") { node ->
-                node.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it.startsWith(title) } == true && node.config.getOrNull(SemanticsActions.OnClick) != null
-            }).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
-            await("the films") { poster("Heat") != null && poster("Arrival") != null }
-            fun heartUnder(title: String): Float {
-                onRoot().performMouseInput { moveTo(poster(title)!!.center) }
-                waitForIdle()
-                return onNodeWithContentDescription("Add to favorites").fetchSemanticsNode().boundsInRoot.top - poster(title)!!.top
+        for (title in listOf("Heat", "Dune")) world.library.setWatched(world.movie(title).item.id, true)
+        for (title in listOf("Dune", "Blade Runner 2049")) world.library.setFavorite(world.movie(title).item.id, true)
+        for ((name, look) in listOf("posters" to LibraryPresentation(), "large" to LibraryPresentation(size = PosterSize.LARGE), "wide" to LibraryPresentation(shape = CardShape.WIDE))) {
+            world.library.setLibraryPresentation(look)
+            screen(world) { app ->
+                runOnIdle { app.navigator.open(Destination.Movies) }
+                fun poster(title: String) = onAllNodes(SemanticsMatcher("$title's card") { node ->
+                    node.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it.startsWith(title) } == true && node.config.getOrNull(SemanticsActions.OnClick) != null
+                }).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+                await("the films") { poster("Heat") != null && poster("Dune") != null }
+                // How far the heart's middle is in from the poster's corner and down from it, in the lifted poster's own measure.
+                fun heart(title: String, says: String): Pair<Float, Float> {
+                    onRoot().performMouseInput { moveTo(poster(title)!!.center) }
+                    waitForIdle()
+                    val card = poster(title)!!
+                    val at = onNodeWithContentDescription(says).fetchSemanticsNode().boundsInRoot
+                    save("heart-$name-${title.substringBefore(' ').lowercase()}")
+                    val scale = at.width / with(density) { 34.dp.toPx() }
+                    assertTrue(scale > 1.01f, "the heart is lifted with $title: $scale")
+                    val one = with(density) { 1.dp.toPx() } * scale
+                    return (card.width / 2 - (at.center.x - card.center.x)) / one to (card.height / 2 + (at.center.y - card.center.y)) / one
+                }
+                for ((title, says, inward) in listOf(
+                    Triple("Arrival", "Add to favorites", 19f), Triple("Blade Runner 2049", "Remove from favorites", 19f),
+                    Triple("Heat", "Add to favorites", 47f), Triple("Dune", "Remove from favorites", 47f),
+                )) {
+                    val (x, y) = heart(title, says)
+                    assertEquals(inward, x, 1.5f, "$name, $title: in from the edge")
+                    assertEquals(19f, y, 1.5f, "$name, $title: down from the top, as the watched mark is")
+                }
             }
-            val free = heartUnder("Arrival")
-            val beneath = heartUnder("Heat")
-            save("heart-on-a-watched-card")
-            assertTrue(beneath - free >= 28f, "the heart $beneath from the top of a watched card, $free on another")
         }
     }
 
