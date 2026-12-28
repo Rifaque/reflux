@@ -1810,7 +1810,9 @@ private fun NavigationItem(
                 horizontalArrangement = Arrangement.spacedBy(if (unfolded != null) 0.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(SIDEBAR_ICON), contentAlignment = Alignment.Center) { if (viewer != null) ProfileMark(viewer, SIDEBAR_ICON, lit = selected) else if (drawn != null) drawn(SIDEBAR_ICON, tint) else NavigationIcon(icon, SIDEBAR_ICON, tint, moving); if (busy) BusyDot() }
+                // Alone, without its name, an icon is drawn a little larger: it is all there is to read.
+                val alone = if (unfolded == null) Modifier else Modifier.graphicsLayer { (1f + ICON_ALONE * (1f - unfolded())).let { scaleX = it; scaleY = it } }
+                Box(alone.size(SIDEBAR_ICON), contentAlignment = Alignment.Center) { if (viewer != null) ProfileMark(viewer, SIDEBAR_ICON, lit = selected) else if (drawn != null) drawn(SIDEBAR_ICON, tint) else NavigationIcon(icon, SIDEBAR_ICON, tint, moving); if (busy) BusyDot() }
                 if (unfolded != null) {
                     // On its way in or out the name is there for the eye; what a screen reader hears is the state it is going to.
                     val there by remember(unfolded) { derivedStateOf { unfolded() > 0f } }
@@ -1870,6 +1872,9 @@ private fun PlacesHeading(name: String?, unfolded: () -> Float) {
 
 /** A sidebar's icon, and how far into its row it starts: in the middle of a shrunk sidebar, and nowhere else in a full one. */
 private val SIDEBAR_ICON = 20.dp
+
+/** How much larger an icon is drawn in a sidebar shrunk to its icons, as a share of its size. */
+private const val ICON_ALONE = 0.2f
 
 /** A sidebar's row for a pointer or a keyboard, as a desktop application's sidebar has it; a finger gets its own target's height. */
 private val SIDEBAR_ROW = 36.dp

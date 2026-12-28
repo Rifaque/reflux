@@ -112,18 +112,20 @@ class SidebarCollapseTest {
                 }
                 fun first(): Float = onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.left > 70f && it.top > 70f }.minOf { it.left }
                 val rest = column()
+                // An icon grows about its middle as its name goes; read off whole pixels, that middle rounds by one at most.
+                fun onTheLine(message: String? = null) = column().let { now -> assertTrue(now.zip(rest).all { (a, b) -> kotlin.math.abs(a - b) <= 1 }, "$message: $now, at rest $rest") }
                 // On the shrunk column's centre line (AC-UX-30-6): the column begins at the window's edge (D-67), so its middle, 38.
                 val line = (dev.reflux.design.NavigationStyle.COLLAPSED_SIDEBAR_DP / 2).toInt()
                 assertTrue(rest.all { it in line - 2..line + 2 }, "on the line at $line: $rest")
                 val wide = first()
                 mainClock.autoAdvance = false
                 runOnUiThread { app.toggleNavigationCollapsed() }
-                val shrinking = List(20) { mainClock.advanceTimeByFrame(); assertEquals(rest, column(), "frame $it"); first() }
+                val shrinking = List(20) { mainClock.advanceTimeByFrame(); onTheLine("frame $it"); first() }
                 assertEquals(wide - 140f, shrinking.last(), 1.5f)
                 val steps = (listOf(wide) + shrinking).zipWithNext { a, b -> a - b }
                 assertTrue(steps.all { it >= -0.5f } && steps.max() < 60f, "$page moves with the edge: $steps")
                 runOnUiThread { app.toggleNavigationCollapsed() }
-                repeat(6) { mainClock.advanceTimeByFrame(); assertEquals(rest, column()) }
+                repeat(6) { mainClock.advanceTimeByFrame(); onTheLine() }
                 if (page == "Home") save("sidebar-half")
                 val half = first()
                 assertTrue(half > shrinking.last() + 5f && half < wide - 5f, "on its way: $half")
@@ -133,7 +135,7 @@ class SidebarCollapseTest {
                 assertTrue(kotlin.math.abs(first() - half) < 60f, "no jump as it turns round: $half then ${first()}")
                 mainClock.autoAdvance = true
                 waitForIdle()
-                assertEquals(rest, column())
+                onTheLine()
                 assertFalse(showsWord("Movies") && page == "Home")
             }
         }

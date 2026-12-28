@@ -146,17 +146,6 @@ internal fun ProfilesScreen(app: AppState) {
                 }
             }
         }
-        if (app.profiles.size > 1 && app.mayManage) {
-            item(key = "delete-note") {
-                Text("To delete this profile, switch to another one first.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
-            }
-        }
-        // Leaving the open profile without choosing another yet (B-017): Reflux then asks who is watching.
-        if (app.profilesShown) {
-            item(key = "log-out") {
-                Button("Log out of ${app.activeProfile?.name ?: "this profile"}", { app.logOut() }, Modifier.padding(top = 4.dp), icon = Icon.LOCK, style = ButtonStyle.QUIET)
-            }
-        }
         // Adding is apart from any one profile's management.
         item(key = "add") {
             if (adding) {
@@ -187,6 +176,17 @@ internal fun ProfilesScreen(app: AppState) {
         // Who this is, here; how Reflux looks, sounds and keeps for them is in Settings, under "This profile" (docs/product/SETTINGS.md).
         item(key = "profile-title") { Section(if (app.profilesShown) app.activeProfile?.name ?: "This profile" else "You") }
         item(key = "name") { ProfileName(app, nameReturn) }
+        // Leaving the open profile without choosing another yet (B-017): Reflux then asks who is watching.
+        if (app.profilesShown) {
+            item(key = "log-out") {
+                Button("Log out of ${app.activeProfile?.name ?: "this profile"}", { app.logOut() }, icon = Icon.LOCK, style = ButtonStyle.QUIET)
+            }
+        }
+        if (app.profiles.size > 1 && app.mayManage) {
+            item(key = "delete-note") {
+                Text("To delete this profile, switch to another one first.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+            }
+        }
         if (!phone) item(key = "to-settings") { Text(IN_SETTINGS, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
     }
 }

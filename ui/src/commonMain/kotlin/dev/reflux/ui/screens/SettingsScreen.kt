@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.layout.onSizeChanged
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.SettingsCategory
+import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Shapes
@@ -72,7 +73,8 @@ internal fun SettingsScreen(app: AppState) {
         // One with its heading: come back up to, the page is at its start, not with the field under the edge.
         item(key = "heading") {
             val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
-            Column(Modifier.bringsAllIntoView { margin }) {
+            // The ring of the first category stands clear of the field above it.
+            Column(Modifier.bringsAllIntoView { margin }.padding(bottom = if (LocalLayout.current.roomForFocus) 8.dp else 0.dp)) {
                 Heading("Settings", null)
                 TextInput(query, { query = it }, "Search settings", fieldModifier = Modifier.focusRequester(field), kind = InputKind.SEARCH, placeholder = "Sound, size, PIN", last = true)
             }
