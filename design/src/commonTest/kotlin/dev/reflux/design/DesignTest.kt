@@ -90,6 +90,8 @@ class LayoutTest {
         assertTrue(controller.posterWidthDp > pointer.posterWidthDp)
         assertTrue(controller.columns <= pointer.columns)
         assertTrue(controller.focusScale > pointer.focusScale)
+        // A step up from a pointer's controls, still a full target, and less than a finger's (B-357).
+        assertEquals(44f, controller.minTargetDp)
         assertTrue(controller.showsButtonPrompts && controller.showsFocus)
         assertTrue(!pointer.showsButtonPrompts && !pointer.showsFocus)
     }

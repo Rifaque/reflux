@@ -482,9 +482,9 @@ private fun AdvancedHeading(title: String, summary: String, open: Boolean, modif
         onToggle,
         modifier.fillMaxWidth().heading().semantics { stateDescription = if (open) "Expanded" else "Collapsed" },
         Shapes.medium, lift = 0f,
-    ) { active ->
+    ) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.07f else 0f)).padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {

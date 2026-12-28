@@ -157,10 +157,10 @@ private fun CollectionCard(summary: CollectionSummary, modifier: Modifier, onCli
     val words = LocalLibraryLook.current.captions
     val pictures = if (wide) summary.wides.ifEmpty { summary.covers.take(1) } else summary.covers
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Pressable({ focusReturn.leaving(); onClick() }, modifier.then(focusReturn.modifier).semantics { contentDescription = said }.testTag("collection:${collection.id}"), shape, lift = 0f) { active ->
+        Pressable({ focusReturn.leaving(); onClick() }, modifier.then(focusReturn.modifier).semantics { contentDescription = said }.testTag("collection:${collection.id}"), shape, lift = 0f, picture = true) { active, pointed ->
             Box(Modifier.fillMaxWidth().aspectRatio(if (wide) 16f / 9f else 2f / 3f).clip(shape).clearAndSetSemantics { }) {
                 Cover(collection.name, pictures)
-                if (active) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
+                if (pointed) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
                 if (words == CaptionStyle.NONE_ON_HOVER && active && pictures.isNotEmpty() && LocalLayout.current.modality != InputModality.TOUCH) NameOnPicture(collection.name)
                 Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), shape))
             }

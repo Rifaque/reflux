@@ -34,7 +34,7 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
- * A soft light around [shape], fading outwards from the focus ring. Drawn outside the control's own bounds.
+ * A soft light around [shape], a picture's, fading outwards from the focus ring. Drawn outside the control's own bounds.
  *
  * It is one gradient, not a few rings (B-219): the light is made of bands a pixel wide, so that what each band differs from
  * the next by is no more than a level or two of the display's own 256, and its strength follows a smooth S-curve
@@ -51,7 +51,7 @@ internal fun Modifier.focusGlow(shape: Shape, strength: State<Float>, inset: Dp 
         val bands = GlowBands(this, inset)
         val color = States.layer(GLOW_PEAK)
         val outline = shape.createOutline(size, layoutDirection, this)
-        val rounded = (outline as? Outline.Rounded)?.roundRect ?: (outline as? Outline.Rectangle)?.rect?.let { RoundRect(it) }
+        val rounded = outline.rounded()
         val picture = rounded?.takeIf { it.hasOneCorner() }?.let {
             GlowPictures.of(IntSize(size.width.roundToInt(), size.height.roundToInt()), it.topLeftCornerRadius, bands, color, density)
         }
@@ -181,8 +181,11 @@ internal object GlowPictures {
 
 private fun RoundRect.hasOneCorner() = topLeftCornerRadius == topRightCornerRadius && topLeftCornerRadius == bottomLeftCornerRadius && topLeftCornerRadius == bottomRightCornerRadius
 
-/** The shape grown by [by] all round, corners included: the bands stay parallel to each other and meet no gap there. */
-private fun RoundRect.grown(by: Float): RoundRect {
-    fun CornerRadius.grown() = if (x <= 0f && y <= 0f) this else CornerRadius(x + by, y + by)
+/** This outline as a rectangle with corners, where it is one. */
+internal fun Outline.rounded(): RoundRect? = (this as? Outline.Rounded)?.roundRect ?: (this as? Outline.Rectangle)?.rect?.let { RoundRect(it) }
+
+/** The shape grown by [by] all round (or shrunk, below zero), corners included: what is drawn there stays parallel to it and leaves no gap. */
+internal fun RoundRect.grown(by: Float): RoundRect {
+    fun CornerRadius.grown() = if (x <= 0f && y <= 0f) this else CornerRadius((x + by).coerceAtLeast(0f), (y + by).coerceAtLeast(0f))
     return RoundRect(left - by, top - by, right + by, bottom + by, topLeftCornerRadius.grown(), topRightCornerRadius.grown(), bottomRightCornerRadius.grown(), bottomLeftCornerRadius.grown())
 }

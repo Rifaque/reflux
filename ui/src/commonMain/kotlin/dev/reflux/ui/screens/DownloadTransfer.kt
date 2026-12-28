@@ -220,9 +220,9 @@ private fun ChoiceLine(context: DownloadsContext, state: ToggleableState, name: 
             toggleableState = state
         },
         Shapes.medium, lift = 0f, role = Role.Checkbox,
-    ) { active ->
+    ) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (state == ToggleableState.On) 0.10f else if (active) 0.07f else 0f))
+            Modifier.fillMaxWidth().background(States.layer(if (state == ToggleableState.On) 0.10f else if (pointed) 0.07f else 0f))
                 .heightIn(min = maxOf(48f, LocalLayout.current.minTargetDp).dp).padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {

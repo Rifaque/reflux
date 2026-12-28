@@ -125,10 +125,10 @@ private fun Note(text: String) {
 @Composable
 private fun CandidateRow(candidate: IdentifyCandidate, enabled: Boolean, onChoose: () -> Unit) {
     val shape = Shapes.medium
-    Pressable(onChoose, Modifier.fillMaxWidth(), shape, enabled = enabled, lift = 0.15f) { active ->
+    Pressable(onChoose, Modifier.fillMaxWidth(), shape, enabled = enabled, lift = 0.15f) { _, pointed ->
         Row(
             Modifier.fillMaxWidth()
-                .background(States.layer(if (active) 0.07f else 0f))
+                .background(States.layer(if (pointed) 0.07f else 0f))
                 .border(1.dp, States.layer(if (candidate.current) 0.14f else 0.06f), shape)
                 .padding(10.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),

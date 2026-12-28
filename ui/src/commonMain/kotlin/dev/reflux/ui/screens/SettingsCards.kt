@@ -74,8 +74,8 @@ internal fun SettingCard(title: String? = null, modifier: Modifier = Modifier, c
 internal class Pictured<T>(val value: T, val label: String, val picture: DrawScope.(ink: Color, faint: Color) -> Unit)
 
 /**
- * A choice between [options] that are pictures, side by side and equally wide. The chosen one is marked by a tick and by its edge,
- * and says so to a screen reader.
+ * A choice between [options] that are pictures, side by side and equally wide. The chosen one is marked by a tick, brighter ink and
+ * a clearer edge, and says so to a screen reader. The edge is no white outline: that is what focus looks like (B-356).
  */
 @Composable
 internal fun <T> PicturedChoice(title: String, options: List<Pictured<T>>, chosen: T, modifier: Modifier = Modifier, choose: (T) -> Unit) {
@@ -89,10 +89,10 @@ internal fun <T> PicturedChoice(title: String, options: List<Pictured<T>>, chose
                 Pressable(
                     { choose(option.value) }, (if (on) modifier else Modifier).weight(1f, fill = false).widthIn(max = 168.dp).semantics { selected = on },
                     Shapes.medium, lift = 0f, role = Role.RadioButton,
-                ) { active ->
+                ) { _, pointed ->
                     // Only the picture has a surface, so that names of one line and of two stand beside each other.
                     Column(
-                        Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(6.dp),
+                        Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.07f else 0f)).padding(6.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         val ink = RefluxColors.contentPrimary.copy(alpha = if (on) 0.85f else 0.45f)
@@ -100,7 +100,7 @@ internal fun <T> PicturedChoice(title: String, options: List<Pictured<T>>, chose
                         Box {
                             Canvas(
                                 Modifier.fillMaxWidth().aspectRatio(if (upright) 1.25f else 1.7f).clip(Shapes.small).background(Color.Black.copy(alpha = 0.28f))
-                                    .border(if (on) 2.dp else 1.dp, if (on) RefluxColors.contentPrimary else States.layer(0.08f), Shapes.small),
+                                    .border(1.dp, States.layer(if (on) CHOSEN_EDGE else 0.08f), Shapes.small),
                             ) { option.picture(this, ink, faint) }
                             // On the picture's corner, so that a name stands in the middle whether it is chosen or not.
                             if (on) Box(Modifier.align(Alignment.BottomEnd).padding(5.dp).size(20.dp).background(RefluxColors.contentPrimary, CircleShape), contentAlignment = Alignment.Center) {
@@ -117,6 +117,9 @@ internal fun <T> PicturedChoice(title: String, options: List<Pictured<T>>, chose
         }
     }
 }
+
+/** How clear a chosen picture's edge is. */
+private const val CHOSEN_EDGE = 0.4f
 
 private fun DrawScope.card(at: Offset, size: Size, color: Color) = drawRoundRect(color, at, size, CornerRadius(this.size.height * 0.035f))
 

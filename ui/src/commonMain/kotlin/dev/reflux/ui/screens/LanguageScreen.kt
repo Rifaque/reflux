@@ -103,9 +103,9 @@ private fun LanguageRow(name: String, place: Int, room: Boolean, modifier: Modif
     Pressable(
         onClick, modifier.fillMaxWidth().semantics { toggleableState = ToggleableState(on); if (on) stateDescription = "Chosen, number ${place + 1}" else if (!room) stateDescription = "$LANGUAGES_AT_MOST are chosen already" },
         Shapes.medium, lift = 0f, role = Role.Checkbox,
-    ) { active ->
+    ) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 9.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.07f else 0f)).heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(name, Modifier.weight(1f), style = LocalTypography.current.bodyStrong, color = if (on) RefluxColors.contentPrimary else if (room) RefluxColors.contentSecondary else RefluxColors.contentTertiary)

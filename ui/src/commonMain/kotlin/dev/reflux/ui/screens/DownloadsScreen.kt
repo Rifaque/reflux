@@ -527,9 +527,9 @@ private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: 
                 lift = 0.15f,
                 onContext = menu,
                 contextLabel = "Options",
-            ) { active ->
+            ) { _, pointed ->
                 Row(
-                    Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(8.dp),
+                    Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.07f else 0f)).padding(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

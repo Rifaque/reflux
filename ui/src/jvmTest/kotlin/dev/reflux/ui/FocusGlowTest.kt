@@ -29,7 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * The glow around what has focus is one soft gradient (B-219), not a few separate rings: sampled outwards from the white ring on a flat
+ * The glow around a picture that has focus is one soft gradient (B-219), not a few separate rings: sampled outwards from the white ring on a flat
  * background, its light only ever falls, and never by more than a step or two of the display's 256 levels at once.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -41,7 +41,7 @@ class FocusGlowTest {
             val focus = remember { FocusRequester() }
             SideEffect { focus.requestFocus() }
             Box(Modifier.fillMaxSize().background(RefluxColors.background).testTag("frame"), contentAlignment = Alignment.Center) {
-                Pressable({}, Modifier.focusRequester(focus).size(120.dp, 56.dp), shape = Shapes.medium, lift = 0f) { Box(Modifier.fillMaxSize().background(Color.Black)) }
+                Pressable({}, Modifier.focusRequester(focus).size(120.dp, 56.dp), shape = Shapes.medium, lift = 0f, picture = true) { _, _ -> Box(Modifier.fillMaxSize().background(Color.Black)) }
             }
         }) { app ->
             runOnIdle { app.onSignal(InputSignal.GamepadButtonPress(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX)) }

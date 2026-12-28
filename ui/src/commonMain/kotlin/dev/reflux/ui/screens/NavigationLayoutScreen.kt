@@ -256,9 +256,9 @@ private fun BarOption(icon: Icon, title: String, body: String, chosen: Boolean, 
         onChoose,
         Modifier.fillMaxWidth().semantics { contentDescription = "$title, $body"; selected = chosen },
         Shapes.small, lift = 0f, role = androidx.compose.ui.semantics.Role.RadioButton,
-    ) { active ->
+    ) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer((if (chosen) 0.08f else 0f) + (if (active) 0.06f else 0f))).padding(horizontal = 10.dp, vertical = 8.dp).clearAndSetSemantics { },
+            Modifier.fillMaxWidth().background(States.layer((if (chosen) 0.08f else 0f) + (if (pointed) 0.06f else 0f))).padding(horizontal = 10.dp, vertical = 8.dp).clearAndSetSemantics { },
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(PIN_CONTROL), contentAlignment = Alignment.Center) { Icon(icon, size = 20.dp, tint = if (chosen) RefluxColors.contentPrimary else RefluxColors.contentSecondary) }
@@ -299,8 +299,8 @@ private fun PinArrangement(app: AppState, place: PinnedPlace, arrange: ArrangeSt
             3,
             main = { modifier ->
                 Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Pressable(onMarking, Modifier.semantics { contentDescription = "Icon of ${place.name}: choose another" }, CircleShape, lift = 0f) { active ->
-                        Box(Modifier.size(PIN_CONTROL).background(States.layer(if (marking) 0.18f else if (active) 0.14f else 0.07f)), contentAlignment = Alignment.Center) {
+                    Pressable(onMarking, Modifier.semantics { contentDescription = "Icon of ${place.name}: choose another" }, CircleShape, lift = 0f) { _, pointed ->
+                        Box(Modifier.size(PIN_CONTROL).background(States.layer(if (marking) 0.18f else if (pointed) 0.14f else 0.07f)), contentAlignment = Alignment.Center) {
                             PinGlyph(app, place, 20.dp, if (hidden) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
                         }
                     }

@@ -2,6 +2,7 @@ package dev.reflux.ui.player
 
 import dev.reflux.ui.components.FocusGlowReach
 import dev.reflux.ui.components.focusRoom
+import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.FocusRoom
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.border
@@ -1029,11 +1030,13 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
                     Shapes.large,
                     lift = 0f,
                     role = if (chosen) Role.RadioButton else Role.Button,
-                ) { active ->
+                    highlighted = showsHighlight && index == session.highlighted,
+                    inset = FocusRingReach,
+                ) { _, pointed ->
                     // The playback details are sentences to read, not choices: what each is about, and then all of it (B-262).
                     if (open == PlayerMenu.INFO) {
                         Column(
-                            Modifier.fillMaxWidth().background(States.layer(if (active || (showsHighlight && index == session.highlighted)) 0.12f else 0f)).padding(horizontal = 12.dp, vertical = 8.dp),
+                            Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.12f else 0f)).padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             option.detail?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
@@ -1043,7 +1046,7 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
                     }
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = if (touch) 48.dp else 0.dp)
-                            .background(States.layer(if (active || (showsHighlight && index == session.highlighted)) 0.12f else 0f))
+                            .background(States.layer(if (pointed) 0.12f else 0f))
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1079,10 +1082,12 @@ private fun AdjustLine(session: PlaybackSession, index: Int, option: MenuOption,
         Shapes.large,
         lift = 0f,
         actionLabel = "change",
-    ) { active ->
+        highlighted = highlightedNow,
+        inset = FocusRingReach,
+    ) { _, pointed ->
         Row(
             Modifier.fillMaxWidth().heightIn(min = if (touch) 48.dp else 0.dp)
-                .background(States.layer(if (active || highlightedNow) 0.12f else 0f))
+                .background(States.layer(if (pointed) 0.12f else 0f))
                 .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1117,10 +1122,12 @@ private fun SpeedChoice(session: PlaybackSession, options: List<MenuOption>, sho
                 Shapes.large,
                 lift = 0f,
                 role = Role.RadioButton,
-            ) { active ->
+                highlighted = showsHighlight && index == session.highlighted,
+                inset = FocusRingReach,
+            ) { _, pointed ->
                 Box(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .background(States.layer(if (option.selected) 0.22f else if (active || (showsHighlight && index == session.highlighted)) 0.12f else 0.06f), Shapes.large)
+                        .background(States.layer(if (option.selected) 0.22f else if (pointed) 0.12f else 0.06f), Shapes.large)
                         .padding(horizontal = 6.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {

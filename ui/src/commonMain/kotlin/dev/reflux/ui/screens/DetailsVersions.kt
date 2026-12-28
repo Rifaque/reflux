@@ -181,10 +181,10 @@ private fun VersionCard(row: VersionRow, bestReason: SelectionCriterion?, onPlay
     // The one Play uses is lifted out of the list; the rest are outlines of the same shape.
     val chosen = row.best && bestReason != null
     val pinned = chosen && bestReason == SelectionCriterion.USER_PREFERENCE
-    Pressable(onPlay, Modifier.fillMaxWidth(), shape, enabled = playable, lift = 0.15f, actionLabel = "Play") { active ->
+    Pressable(onPlay, Modifier.fillMaxWidth(), shape, enabled = playable, lift = 0.15f, actionLabel = "Play") { _, pointed ->
         Row(
             Modifier.fillMaxWidth()
-                .background(States.layer((if (chosen) 0.06f else 0f) + (if (active) 0.06f else 0f)))
+                .background(States.layer((if (chosen) 0.06f else 0f) + (if (pointed) 0.06f else 0f)))
                 .border(1.dp, States.layer(if (chosen) 0.14f else 0.07f), shape)
                 .padding(horizontal = 18.dp, vertical = 15.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),

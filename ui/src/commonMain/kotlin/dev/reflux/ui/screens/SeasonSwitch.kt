@@ -98,9 +98,9 @@ private fun SeasonChoice(season: SeasonModel, seen: Int, onClick: () -> Unit, mo
         lift = 0.15f,
         actionLabel = "Choose a season",
         onContext = onActions,
-    ) { active ->
+    ) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.1f else StateLayers.SELECTED)).defaultMinSize(minHeight = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.1f else StateLayers.SELECTED)).defaultMinSize(minHeight = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -158,9 +158,9 @@ internal fun SeasonTabs(
                 lift = 0f,
                 role = Role.Tab,
                 onContext = onActions?.let { { it(index) } },
-            ) { active ->
+            ) { active, pointed ->
                 Row(
-                    Modifier.background(States.layer(if (here) StateLayers.SELECTED else if (active) StateLayers.HOVER else 0f))
+                    Modifier.background(States.layer(if (here) StateLayers.SELECTED else if (pointed) StateLayers.HOVER else 0f))
                         .defaultMinSize(minHeight = 36.dp).padding(horizontal = 16.dp)
                         // Said as one thing, selected, with its count (merged into the tab's own node).
                         .semantics { this.selected = here; contentDescription = season.heading() + ", " + seasonCount(season.episodes.size, 0) },
@@ -193,9 +193,9 @@ internal fun SeasonSheet(app: AppState, seasons: List<SeasonModel>, selected: In
                     },
                     Shapes.medium,
                     lift = 0.15f,
-                ) { active ->
+                ) { _, pointed ->
                     Row(
-                        Modifier.fillMaxWidth().background(States.layer(if (here) StateLayers.SELECTED else if (active) StateLayers.HOVER else 0f)).defaultMinSize(minHeight = 64.dp).padding(8.dp),
+                        Modifier.fillMaxWidth().background(States.layer(if (here) StateLayers.SELECTED else if (pointed) StateLayers.HOVER else 0f)).defaultMinSize(minHeight = 64.dp).padding(8.dp),
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

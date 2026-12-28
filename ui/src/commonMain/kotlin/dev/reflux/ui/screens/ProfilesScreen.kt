@@ -305,9 +305,9 @@ private fun ProfileCard(profile: Profile, modifier: Modifier = Modifier, onClick
         shape,
         lift = 0.1f,
         role = Role.Button,
-    ) { active ->
+    ) { active, pointed ->
         Row(
-            Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, shape).background(States.layer(if (active) 0.07f else 0f)).padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, shape).background(States.layer(if (pointed) 0.07f else 0f)).padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

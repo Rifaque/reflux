@@ -156,9 +156,9 @@ internal fun MenuRule() = Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp
 /** A line of a menu: a mark and what it does. */
 @Composable
 internal fun MenuRow(icon: Icon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Pressable(onClick, modifier.fillMaxWidth().semantics { contentDescription = label }, Shapes.medium, enabled = enabled, lift = 0f) { active ->
+    Pressable(onClick, modifier.fillMaxWidth().semantics { contentDescription = label }, Shapes.medium, enabled = enabled, lift = 0f) { active, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) StateLayers.HOVER else 0f)).heightIn(min = maxOf(40f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) StateLayers.HOVER else 0f)).heightIn(min = maxOf(40f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             val tint = if (!enabled) RefluxColors.contentTertiary else if (active) RefluxColors.contentPrimary else RefluxColors.contentSecondary
@@ -206,7 +206,7 @@ internal fun PinMarkChoices(app: AppState, place: PinnedPlace, startsHere: Boole
                     Pressable(
                         { app.setPinArt(scope, card.id); onChosen() },
                         Modifier.semantics { contentDescription = "Artwork of ${card.title}"; this.selected = chosen }, Shapes.small, lift = 0f, role = androidx.compose.ui.semantics.Role.RadioButton,
-                    ) {
+                    ) { _, _ ->
                         Box(Modifier.size(48.dp)) {
                             ArtworkImage(card.poster, 48.dp, Modifier.size(48.dp))
                             if (chosen) Box(Modifier.align(Alignment.BottomEnd).padding(3.dp).background(RefluxColors.background.copy(alpha = 0.8f), Shapes.small).padding(2.dp)) { Icon(Icon.CHECK, size = 12.dp) }

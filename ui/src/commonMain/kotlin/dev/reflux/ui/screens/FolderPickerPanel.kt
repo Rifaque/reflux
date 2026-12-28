@@ -101,9 +101,9 @@ private fun contents(listing: FolderListing): String {
 
 @Composable
 private fun FolderRow(folder: BrowsedFolder, modifier: Modifier, enabled: Boolean, onOpen: () -> Unit) {
-    Pressable(onOpen, modifier.fillMaxWidth(), Shapes.medium, enabled = enabled, lift = 0f) { active ->
+    Pressable(onOpen, modifier.fillMaxWidth(), Shapes.medium, enabled = enabled, lift = 0f) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.10f else 0f)).padding(horizontal = 14.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.10f else 0f)).padding(horizontal = 14.dp, vertical = 11.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

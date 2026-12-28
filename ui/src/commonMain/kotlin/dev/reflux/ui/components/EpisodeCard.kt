@@ -50,14 +50,14 @@ fun EpisodeWideCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = M
             focusReturn.leaving()
             onClick()
         },
-        modifier.width(width).then(focusReturn.modifier).semantics { contentDescription = describe(card) }, shape, lift = 0.6f, onContext = quickView(card),
-    ) { active ->
-        if (active) Box(Modifier.matchParentSize().background(States.layer(0.06f)))
+        modifier.width(width).then(focusReturn.modifier).semantics { contentDescription = describe(card) }, shape, lift = 0.6f, picture = true, onContext = quickView(card),
+    ) { _, pointed ->
+        if (pointed) Box(Modifier.matchParentSize().background(States.layer(0.06f)))
         Column(Modifier.clearAndSetSemantics { }) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).background(RefluxColors.surface).semantics { testTag = if (still != null) NEW_EPISODE_STILL else NEW_EPISODE_SHOWS_POSTER }) {
                 if (still != null) ArtworkImage(image, Modifier.fillMaxSize()) { LetterTile(card.caption ?: card.title) }
                 else ArtworkImage(image, Modifier.fillMaxHeight().aspectRatio(2f / 3f).align(Alignment.Center)) { LetterTile(card.title) }
-                if (active) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
+                if (pointed) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
                 Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), shape))
             }
             Column(Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 8.dp).semantics { testTag = CARD_CAPTION }) {

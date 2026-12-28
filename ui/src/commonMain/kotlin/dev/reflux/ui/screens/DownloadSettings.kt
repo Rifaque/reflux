@@ -174,9 +174,9 @@ private fun WhenFinished(app: AppState, modifier: Modifier) = Kept(app) { extras
 
 @Composable
 private fun Choice(policy: FinishedPolicy, title: String, body: String, selected: Boolean, modifier: Modifier = Modifier, onChoose: () -> Unit) {
-    Pressable(onChoose, modifier.fillMaxWidth().semantics { this.selected = selected }, Shapes.medium, lift = 0f, role = androidx.compose.ui.semantics.Role.RadioButton) { active ->
+    Pressable(onChoose, modifier.fillMaxWidth().semantics { this.selected = selected }, Shapes.medium, lift = 0f, role = androidx.compose.ui.semantics.Role.RadioButton) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (selected) 0.1f else if (active) 0.07f else 0f)).padding(horizontal = 14.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (selected) 0.1f else if (pointed) 0.07f else 0f)).padding(horizontal = 14.dp, vertical = 11.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             RetentionPicture(policy, selected)

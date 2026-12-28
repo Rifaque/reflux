@@ -100,7 +100,7 @@ fun ArtworkPicker(app: AppState, itemId: MediaId, onClose: () -> Unit) {
 @Composable
 private fun Choice(index: Int, candidate: ArtworkCandidate, onChoose: () -> Unit) {
     val name = "Poster ${index + 1}, from ${candidate.label}" + (candidate.language?.let { ", $it" } ?: "") + (if (candidate.chosen) ", chosen" else if (candidate.shown) ", shown now" else "")
-    Pressable(onChoose, Modifier.width(120.dp).semantics { contentDescription = name; selected = candidate.chosen || candidate.shown }, Shapes.small, lift = 0.4f) { _ ->
+    Pressable(onChoose, Modifier.width(120.dp).semantics { contentDescription = name; selected = candidate.chosen || candidate.shown }, Shapes.small, lift = 0.4f) { _, _ ->
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ArtworkImage(candidate.locator, 120.dp, Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp))) { LetterTile("${index + 1}") }
             Text("${index + 1} · ${candidate.label}", style = LocalTypography.current.caption, maxLines = 1)

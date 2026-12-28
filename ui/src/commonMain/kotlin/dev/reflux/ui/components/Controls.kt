@@ -162,9 +162,10 @@ val LocalFavoriteToggle = staticCompositionLocalOf<((dev.reflux.library.LibraryE
 fun Modifier.absorbsPointer(): Modifier = pointerInput(Unit) { detectTapGestures { } }
 
 /**
- * The base of everything that can be activated: pointer hover and keyboard or controller focus are the
- * same "active" state, shown by a small lift; a focus ring is added only for input that needs one
- * ([dev.reflux.design.LayoutProfile.showsFocus]), so pointer users never see stray rings.
+ * The base of everything that can be activated. It has two states that look different and are never shown together (B-356): a
+ * pointer over it, which its content lights ("pointed"), and focus by keys, a controller or a remote, which is the ring round it
+ * ([dev.reflux.design.LayoutProfile.showsFocus]) with its surface as it is at rest. Both are "active", for what they share: the
+ * small lift, words that brighten, a name shown on a picture.
  *
  * @param lift how much of the layout's focus scale to apply; 0 for controls that should not move.
  */
@@ -187,8 +188,10 @@ fun Pressable(
     onContext: (() -> Unit)? = null,
     /** What [onContext] is, for a screen reader. */
     contextLabel: String = "Quick view",
-    /** Whether a controller's or a remote's focus also lights the page around it; false in tight chrome (the mini-player, B-126). */
-    glows: Boolean = true,
+    /** A picture (a poster, a still): focus lifts it further than a control and lights the page around it softly. A control has its ring alone (B-356). */
+    picture: Boolean = false,
+    /** Where the player moves a highlight of its own through a list, without the toolkit's focus: shown exactly as focus is. */
+    highlighted: Boolean = false,
     /**
      * How far inside its bounds the control is drawn (H1): the ring, the glow and the press are set this far in, so a control can
      * keep a generous target while what is drawn of it stays the size of what it shows. 0 for a control drawn to its edges.
@@ -196,18 +199,20 @@ fun Pressable(
     inset: Dp = 0.dp,
     /** Whether it is drawn a little smaller while held down (UX-05): a button is; a card, a row and anything on a television only dim (D-40). */
     sinks: Boolean = false,
-    content: @Composable BoxScope.(active: Boolean) -> Unit,
+    /** What it shows, told whether it is active, and whether that is because a pointer is over it: only that lights its surface. */
+    content: @Composable BoxScope.(active: Boolean, pointed: Boolean) -> Unit,
 ) {
     val layout = LocalLayout.current
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val focused by interaction.collectIsFocusedAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val ring = focused && layout.showsFocus && !LocalFocusWithheld.current
+    val ring = highlighted || (focused && layout.showsFocus && !LocalFocusWithheld.current)
     // Hover and focus are separate states (B-042): a pointer resting on one card while a controller or a keyboard
     // moves focus to another never lifts the card under it, so the two never fight over a card. Hover shows again
     // as soon as the pointer is the input in use.
-    val active = enabled && ((hovered && layout.hoverShows) || ring)
+    val pointed = enabled && hovered && layout.hoverShows
+    val active = pointed || (enabled && ring)
     val focusedControl = LocalFocusedControl.current
     val heardPress = LocalPressed.current
     val click by rememberUpdatedState(onClick)
@@ -230,13 +235,15 @@ fun Pressable(
             }
         }
     }
-    val scale by animateFloatAsState(if (active) 1f + (layout.focusScale - 1f) * lift else 1f, Motion.focusChange.tween())
+    // A control grows no more for a controller than for a pointer: larger than that its words blur and its ring wanders (B-356).
+    val grown = if (picture) layout.focusScale else minOf(layout.focusScale, CONTROL_SCALE)
+    val scale by animateFloatAsState(if (active) 1f + (grown - 1f) * lift else 1f, Motion.focusChange.tween())
     // Held down, a control dims a little under the finger or the click, and a button is drawn smaller as well. Its bounds never
     // change: a control that moved while pressed would scroll the page that keeps it in view, out from under the press.
     val press by animateFloatAsState(if (enabled && pressed) 1f else 0f, Motion.press.tween())
     val sunk = sinks && layout.formFactor != FormFactor.TV && !MotionPolicy.reduced
-    // From a sofa a hairline is not enough: what a controller or a remote has focus on is also lit from behind.
-    val glow = animateFloatAsState(if (glows && ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
+    // A picture may be as bright or as dark as its ring's surroundings: a soft light parts it from the page and its neighbors.
+    val glow = animateFloatAsState(if (picture && ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
     Box(
         modifier
             .graphicsLayer {
@@ -287,7 +294,7 @@ fun Pressable(
                     )
                 },
             ),
-        content = { content(active) },
+        content = { content(active, pointed) },
     )
 }
 
@@ -300,12 +307,15 @@ internal val LocalFocusWithheld = androidx.compose.runtime.compositionLocalOf { 
 
 val LocalPressed = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit) -> Unit> { { control -> control() } }
 
+/** The most a control (not a picture) grows while it is active. */
+private const val CONTROL_SCALE = 1.04f
+
 /** How much a control dims while it is held down. */
 private const val PRESSED_DIM = 0.16f
 
 /**
  * A block of text a keyboard or a remote can rest on, so that text longer than the screen is read by moving
- * through it: focus brings each block into view, with the same ring and glow as a control. It is never an action.
+ * through it: focus brings each block into view, with the same ring as a control. It is never an action.
  */
 @Composable
 fun Modifier.readable(shape: Shape = Shapes.medium): Modifier {
@@ -313,8 +323,7 @@ fun Modifier.readable(shape: Shape = Shapes.medium): Modifier {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val ring = focused && layout.showsFocus && !LocalFocusWithheld.current
-    val glow = animateFloatAsState(if (ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
-    return this.focusGlow(shape, glow).then(if (ring) Modifier.focusRing(shape) else Modifier).focusable(interactionSource = interaction)
+    return this.then(if (ring) Modifier.focusRing(shape) else Modifier).focusable(interactionSource = interaction)
 }
 
 /**
@@ -333,15 +342,18 @@ internal fun Modifier.stepsWithDirections(previous: (() -> Unit)?, next: (() -> 
 
 /**
  * A white ring set just outside [shape], with a sliver of the page between them, so it reads the same around
- * a white button as around a poster or a dark row.
+ * a white button as around a poster or a dark row. It is the control's own outline moved outwards, or inwards by [inset]: its corners
+ * grow or shrink by as much as its sides move, so the sliver is as wide round a corner as along a side whatever the shape (B-356).
  */
 private fun Modifier.focusRing(shape: Shape, inset: Dp = 0.dp): Modifier = drawBehind {
     val gap = RING_GAP.toPx()
     // At high contrast the ring is heavier as well as the edges around it.
     val stroke = (if (AppearancePolicy.roles.stateStrength > 1f) RING_WIDTH_STRONG else RING_WIDTH).toPx()
     val spread = gap + stroke / 2 - inset.toPx()
-    val outline = shape.createOutline(Size(size.width + spread * 2, size.height + spread * 2), layoutDirection, this)
-    translate(-spread, -spread) { drawOutline(outline, FocusRingProbe.color ?: RefluxColors.focused, style = Stroke(stroke)) }
+    val color = FocusRingProbe.color ?: RefluxColors.focused
+    val own = shape.createOutline(size, layoutDirection, this).rounded()
+    if (own != null) drawOutline(Outline.Rounded(own.grown(spread)), color, style = Stroke(stroke))
+    else translate(-spread, -spread) { drawOutline(shape.createOutline(Size(size.width + spread * 2, size.height + spread * 2), layoutDirection, this), color, style = Stroke(stroke)) }
 }
 
 /**
@@ -370,8 +382,8 @@ fun liftReach(height: androidx.compose.ui.unit.Dp, focusScale: Float, lift: Floa
 /** How far the glow reaches beyond its start, just outside the ring. */
 internal val GLOW_REACH = 16.dp
 
-/** The glow's strength next to the ring, before it fades. */
-internal const val GLOW_PEAK = 0.16f
+/** The glow's strength next to the ring, before it fades: half of what it was while everything glowed (B-356). */
+internal const val GLOW_PEAK = 0.08f
 
 /** The most bands the glow is drawn in, on a screen so dense that a pixel is finer than it needs. */
 internal const val GLOW_BANDS_MAX = 32
@@ -444,16 +456,16 @@ fun Button(
         (if (name != null) modifier.semantics { contentDescription = name } else modifier).then(if (busy) Modifier.semantics { stateDescription = "Working" } else Modifier)
             .because(why).then(if (why != null) Modifier.followPointer(pointer) else Modifier),
         shape, enabled, lift = 0.6f, sinks = !busy,
-    ) { active ->
+    ) { active, pointed ->
         if (why != null) HoverLabel(pointer, why)
         val surface = when (style) {
             // Active is the same surface lit fully; what cannot be done right now is not lit at all.
             ButtonStyle.PRIMARY -> Modifier.background(
-                if (!enabled) States.disabled else if (active) RefluxColors.primaryAction else RefluxColors.primaryAction.copy(alpha = 0.9f),
+                if (!enabled) States.disabled else if (pointed) RefluxColors.primaryAction else RefluxColors.primaryAction.copy(alpha = 0.9f),
             )
-            ButtonStyle.GLASS -> Modifier.glass(MaterialRole.INTERACTIVE, shape).background(States.layer(if (active) StateLayers.ACTIVE_ON_GLASS else 0f))
-            ButtonStyle.QUIET -> Modifier.background(States.layer(if (active) StateLayers.PRESSED else 0f))
-            ButtonStyle.DESTRUCTIVE -> Modifier.background(RefluxColors.error.copy(alpha = if (active && enabled) DESTRUCTIVE_LIT else 0f))
+            ButtonStyle.GLASS -> Modifier.glass(MaterialRole.INTERACTIVE, shape).background(States.layer(if (pointed) StateLayers.ACTIVE_ON_GLASS else 0f))
+            ButtonStyle.QUIET -> Modifier.background(States.layer(if (pointed) StateLayers.PRESSED else 0f))
+            ButtonStyle.DESTRUCTIVE -> Modifier.background(RefluxColors.error.copy(alpha = if (pointed) DESTRUCTIVE_LIT else 0f))
         }
         val color = when {
             !enabled -> RefluxColors.contentDisabled
@@ -570,7 +582,7 @@ fun IconButton(
     iconSize: Dp? = null,
     /**
      * Tight chrome (the mini-player's buttons, B-126): it keeps [size] where nothing needs a bigger target (a pointer, a
-     * controller, a remote; a finger still gets its full target), and focus shows as the ring alone, with no lift or glow.
+     * controller, a remote; a finger still gets its full target), and has no lift.
      */
     compact: Boolean = false,
     /**
@@ -603,16 +615,15 @@ fun IconButton(
         enabled,
         lift = if (compact || drawn != null) 0f else 0.8f,
         role = role,
-        glows = !compact && drawn == null,
         inset = if (width == null) (target - face) / 2 else 0.dp,
         sinks = true,
-    ) { active ->
+    ) { _, pointed ->
         if (layout.modality == InputModality.POINTER || layout.modality == InputModality.KEYBOARD) HoverLabel(pointer, if (why != null) "$description: $why" else if (shortcut != null) "$description ($shortcut)" else description)
         Box(Modifier.size(width?.coerceAtLeast(target) ?: target, target), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.size(width?.coerceAtLeast(target) ?: face, if (width == null) face else target)
                     .then(if (glass) Modifier.glass(MaterialRole.INTERACTIVE, CircleShape) else Modifier)
-                    .background(States.layer((if (selected && lit) StateLayers.ON else 0f) + (if (active) StateLayers.ACTIVE_ON_GLASS else 0f)), CircleShape),
+                    .background(States.layer((if (selected && lit) StateLayers.ON else 0f) + (if (pointed) StateLayers.ACTIVE_ON_GLASS else 0f)), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 val across = iconSize ?: ((if (drawn != null) minOf(target, size) else target).value * 0.5f).dp
@@ -766,10 +777,10 @@ fun ChoiceChip(
             if (removes) contentDescription = "Remove the filter $label" else toggleableState = androidx.compose.ui.state.ToggleableState(on)
         }.because(why).then(if (why != null) Modifier.followPointer(pointer) else Modifier),
         shape, enabled, lift = 0f, role = if (removes) Role.Button else Role.Checkbox, sinks = true,
-    ) { active ->
+    ) { active, pointed ->
         if (why != null) HoverLabel(pointer, why)
         Row(
-            Modifier.background(States.layer((if (on && enabled) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))
+            Modifier.background(States.layer((if (on && enabled) StateLayers.SELECTED else StateLayers.REST) + (if (pointed) StateLayers.HOVER else 0f)))
                 .border(1.dp, if (on && enabled) States.layer(0.5f) else RefluxColors.divider, shape)
                 .heightIn(min = if (layout.sizesFor == InputModality.TOUCH || layout.formFactor == FormFactor.TV) layout.minTargetDp.dp else 36.dp).padding(horizontal = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -831,10 +842,10 @@ fun Tab(
     Pressable(
         onClick, modifier.semantics { this.selected = selected }.because(why).then(if (why != null) Modifier.followPointer(pointer) else Modifier),
         CircleShape, enabled, lift = 0f, role = Role.Tab,
-    ) { active ->
+    ) { active, pointed ->
         if (why != null) HoverLabel(pointer, why)
         Box(
-            Modifier.background(States.layer(if (selected) StateLayers.SELECTED else if (active) StateLayers.HOVER else 0f)).heightIn(min = target)
+            Modifier.background(States.layer(if (selected) StateLayers.SELECTED else if (pointed) StateLayers.HOVER else 0f)).heightIn(min = target)
                 .then(if (compact) Modifier.padding(horizontal = 11.dp, vertical = 7.dp) else Modifier.padding(horizontal = if (layout.formFactor == FormFactor.PHONE) 10.dp else 16.dp)),
             contentAlignment = Alignment.Center,
         ) {

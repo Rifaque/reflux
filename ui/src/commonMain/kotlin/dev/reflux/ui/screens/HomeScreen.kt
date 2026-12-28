@@ -848,7 +848,7 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
                 CircleShape,
                 lift = 0f,
                 inset = 6.dp,
-            ) {
+            ) { _, _ ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(width = width, height = 6.dp).background(if (on) RefluxColors.contentPrimary else RefluxColors.contentTertiary, CircleShape))
                 }
@@ -874,7 +874,7 @@ private val DOT_LEAST = 14.dp
 @Composable
 private fun HeroPause(carousel: HeroCarousel, height: Dp) {
     val name = if (carousel.paused) "Move through suggestions" else "Stop moving through suggestions"
-    Pressable({ carousel.paused = !carousel.paused }, Modifier.size(width = STACKED_WIDTH, height = height).semantics { contentDescription = name }, CircleShape, lift = 0f) { _ ->
+    Pressable({ carousel.paused = !carousel.paused }, Modifier.size(width = STACKED_WIDTH, height = height).semantics { contentDescription = name }, CircleShape, lift = 0f) { _, _ ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { dev.reflux.ui.components.Icon(if (carousel.paused) Icon.PLAY else Icon.PAUSE, size = 12.dp, tint = RefluxColors.contentSecondary) }
     }
 }
@@ -902,7 +902,7 @@ private fun HeroCounter(carousel: HeroCarousel, titles: List<String>, target: Dp
         CircleShape,
         lift = 0f,
         actionLabel = "Next suggestion",
-    ) { _ ->
+    ) { _, _ ->
         val figures = LocalTypography.current.metadata
         // Over its pause it takes no more than the size of its figures, which have nothing below their line: a font's own room above and
         // below would make the two of them taller than the button beside them in large text.

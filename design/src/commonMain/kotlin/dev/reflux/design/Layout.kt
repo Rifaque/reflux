@@ -221,7 +221,8 @@ object AdaptiveLayout {
                 // Focus needs no finger-sized target, and a television's canvas is small: its controls
                 // are sized to be read, not to be hit.
                 formFactor == FormFactor.TV -> 46f
-                directional -> 56f
+                // A step above a pointer's 40 dp button, not a finger's target: focus is moved, not aimed (B-356).
+                directional -> 44f
                 modality == InputModality.TOUCH -> 48f
                 else -> 32f
             },

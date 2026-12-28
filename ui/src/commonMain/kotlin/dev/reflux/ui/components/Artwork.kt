@@ -470,13 +470,14 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
                 .onPlaced { at[0] = it }
                 .onSizeChanged { posterHeight = with(density) { it.height.toDp() } },
             shape,
+            picture = true,
             interactionSource = interaction,
             onContext = quickView(card),
-        ) { active ->
+        ) { active, pointed ->
             // The card says all of it; words on the artwork would be said a second time.
             Box(Modifier.fillMaxWidth().aspectRatio(aspect).clearAndSetSemantics { }) {
                 ArtworkImage(image, Modifier.fillMaxSize()) { TitlePlaceholder(card.title, null) }
-                if (active) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
+                if (pointed) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
                 // Progress sits on a short shadow, so it reads on the brightest poster.
                 if (card.progress != null) {
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.78f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
@@ -585,9 +586,9 @@ fun WideCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier
             focusReturn.leaving()
             onClick()
         },
-        modifier.width(width).then(focusReturn.modifier).semantics { contentDescription = describe(card) }, shape, lift = 0.6f, onContext = quickView(card),
-    ) { active ->
-        if (active) Box(Modifier.matchParentSize().background(States.layer(0.06f)))
+        modifier.width(width).then(focusReturn.modifier).semantics { contentDescription = describe(card) }, shape, lift = 0.6f, picture = true, onContext = quickView(card),
+    ) { _, pointed ->
+        if (pointed) Box(Modifier.matchParentSize().background(States.layer(0.06f)))
         // The card says all of it; its words would be said a second time.
         Column(Modifier.clearAndSetSemantics { }) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).semantics { testTag = CARD_PICTURE }) {
@@ -599,7 +600,7 @@ fun WideCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier
                         Brush.verticalGradient(0.45f to Color.Transparent, 1f to RefluxColors.background.copy(alpha = 0.88f)),
                     ),
                 )
-                if (active) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
+                if (pointed) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
                 Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), shape))
                 // A placeholder already says the title; real artwork has it said on it.
                 if (image != null) {

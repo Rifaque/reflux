@@ -217,9 +217,9 @@ private fun EpisodeDownload(app: AppState, episode: MediaCard, mark: EpisodeOffl
         Modifier.focusRequester(requester).semantics { contentDescription = description },
         CircleShape,
         lift = 0.8f,
-    ) { active ->
+    ) { _, pointed ->
         Box(
-            Modifier.size(target).background(States.layer((if (state == DownloadState.COMPLETED) 0.18f else 0f) + (if (active) 0.14f else 0f))),
+            Modifier.size(target).background(States.layer((if (state == DownloadState.COMPLETED) 0.18f else 0f) + (if (pointed) 0.14f else 0f))),
             contentAlignment = Alignment.Center,
         ) {
             DownloadGlyph(state, mark.progress, target * if (busy) 0.6f else 0.46f, tint = if (state == null) RefluxColors.contentSecondary else RefluxColors.contentPrimary)
@@ -268,10 +268,10 @@ private fun EpisodeRow(app: AppState, episode: MediaCard, mark: EpisodeOffline?,
         lift = 0.15f,
         actionLabel = "Play",
         onContext = sheet,
-    ) { active ->
+    ) { _, pointed ->
         Row(
             // The episode Play would play is lifted a little out of the list, so it is found at a glance (AC-DETAIL-7-3).
-            Modifier.background(States.layer((if (next != null) 0.05f else 0f) + (if (active) 0.07f else 0f))).padding(ROW_PADDING),
+            Modifier.background(States.layer((if (next != null) 0.05f else 0f) + (if (pointed) 0.07f else 0f))).padding(ROW_PADDING),
             horizontalArrangement = Arrangement.spacedBy(ROW_GAP),
         ) {
             EpisodeThumbnail(episode, still)

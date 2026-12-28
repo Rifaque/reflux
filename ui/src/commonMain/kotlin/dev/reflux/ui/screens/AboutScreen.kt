@@ -232,9 +232,9 @@ internal fun ProviderMark(logo: ProviderLogo, name: String, height: Dp) {
 private fun Link(title: String, body: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val inCard = LocalInCard.current
     val shape = if (inCard) Shapes.medium else Shapes.large
-    Pressable(onClick, modifier.fillMaxWidth(), shape, lift = 0f) { active ->
+    Pressable(onClick, modifier.fillMaxWidth(), shape, lift = 0f) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().then(if (inCard) Modifier else Modifier.glass(MaterialRole.ELEVATED, shape)).background(States.layer(if (active) 0.07f else 0f))
+            Modifier.fillMaxWidth().then(if (inCard) Modifier else Modifier.glass(MaterialRole.ELEVATED, shape)).background(States.layer(if (pointed) 0.07f else 0f))
                 .padding(horizontal = if (inCard) 14.dp else 18.dp, vertical = if (inCard) 11.dp else 15.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -305,9 +305,9 @@ internal fun CreditsScreen(app: AppState) {
 @Composable
 private fun NoticeRow(component: ThirdPartyComponent, modifier: Modifier, onClick: () -> Unit) {
     val shape = Shapes.large
-    Pressable(onClick, modifier.fillMaxWidth(), shape, lift = 0f) { active ->
+    Pressable(onClick, modifier.fillMaxWidth(), shape, lift = 0f) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, shape).background(States.layer(if (active) 0.07f else 0f))
+            Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, shape).background(States.layer(if (pointed) 0.07f else 0f))
                 .padding(horizontal = 18.dp, vertical = 13.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -30,6 +30,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.fadeIn
@@ -153,6 +154,7 @@ import dev.reflux.ui.screens.ConnectScreen
 import dev.reflux.ui.screens.SourcesScreen
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.Navigator
 import dev.reflux.library.LibraryScope
 import dev.reflux.ui.screens.LibraryScreen
 import dev.reflux.ui.screens.ListingScreen
@@ -1370,7 +1372,7 @@ private fun BoxScope.CompactNavigation(app: AppState) {
             .focusGroup(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (navigator.stacked) IconButton(Icon.BACK, "Back", { navigator.back() }, size = 44.dp, glass = true)
+        if (navigator.stacked) PageBack(navigator)
         Spacer(Modifier.weight(1f))
         // The page's heading starts beside this row: the sign is the dot alone here, and on Search, whose field runs
         // across this row, it steps aside as the profile entry does (B-005); Sources says it in full.
@@ -1684,8 +1686,8 @@ private fun BrandHome(app: AppState, modifier: Modifier, mark: @Composable () ->
         Shapes.medium,
         lift = 0f,
         actionLabel = "go to Home",
-    ) { active ->
-        Box(Modifier.background(States.layer(if (active) 0.06f else 0f)).clearAndSetSemantics { }) { mark() }
+    ) { _, pointed ->
+        Box(Modifier.background(States.layer(if (pointed) 0.06f else 0f)).clearAndSetSemantics { }) { mark() }
     }
 }
 
@@ -1708,11 +1710,11 @@ private fun BrandToggle(app: AppState, collapsed: Boolean, modifier: Modifier, m
         Shapes.medium,
         lift = 0f,
         actionLabel = if (collapsed) "expand the sidebar" else "shrink the sidebar",
-    ) { active ->
+    ) { _, pointed ->
         if (LocalLayout.current.modality == dev.reflux.core.input.InputModality.POINTER) {
             dev.reflux.ui.components.HoverLabel(pointer, if (collapsed) "Expand sidebar" else "Shrink sidebar", beside = collapsed)
         }
-        Box(Modifier.background(States.layer(if (active) 0.06f else 0f)).clearAndSetSemantics { }) { mark() }
+        Box(Modifier.background(States.layer(if (pointed) 0.06f else 0f)).clearAndSetSemantics { }) { mark() }
     }
 }
 
@@ -1817,16 +1819,20 @@ private fun NavigationItem(
         role = Role.Tab,
         onContext = onContext,
         contextLabel = "Options",
-    ) { active ->
+    ) { active, pointed ->
         if (shown == NavigationLabel.HIDDEN && !television && layout.modality == dev.reflux.core.input.InputModality.POINTER) dev.reflux.ui.components.HoverLabel(pointer, name, beside = true)
         val tint = tabColor(selected || active)
-        val fill by animateColorAsState(States.layer(if (active) StateLayers.HOVER else 0f), Motion.focusChange.tween())
+        val fill by animateColorAsState(States.layer(if (pointed) StateLayers.HOVER else 0f), Motion.focusChange.tween())
         val background = Modifier.background(fill)
         // Its menu's button takes its place at the end of the row, and the name what is left of it: neither lies over the other.
         val offers = onContext != null && active && shown == NavigationLabel.BESIDE
+        // A row beside names is a step taller for a controller than for a pointer; the icons alone, with nothing to read, are given more (B-357).
+        val row = maxOf(layout.minTargetDp.dp, SIDEBAR_ROW)
+        val alone by animateDpAsState(if (layout.sizesFor == dev.reflux.core.input.InputModality.DIRECTIONAL) SIDEBAR_ROW_ALONE else maxOf(row, SIDEBAR_ROW), Motion.inputMorph.tween())
+        val tall = if (unfolded == null || television) Modifier else Modifier.atLeast { androidx.compose.ui.unit.lerp(maxOf(alone, row), row, unfolded()) }
         if (shown == NavigationLabel.BESIDE || shown == NavigationLabel.HIDDEN) {
             Row(
-                background.fillMaxWidth().heightIn(min = if (television) TV_ROW else maxOf(layout.minTargetDp.dp, if (unfolded != null) SIDEBAR_ROW else 44.dp)).padding(start = if (unfolded != null) SIDEBAR_ICON_INSET else 10.dp, end = if (unfolded != null) 0.dp else 10.dp),
+                background.fillMaxWidth().heightIn(min = if (television) TV_ROW else if (unfolded != null) 0.dp else maxOf(layout.minTargetDp.dp, 44.dp)).then(tall).padding(start = if (unfolded != null) SIDEBAR_ICON_INSET else 10.dp, end = if (unfolded != null) 0.dp else 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(if (unfolded != null) 0.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1898,6 +1904,26 @@ private const val ICON_ALONE = 0.2f
 
 /** A sidebar's row for a pointer or a keyboard, as a desktop application's sidebar has it; a finger gets its own target's height. */
 private val SIDEBAR_ROW = 36.dp
+
+/** A controller's row in a sidebar shrunk to its icons. */
+private val SIDEBAR_ROW_ALONE = 56.dp
+
+/** At least [height] tall, read as it is laid out: a sidebar that opens grows its rows without composing them again. */
+private fun Modifier.atLeast(height: () -> Dp): Modifier = layout { measurable, constraints ->
+    val least = height().roundToPx().coerceIn(constraints.minHeight, constraints.maxHeight)
+    val placeable = measurable.measure(constraints.copy(minHeight = least))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
+
+/**
+ * The way back at the head of a page. What is drawn is 40 dp in a target of 44 (a finger has its full target, all of it drawn), so that
+ * its ring keeps 7 dp to the bar's edges, which are the window's (B-358).
+ */
+@Composable
+private fun PageBack(navigator: Navigator) {
+    val touch = LocalLayout.current.sizesFor == dev.reflux.core.input.InputModality.TOUCH
+    IconButton(Icon.BACK, "Back", { navigator.back() }, size = 44.dp, glass = true, drawn = if (touch) null else 40.dp)
+}
 private val SIDEBAR_ICON_INSET = 14.dp
 
 /** A television's row: moved to, not hit, so it is as tall as its name needs and a full navigation stands without scrolling. */
@@ -1967,7 +1993,7 @@ private fun PageBar(app: AppState, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (navigator.stacked && layout.formFactor != FormFactor.TV) {
-            IconButton(Icon.BACK, "Back", { navigator.back() }, size = 44.dp, glass = true)
+            PageBack(navigator)
         }
         Spacer(Modifier.weight(1f))
         // Hidden hints take the bar with them (B-071).
@@ -2005,7 +2031,7 @@ private fun ProfileButton(app: AppState) {
             CircleShape,
             lift = 0.4f,
             role = Role.Tab,
-        ) {
+        ) { _, _ ->
             Box(Modifier.size(44.dp).glass(MaterialRole.FLOATING, CircleShape), contentAlignment = Alignment.Center) {
                 // With several viewers the button is the viewer, as an account's avatar is: their mark fills the circle (D-83's review of
                 // the profile entry); with one, the person glyph says "profile and settings".

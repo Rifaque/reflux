@@ -318,9 +318,9 @@ private fun ResultRow(card: dev.reflux.ui.state.MediaCard, onClick: () -> Unit, 
         { focusReturn.leaving(); onClick() },
         modifier.then(focusReturn.modifier).fillMaxWidth().semantics { contentDescription = describe(card) },
         Shapes.medium, lift = 0f, onContext = quickView(card),
-    ) { active ->
+    ) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) StateLayers.ACTIVE_ON_GLASS else 0f)).padding(horizontal = 6.dp, vertical = 5.dp).clearAndSetSemantics { },
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) StateLayers.ACTIVE_ON_GLASS else 0f)).padding(horizontal = 6.dp, vertical = 5.dp).clearAndSetSemantics { },
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(width = 42.dp, height = 63.dp).clip(Shapes.small)) { ArtworkImage(image, Modifier.fillMaxSize()) { LetterTile(card.title) } }
@@ -357,20 +357,20 @@ private fun EpisodeResult(card: dev.reflux.ui.state.MediaCard, episode: Episode,
         { focusReturn.leaving(); onClick() },
         modifier.then(focusReturn.modifier).fillMaxWidth().semantics { contentDescription = describeEpisode(title, card.title, episode, card.watched) },
         Shapes.medium, lift = if (phone) 0f else 0.6f, onContext = quickView(card),
-    ) { active ->
+    ) { _, pointed ->
         val words: @Composable () -> Unit = {
             Text(title, style = LocalTypography.current.bodyStrong, maxLines = if (phone) 2 else 1)
             Text("${card.title} · $where", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
         }
         if (phone) Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) StateLayers.ACTIVE_ON_GLASS else 0f)).padding(horizontal = 6.dp, vertical = 5.dp).clearAndSetSemantics { },
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) StateLayers.ACTIVE_ON_GLASS else 0f)).padding(horizontal = 6.dp, vertical = 5.dp).clearAndSetSemantics { },
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             picture(Modifier.width(frame))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { words() }
             if (card.watched) Icon(Icon.WATCHED, size = 16.dp, tint = RefluxColors.contentSecondary)
         } else Column(Modifier.fillMaxWidth().clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box { picture(Modifier.fillMaxWidth()); if (active) Box(Modifier.matchParentSize().clip(Shapes.small).background(States.layer(0.06f))) }
+            Box { picture(Modifier.fillMaxWidth()); if (pointed) Box(Modifier.matchParentSize().clip(Shapes.small).background(States.layer(0.06f))) }
             Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { words() }
         }
     }
@@ -531,10 +531,10 @@ private fun ScopeTabs(app: AppState, field: FocusRequester) {
                 },
                 Modifier.testTag("scope:${scope.label}").semantics { selected = chosen },
                 Shapes.small, lift = 0f, role = Role.Tab,
-            ) { active ->
+            ) { active, pointed ->
                 Box(
                     Modifier.heightIn(min = maxOf(36f, layout.minTargetDp - 8f).dp)
-                        .background(if (active && !chosen) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
+                        .background(if (pointed && !chosen) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
                         .drawBehind {
                             if (chosen) {
                                 val inset = 10.dp.toPx()
@@ -632,9 +632,9 @@ private fun Label(text: String, trailing: (@Composable () -> Unit)? = null) {
 /** A small text action beside a label (Clear). */
 @Composable
 private fun QuietAction(text: String, onClick: () -> Unit) {
-    Pressable(onClick, Modifier, Shapes.small, lift = 0f) { active ->
+    Pressable(onClick, Modifier, Shapes.small, lift = 0f) { active, pointed ->
         Box(
-            Modifier.heightIn(min = 32.dp).background(if (active) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
+            Modifier.heightIn(min = 32.dp).background(if (pointed) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
                 .padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -650,10 +650,10 @@ private fun QuietAction(text: String, onClick: () -> Unit) {
 @Composable
 private fun IndexRow(title: String, reason: String?, tag: String, quiet: Boolean = false, onClick: () -> Unit) {
     val layout = LocalLayout.current
-    Pressable(onClick, Modifier.fillMaxWidth().testTag(tag), Shapes.small, lift = 0f) { active ->
+    Pressable(onClick, Modifier.fillMaxWidth().testTag(tag), Shapes.small, lift = 0f) { active, pointed ->
         Column(
             Modifier.fillMaxWidth().heightIn(min = maxOf(if (reason == null) 44f else 56f, layout.minTargetDp).dp)
-                .background(if (active) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
+                .background(if (pointed) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
                 .padding(horizontal = 12.dp, vertical = if (reason == null) 0.dp else 6.dp),
             verticalArrangement = Arrangement.Center,
         ) {
@@ -691,10 +691,10 @@ private fun GenreTile(genre: GenreFind, modifier: Modifier, onClick: () -> Unit)
     val layout = LocalLayout.current
     val image = rememberArtwork(dev.reflux.ui.state.ArtworkChoice.portrait(genre.poster, genre.wide), 40.dp)
     val titles = if (genre.count == 1) "1 title" else "${genre.count} titles"
-    Pressable(onClick, modifier.testTag("genre"), Shapes.small, lift = 0f) { active ->
+    Pressable(onClick, modifier.testTag("genre"), Shapes.small, lift = 0f) { active, pointed ->
         Row(
             Modifier.fillMaxWidth().heightIn(min = maxOf(54f, layout.minTargetDp).dp)
-                .background(if (active) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
+                .background(if (pointed) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
                 .padding(horizontal = 6.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -712,10 +712,10 @@ private fun GenreTile(genre: GenreFind, modifier: Modifier, onClick: () -> Unit)
 private fun GenreWords(genres: List<GenreFind>, onChoose: (GenreFind) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(SuggestionGap), verticalArrangement = Arrangement.spacedBy(IndexRowGap)) {
         for (genre in genres) {
-            Pressable({ onChoose(genre) }, Modifier.testTag("genre-more"), Shapes.small, lift = 0f) { active ->
+            Pressable({ onChoose(genre) }, Modifier.testTag("genre-more"), Shapes.small, lift = 0f) { active, pointed ->
                 Row(
                     Modifier.heightIn(min = maxOf(44f, LocalLayout.current.minTargetDp).dp)
-                        .background(if (active) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
+                        .background(if (pointed) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
                         .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

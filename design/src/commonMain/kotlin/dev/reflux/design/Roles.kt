@@ -97,7 +97,7 @@ object StateLayers {
     /** A resting chip or badge: just enough to be a shape. */
     const val REST = 0.04f
 
-    /** Hovered by a pointer or focused (the "active" state). */
+    /** Hovered by a pointer. Focus lights nothing: it is the ring (B-356). */
     const val HOVER = 0.06f
 
     /** Pressed by a finger or a click, while it is held. */

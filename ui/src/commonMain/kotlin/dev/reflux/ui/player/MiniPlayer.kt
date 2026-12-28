@@ -141,7 +141,7 @@ internal fun MiniPlayerDock(app: AppState, session: PlaybackSession, dock: MiniP
             Shapes.large,
             lift = 0f,
             actionLabel = "return to the player",
-        ) {
+        ) { _, _ ->
             Box(
                 Modifier.fillMaxSize().clip(Shapes.large).background(Color.Black)
                     .onGloballyPositioned { app.dockSlot = Rect(it.positionInRoot(), it.size.toSize()) },

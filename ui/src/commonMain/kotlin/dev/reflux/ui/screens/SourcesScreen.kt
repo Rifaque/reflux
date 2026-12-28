@@ -352,9 +352,9 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.pinnedPlaces(app: Ap
                         PinLine(
                             3,
                             main = { modifier ->
-                                Pressable({ app.go(place.destination) }, modifier.semantics { contentDescription = place.spokenName() }, Shapes.small, lift = 0f, actionLabel = "open") { active ->
+                                Pressable({ app.go(place.destination) }, modifier.semantics { contentDescription = place.spokenName() }, Shapes.small, lift = 0f, actionLabel = "open") { _, pointed ->
                                     Row(
-                                        Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(horizontal = 4.dp, vertical = 6.dp).clearAndSetSemantics { },
+                                        Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.07f else 0f)).padding(horizontal = 4.dp, vertical = 6.dp).clearAndSetSemantics { },
                                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Box(Modifier.size(PIN_CONTROL), contentAlignment = Alignment.Center) { PinGlyph(app, place, 20.dp, RefluxColors.contentSecondary) }
@@ -430,9 +430,9 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                 lift = 0f,
                 // The card clips to its shape, and the row is its edge: a ring outside it would be cut away (H2 to H4, B-144).
                 inset = FocusRingReach,
-            ) { active ->
+            ) { _, pointed ->
                 Row(
-                    Modifier.fillMaxWidth().background(States.layer(if (active && !lit) 0.06f else 0f)).padding(start = 16.dp, end = if (inline) 10.dp else 16.dp, top = 14.dp, bottom = 14.dp),
+                    Modifier.fillMaxWidth().background(States.layer(if (pointed && !lit) 0.06f else 0f)).padding(start = 16.dp, end = if (inline) 10.dp else 16.dp, top = 14.dp, bottom = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -458,7 +458,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                     if (inline) {
                         // Where the card's own controls sit beside it, its opening is said by a chevron with a surface of
                         // its own, so that it reads as something to press and not as decoration.
-                        Box(Modifier.size(28.dp).background(States.layer(if (active) 0.14f else 0.07f), CircleShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(28.dp).background(States.layer(if (pointed) 0.14f else 0.07f), CircleShape), contentAlignment = Alignment.Center) {
                             DisclosureChevron(expanded, tint = RefluxColors.contentSecondary)
                         }
                     } else {
@@ -650,9 +650,9 @@ internal fun sourceActionsInline(navigation: NavigationStyle): Boolean =
  */
 @Composable
 private fun InlineSwitch(label: String, name: String, on: Boolean, modifier: Modifier = Modifier, onToggle: () -> Unit) {
-    Pressable(onToggle, modifier.semantics { contentDescription = name; toggleableState = ToggleableState(on) }, CircleShape, lift = 0f, role = Role.Switch) { active ->
+    Pressable(onToggle, modifier.semantics { contentDescription = name; toggleableState = ToggleableState(on) }, CircleShape, lift = 0f, role = Role.Switch) { _, pointed ->
         Row(
-            Modifier.background(States.layer(if (active) 0.07f else 0f)).heightIn(min = maxOf(40f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 10.dp),
+            Modifier.background(States.layer(if (pointed) 0.07f else 0f)).heightIn(min = maxOf(40f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -669,9 +669,9 @@ private fun InlineSwitch(label: String, name: String, on: Boolean, modifier: Mod
 @Composable
 internal fun SwitchRow(title: String, body: String?, on: Boolean, modifier: Modifier = Modifier, dimmed: Boolean = false, onToggle: () -> Unit) {
     val shape = Shapes.medium
-    Pressable(onToggle, modifier.fillMaxWidth().semantics { toggleableState = ToggleableState(on) }, shape, lift = 0f, role = Role.Switch) { active ->
+    Pressable(onToggle, modifier.fillMaxWidth().semantics { toggleableState = ToggleableState(on) }, shape, lift = 0f, role = Role.Switch) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else if (LocalInCard.current) 0f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.07f else if (LocalInCard.current) 0f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -728,9 +728,9 @@ internal fun AddSourceScreen(app: AppState) {
 @Composable
 internal fun Option(icon: Icon, title: String, body: String, modifier: Modifier = Modifier, plate: Boolean = !LocalInCard.current, onClick: () -> Unit) {
     val shape = if (LocalInCard.current) Shapes.medium else Shapes.large
-    Pressable(onClick, modifier.fillMaxWidth(), shape, lift = if (LocalInCard.current) 0f else 0.15f) { active ->
+    Pressable(onClick, modifier.fillMaxWidth(), shape, lift = if (LocalInCard.current) 0f else 0.15f) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().then(if (plate) Modifier.glass(MaterialRole.ELEVATED, shape) else Modifier).background(States.layer(if (active) 0.07f else 0f))
+            Modifier.fillMaxWidth().then(if (plate) Modifier.glass(MaterialRole.ELEVATED, shape) else Modifier).background(States.layer(if (pointed) 0.07f else 0f))
                 .padding(horizontal = if (plate) 18.dp else 10.dp, vertical = if (plate) 18.dp else 10.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,

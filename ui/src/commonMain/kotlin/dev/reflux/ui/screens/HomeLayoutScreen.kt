@@ -274,9 +274,9 @@ private fun HomeRowLine(
                 Shapes.medium,
                 lift = 0f,
                 actionLabel = if (inline && isGenres) "choose and order genres" else "change $name",
-            ) { active ->
+            ) { _, pointed ->
                 Row(
-                    Modifier.fillMaxWidth().background(States.layer(if (active) 0.06f else 0f)).padding(start = 14.dp, end = if (television) 14.dp else 8.dp, top = 11.dp, bottom = 11.dp),
+                    Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.06f else 0f)).padding(start = 14.dp, end = if (television) 14.dp else 8.dp, top = 11.dp, bottom = 11.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -357,9 +357,9 @@ private fun GenresOff(genres: List<HomeGenre>, onAdd: (HomeGenre) -> Unit) {
 /** A line of a card that does one thing when it is pressed: [title], what it is, and [icon] at its end. */
 @Composable
 private fun PressLine(title: String, body: String, name: String, icon: Icon, modifier: Modifier = Modifier, onPress: () -> Unit) {
-    Pressable(onPress, modifier.fillMaxWidth().semantics { contentDescription = name }, Shapes.medium, lift = 0f) { active ->
+    Pressable(onPress, modifier.fillMaxWidth().semantics { contentDescription = name }, Shapes.medium, lift = 0f) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(horizontal = 14.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.07f else 0f)).padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -480,9 +480,9 @@ private fun CardsChoice(label: String, wide: Boolean, chosen: Boolean, name: Str
         Shapes.medium,
         lift = 0f,
         role = Role.RadioButton,
-    ) { active ->
+    ) { _, pointed ->
         Column(
-            Modifier.fillMaxWidth().background(States.layer(if (chosen) dev.reflux.design.StateLayers.SELECTED else if (active) 0.07f else 0.03f))
+            Modifier.fillMaxWidth().background(States.layer(if (chosen) dev.reflux.design.StateLayers.SELECTED else if (pointed) 0.07f else 0.03f))
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

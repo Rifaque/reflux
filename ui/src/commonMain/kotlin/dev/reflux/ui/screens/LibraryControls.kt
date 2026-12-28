@@ -502,9 +502,9 @@ private fun PanelRow(label: String, value: String?, on: Boolean, modifier: Modif
             if (role != Role.Button) stateDescription = if (on) "On" else "Off"
         },
         Shapes.medium, lift = 0f, role = role,
-    ) { active ->
+    ) { active, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) StateLayers.HOVER else 0f)).heightIn(min = maxOf(44f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 14.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) StateLayers.HOVER else 0f)).heightIn(min = maxOf(44f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

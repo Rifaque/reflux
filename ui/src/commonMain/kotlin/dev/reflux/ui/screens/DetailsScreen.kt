@@ -815,7 +815,7 @@ private fun PhoneSynopsis(details: DetailsModel, modifier: Modifier = Modifier) 
         enabled = opens,
         lift = 0f,
         actionLabel = if (open) "Show less" else "Show more",
-    ) { _ ->
+    ) { _, _ ->
         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 overview,

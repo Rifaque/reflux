@@ -112,9 +112,9 @@ internal fun PhoneEpisodeItem(
                 actionLabel = "Play",
                 // A long touch opens what the button at its end does: the episode's sheet.
                 onContext = openSheet,
-            ) { active ->
+            ) { _, pointed ->
                 Row(
-                    Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(vertical = 4.dp),
+                    Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.07f else 0f)).padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -149,7 +149,7 @@ internal fun PhoneEpisodeItem(
                 Shapes.small,
                 lift = 0f,
                 actionLabel = if (open) "Show less" else "Show the whole description",
-            ) { _ ->
+            ) { _, _ ->
                 Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).padding(vertical = 4.dp), contentAlignment = Alignment.CenterStart) {
                     Text(overview, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = if (open) Int.MAX_VALUE else 1)
                 }
@@ -248,9 +248,9 @@ private val HEADER_PICTURE = 96.dp
 /** One thing a sheet offers: its icon, what it does, and a line more where there is something to say. */
 @Composable
 internal fun SheetAction(icon: Icon, label: String, detail: String?, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Pressable(onClick, modifier.fillMaxWidth().semantics { contentDescription = listOfNotNull(label, detail).joinToString(", ") }, Shapes.medium, lift = 0.15f) { active ->
+    Pressable(onClick, modifier.fillMaxWidth().semantics { contentDescription = listOfNotNull(label, detail).joinToString(", ") }, Shapes.medium, lift = 0.15f) { _, pointed ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.1f else 0f)).defaultMinSize(minHeight = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().background(States.layer(if (pointed) 0.1f else 0f)).defaultMinSize(minHeight = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
