@@ -179,10 +179,14 @@ class HeroPhoneLayoutTest {
             }) {
                 fun at(tag: String) = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
                 val words = "$label at $width, text $scale ($chosen): ${at("main")}, ${at("buttons")}, ${at("strip")}"
-                // The one line above: the longest of these in larger text on the narrowest phone, where the words alone fill it.
-                if (width == 320 && scale > 1f && label.length >= 13 && above) return@component
-                assertEquals(at("buttons").center.y, at("strip").center.y, 1f, words)
-                assertTrue(at("strip").left >= at("buttons").right && at("strip").right <= width - 15f, words)
+                // The one line above: the longest of these, longer than anything Home's button says, on the narrowest phone, where the
+                // words alone fill it. How many it takes is the font's: Linux's is wider than Windows's.
+                if (width == 320 && label.length >= 13 && above) {
+                    assertTrue(at("strip").bottom <= at("buttons").top && at("buttons").right <= width - 15f, "above, apart and inside: $words")
+                } else {
+                    assertEquals(at("buttons").center.y, at("strip").center.y, 1f, words)
+                    assertTrue(at("strip").left >= at("buttons").right && at("strip").right <= width - 15f, words)
+                }
                 val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                 onAllNodesWithText(label, useUnmergedTree = true)[0].fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
                 val drawn = layouts.single()

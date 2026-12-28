@@ -903,10 +903,14 @@ private fun HeroCounter(carousel: HeroCarousel, titles: List<String>, target: Dp
         lift = 0f,
         actionLabel = "Next suggestion",
     ) { _ ->
-        Box(Modifier.heightIn(min = target).padding(horizontal = if (target == STACKED_LEAST) 0.dp else COUNT_INSET), contentAlignment = Alignment.Center) {
+        val figures = LocalTypography.current.metadata
+        // Over its pause it takes no more than the size of its figures, which have nothing below their line: a font's own room above and
+        // below would make the two of them taller than the button beside them in large text.
+        val size = if (target == STACKED_LEAST) Modifier.height(with(LocalDensity.current) { maxOf(target, figures.fontSize.toDp()) }).wrapContentHeight(unbounded = true) else Modifier.heightIn(min = target).padding(horizontal = COUNT_INSET)
+        Box(size, contentAlignment = Alignment.Center) {
             // As wide on the first as on the last, so that nothing beside it moves as the suggestions do.
-            Text("${carousel.count} / ${carousel.count}", Modifier.clearAndSetSemantics { }.graphicsLayer { alpha = 0f }, style = LocalTypography.current.metadata, maxLines = 1, figures = true)
-            Text("${at + 1} / ${carousel.count}", style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1, figures = true)
+            Text("${carousel.count} / ${carousel.count}", Modifier.clearAndSetSemantics { }.graphicsLayer { alpha = 0f }, style = figures, maxLines = 1, figures = true)
+            Text("${at + 1} / ${carousel.count}", style = figures, color = RefluxColors.contentSecondary, maxLines = 1, figures = true)
         }
     }
 }
@@ -924,7 +928,7 @@ internal data class HeroFit(val strip: HeroStrip, val brief: Boolean = false, va
  * What the hero's line holds in [room] (B-351). The buttons and the way through the suggestions stay on one line whatever the main
  * button says: first the dots give way to a count, then "Details" to its icon where it may ([shortens]), then the count stands over
  * its pause, and last the main button closes on its words, no smaller than any other button's. Only where that
- * leaves no room either (large text and a long label on the narrowest phone) is there a line above. [least] is that smallest main button.
+ * leaves no room either (a label of thirteen letters or more on the narrowest phone, longer than any it has) is there a line above. [least] is that smallest main button.
  */
 internal fun heroFit(room: Dp, main: Dp, least: Dp, details: Dp, icon: Dp, dots: Dp, count: Dp, stacked: Dp, shortens: Boolean): HeroFit {
     val words = room - main - details - HERO_APART
