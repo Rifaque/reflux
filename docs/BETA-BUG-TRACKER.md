@@ -53,14 +53,14 @@
 
 As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; nothing was tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-335.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-339.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
-| Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-297, B-298 |
+| Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
-| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: [B-061](#b-061) (a lost graphics device on Windows), B-271, [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
+| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
 | Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
@@ -1647,7 +1647,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Until 2026-12-13:** researched, not implemented ([V1.1-LIBRARY-RESEARCH.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/research/V1.1-LIBRARY-RESEARCH.md)).
 - **2026-12-27, from the feature records (nothing was run again):** the rows are [HOME-01](product/FEATURES.md#home-01-discovery-rows) and [HOME-05](product/FEATURES.md#home-05-rows-that-explain-themselves). The records disagreed: their "Status today" said "Missing" until they were corrected the same day, while [CRITERIA.md](product/CRITERIA.md) names passing tests for all six criteria, four of them "10 Complete"; AC-HOME-01-3 stands at "8 Consolidated automated passed" and AC-HOME-01-5 at "7 Targeted tests passed". Not called Fixed on that.
 - **Outstanding work:** the consolidated run AC-HOME-01-5 waits for.
-- **2026-12-27, beside Beta 6's item 47** (Home without repeats): they are two things. This entry's rules choose rows that differ, and only keep a row from opening with the same four titles as another; a title may still be in several rows. Item 47 takes a title out of every row after the first that has it, as the last step, on the rows as they are shown, and is off unless switched on. It needs a rule of its own for a row it leaves nearly empty.
+- **2026-12-27, beside Beta 6's item 47** (Home without repeats): they are two things. This entry's rules choose rows that differ, and only keep a row from opening with the same four titles as another; a title may still be in several rows. Item 47 takes a title out of every row after the first that has it, as the last step, on the rows as they are shown, and is off unless switched on. It needs a rule of its own for a row it leaves nearly empty. **Built on 2026-12-28:** [B-338](#b-338).
 
 <a id="b-041"></a>
 ### B-041: Cross-platform performance audit
@@ -5020,6 +5020,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `ArtworkShadeTest` compares the television's shade with the one drawn elsewhere, pixel by pixel, and was seen to fail on a first version that left a line at the lower edge.
 - **Again on 2026-12-28, with a real library** (Fire TV Stick 4K, physical, 1920 × 1080, a build compiled as a release; each layer switched off by itself in a throwaway build): the application's own work is about 3 ms of a frame, the graphics chip's 29 to 36 ms. The largest part was the focus glow ([B-221](#b-221)), which cost nothing in the measurement of 2026-12-14 because it was then six outlines and not 32. Next came the page's wash, a gradient from a color to the same color while Media Atmosphere is off, and the shade under the top bar.
 - **Fix:** the glow is a kept picture; the wash is not drawn where it is the page's own color; the top bar's shade is a kept strip on a television. The pictures are the same: `FocusGlowPictureTest` holds the glow to one level of 255.
+- **The sidebar's opening (2026-12-28, the same device and kind of build):** the column was composed and laid out again at every width between. It is laid out once now and only its edge moves; and the page is not drawn where the solid sidebar covers it. Median of a frame while it opens 42 → **19 to 20 ms**; the graphics chip's while moving in it 19 → 16 ms. A third of the frames in the sidebar, and about half while pages change, are still later than 16.7 ms.
 - **Before and after** (`dumpsys gfxinfo`, medians of three rounds, late frames and 95th percentile): along a row 66 %, 36 ms → **0 %, 12 ms**; down Movies 50 %, 42 ms → **8 %, 20 ms**; up Movies 52 %, 40 ms → **0 %, 12 ms**; down Home 57 %, 44 ms → **36 %, 26 ms**; in the sidebar 72 %, 48 ms → **34 %, 32 ms**.
 - **What remains:** opening the sidebar (100 % late, 95th percentile 42 ms) and a change of page (59 to 67 % late, 77 to 93 ms), where a whole page is made and laid out.
 - **Status:** Fixed in part (measured on the physical Fire TV Stick 4K); the sidebar's opening and a change of page are still late · **Last updated:** 2026-12-28
@@ -6086,8 +6087,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-25, while the cause of a failing test was looked for (`ChoiceSheetTest`, whose mouse pressed without ever having moved).
 - **What happens:** controls are larger for a finger than for a mouse or the keys. The first press by a finger after another input makes the page answer that at once: a show's page moved by 16 px between press and release after a key, and by 66 px where a mouse's press followed a touch. A real mouse moves first, and the page has settled when it presses.
 - **Seen lost:** one of two taps that a test pressed and released in the same moment. With the time a finger takes between them, two of two opened what they pressed.
-- **Not done:** nothing is changed. Holding the page still until the finger is lifted would touch every screen.
-- **Status:** Open, for a later release · **Last updated:** 2026-12-25
+- **Worse than it was entered as:** a phone and a tablet started as if they had a mouse, so in every session the first tap of all made the controls grow from 32 to 48 dp under the finger.
+- **Fix (2026-12-28):** a device with a touch screen has a finger's sizes from the start. Everywhere, the sizes for another kind of input come when its first press is over; what the page does (pulling to refresh, showing focus) follows the press at once.
+- **Tests:** `PressKeepsThePageTest` (4), `PullToRefreshTest`, `ChoiceSheetTest`.
+- **Status:** Fixed (automated); not yet seen on a phone · **Last updated:** 2026-12-28
 
 ### B-298: Linux: under niri, a window that opens does not get the keyboard until it is clicked
 
@@ -6487,5 +6490,58 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** where the name does not fit on one line, that button is its icon alone, as on a phone.
 - **Tests:** `DownloadStatesUiTest`, on Windows and with the hosted font on Linux.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-335"></a>
+### B-335: On a computer every read of the library opened the database anew
+
+- **Kind:** Performance · **Platforms:** Windows, Linux (Android keeps its connections) · **Priority:** Medium
+- **Found:** 2026-12-28, while the time Home takes was measured.
+- **Cause:** a connection was held only while it was used. Opening one makes SQLite read the whole schema, about a millisecond, and a page is made of hundreds of reads.
+- **Fix:** up to four connections are kept for the next read, until nothing has used the library for a quarter of a second; then its files are settled and let go of, as before. One whose transaction did not end as it should is closed and never used again.
+- **What the fix brought up:** with reads that fast, a writer among several that never paused could wait 16 s, because SQLite does not queue them; one write in 555,000 gave up. Writers of one Reflux now take turns in the order they asked. SQLite's own waiting stays, for another process.
+- **Measured** (`SearchPerformanceTest`, Windows 11, physical; 1,000 films and 200 shows, 11,000 files; medians of 25), before → after:
+
+  | What | Before | After |
+  | --- | --- | --- |
+  | Home, every row and the hero | 198 ms | 87 ms |
+  | Search by the start of a title | 17 ms | 1 ms |
+  | Search by a person's surname | 148 ms | 60 ms |
+  | Movies | 34 ms | 7 ms |
+  | Shows | 112 ms | 48 ms |
+  | A source's page | 213 ms | 114 ms |
+  | Nine writers and readers at once: the longest wait | 2,512 ms | 55 to 64 ms |
+
+- **Tests:** `LibraryDriverTest` (7), `LibraryConcurrencyTest`, and all of `:library` and `:desktop:engine`.
+- **Status:** Fixed (automated, measured) · **Last updated:** 2026-12-28
+
+<a id="b-336"></a>
+### B-336: The tests left tens of thousands of folders in the system's temporary folder
+
+- **Kind:** Bug, tests only · **Platforms:** development machines · **Priority:** Low
+- **Found:** 2026-12-28: 33,952 folders, 15 GB, nearly all from two days of test runs.
+- **Fix:** every test task has a temporary folder of its own in its build directory, emptied before and after it runs. Tests that opened a database could not delete their folder on Windows, or did not try.
+- **Checked:** the number in the system's folder stayed the same over the runs that followed.
+- **Status:** Fixed · **Last updated:** 2026-12-28
+
+<a id="b-337"></a>
+### B-337: Downloads: focus leaves a download that starts or finishes
+
+- **Kind:** Bug, focus · **Platforms:** wherever focus is shown: televisions, controllers, keyboards · **Priority:** Medium
+- **Found:** 2026-12-28 by `DownloadsCriteriaTest`, once the library was faster ([B-335](#b-335)): until then the test looked before the copy had started.
+- **Cause, two:** a copy that starts or finishes goes to another part of the page, where its line is made anew, and focus was not taken along. And a line that is made anew took focus "back" if it had been the last line with focus, wherever the viewer had gone since; that rule was for every page that can be come back to.
+- **Fix:** the line takes focus along, to the same button; to the line itself once the copy is finished, whose buttons are others. Where the viewer has not moved, the page keeps showing what is being made. On every page, nothing is come back to after the viewer has moved focus there.
+- **Tests:** `DownloadsCriteriaTest` follows one download from waiting to finished; the whole UI suite.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-338"></a>
+### B-338: Home can show the same title in several rows (item 47)
+
+- **Kind:** Improvement · **Platforms:** All · **Priority:** Low
+- **Asked for:** 2026-12-27, the developer (item 47 of [Beta 6](roadmap/releases/BETA-6.md#the-backlog)).
+- **Done:** "Show each title once" in Settings, Appearance, Home; off by default, kept for each profile. A film or show is left out of a row when a row above it has it, in the order the profile put them.
+- **Rules:** works are told apart by their identity in the library, never by name, so two films of one name are two films, and copies from several sources are one. An episode counts as its show. Continue Watching, New Episodes and collections stay whole and count for the rows after them. Each other row is read four times as far as it is shown, so it is still full; one with nothing of its own left goes, since all of it is above.
+- **Not touched:** favorites, collections and the library itself. Nothing more is read from the database.
+- **Tests:** `HomeRowsChosenTest` (on, off, another order, the same each time), `HomeEditorUiTest`.
+- **Status:** Implemented (automated) · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

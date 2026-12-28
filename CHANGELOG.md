@@ -36,10 +36,14 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - When you arrange Home, the menu of a row near the foot of the window is whole.
 - After an update a notice offers what is new, and the notes open over the page. On Android they are part of the app now.
 - With a larger interface size the arrows through the suggestions no longer cover the buttons beside them.
+- "Show each title once", in Settings, Appearance, Home, leaves a film or show out of a row when a row above it has it. It is off unless you want it.
 - Every row can be removed with "Remove from Home". Nothing is deleted, and the row can be put back.
 
-### Stability
+### Stability & Speed
 
+- On a computer a large library is read at least twice as fast for Home, Movies, Shows and search.
+- With a remote, a controller or a keyboard, focus stays with a download as it starts and finishes.
+- Phones and tablets: the first tap after opening Reflux no longer makes the buttons grow under the finger.
 - Windows: Reflux goes on when the graphics driver restarts or the graphics card is switched, where it could close before.
 
 ### Sources

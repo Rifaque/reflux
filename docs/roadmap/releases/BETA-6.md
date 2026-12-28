@@ -155,7 +155,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 44 | Testing on virtual devices | Ongoing | — |
 | 45 | Home arrangement: the menu is cut off | Implemented | [B-312](../../BETA-BUG-TRACKER.md#b-312) |
 | 46 | Home arrangement: the words for taking a row off | Implemented | [B-315](../../BETA-BUG-TRACKER.md#b-315) |
-| 47 | Home without repeats, off by default. Continue Watching is exempt; an earlier row keeps the title | Planned, with B-040 | — |
+| 47 | Home without repeats, off by default. Continue Watching is exempt; an earlier row keeps the title | Implemented | [B-338](../../BETA-BUG-TRACKER.md#b-338) |
 | 48 | Desktop player: the volume over a bare picture | Implemented | [B-317](../../BETA-BUG-TRACKER.md#b-317) |
 | 49 | Player: a controller's directions, Y and Menu | Implemented | [B-316](../../BETA-BUG-TRACKER.md#b-316) |
 
