@@ -85,6 +85,10 @@ if command -v xvfb-run >/dev/null 2>&1; then
     check "the installed Reflux opens" sh -c "grep -q ' Reflux $version (' '$XDG_DATA_HOME/reflux/reflux.log' || { tail -n 8 '$work/out'; false; }"
     refuses "it is not replaced while it is open" "is open" "$setup" --install
     refuses "nor uninstalled" "is open" "$setup" --uninstall --yes
+    # Reflux is told to quit while its display is still there, as when a person quits; the display goes after it (B-300).
+    pkill -TERM -g "$group" -x Reflux
+    for _ in $(seq 50); do pgrep -g "$group" -x Reflux >/dev/null || break; sleep 0.2; done
+    check "it quits when it is told to" sh -c "! pgrep -g '$group' -x Reflux >/dev/null"
     kill -TERM -- "-$group" 2>/dev/null; wait "$group" 2>/dev/null; sleep 1
 else echo "     no xvfb-run: no window was opened"; fi
 
