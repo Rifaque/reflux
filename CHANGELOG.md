@@ -34,6 +34,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 
 ### Home
 
+- On a computer the first row of Home is whole under the picture, and more posters fit beside each other.
 - When you arrange Home, the menu of a row near the foot of the window is whole.
 - After an update a notice offers what is new, and the notes open over the page. On Android they are part of the app now.
 - With a larger interface size the arrows through the suggestions no longer cover the buttons beside them.

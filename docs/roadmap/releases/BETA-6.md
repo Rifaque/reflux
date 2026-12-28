@@ -78,7 +78,25 @@ Built on 2026-12-28.
 
 Counted on 2026-12-27 before Phase 3: of the 49 items, 14 were built, one was closed by decision (34), one is testing that goes on throughout (44) and one was research (25). That left 32 items to build, and beside them three open issues that belong to none of them (B-300, B-306, B-271).
 
-Phase 3 built 18 items and fixed B-306. **15 items and two issues are left:** items 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 33, 41, 42, 43, 47; B-300 and B-271. B-040 is part of item 47, and B-200, B-206 and B-221 are part of item 9.
+Phase 3 built 18 items and fixed B-306. The stabilisation of 2026-12-28 built items 3 to 7, 10 to 12, 33, 41 to 43 and 47. **Two items and one issue are left:** 8 (blurry text) and 9 (slow movement on a phone), which both need a physical device, and B-300, which has not been reproduced. B-200, B-206 and B-221 are part of item 9; what was done for them so far is in their entries.
+
+### Sizes at a desk and on a television
+
+Changed on 2026-12-28 for a desktop window only, not by one scale for everything:
+
+| What | Before | Beta 6 | Why |
+| --- | --- | --- | --- |
+| Home's hero | 62 % of the window, at most 720 dp | 54 %, at most 660 dp | At 1080p the first row was cut off at its captions; now it is whole and the next one begins under it |
+| The hero's and a work's title | 54 sp | 48 sp | The words beside it are 15 sp |
+| Posters | 168 dp | 152 dp | Movies has nine across in 1080p, where it had eight |
+
+Text, buttons, rows and the sidebar keep their sizes: at 2560 × 1440 they are already small beside the window. A phone, a tablet and a television are unchanged. A television's sizes are Interface size's to change; on the physical stick it stands at 125 % by the viewer's choice, which leaves the default an open question for the five days of use.
+
+Compared in renders (not a screen) of eight pages at 1920 × 1080, 2560 × 1440 at 100 and 125 %, and 2560 × 1600 at 150 and 200 %. `HeroRendersTest.atADeskTheFirstRowIsWholeUnderTheHero` holds it.
+
+### Blurry text (item 8)
+
+Measured on 2026-12-28 in renders at 100, 125, 150 and 200 %. The first suspect was that a button or a card is drawn 1 to 8 % larger under a pointer or focus. It is not the cause: such letters have as many full pixels and as hard an edge as at rest, because they are drawn anew at that size and not stretched. What moves (a page, the hero, the sidebar) comes to rest at whole pixels. Nothing was changed, since nothing was found. **What would settle it:** the page, the device, its display scale and a screenshot at full size from when it is seen.
 
 ### The player's volume: items 48 and 49
 
@@ -115,8 +133,8 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 4 | The notice after a pin is too tall | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
 | 5 | A square highlight under the pointer | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
 | 6 | The menu of a pinned library | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
-| 7 | The collapsed sidebar (low) | Planned | — |
-| 8 | Blurry text | To be measured on a device | — |
+| 7 | The collapsed sidebar (low) | Implemented: its icons are drawn a fifth larger once their names are gone | — |
+| 8 | Blurry text | Looked into, not reproduced: see [below](#blurry-text-item-8) | — |
 | 9 | Slow movement on a phone | To be measured on a device | — |
 | 10 | The Browse buttons | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
 | 11 | What's New as a notice for about 10 s, with its own window and a link to the notes | Implemented | [B-333](../../BETA-BUG-TRACKER.md#b-333) |
@@ -141,7 +159,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 30 | The way to Sources | Implemented | [B-329](../../BETA-BUG-TRACKER.md#b-329) |
 | 31 | Integrations (Steam) | Implemented | [B-329](../../BETA-BUG-TRACKER.md#b-329) |
 | 32 | About | Implemented | [B-329](../../BETA-BUG-TRACKER.md#b-329) |
-| 33 | Profiles: polish only; managing them is for about 1.4 | Planned | — |
+| 33 | Profiles: polish only; managing them is for about 1.4 | Implemented: adding a profile stands with the list, logging out and the note on deleting with the open profile | — |
 | 34 | Downloads stop by themselves | Implemented; closed by the developer's decision | [B-310](../../BETA-BUG-TRACKER.md#b-310) |
 | 35 | Downloads: the time left | Implemented | [B-320](../../BETA-BUG-TRACKER.md#b-320) |
 | 36 | Downloads: the ring is out of line | Implemented | [B-319](../../BETA-BUG-TRACKER.md#b-319) |
