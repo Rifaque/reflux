@@ -36,6 +36,16 @@ Report or picture:
 
 Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next free ID. A wish or a preference is written down apart from the bugs.
 
+## Accepted on 2026-12-29
+
+Made by the developer in the hand on current development builds, and not asked for again. They are no longer in the lists below.
+
+- **Player:** the right trigger held and OK held play at twice the speed and give back what was there; Left and Right, Up and Down and Y on a controller ([B-375](../BETA-BUG-TRACKER.md#b-375), [B-316](../BETA-BUG-TRACKER.md#b-316), B-207).
+- **Television stick:** the highlight, the size from the seat, the hero that stays while selected, the first way down Home ([B-356](../BETA-BUG-TRACKER.md#b-356), [B-342](../BETA-BUG-TRACKER.md#b-342), B-225, [B-341](../BETA-BUG-TRACKER.md#b-341)).
+- **Computer:** F and Escape in fullscreen, the volume at the right (B-208, [B-317](../BETA-BUG-TRACKER.md#b-317)).
+- **Tablet:** a film marked unwatched stays so ([B-202](../BETA-BUG-TRACKER.md#b-202)).
+- **Phone:** changing the season; the first tap after a keyboard (B-183, [B-297](../BETA-BUG-TRACKER.md#b-297)).
+
 ## Tablet
 
 | Check | How | It is right when | Issue |
@@ -43,12 +53,10 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | The update keeps everything | Install over the debug build that is there; do not remove it | Library, settings and the downloaded film are there | — |
 | Downloads after the update | Open Downloads; play the kept film with the network off | It plays, and the page says how much is kept | [B-310](../BETA-BUG-TRACKER.md#b-310) |
 | A download moves on the page | Start one and stay on the page with a keyboard or a controller | Focus goes with the line when the copy is finished | [B-337](../BETA-BUG-TRACKER.md#b-337) |
-| Finger, then keyboard, then finger | Tap a button in Settings right after using the keyboard | The button does not move from under the finger | [B-297](../BETA-BUG-TRACKER.md#b-297) |
 | Search and back | Open a title far down the results, then Back | The results stand where they stood, and no keyboard comes up | [B-339](../BETA-BUG-TRACKER.md#b-339) |
 | Upright and on its side | Home, Movies, a title, Settings in both | Nothing cut off or on top of something else | — |
 | Subtitles through a whole film | A film with several tracks, from beginning to end, with a few jumps | They stay. If they go, note the time and the film, and connect the device the same day | [B-363](../BETA-BUG-TRACKER.md#b-363) |
 | The mini-player | Full player to mini-player and back, upright and on its side | One even movement both ways | [B-370](../BETA-BUG-TRACKER.md#b-370) |
-| Mark a film unwatched | Leave, come back, refresh, restart | It stays unwatched | [B-202](../BETA-BUG-TRACKER.md#b-202) |
 
 ## Phone
 
@@ -64,7 +72,7 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Sharp text | Look at headings and small text on every page | Sharp. If not, a screenshot at full size and the page's name | item 8 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
 | A long download, screen off | Start a large one, lock the phone | It goes on, or says why it waits | [B-310](../BETA-BUG-TRACKER.md#b-310) |
 | Hold for double speed | Hold anywhere on the picture, playing and paused; let go | It starts and stops at once, only the timeline shows, and a paused film is paused again | [B-365](../BETA-BUG-TRACKER.md#b-365) |
-| Hold for double speed, other inputs | Hold Space, a controller's right trigger, a remote's OK, playing and paused; then press each shortly | As with a finger; a short Space or OK pauses, a short trigger does nothing | [B-375](../BETA-BUG-TRACKER.md#b-375) |
+| A season's episodes | A show with a long season: scroll, play one, "…", hold one, turn the phone with the sheet open | Easy to look through; what an episode is about is in its sheet, which stays open | [B-181](../BETA-BUG-TRACKER.md#b-181-phone-the-episode-list-is-crowded) |
 | Volume and brightness by finger | In the player, at both edges | As in Beta 5 | [B-316](../BETA-BUG-TRACKER.md#b-316) |
 
 ## Television stick
@@ -75,9 +83,7 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Focus | Every page of the navigation, in and Back | There is always one highlight, and Back goes to where it was | [B-337](../BETA-BUG-TRACKER.md#b-337), [B-339](../BETA-BUG-TRACKER.md#b-339) |
 | Playback | A film of an hour or more; options, subtitles, sound, pause, Back, Resume | It plays through, and Resume begins at the right place | — |
 | After sleep | Let the stick sleep with Reflux open, wake it | Reflux is where it was, or at Home, and answers | — |
-| Size | From the usual seat, Settings, Appearance, Interface size: 100 % (what 90 % was), then 90, 80 and 70 | 100 % is right for the room; at 70 % the text can still be read from the seat | [B-342](../BETA-BUG-TRACKER.md#b-342) |
 | Arranging Home | Settings, Appearance, Home: choose a row, Move, a few steps, OK; again, and Back | OK keeps the place, Back puts the row back | [B-349](../BETA-BUG-TRACKER.md#b-349) |
-| The outline | Sit where you usually sit; move through Home, Movies, Settings and a title | You always see at once where you are, also on bright pictures | [B-356](../BETA-BUG-TRACKER.md#b-356) |
 | Collections in the sidebar | Menu on it | Its menu opens; Move up moves it past a pinned place | [B-348](../BETA-BUG-TRACKER.md#b-348) |
 | Home and Movies | Down and up the whole page, away and back | Posters stay; the first way down Home may still catch now and then | [B-340](../BETA-BUG-TRACKER.md#b-340), [B-341](../BETA-BUG-TRACKER.md#b-341) |
 | Menu sounds | One press at a time, then hold a direction and let go | A tick for each press; silence soon after letting go | [B-345](../BETA-BUG-TRACKER.md#b-345) |
@@ -91,10 +97,8 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Text | The menus, Settings and the sidebar, on each screen that is used | Curves are smooth, without steps | [B-352](../BETA-BUG-TRACKER.md#b-352) |
 | Arranging | Drag rows on Home's page and on Navigation, Collections among them | They go where they are dropped and are there after a restart | [B-348](../BETA-BUG-TRACKER.md#b-348), [B-349](../BETA-BUG-TRACKER.md#b-349) |
 | Sizes and outline with a controller | Sidebar open and shrunk, Settings, Search, the Back button of a title | Sizes suit you; the outline is whole and easy to find; mouse and controller never show at the same time | [B-356](../BETA-BUG-TRACKER.md#b-356), [B-357](../BETA-BUG-TRACKER.md#b-357), [B-358](../BETA-BUG-TRACKER.md#b-358) |
-| Volume over the picture | Wheel, keys and a controller | The upright bar at the right, as on Android | [B-317](../BETA-BUG-TRACKER.md#b-317) |
 | The mini-player | Full player to mini-player and back, in a window and fullscreen, on each screen | One movement both ways, no black or empty frame | [B-370](../BETA-BUG-TRACKER.md#b-370) |
 | Hold for double speed, arrow keys | Hold the left mouse button on the picture; with the controls away press Left and Right | 2× at once, back at once; the arrows show the timeline alone | [B-365](../BETA-BUG-TRACKER.md#b-365), [B-366](../BETA-BUG-TRACKER.md#b-366) |
-| A controller in the player | Left stick and D-pad: Left and Right, Up and Down; Y and Menu; X during an intro | Seek; volume; options; skip | [B-316](../BETA-BUG-TRACKER.md#b-316) |
 | The next episode | Settings, Playback, "Play the next episode" off; watch an episode to its end | The next one is offered and waits | item 25 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
 | A long film | Two hours, windowed and fullscreen, with a change of screen or a sleep between | Picture and sound stay together, and Reflux stays open | [B-139](../BETA-BUG-TRACKER.md#b-139), [B-061](../BETA-BUG-TRACKER.md#b-061) |
 

@@ -2506,6 +2506,12 @@ The developer's plan for the rest of Beta 6 ([in full](../roadmap/releases/BETA-
 - **Approved for the stabilisation:** the checks still owed, corrections of the tracker, and small, safe fixes with a test. Not: new features, a new way to draw Home on television, further sound decoders, a bridge for screen readers on Linux, a new minimum size of the window on Windows.
 - **Each step of a release is still asked for by itself.**
 
+## 2026-12-29 — Beta 6: no descriptions in a phone's episode list; Home on the Fire TV stays as it is
+
+- **On a phone an episode's description is not in the list.** It broke the flow and was of no use there (the developer, B-181). It is whole in the episode's sheet. Tablets, computers and televisions keep it beside the picture, where it takes no height.
+- **The first way down Home on the Fire TV is accepted** from the seat (B-341). The larger rework of how Home is drawn (B-200) is deferred, and comes back only with a new and serious regression.
+- **The device checks the developer made are accepted** and are not asked for again; which they are is in the [device checks](../release/BETA-6-DEVICE-CHECKS.md#accepted-on-2026-12-29).
+
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 
 The numbered decisions of the Beta 4 programme, moved here whole when it closed. "Stage", "Phase" and "Run" are its own divisions ([record](../history/BETA-4.md)).

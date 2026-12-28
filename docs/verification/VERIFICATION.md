@@ -3376,3 +3376,15 @@ An Android phone, **physical**, 2412 × 1080, the debug build of `024f1f9a3` not
 ### CI and Packaging of `024f1f9a3`
 
 Packaging (run 52368021474) passed; the Setup check's new "it quits when it is told to" passed in all four of its runs, and no crash file was left. CI: run 52368021619, passed.
+
+## Beta 6: a phone's episode list, and the sound after a pause (2026-12-29)
+
+On `beta-6` after `824d750e9`, with the change of [B-181](../BETA-BUG-TRACKER.md#b-181-phone-the-episode-list-is-crowded).
+
+- **The whole check** (`./gradlew --continue check :android:app:compileDebugAndroidTestKotlin`, Windows 11, **physical**): passed.
+- **Renders looked at:** phone 360 and 412 dp upright, 360 dp at 200 % text, 915 dp on its side, tablet, computer, television. The tablet's, the computer's and the television's are the same to the byte as before the change.
+- **On an Android phone** (**physical**, 412 dp, not shrunk, simulated input): `EpisodeListOnDeviceTest` and `PhoneCriteriaOnDeviceTest.anOpenDescriptionStaysOpenWhenTheDeviceIsTurned`, passed. Pictures looked at.
+- **The sound after a pause** ([B-139](../BETA-BUG-TRACKER.md#b-139)): `SoundAfterPauseOnDeviceTest` on the phone, a tablet and a Fire TV Stick (all **physical**), and libmpv against a recording of its output on Windows (**physical**) and in WSL2 (**VM**). The numbers are in the [investigation, section 12](../engineering/PLAYBACK-SYNC-INVESTIGATION.md#12-after-a-pause-beta-6-2026-12-29). The test failed in one of three runs with AAC on the tablet (177 ms) and in its one run on the Fire TV (63 ms, 60 allowed): the fault is not fixed.
+- **By the developer, in the hand:** the [checks accepted on this day](../release/BETA-6-DEVICE-CHECKS.md#accepted-on-2026-12-29).
+- **Not run:** Bluetooth from Windows, and a second, traced run with the phone's Bluetooth headphones (they were in use); a remote in the hand on the television's episode list, which has not changed.
+- **CI of `824d750e9`:** Packaging passed. CI failed twice in the website's layout check, each time on another page and size (`/platforms/windows` at 2560 × 1440, layout shift 0.065; `/platforms` at 1280 × 720, 0.075; 0.05 is allowed). The website had not changed in it.

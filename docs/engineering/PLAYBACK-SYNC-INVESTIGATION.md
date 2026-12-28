@@ -186,7 +186,7 @@ B-139 is not closed; its release impact stays unknown until one of section 8's p
 
 ## 11. What to ask the tester
 
-Written on 2026-12-29; not sent. Beta 6 may already be right for them, so the first question is whether it is.
+Written on 2026-12-29; not sent, and not to be sent before section 12 is settled: question 5 now has an answer from the developer, and question 6 (Bluetooth) is the one that matters most. Beta 6 may already be right for them, so the first question is whether it is.
 
 1. Does it still happen, and with which version (Settings, About Reflux)?
 2. The computer: distribution, desktop, Wayland or X11, processor, graphics card and its driver, and the screen's refresh rate.
@@ -198,3 +198,48 @@ Written on 2026-12-29; not sent. Beta 6 may already be right for them, so the fi
 8. The same film once with `REFLUX_NATIVE_VIDEO_WINDOW=1` as well: is it better, worse or the same?
 
 **What the answers decide:** many frames skipped by the decoder is the cause found in section 10. Long gaps between draws point at late drawing. Neither, with a growing offset, points at the sound's way.
+
+## 12. After a pause (Beta 6, 2026-12-29)
+
+**The report, from the developer:** pause, and the picture stops at once while the sound goes on for less than half a second. Play, and the sound is ahead of the picture. Pause and Play again, and it is right. The device was not named.
+
+### Android: reproduced
+
+`SoundAfterPauseOnDeviceTest` compares the engine's clock, which the picture follows, with what the sound output says it has presented (`AudioTrack.getTimestamp`), after pauses of 50 ms to 4 s one after another, at no volume. Above zero the clock, and so the picture, is ahead of the sound. Milliseconds, the range over the six pauses of a run (all **physical**, media made for the test):
+
+| Device and output | Sound | 0.25 to 0.5 s after Play | 1 to 2 s | 2 to 3 s |
+| --- | --- | --- | --- | --- |
+| Phone, Bluetooth headphones | AAC, mono | -217 to -156 | -106 to -43 | -12 to -5 |
+| Tablet, its loudspeakers | AC-3, six channels | -21 to 195 | 1 to 86 | -1 to 3 |
+| Tablet, its loudspeakers | Opus, stereo | -1 to 14 | -2 to 1 | -2 to 1 |
+| Tablet, its loudspeakers (three runs) | AAC, mono | 1 to 14 | -2 to 2 | -2 to 2, once 177 |
+| Fire TV Stick, HDMI | AAC, mono | -15 to 36 | -16 to 63 | -16 to 63 |
+
+- **Which of the two is wrong:** on the tablet with AC-3 the output's own times lie on one straight line from 50 to 260 ms after Play onwards. The clock is what moves, by a tenth of the speed, until it meets them.
+- **The one that stays:** on the Fire TV, after the first pause, the output's times moved by 65 ms about 0.2 s after Play. The clock had already taken over the earlier ones and stayed 63 ms off until the next pause, which put it right. That is the report's last sentence. The 177 ms on the tablet was seen once in three runs and has no trace.
+- **Why, in Media3 1.11.1:** `AudioTrackPositionTracker` forgets on a pause what it had learnt. After Play it takes the output's head less a delay the system states, which is not the delay there is. `AudioTimestampPoller` then believes the first two times that agree to within a millisecond, and asks again only ten seconds later. A difference is closed by at most a tenth of the speed: 200 ms take two seconds.
+- **The sound after the pause:** what the mixer and the headphones already hold is still played. That is the output's delay, and Bluetooth's is the longest. It is normal, and by itself it does not put the two apart.
+- **Not shown:** the phone's own times were not traced against the wall clock: the headphones were in use. What the headphones add beyond what the system reports is not seen by this test. A film from a server was not measured apart; the fault is after the decoder, where both are the same.
+
+### Desktop: not reproduced
+
+A tone that rises evenly was played by libmpv, the output recorded, and the place in the film read from the tone and compared with libmpv's own. The zero is the offset before the first pause.
+
+| Where | Pauses | Largest offset after Play |
+| --- | --- | --- |
+| WSL2 Ubuntu 24.04 (**VM**), PulseAudio, libmpv 0.37: FLAC, AAC, AC-3 | 54, of 0.1 to 5 s | 16 ms (readings that reached into the next pause left out) |
+| The same, the output asked for 400 ms of delay | 16 | 11 ms |
+| The same, 4K at 60 frames on two cores | 8 | 16 ms |
+| Windows 11 (physical), WASAPI to a virtual output, Reflux's libmpv: FLAC, AC-3 | 21, of 0.1 to 1 s | 20 ms (up to 35 ms in the first quarter of a second) |
+| The same, 4K at 60 frames | 4 | 15 ms (47 ms once, in the first quarter of a second) |
+
+The Windows recording lost samples now and then; that was measured and taken out, and leaves about 10 ms of doubt. **Not measured:** Bluetooth on Windows (the headphones were in use), PipeWire, hardware decoding with a pause.
+
+### Proposed, not made
+
+A layer of Reflux's own over Android's sound output (Media3 lets an application give its own):
+
+1. **Do not believe the output's times after Play until they are settled:** until several in a row lie on one line. Until then the output's last time from before the pause is handed on, which Media3 already treats as "not yet". No fixed wait.
+2. **Begin from the delay that was measured before the pause,** head less presented, and not from the one the system states, so that there is little to close.
+
+It is a small piece of code, but every film on Android keeps its time by it. It is accepted when `SoundAfterPauseOnDeviceTest` stays within 60 ms from half a second after Play on the phone (Bluetooth and loudspeaker), the tablet and the Fire TV, and `SoundAndPictureOnDeviceTest` passes as before.

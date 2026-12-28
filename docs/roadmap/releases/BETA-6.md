@@ -192,7 +192,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 
 None of this is solved by opening Beta 6.
 
-- **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-139 (sound ahead of the picture: fixed for a decoder that is too slow; the tester's own case is not known).
+- **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-139 (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android the cause is found and a [fix is proposed](../../engineering/PLAYBACK-SYNC-INVESTIGATION.md#proposed-not-made), not made).
 - **[B-300](../../BETA-BUG-TRACKER.md#b-300)**, a crash in Skia on Linux around the moment Reflux is told to quit, is open. The packaging check met it again on 2026-12-27; it passes all the same and keeps the report.
 - **What Beta 5 was released without** ([its state](BETA-5.md#state), [its gates](BETA-5.md#gates)): the update through Google Play seen on a device; B-290 on a phone with Android 17; Linux on a physical computer; a 5 GB copy with the screen off; exports looked at by hand; headphones pulled out; and the rest of its [list for a phone and a tablet](BETA-5.md#what-a-phone-and-a-tablet-still-have-to-show).
 - **Criteria without full evidence:** [CRITERIA.md](../../product/CRITERIA.md), criterion by criterion.

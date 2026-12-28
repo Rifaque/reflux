@@ -57,7 +57,7 @@ As of 2026-12-29, after the stabilisation of Beta 6 ([its scope and state](roadm
 
 | Disposition | IDs |
 | --- | --- |
-| Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
+| Open, rated High | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android the cause is found and a fix proposed) |
 | Open, the behaviour confirmed | [B-152](#b-152), [B-200](#b-200) (fixed in part, a limitation remains), B-229, B-230, B-237, B-280, B-281, B-298 |
 | Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103, B-174, B-303 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
 | Beta 6, found while verifying on 2026-12-29 | Open, a fix proposed and not made: [B-382](#b-382) |
@@ -3898,7 +3898,13 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **RC 1 Part 3 (2026-12-08), physical Linux** (Ubuntu 26.04.1, GNOME 50 on Wayland, Intel Arrow Lake drawing and decoding with `vaapi-copy`, NVIDIA RTX 5060 driving the external display, PipeWire): C1, 30 minutes untouched, H.264 1080p 23.976 windowed, the `.deb` from `5e2b2a2`: 0 dropped frames (output, decoder), no delayed frame, A/V offset at most 0.017 ms, libmpv's correction constant, memory and render time flat, longest gap between draws 83 ms; standalone libmpv 10 minutes alike; eight codecs for 20 s each and about 40 short plays of real films without drift. The only stalls seen were [B-158](#b-158)'s (the screen locking during the film, now fixed): about half a second as the screen went and as it came back, the mechanism measured above. **Not reproduced on physical Linux with this hardware**; stays open for the tester's own log ([results](history/RC1-REHEARSAL.md#part-3-physical-linux-qualification)).
 - **Beta 6 (2026-12-28): the symptom reproduced, one cause fixed.** Where decoding is slower than the film, libmpv as Reflux set it up showed fewer and fewer frames and fell further behind the sound without end: 2.94 s after 28 s on Windows, 2.98 s in Linux (VM), with the processor cores held to two. It dropped late frames only after decoding them. It may now skip them before (`framedrop=decoder+vo`): 0.03 s and 0.12 s. Where decoding keeps up nothing changed: no frame dropped, no offset ([measurements](engineering/PLAYBACK-SYNC-INVESTIGATION.md#10-a-decoder-slower-than-the-film-beta-6-2026-12-28)). `MpvEngineTest.theDecoderMaySkipFramesThatAreLate` holds the setting.
 - **2026-12-29:** nothing more is changed in playback without evidence. The questions for the tester are written ([what to ask](engineering/PLAYBACK-SYNC-INVESTIGATION.md#11-what-to-ask-the-tester)); they have not been sent. The fault that was found and fixed (a decoder that is too slow) and the tester's report (not confirmed) stay two things.
-- **Status now:** Fixed for a decoder that is too slow, which fits the report in every point; that it was the tester's case is not shown, as their system is not known. Late drawing and their sound path stay possible. **Last updated:** 2026-12-28
+- **2026-12-29:** **the sound ahead after a pause: reproduced on Android, the cause found, not yet fixed.** The developer: after a pause, sound goes on for less than half a second; after Play the sound is ahead of the picture; another pause and Play puts it right. Measurements in the [investigation, section 12](engineering/PLAYBACK-SYNC-INVESTIGATION.md#12-after-a-pause-beta-6-2026-12-29).
+  - **Android (physical, simulated):** the film's clock, which the picture follows, is wrong against the sound output's own account after Play. A phone with Bluetooth headphones: 156 to 217 ms behind the sound between a quarter and half a second after Play, right again after two to three seconds. A tablet with six-channel sound: up to 195 ms ahead. A Fire TV Stick: once 63 ms off and staying there until the next pause.
+  - **Cause:** Media3 estimates the place after every Play from a delay the system states, takes over the output's first time that moves on, right or not, closes a difference by at most a tenth of the speed, and does not ask again for ten seconds.
+  - **Desktop:** not reproduced: libmpv keeps to within about 16 ms through pauses on Linux (WSL2, **VM**, PulseAudio) and on Windows (a virtual output). Bluetooth on Windows was not measured.
+  - **Proposed, not made:** Reflux's own layer over Android's sound output, in section 12. It changes how every film on Android keeps time, so it waits for the developer's word.
+- **Test:** `SoundAfterPauseOnDeviceTest` measures it on a device; it fails where the fault stays
+- **Status:** Open: fixed for a decoder that is too slow; after a pause on Android the cause is found and a fix is proposed; the first tester's own case is not known · **Last updated:** 2026-12-29
 
 <a id="b-140"></a>
 ### B-140: The Downloads page was sometimes blank, then worked again
@@ -4839,7 +4845,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Where it goes:** DETAIL-04 in the [inventory](product/FEATURES.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
 - **Fix (Run 2, 2026-12-15):** a numbered title, the row's own button, a sheet for the episode's actions and a description that opens where it is (`85ebf8f3`, focus ring `73c77343`). `PhoneEpisodesTest` (360 × 780): the text has its room at normal size; the description opens and closes; the sheet marks an episode watched without leaving the list.
 - **Checked 2026-12-17 against the code and Run 2's closure:** AC-DETAIL-04-1 met. AC-DETAIL-04-2 (200 % text), -3 (the download state read and changed from the list) and -4 (an open description kept across a rotation) are partly met, and are Batch 2.2's ([register](product/CRITERIA.md)).
-- **Status:** Fixed in part (automated) · **Last updated:** 2026-12-17
+- **2026-12-29:** **the list made anew on a phone.** The developer, with a picture: the description under each episode breaks the flow of the list and is of no use there.
+  - **Cause:** the closed description was one line in a touch area of its own, 48 dp high, below the picture, with the room between episodes added to it: about 145 dp for an episode, and the line stood as near to the next episode as to its own.
+  - **Now:** one row: the picture (108 to 144 dp wide, by the screen), number and title in at most two lines, length and date (or what is left), the mark of a download, and the button for more. About 79 dp for an episode at 360 dp and 88 dp at 412 dp. What the episode is about is whole in its sheet, by the button or a long press. A watched episode has its tick on the picture, as a poster has.
+  - **Found with it:** the open sheet belonged to the row that opened it. When the screen turned and the row left the list, the sheet went with it. The page keeps it now.
+  - Tablets, computers and televisions are as they were: their renders are the same to the byte.
+- **Tests:** `EpisodeListLayoutTest` (room between episodes, what a row says, a long title, missing facts, the end of the list clear of the navigation, renders at each size), `PhoneEpisodesTest`, `DetailsPhoneCriteriaTest`; `PhoneCriteriaOnDeviceTest` for the sheet through a rotation
+- **Status:** Fixed (automated; on a phone, **physical**, simulated input); the developer's own look at it is outstanding · **Last updated:** 2026-12-29
 
 ### B-182: Cast portraits are cut
 
@@ -4862,7 +4874,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Where it goes:** DETAIL-05 in the [inventory](product/FEATURES.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
 - **Fix (Run 2, 2026-12-15):** a sheet or a row of seasons, each keeping its place (`ec878766`). DETAIL-05 was met at Run 2's closure on all five criteria (`SeasonSwitchTest`, `SeasonChoiceTest`).
 - **Checked 2026-12-17:** the code and both tests are on `feat/beta-4-foundations`. Not yet seen on a device.
-- **Status:** Fixed (automated); device check owed · **Last updated:** 2026-12-17
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: changing the season works on the phone.
+- **Status:** Fixed · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 ### B-184: Changes between pages all feel like the same fade
 
@@ -5053,7 +5066,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Where a change of page's time goes (2026-12-28, a CPU profile and the frame statistics):** the interface's own thread is 12 % of the work. In a build just installed, compiling while it runs is 32 % and reading the library in the background 42 %; the scan that follows a start is part of that. Once compiled, the usual frame needs 17 to 19 ms of the graphics chip, a whole Home at 1080p with the sidebar moving over it.
 - **Reflux brings a start profile now** (`baseline-prof.txt`), so Android compiles what a start and the pages use at the install or the next night, and does not learn it first. Cold start, median of seven, installed, started once and compiled, two rounds each: 811 and 917 ms without → **756 and 785 ms** with. Until it is compiled a start takes about 1,200 ms, as before.
 - **Tried and not kept,** since neither changed the frames of a change of page: reading a page again only after it has arrived; a veil of the background in place of the fade.
-- **Status:** Fixed in part (measured on the physical Fire TV Stick 4K); the sidebar's opening and a change of page are still late · **Last updated:** 2026-12-28
+- **2026-12-29:** **Decided, the developer,** with [B-341](#b-341): no costly change to how a television draws in Beta 6. What is still late stays a known limitation.
+- **Status:** Fixed in part (measured on the physical Fire TV Stick 4K); the rest is deferred · **Last updated:** 2026-12-29
 
 ### B-201: Continue Watching shows a finished film without the progress of its new viewing
 
@@ -5077,7 +5091,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Test added:** `WatchHandoffTest.progressFollowsTheWorkFromAServerToALocalFile` now also marks unwatched with the server there, then has the server answer "not played" with its old place and old date: the film stays unwatched, with no place, and out of Continue Watching. It passes on the current code: the fault is **not reproduced**.
 - **Uncertain:** a first meeting with a server (no record of the last agreement), where a server's "played" dated after the mark wins, as a newer viewing should; a server or device whose clock is ahead would look the same. Not shown to be what happened on the tablet.
 - **Next:** one targeted check on the Pad 7 when it is free: mark a film unwatched, leave and come back, scan, restart.
-- **Status:** Not reproduced (JVM); device check owed · **Last updated:** 2026-12-15
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: a film marked unwatched on the tablet stays so after leaving the page, a refresh and a restart. What was seen on 2026-12-15 was not seen again, and its cause is not known.
+- **Status:** Closed, not reproduced (automated, and **physical** by the developer) · **Last updated:** 2026-12-29
 
 ### B-203: Menu sounds fall behind and pile up while a direction is held
 
@@ -5139,7 +5154,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `VolumeSessionTest` (10) and `VolumeUiTest` (11), new; `PlaybackSessionTest.semanticActionsDriveTheEngine` now asserts volume does not reveal the controls. On the merged branch, 2026-12-16: the volume, player, pointer, screens, layout and chrome classes and `:desktop:app:test`, 374 tests, 0 failed, 38 skipped (the round trips that change the real master volume run only with `-Preflux.masterVolumeTests=true`). JVM only.
 - **Not yet:** a real window on Windows and in the Ubuntu VM; a television with its remote.
 - **2026-12-29:** the volume over the picture is one bar on every device since [B-317](#b-317), and a controller's Up and Down change it since [B-316](#b-316). It is checked with those two.
-- **Status:** Fixed (automated); by hand outstanding, with [B-316](#b-316) and [B-317](#b-317) · **Last updated:** 2026-12-29
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: a change of volume shows the volume alone.
+- **Status:** Fixed · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 ### B-208: Leaving fullscreen with F or Escape can also open the mini-player
 
@@ -5147,7 +5163,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-15, by the developer: in fullscreen, F or Escape returns to the window and puts the film in the mini-player at the same time; F should only toggle fullscreen, and Escape in fullscreen only return to the window.
 - **Known:** Cause (Run 3, P1): Escape, a controller's B and a mouse's back are all Back, and Back in the full player was "step aside into the mini-player", whose `collapse()` also gave the window back: one press left fullscreen and opened the mini-player. F itself never reached `collapse()`; held, it toggled fullscreen again with each repeat. Fix (`2c307e83`, merged `3ff4a19a`): in a desktop window's fullscreen Back leaves fullscreen only, the same player in the window (`PlaybackSession.handle`, `AppState.backRoute` agreeing); a repeated F is ignored; the mini-player opened from fullscreen by its own command returns to fullscreen (AC-PLAY-16-4). Android's landscape lock is not window fullscreen and is unchanged. `PresentationTest` (11 new or changed; 6 failed before the fix), `PlaybackSessionTest`, `DirectionalInputTest`: 211 tests of the related classes pass (JVM, 2026-12-16).
 - **Wanted:** PLAY-16 (AC-PLAY-16-3, -4).
-- **Status:** Fixed · Verified (automated, JVM). Owed: a physical Windows keyboard in fullscreen (the developer's desktop was in use), the Ubuntu VM's F11 and Escape (VM). · **Last updated:** 2026-12-16
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: F and Escape leave fullscreen on the computer, and the mini-player does not open.
+- **Status:** Fixed · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 ### B-209: Choosing a film or show flashes the navigation open and the details page does not come
 
@@ -5336,7 +5353,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Expected:** no change by itself for as long as focus is anywhere in the hero; when focus leaves, nothing changes at once, and it moves on after a whole dwell from then. The pointer already behaves so (`HeroHoldTest.whileThePointerIsOverTheHeroItDoesNotMoveOn` passes both ways).
 - **Fix:** focus anywhere in the hero holds it, as the pointer over it does, and so does a finger resting on it, from touch to lift (it only watches the touch; swipes and buttons see it as before); each lets go into a whole new dwell. `869500d0` (branch `test/run3-home-criteria`), merged into `fix/run3-regression` in `2ba0f564`.
 - **Tests:** `HeroHoldTest` 3 of 3, which failed before: focus held through four dwells (32 s) with no change, then no change at once nor at 7 s after focus leaves, and a change after a whole dwell; the pointer's two sides; a finger's. Hero classes as under B-224. Windows development machine, toolkit tests; the television's focus is simulated, not the Fire TV.
-- **Status:** Fixed (automated; full suites passed at `e9ee1068`; Fire TV by remote owed) · **Last updated:** 2026-12-17
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: Home's hero stays as it is while it is selected on the Fire TV.
+- **Status:** Fixed · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 ### B-226: The Downloads page can list one copy twice and end the app
 
@@ -6144,7 +6162,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Worse than it was entered as:** a phone and a tablet started as if they had a mouse, so in every session the first tap of all made the controls grow from 32 to 48 dp under the finger.
 - **Fix (2026-12-28):** a device with a touch screen has a finger's sizes from the start. Everywhere, the sizes for another kind of input come when its first press is over; what the page does (pulling to refresh, showing focus) follows the press at once.
 - **Tests:** `PressKeepsThePageTest` (4), `PullToRefreshTest`, `ChoiceSheetTest`.
-- **Status:** Fixed (automated); not yet seen on a phone · **Last updated:** 2026-12-28
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: the first tap after a keyboard does not move the page on the phone.
+- **Status:** Fixed · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 <a id="b-298"></a>
 ### B-298: Linux: under niri, a window that opens does not get the keyboard until it is clicked
@@ -6363,7 +6382,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **This replaces [B-132](#b-132)'s rule for controllers,** which gave them the remote's map.
 - **Tests:** `PlaybackSessionTest`, for every kind of controller, on a desktop and on a device with its own volume: both ends, held, muted, lists, scenes, the skip; a remote after a controller; a fixed volume; a keyboard. `VolumeUiTest` and `PlayerFeedbackTest`: with the controls hidden and shown.
 - **Kept free:** the right stick's Up and Down, for the brightness planned for 1.1.
-- **Status:** Implemented; automated, not yet tried with a controller in the hand · **Last updated:** 2026-12-27
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: Left and Right jump, Up and Down change the volume, Y opens the options.
+- **Status:** Implemented · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 <a id="b-317"></a>
 ### B-317: Desktop player: the volume shown over a bare picture does not look like Android's
@@ -6373,7 +6393,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Found so far:** both are in the shared player (`VolumeOverlay.kt`); Android's upright bar can be used as it is. The bar in the player's controls stays.
 - **Done** (`f3b88c265`): one bar for every device, upright at the right, for the keys, the wheel and a controller. The small level at the bottom right is gone. It stays about a second after the last change, brings no controls up, and moves up where the viewer has raised the subtitles.
 - **Tests:** `VolumeUiTest`, in windowed and fullscreen sizes from 960 × 600 to 2560 × 1440: its place, its size, clear of the subtitles and of the offer to skip, going away, nothing drawn behind it. The pictures were looked at.
-- **Status:** Implemented; automated, not yet seen on a physical screen · **Last updated:** 2026-12-27
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: the bar stands at the right on the computer.
+- **Status:** Implemented · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 <a id="b-318"></a>
 ### B-318: A download paused right after a tap on Download goes on by itself
@@ -6652,7 +6673,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What is left:** the first way down. In a profile of it, before Android had compiled the build, 39 % of the processor's time was Android compiling Reflux's code. A row is put together the first time it is seen.
 - **Measured again, 2026-12-29** (Fire TV Stick, **physical**, the shrunk build of `00ee67ff1`, the library in daily use, simulated remote keys, ten steps each way; [runs](verification/VERIFICATION.md#beta-6-measurements-and-corrections-of-2026-12-29)). First way down, three runs as installed: 26 to 42 % of frames late, the slowest hundredth at 150 ms. Two runs after Android had compiled it, as it does by itself when the stick is idle: 44 and 49 % late, but the slowest hundredth at 36 and 48 ms: more frames a little late, none of the long stops. The second way down: 10 to 11 %, and 9 to 10 %.
 - **What decides:** whether the first way down is good enough from the seat. That is the developer's to say. No redesign of how Home is drawn before 1.0 for the sake of these numbers.
-- **Status:** Better; what is left is small once Android has compiled the build. The developer's judgement from the seat is outstanding · **Last updated:** 2026-12-29
+- **2026-12-29:** **Decided, the developer:** the first way down Home is acceptable on the Fire TV. The larger rework of how Home is drawn is deferred; it comes back only with a new and serious regression.
+- **Status:** Accepted as it is (**physical**, by the developer); the larger rework is deferred · **Last updated:** 2026-12-29
 
 <a id="b-342"></a>
 ### B-342: Television: what was 90 % is the new 100 %, and there are smaller sizes
@@ -6664,7 +6686,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Found with it, two:** after a change of Interface size, on any device, columns and margins stayed those of the size before until Reflux was started again; the layout read the window by the old scale. And the smaller a television's interface was, the closer the sidebar came to the edge that some screens cut off: the margin at the top and the foot is now 5 % of the screen at every size, as it was at the sides.
 - **Tests:** `HomeChoicesTest` (the sizes carried over; columns at once), `ProfileBoundaryTest` (the safe area at 70 to 100 %), `HeroControlsFitTest`, `FocusRoomTest`.
 - **Seen:** Home, Movies and Settings at 100 and 70 %, Settings at 90 and 80 % (Fire TV, **physical**).
-- **Status:** Implemented; automated, and seen on the Fire TV. Not yet judged from a seat · **Last updated:** 2026-12-28
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: the size is right from the seat on the Fire TV.
+- **Status:** Implemented · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 <a id="b-343"></a>
 ### B-343: Collections: no button over Movies and Shows, and a switch for its page
@@ -6837,7 +6860,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Found by looking through the rest and fixed with it:** the lists in the player showed their place by a fill alone and now have the ring; a chosen picture in Settings had a white outline like a second focus and now has a quiet edge beside its tick.
 - **Tests:** `FocusLookTest`: a surface under focus is as at rest while a pointer still lies on it; no screen's source lights a surface for focus; the space to the ring at five angles for each radius; nothing left over after changing input. `CollisionAuditTest` walks every page for rings that are cut or lie over something.
 - **Seen:** in renders of every kind of control, on a desktop and a television.
-- **Status:** Implemented; automated · **Last updated:** 2026-12-28
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6, from the seat: the highlight is clear on the Fire TV.
+- **Status:** Implemented · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 <a id="b-357"></a>
 ### B-357: The sidebar and the controls become far larger with a controller
@@ -7047,7 +7071,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Found on the way:** a held play key switched between play and pause with each repeat. It is one press now.
 - **Tests:** `SpeedHoldTest` (every input alone, every pair, every way out), `PlayerFeedbackTest.aKeyAndATriggerLookAsAFingerDoes`, `GamepadTest`; `HoldSpaceWindowTest` in a real window on Windows; `HoldForSpeedOnDeviceTest` on a tablet, a phone and a Fire TV Stick (physical): 4 tests on each, [results](verification/VERIFICATION.md#beta-6-phase-7-player-downloads-and-home-2026-12-28).
 - **Not checked:** a controller or a remote in the hand. The keys were the system's own simulated events, the controller one the kernel was made to believe in (tablet and phone; a Fire TV Stick has no tool for that). Google TV; Linux beyond the trigger's own tests. On Android a trigger that is only an axis does not yet close the mini-player: B held does.
-- **Status:** Implemented; verified on a tablet, a phone and a Fire TV Stick (physical) with simulated input · **Last updated:** 2026-12-28
+- **2026-12-29:** Tried by the developer in the hand on a current development build of Beta 6: held, the right trigger and OK on the Fire TV's remote play at twice the speed, from playing and from paused; let go, speed and playing or paused are as before; a short press of the trigger does nothing, a short OK only pauses or resumes.
+- **Status:** Implemented · Verified (**physical**, by the developer) · **Last updated:** 2026-12-29
 
 <a id="b-376"></a>
 ### B-376: `CollectionsUiTest` fails now and then
