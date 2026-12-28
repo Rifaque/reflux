@@ -107,6 +107,7 @@ class MenuSounds(
 
     private var lastAt = HashMap<MenuSound, Long>()
     private var anyAt = Long.MIN_VALUE / 2
+    private var lastMoveAsked = Long.MIN_VALUE / 2
 
     fun play(sound: MenuSound) {
         if (!on) return
@@ -114,12 +115,19 @@ class MenuSounds(
         val time = now()
         val since = time - (lastAt[sound] ?: (Long.MIN_VALUE / 2))
         if (since < MIN_INTERVAL_MS.getValue(sound)) return
+        // Moves that follow each other closely are heard further apart than a television's own way to its loudspeaker is long, so
+        // that when they stop there is at most one tick still on that way, not a trail of them (B-345).
+        val follows = time - lastMoveAsked < HELD_MS
+        if (sound == MenuSound.MOVE) {
+            lastMoveAsked = time
+            if (follows && since < HELD_INTERVAL_MS) return
+        }
         // One thing at a time: a tick beside the sound of a page opening says nothing.
         if (sound == MenuSound.MOVE && time - anyAt < AFTER_ANOTHER_MS) return
         lastAt[sound] = time
         anyAt = time
         // A held direction: there, and soon hardly.
-        val gain = (if (sound == MenuSound.MOVE && since < HELD_MS) HELD_GAIN else 1f) * volume / 100f
+        val gain = (if (sound == MenuSound.MOVE && follows) HELD_GAIN else 1f) * volume / 100f
         runCatching { target.play(sound, MenuSoundDesign.pcm(sound), gain) }
     }
 
@@ -140,6 +148,9 @@ class MenuSounds(
         val MIN_INTERVAL_MS = mapOf(MenuSound.MOVE to 90L, MenuSound.OPEN to 120L, MenuSound.CLOSE to 120L, MenuSound.CONFIRM to 120L, MenuSound.REFUSED to 500L)
         const val AFTER_ANOTHER_MS = 60L
         const val HELD_MS = 260L
+
+        /** Longer than what was measured on a television stick: 177 to 208 ms from a track's start to the loudspeaker (B-345). */
+        const val HELD_INTERVAL_MS = 200L
         const val HELD_GAIN = 0.45f
     }
 }

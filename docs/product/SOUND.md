@@ -29,7 +29,7 @@ Reflux's own, made in code (`MenuSoundDesign`): no recordings, nothing of anyone
 Every sound is Reflux's own, made in code from a few soft tones when first needed (`MenuSounds.synthesize`); no recorded or borrowed sound is shipped.
 - **Who hears them:** a controller, a remote, a keyboard's arrows. Never a mouse or a finger.
 - **Never over what plays:** none in the player, and none while the mini-player plays. Android asks for no audio focus and uses the system's own volume for interface sounds.
-- **Few:** a move at most every 90 ms, at 45 % while a direction is held; nothing beside another sound; the edge of a page is silent.
+- **Few:** a move at most every 90 ms, and at most every 200 ms and at 45 % while moves follow each other within 260 ms, so that no more than one is on its way to the loudspeaker when they stop (B-345: a Fire TV Stick needs 177 to 208 ms for it); nothing beside another sound; the edge of a page is silent.
 - **No backlog:** what is waiting to be played is small and fresh (`SoundQueue`). Only the newest move waits, and a move that waited more than 40 ms is dropped (D-64: AC-UX-29-2's 50 ms from focus to sound, the rest left to the device's start of the sound, measured on the Fire TV); the other four have their own lane (three at most, in order, dropped after 400 ms) and a move waiting beside one is dropped. Android keeps one track a sound, one thread and one idle check; the player never makes the caller wait.
 - **No device, or a busy one:** dropped, never queued late; tried again half a minute later. The desktop holds a device only while it sounds and 0.8 s after.
 - **Settings, "Menu sounds":** on until turned off, kept as a device setting.

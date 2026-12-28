@@ -124,6 +124,8 @@ internal class AndroidSounds(
 private fun makeAudioTrack(pcm: ShortArray): AudioTrack = AudioTrack.Builder()
     .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
     .setAudioFormat(AudioFormat.Builder().setSampleRate(MenuSoundDesign.RATE).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+    // The device's shortest way to the loudspeaker, where it has one; a device without it plays as before (B-345).
+    .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
     .setTransferMode(AudioTrack.MODE_STATIC)
     .setBufferSizeInBytes(pcm.size * 2)
     .build()

@@ -66,7 +66,7 @@ class SoundQueueTest {
         val out = object : SoundOutput { override fun play(sound: MenuSound, pcm: ShortArray, gain: Float) { played += sound } }
         var time = 0L
         val sounds = MenuSounds({ out }, { time })
-        sounds.play(MenuSound.MOVE); time += 100
+        sounds.play(MenuSound.MOVE); time += 220
         sounds.play(MenuSound.MOVE); time += 1
         sounds.play(MenuSound.CONFIRM); time += 1
         sounds.play(MenuSound.OPEN); time += 1

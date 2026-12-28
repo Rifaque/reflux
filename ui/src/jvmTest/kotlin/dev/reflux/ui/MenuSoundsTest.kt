@@ -76,6 +76,25 @@ class MenuSoundsTest {
     }
 
     @Test
+    fun ticksDoNotTrailBehindMovesThatStopped() {
+        // B-345: a television is up to 208 ms behind what it is told to play. Whatever the pace, no more than one tick is on that way.
+        for (pace in listOf(16L, 50L, 110L, 150L, 190L, 250L)) {
+            val at = mutableListOf<Long>()
+            val sounds = MenuSounds({ object : SoundOutput { override fun play(sound: MenuSound, pcm: ShortArray, gain: Float) { at += clock } } }, { clock })
+            clock += 5_000
+            repeat(60) { sounds.play(MenuSound.MOVE); clock += pace }
+            val stopped = clock
+            assertTrue(at.count { stopped - it < 200 } <= 1, "$pace ms: ${at.count { stopped - it < 200 }} on their way")
+            assertTrue(at.size >= (60 * pace / 400).toInt(), "$pace ms: still heard while it goes on, ${at.size}")
+            // Slow presses, each on its own, are each heard at once and in full.
+            clock += 400
+            val before = at.size
+            repeat(5) { sounds.play(MenuSound.MOVE); clock += 300 }
+            assertEquals(5, at.size - before, "$pace")
+        }
+    }
+
+    @Test
     fun rapidMovesAreFewAndSoftAndNeverBesideAnother() {
         val out = Out()
         val sounds = MenuSounds({ out }, { clock })
@@ -199,12 +218,12 @@ class MenuSoundsTest {
         val out = Out()
         val sounds = MenuSounds({ out }, { clock })
         sounds.play(MenuSound.MOVE)
-        clock += 100
+        clock += 220
         sounds.play(MenuSound.MOVE)
         sounds.volume = 40
         clock += 1_000
         sounds.play(MenuSound.MOVE)
-        clock += 100
+        clock += 220
         sounds.play(MenuSound.MOVE)
         clock += 1_000
         sounds.play(MenuSound.CONFIRM)
