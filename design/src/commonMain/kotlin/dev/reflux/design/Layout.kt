@@ -54,7 +54,7 @@ enum class NavigationStyle {
             minOf(maxOf(RAIL.widthDp, nameDp + RAIL_ROOM_DP), maxOf(RAIL.widthDp, windowWidthDp / 3f))
 
         /** What the rail keeps around a name: the column's inset on each side (a focus ring's reach) and a little air. */
-        const val RAIL_ROOM_DP = 28f
+        const val RAIL_ROOM_DP = 34f
     }
 }
 
@@ -169,7 +169,8 @@ object AdaptiveLayout {
             // Three across an upright phone from 354 dp (UX-25); with a controller two, large enough to be lifted.
             FormFactor.PHONE -> if (directional) 112f else 100f
             FormFactor.TABLET -> 148f
-            FormFactor.DESKTOP -> 168f
+            // Read from an arm's length: ten across a maximised 1080p window, thirteen across 1440p.
+            FormFactor.DESKTOP -> 152f
             // A television's canvas is 960 by 540 whatever its resolution: six titles across.
             FormFactor.TV -> 124f
         }

@@ -16,8 +16,8 @@ object TypeScale {
     fun display(formFactor: FormFactor) = TypeSpec(
         when (formFactor) {
             FormFactor.PHONE -> 40f
-            FormFactor.TV -> 48f
-            else -> 54f
+            FormFactor.TV, FormFactor.DESKTOP -> 48f
+            FormFactor.TABLET -> 54f
         },
         700, 1.04f, -0.028f,
     )

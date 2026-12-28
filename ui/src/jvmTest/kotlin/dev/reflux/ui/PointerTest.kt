@@ -73,8 +73,8 @@ class PointerTest {
         waitForIdle()
         assertTrue(top("Recently Added") < before - 100f, "the wheel moved the page")
 
-        // Posters are now under the floating bar. Clicking the bar itself must not open what is beneath it.
-        for (x in 520..1040 step 65) onRoot().performMouseInput { click(Offset(x.toFloat(), 42f)) }
+        // The page has moved beside the navigation. Clicking the column where it has no control opens nothing.
+        for (y in 300..500 step 50) onRoot().performMouseInput { click(Offset(108f, y.toFloat())) }
         waitForIdle()
         assertEquals(Destination.Home, app.navigator.current)
     }

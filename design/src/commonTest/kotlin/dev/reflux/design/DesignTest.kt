@@ -144,7 +144,7 @@ class LayoutTest {
         fun rail(width: Float, height: Float, name: Float) = AdaptiveLayout.profile(width, height, false, InputModality.TOUCH, railNameDp = name)
         // Names that fit its own width leave it as it was, wherever the window is.
         for ((w, h) in listOf(600f to 900f, 840f to 600f, 960f to 600f, 1024f to 768f)) assertEquals(NavigationStyle.RAIL.widthDp, rail(w, h, 0f).navigationWidthDp, "$w x $h")
-        assertEquals(NavigationStyle.RAIL.widthDp, rail(960f, 600f, 55f).navigationWidthDp)
+        assertEquals(NavigationStyle.RAIL.widthDp, rail(960f, 600f, 54f).navigationWidthDp)
         // A longer name, as a larger text size makes of every one, is given the room beside the icon's column.
         assertEquals(81f + NavigationStyle.RAIL_ROOM_DP, rail(960f, 600f, 81f).navigationWidthDp)
         // Until the rail holds a third of the window, which the page needs more.

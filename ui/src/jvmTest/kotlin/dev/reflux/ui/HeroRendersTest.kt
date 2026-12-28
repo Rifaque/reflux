@@ -15,6 +15,19 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 class HeroRendersTest {
+    /** At a desk the first row is whole under the hero, captions too, and the next one shows that there is more: 1080p, 1440p at 125 %, 1600p at 150 %. */
+    @Test
+    fun atADeskTheFirstRowIsWholeUnderTheHero() {
+        for ((width, height) in listOf(1920 to 1080, 2048 to 1152, 1706 to 1066)) screen(populated(), width = width, height = height) { _ ->
+            awaitText("Recently Added")
+            waitForIdle()
+            fun tops(text: String) = onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes().map { it.boundsInRoot }
+            val next = tops("Latest").firstOrNull()
+            kotlin.test.assertNotNull(next, "the second row is there at $width x $height")
+            kotlin.test.assertTrue(next.top > tops("Recently Added").first().bottom + 200f && next.bottom <= height, "the second row's title is in view at $width x $height: $next")
+        }
+    }
+
     private fun platform(size: ReviewSize) = FakePlatform(television = size.television)
 
     private fun states(name: String, text: Float = 1f, build: () -> TestWorld, check: Boolean = true, ready: String = "Recently Added", touch: Boolean = true) {

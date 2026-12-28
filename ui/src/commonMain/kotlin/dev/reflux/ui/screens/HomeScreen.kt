@@ -411,8 +411,8 @@ private val ATMOSPHERE_FADE = 520.dp
 
 /**
  * How tall the hero is, by what the window is (HOME-08, AC-HOME-06-3): tall enough to be the page's picture and short enough
- * that the title of the first row is in view without scrolling. A phone held upright gives up more of its height than a tablet or
- * a desk does; a window that is low (a phone on its side) gives up a little more again, and says less in it ([low]). A
+ * that the title of the first row is in view without scrolling. A phone held upright and a desk give up more of their height than a tablet
+ * does; a window that is low (a phone on its side) gives up a little more again, and says less in it ([low]). A
  * television's hero is as it was.
  */
 internal object HeroSize {
@@ -424,6 +424,8 @@ internal object HeroSize {
     fun of(form: FormFactor, height: Dp): Dp = when {
         low(form, height) -> (height * 0.58f).coerceAtLeast(200.dp)
         form == FormFactor.PHONE -> (height * 0.55f).coerceIn(300.dp, 640.dp)
+        // The first row whole beneath it, its captions too, in a maximised 1080p window.
+        form == FormFactor.DESKTOP -> (height * 0.54f).coerceIn(340.dp, 660.dp)
         else -> (height * 0.62f).coerceIn(340.dp, 720.dp)
     }
 }
