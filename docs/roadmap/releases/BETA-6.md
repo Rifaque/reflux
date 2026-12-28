@@ -244,6 +244,8 @@ The developer's, of 2026-12-28. It approves the plan and its preparation, and no
 | The same day, once those pass | The release on Google Play, Amazon and the desktop, and the website |
 | Afterwards | The testers Google Play asks for: the text to find them, the steps to join, a short guide |
 
+The preparation is in [BETA-6-RELEASE.md](../../release/BETA-6-RELEASE.md), with the open issues proposed for a fix or for later, and in [the testers' guide](../../release/BETA-6-TESTER-GUIDE.md). The screenshots are still to be made.
+
 **Asked for on the day, each by itself:** the version, switching on the Release workflow, the tag, the merge to `main`, each store, the website. **If a serious bug is open,** another date is proposed instead.
 
 ## Phase 4: navigation, Home's own page, text and motion
