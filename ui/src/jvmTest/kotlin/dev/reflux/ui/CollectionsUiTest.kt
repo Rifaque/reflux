@@ -38,6 +38,8 @@ import dev.reflux.ui.screens.SORT_BUTTON
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -254,6 +256,13 @@ class CollectionsUiTest {
                     Thread.sleep(2)
                 }
                 assertNotNull(app.activeProfile)
+                assertEquals(chosen, app.presentation)
+                // A read given up half-way, as each change of the library gives up the one before, says nothing of what was chosen.
+                kotlinx.coroutines.runBlocking {
+                    val read = launch(kotlinx.coroutines.Dispatchers.Default) { app.readPresentation() }
+                    kotlinx.coroutines.delay(40)
+                    read.cancelAndJoin()
+                }
                 assertEquals(chosen, app.presentation)
                 mainClock.autoAdvance = true
             }

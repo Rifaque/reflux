@@ -3195,8 +3195,9 @@ class AppState(
     internal var presentation by mutableStateOf(dev.reflux.library.LibraryPresentation())
         private set
 
+    /** A read that fails, or is given up because the library changed again, says nothing of what was chosen: what was read before stays (B-381). */
     internal suspend fun readPresentation() {
-        presentation = presentationNow()
+        runCatching { read { libraryPresentation() } }.onSuccess { presentation = it }
     }
 
     internal suspend fun presentationNow(): dev.reflux.library.LibraryPresentation =

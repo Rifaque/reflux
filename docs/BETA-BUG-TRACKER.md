@@ -53,7 +53,7 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-381.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-382.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
@@ -7055,6 +7055,17 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the heart was put beneath the watched mark on purpose ([B-272](#b-272)), without the mark's dark circle and at a size of its own. It was also drawn over the card and not in it, so it stayed where it was while the poster and its mark grew under the pointer.
 - **Fix:** the heart is a mark like the others: the same circle, 22 dp, 8 dp from the top. It stands in the corner, or 6 dp to the left of the mark that is there (watched, or the count of new episodes), whose measured width it follows, and it is lifted with the poster. Its target is 34 dp. It is still shown only under a pointer; Quick View and a screen reader's action are as they were.
 - **Tests:** `MarksAndUndoTest.theHeartStandsBesideTheWatchedMark`: watched and favorite, either and neither, on posters, large posters and wide cards.
+- **Seen in the application:** not yet with a pointer.
 - **Status:** Fixed, verified by automated tests and their pictures · **Last updated:** 2026-12-28
+
+<a id="b-381"></a>
+### B-381: Pages go back to the usual look when a read of the profile's look is given up
+
+- **Kind:** Bug · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-28, by `CollectionsUiTest.theLookComesWithTheProfile` in hosted CI (52354834389, Windows). It is what was left of [B-376](#b-376).
+- **Cause:** each change of the library gives up the read of the look before it and begins another. A read given up was taken for a profile that had chosen nothing, and the usual look was set over the chosen one until the next read ended.
+- **Fix:** a read that fails or is given up changes nothing (`AppState.readPresentation`).
+- **Tests:** the same test failed without the fix on a build held to two workers, as in CI, and passed 3 of 3 with it. It now also gives a read up on purpose.
+- **Status:** Fixed, verified by automated tests · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).
