@@ -71,6 +71,42 @@ class MiniPlayerTest {
     private fun DesktopComposeUiTest.exists(description: String) = onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty()
     private fun DesktopComposeUiTest.node(matcher: SemanticsMatcher): SemanticsNode = onNode(matcher).fetchSemanticsNode()
 
+    /**
+     * B-370: one movement, however the dock is laid out meanwhile: the system's bars that come back beside a mini-player move it at every
+     * frame of their own, and each time the picture set out anew, slowly, as if it had stopped on the way.
+     */
+    @Test
+    fun aDockThatIsLaidOutAgainMeanwhileDoesNotHoldThePictureUp() = screen(populated(), docking()) { app ->
+        awaitText("Recently Added")
+        val platform = app.platform as FakePlatform
+        playing(app, platform)
+        fun followed(moves: Boolean, change: () -> Unit): List<Rect> {
+            mainClock.autoAdvance = false
+            runOnUiThread(change)
+            val seen = mutableListOf(video())
+            repeat(26) { frame ->
+                mainClock.advanceTimeByFrame()
+                if (moves && frame in 4..14) runOnUiThread { app.dockSlot = app.dockSlot?.translate(0f, -3f) }
+                seen += video()
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            return seen
+        }
+        for (moves in listOf(false, true)) {
+            val away = followed(moves) { assertTrue(app.playback!!.collapse()) }
+            // As wide as it is between the window and the dock, which is as far along as it is.
+            val steps = away.map { it.width }.zipWithNext { a, b -> a - b }
+            assertTrue(steps.all { it >= -0.5f }, "one way (moves $moves): ${away.map { it.width }}")
+            assertTrue(away.map { it.width }.takeLast(4).distinct().size == 1, "and there in its own time (moves $moves): ${away.map { it.width }}")
+            val going = steps.dropWhile { it < 1f }.dropLastWhile { it < 1f }
+            assertTrue(going.all { it > 0.5f }, "without stopping on the way (moves $moves): $steps")
+            val back = followed(moves = false) { app.playback!!.expand() }
+            assertTrue(back.map { it.width }.zipWithNext().all { (a, b) -> b >= a - 0.5f } && back.last().width == 1440f, "back (moves $moves): ${back.map { it.width }}")
+            assertTrue(back.count { it.width > 420f && it.width < 1439f } > 5, "and it is seen to come: ${back.map { it.width }}")
+        }
+    }
+
     /** Where the stand-in for the shell's video surface is, whether or not it is inside the window. */
     private fun DesktopComposeUiTest.video(): Rect = onNode(hasTestTag(VIDEO_SURFACE)).fetchSemanticsNode().let { Rect(it.positionInRoot, androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }
 

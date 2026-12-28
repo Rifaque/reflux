@@ -57,6 +57,8 @@ internal interface LibMpv : Library {
         const val FORMAT_FLAG = 3
         const val FORMAT_INT64 = 4
         const val FORMAT_DOUBLE = 5
+        const val FORMAT_NODE_MAP = 8
+        const val FORMAT_BYTE_ARRAY = 9
 
         const val EVENT_NONE = 0
         const val EVENT_SHUTDOWN = 1
@@ -106,6 +108,25 @@ internal class MpvEventProperty(pointer: Pointer) : Structure(pointer) {
 
     init {
         read()
+    }
+}
+
+/** `mpv_node`: eight bytes of value and what they are. */
+internal class MpvNode(private val at: Pointer) {
+    val format: Int get() = at.getInt(8)
+    val number: Long get() = at.getLong(0)
+    val text: String? get() = if (format == LibMpv.FORMAT_STRING) at.getPointer(0)?.getString(0, "UTF-8") else null
+
+    /** What a `mpv_byte_array` holds, copied: the engine frees it with the event it came in. */
+    val bytes: ByteArray? get() = if (format == LibMpv.FORMAT_BYTE_ARRAY) at.getPointer(0)?.let { it.getPointer(0).getByteArray(0, it.getLong(8).toInt()) } else null
+
+    /** The value kept under [key] in a map. */
+    operator fun get(key: String): MpvNode? {
+        if (format != LibMpv.FORMAT_NODE_MAP) return null
+        val list = at.getPointer(0) ?: return null
+        val values = list.getPointer(8)
+        val keys = list.getPointer(16)
+        return (0 until list.getInt(0)).firstOrNull { keys.getPointer(it * 8L).getString(0, "UTF-8") == key }?.let { MpvNode(values.share(it * 16L)) }
     }
 }
 

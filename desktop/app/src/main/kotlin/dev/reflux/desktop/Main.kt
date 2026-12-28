@@ -3,6 +3,7 @@ package dev.reflux.desktop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingPanel
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -340,7 +342,11 @@ internal fun runReflux(
                 // Another window has the keyboard: the releases of what is held go there, not here (B-192).
                 val away = java.beans.PropertyChangeListener { change ->
                     trace?.window(isReflux(change.newValue as? java.awt.Window))
-                    if (!isReflux(change.newValue as? java.awt.Window)) repeats.forget()
+                    if (!isReflux(change.newValue as? java.awt.Window)) {
+                        repeats.forget()
+                        // A mouse button let go over another window may never be heard of here.
+                        app.playback?.endBoost()
+                    }
                 }
                 focus.addPropertyChangeListener("activeWindow", away)
                 // The back button of a mouse is Back, like Escape.
@@ -400,8 +406,9 @@ internal fun runReflux(
 
             // Where the one video surface is: the whole window under the full player, or in the mini-player's dock
             // beside the page (docs/product/PLAYBACK.md, "One session, several presentations").
-            // The surface is a native window, which is put where it belongs in one move rather than made to travel.
-            val placement = rememberVideoPlacement(app, travels = false)
+            // The surface is a native window, which cannot travel: on Windows a still of its picture crosses the page in its place
+            // (B-370). On Linux it is put there in one move; the integrated renderer's picture could travel, which nobody has seen yet.
+            val placement = rememberVideoPlacement(app, travels = false, still = platform::still.takeUnless { SHAPED_VIDEO })
             // B-084: on Linux the player is this one window: the controls are drawn here, beneath the video surface, which is
             // shaped around them (LinuxVideoShape). Elsewhere they are a window of their own over the surface (VideoOverlay).
             val cutouts = remember { if (SHAPED_VIDEO) VideoCutouts() else null }
@@ -508,8 +515,12 @@ internal fun runReflux(
                 // Read here, in the composition, so that a change of the radius recomposes this; an effect does not observe what it reads.
                 val radius = placement.pictureRadius.value
                 SideEffect { corners.radiusDp = radius }
-                VideoOverlay(window, canvas, shown = app.videoFrame != VideoFrame.Hidden && !placement.hidden) {
+                VideoOverlay(window, canvas, shown = app.videoFrame != VideoFrame.Hidden && !placement.hidden, whole = placement.carried != null) {
                     val session = app.playback ?: return@VideoOverlay
+                    placement.carried?.let { still ->
+                        CarriedPicture(still, placement, session.picture)
+                        return@VideoOverlay
+                    }
                     // An almost invisible fill keeps the whole overlay window hit-testable; fully transparent
                     // pixels would let pointer input fall through to the video surface.
                     Box(Modifier.fillMaxSize().background(Color(0x01000000))) {
@@ -523,6 +534,28 @@ internal fun runReflux(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The [still] on its way between the whole window and the dock, in the box the placement has it in, as the engine fits the film in it. */
+@Composable
+private fun CarriedPicture(still: androidx.compose.ui.graphics.ImageBitmap, placement: dev.reflux.ui.player.VideoPlacement, adjust: dev.reflux.core.playback.PictureAdjust) {
+    // Nearly nothing over the rest, so that a click meanwhile does not reach a page that is still arriving.
+    androidx.compose.foundation.Canvas(Modifier.fillMaxSize().background(Color(0x01000000))) {
+        val box = placement.boundsIn(size.width, size.height)
+        val radius = androidx.compose.ui.geometry.CornerRadius(placement.pictureRadius.toPx())
+        val shape = androidx.compose.ui.graphics.Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(box, radius)) }
+        clipPath(shape) {
+            drawRect(Color.Black, box.topLeft, box.size)
+            val aspect = dev.reflux.core.playback.PictureLayout.aspect(still.width.toFloat() / still.height, adjust)
+            val scale = dev.reflux.core.playback.PictureLayout.scale(aspect, box.width / box.height, adjust)
+            val width = minOf(box.width, box.height * aspect) * scale
+            val height = width / aspect
+            drawImage(
+                still, dstOffset = androidx.compose.ui.unit.IntOffset((box.center.x - width / 2).toInt(), (box.center.y - height / 2).toInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(width.toInt(), height.toInt()), filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium,
+            )
         }
     }
 }

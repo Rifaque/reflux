@@ -95,12 +95,14 @@ internal class VideoSurface {
  * not do for a window that takes no focus (B-294).
  *
  * @param shown false while the surface is out of sight (something covers the dock): the window goes with it.
+ * @param whole over all of [owner]'s page, wherever [anchor] is: a still of the picture is crossing it (B-370).
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun VideoOverlay(owner: ComposeWindow, anchor: Component, shown: Boolean = true, content: @Composable () -> Unit) {
+internal fun VideoOverlay(owner: ComposeWindow, anchor: Component, shown: Boolean = true, whole: Boolean = false, content: @Composable () -> Unit) {
     val current by rememberUpdatedState(content)
     val visible by rememberUpdatedState(shown)
+    val overAll by rememberUpdatedState(whole)
     var realign by remember { mutableStateOf<(() -> Unit)?>(null) }
     // Out of sight and back again is not a move of the surface that a listener would hear of.
     SideEffect { realign?.invoke() }
@@ -117,13 +119,14 @@ internal fun VideoOverlay(owner: ComposeWindow, anchor: Component, shown: Boolea
                 overlay.isVisible = false
                 return
             }
-            val origin = anchor.locationOnScreen
+            val over = if (overAll) owner.contentPane else anchor
+            val origin = over.locationOnScreen
             // Out of sight the surface is beyond the window's edge, which may be on another display: never there with it.
-            if (!java.awt.Rectangle(origin, anchor.size).intersects(owner.bounds)) {
+            if (!java.awt.Rectangle(origin, over.size).intersects(owner.bounds)) {
                 overlay.isVisible = false
                 return
             }
-            overlay.setBounds(origin.x, origin.y, anchor.width, anchor.height)
+            overlay.setBounds(origin.x, origin.y, over.width, over.height)
             // A window the viewer is dragging the edge of is resized inside the operating system's own sizing loop, and a window
             // resized there is not laid out again by the toolkit: its dialog had the new size while its root pane, and the Compose
             // layer in it, kept the old one (measured: 1684 x 964 around 1000 x 640), so the controls were composed for a

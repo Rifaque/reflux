@@ -118,8 +118,11 @@ object Motion {
     val sheetEnter = MotionSpec(260, emphasized)
     val sheetExit = MotionSpec(200, exit)
 
-    /** What is playing moving between the whole window and its dock. */
-    val playerDock = MotionSpec(280, emphasized)
+    /**
+     * What is playing moving between the whole window and its dock. A whole picture going across the screen sets out and arrives gently:
+     * on [emphasized] it leapt a quarter of the way in its first frame and crept the rest.
+     */
+    val playerDock = MotionSpec(300, Easing(0.3f, 0f, 0.1f, 1f))
 
     /** Where the viewer is, travelling from one destination to another in the navigation. */
     val selectionTravel = MotionSpec(260, emphasized)

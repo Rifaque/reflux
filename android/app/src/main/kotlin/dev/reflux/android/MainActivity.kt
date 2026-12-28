@@ -113,6 +113,9 @@ import dev.reflux.ui.player.MiniPlayerSurface
 import dev.reflux.ui.player.PlayerOverlay
 import dev.reflux.ui.player.SystemWindowOverlay
 import dev.reflux.ui.player.VideoStage
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.ui.layout.layout
+import dev.reflux.ui.player.VideoPlacement
 import dev.reflux.ui.player.rememberVideoPlacement
 import dev.reflux.ui.state.BackRoute
 import dev.reflux.ui.state.PlayerPresentation
@@ -402,7 +405,10 @@ class MainActivity : ComponentActivity() {
         Box(Modifier.fillMaxSize().background(RefluxColors.background)) {
             // Edge to edge: Reflux draws under the system's bars and keeps its controls clear of them itself. Only the
             // keyboard, beyond the bars it covers, still makes room.
-            val insets = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
+            // The bars' room is the page's whether or not they are in sight: only the full player hides them, over the page, and a
+            // page that took their room and gave it back was laid out anew at every frame of their coming, its dock with it (B-370).
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            val insets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout).asPaddingValues()
             val direction = LocalLayoutDirection.current
             val bars = SystemBars(
                 top = insets.calculateTopPadding(),
@@ -423,19 +429,15 @@ class MainActivity : ComponentActivity() {
             // for the whole of a playback, put where the experience layer says (the window, the dock, out of sight) by
             // laying it out, never by making another (docs/product/PLAYBACK.md, "One session, several presentations").
             if (player != null) {
-                VideoStage(placement, Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxSize()) {
-                        // A surface per engine: a new playback's picture starts on a surface of its own, never on the last
-                        // frame another engine left in a buffer (B-001). The same engine keeps its one surface across the full
-                        // player, the dock, and the system's window, as before.
-                        key(player) {
-                            VideoLayer(player, subtitles = presentation != PlayerPresentation.MINI, radius = placement.pictureRadius, onPicture = { pictureBounds = it })
-                        }
-                        // In the dock, and on the way there and back, the picture is only the way back to the player.
-                        if (session != null && presentation != PlayerPresentation.SYSTEM && !(presentation == PlayerPresentation.FULL && placement.full)) {
-                            MiniPlayerSurface(app, session, silent = false)
-                        }
-                    }
+                // A surface per engine: a new playback's picture starts on a surface of its own, never on the last
+                // frame another engine left in a buffer (B-001). The same engine keeps its one surface across the full
+                // player, the dock, and the system's window, as before.
+                key(player) {
+                    VideoLayer(player, placement, subtitles = presentation != PlayerPresentation.MINI && placement.full, onPicture = { pictureBounds = it })
+                }
+                // In the dock, and on the way there and back, the picture is only the way back to the player.
+                if (session != null && presentation != PlayerPresentation.SYSTEM && !(presentation == PlayerPresentation.FULL && placement.full)) {
+                    VideoStage(placement, Modifier.fillMaxSize()) { MiniPlayerSurface(app, session, silent = false) }
                 }
             }
             if (session != null && presentation == PlayerPresentation.FULL && placement.full) {
@@ -472,8 +474,15 @@ class MainActivity : ComponentActivity() {
         // Leaving the app while something plays keeps it on screen in a small window, shaped like the picture.
         val aspect = player?.videoAspect?.collectAsState()?.value
         val eligible = PictureInPicture.eligible(presentation, status, session?.error != null, session?.upNext != null)
-        val bounds = pictureBounds
-        LaunchedEffect(eligible, aspect, bounds) { continuesInWindow(eligible, aspect, bounds) }
+        // Told to the system, not to this composition, and once the picture has come to rest: it changes at every frame of its way.
+        LaunchedEffect(eligible, aspect) {
+            var first = true
+            snapshotFlow { pictureBounds }.collectLatest { bounds ->
+                if (!first) delay(PICTURE_RESTS_MS)
+                first = false
+                continuesInWindow(eligible, aspect, bounds)
+            }
+        }
 
         // While the full player has the screen the system bars are away; browsing with a mini-player has them, and the screen
         // stays on while something plays, in whichever window.
@@ -642,7 +651,10 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         // A stick held while a system window took the input never reports its release here.
-        if (!hasFocus) stopDirections()
+        if (!hasFocus) {
+            stopDirections()
+            if (begun) app.playback?.endBoost()
+        }
     }
 
     private var windowOnLeave = false
@@ -777,9 +789,17 @@ private const val WATCH_NEXT_QUIET_MS = 2_000L
 /** The log tag of a start's steps (PERF-04). */
 private const val START_TAG = "RefluxStart"
 
-/** The video, letterboxed to its own shape, with subtitles drawn over it. */
+/** How long the picture has been where it is before the system hears of it. */
+private const val PICTURE_RESTS_MS = 100L
+
+/**
+ * The video, letterboxed to its own shape, with subtitles drawn over it.
+ *
+ * It is laid out once, across the window, and drawn where [placement] says: on the way to the dock and back only the layer that holds it
+ * is moved and scaled, by the compositor. Laid out again at every frame, the system's surface made each of them wait for it (B-370).
+ */
 @Composable
-private fun VideoLayer(player: Media3Player, subtitles: Boolean, radius: androidx.compose.ui.unit.Dp, onPicture: (androidx.compose.ui.geometry.Rect) -> Unit) {
+private fun VideoLayer(player: Media3Player, placement: VideoPlacement, subtitles: Boolean, onPicture: (androidx.compose.ui.geometry.Rect) -> Unit) {
     val fileAspect by player.videoAspect.collectAsState()
     val picture by player.pictureAdjust.collectAsState()
     val aspect = fileAspect?.let { dev.reflux.core.playback.PictureLayout.aspect(it, picture) }
@@ -799,26 +819,52 @@ private fun VideoLayer(player: Media3Player, subtitles: Boolean, radius: android
         if (surface != null) player.attach(surface)
         onDispose { if (surface != null) player.attach(null) }
     }
-    val radiusPx = with(androidx.compose.ui.platform.LocalDensity.current) { radius.toPx() }
-    BoxWithConstraints(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.RoundedCornerShape(radius)).background(Color.Black), contentAlignment = Alignment.Center) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    BoxWithConstraints(
+        // Out of sight is outside the window: the engine goes on rendering into it, undisturbed.
+        Modifier.fillMaxSize().layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            layout(placeable.width, placeable.height) { placeable.place(if (placement.hidden) -2 * placeable.width else 0, 0) }
+        }
+            .graphicsLayer { clip = true; shape = BoxShape(placement.boundsIn(this.size.width, this.size.height), placement.pictureRadius.toPx()) }.background(Color.Black),
+        contentAlignment = Alignment.Center,
+    ) {
         val container = maxWidth / maxHeight
-        val containerPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxWidth.toPx() to maxHeight.toPx() }
+        val (wide, high) = with(density) { maxWidth.toPx() to maxHeight.toPx() }
         val shape = aspect ?: container
-        // The viewer's fill and zoom (PLAY-09): the picture grows inside the window, which clips what overflows; subtitles stay put.
-        val grown = dev.reflux.core.playback.PictureLayout.scale(shape, container, picture)
+        // How the picture, fitted in the window, is drawn: as it fits in the box it is in now.
+        fun fitted(width: Float, height: Float) = minOf(width, height * shape)
+        fun drawnAt(box: androidx.compose.ui.geometry.Rect) = fitted(box.width, box.height) / fitted(wide, high)
+        // The viewer's fill and zoom (PLAY-09): the picture grows inside its box, which clips what overflows; subtitles stay put.
+        fun grown(box: androidx.compose.ui.geometry.Rect) = dev.reflux.core.playback.PictureLayout.scale(shape, box.width / box.height, picture)
         val textSize = (minOf(maxWidth, maxHeight).value / 19f).coerceIn(14f, 30f)
         // While the controls show, text stays above them: their share of the window, less the band below the picture.
         val picture = if (shape < container) maxHeight else maxWidth / shape
         val lift = maxHeight * clearance - (maxHeight - picture) / 2
-        Box(Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < container).onGloballyPositioned { onPicture(it.boundsInWindow()) }) {
+        LaunchedEffect(view, wide, high, shape) {
+            val surface = view ?: return@LaunchedEffect
+            snapshotFlow { placement.boundsIn(wide, high) to placement.pictureRadius }.collect { (box, radius) ->
+                val drawn = drawnAt(box)
+                surface.roundTo(box.width / drawn, box.height / drawn, with(density) { radius.toPx() } / drawn)
+            }
+        }
+        Box(
+            Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < container).graphicsLayer {
+                val box = placement.boundsIn(wide, high)
+                val drawn = drawnAt(box)
+                scaleX = drawn
+                scaleY = drawn
+                translationX = box.center.x - wide / 2f
+                translationY = box.center.y - high / 2f
+            }.onGloballyPositioned { onPicture(it.boundsInWindow()) },
+        ) {
             AndroidView(
                 factory = { context -> SurfaceView(context).also { surface -> view = surface } },
-                modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = grown; scaleY = grown },
+                modifier = Modifier.fillMaxSize().graphicsLayer { grown(placement.boundsIn(wide, high)).let { scaleX = it; scaleY = it } },
                 // The picture says nothing to a screen reader, and the view holding it must not count as something over the
                 // dock's picture box, which is the stop that speaks and acts: a node covered by another is left out of what
                 // can be reached (PlayerAccessibilityOnDeviceTest).
                 update = { surface ->
-                    surface.roundTo(containerPx.first, containerPx.second, radiusPx)
                     surface.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     (surface.parent as? android.view.View)?.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 },
@@ -828,6 +874,12 @@ private fun VideoLayer(player: Media3Player, subtitles: Boolean, radius: android
             if (subtitles) Subtitles(cues, textSize, lift, style)
         }
     }
+}
+
+/** The box the picture is in, within the window it is laid out in. */
+private data class BoxShape(val box: androidx.compose.ui.geometry.Rect, val radius: Float) : androidx.compose.ui.graphics.Shape {
+    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density) =
+        androidx.compose.ui.graphics.Outline.Rounded(androidx.compose.ui.geometry.RoundRect(box, androidx.compose.ui.geometry.CornerRadius(radius)))
 }
 
 /**

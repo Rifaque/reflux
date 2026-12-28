@@ -98,6 +98,84 @@ class MiniPlayerWindowTest {
         }
     }
 
+    private class Seen(val ms: Long, val picture: Rectangle?, val surface: Rectangle, val overlay: Rectangle?)
+
+    /**
+     * B-370: a native surface cannot travel, so a still of its picture does, both ways: what the controls window draws goes in one direction,
+     * is seen on the way, and is never there without the surface or the still under the viewer's eye.
+     */
+    @Test
+    fun aStillOfThePictureCrossesThePageBothWays() {
+        assumeTrue("window tests not requested", windowTestsRequested)
+        assumeTrue("a still is Windows' way", isWindows)
+        assumeTrue("libmpv and ffmpeg are needed", needs("libmpv and ffmpeg", SampleMedia.available))
+        SampleMedia.video(first, seconds = 150)
+        environment = DesktopEnvironment(root.resolve("data"))
+        media.addedOneAfterAnother()
+        environment.addLocalFolder(media)
+        runBlocking { environment.pipeline.refresh() }
+        shell = Shell(environment)
+        try {
+            shell.awaitShown("See all")
+            val session = startsAcrossTheWholeWindow()
+            repeat(5) {
+                val started = System.nanoTime()
+                val still = runBlocking { (shell.app.platform as DesktopPlatform).still() }
+                note("still: ${still?.width}x${still?.height} in ${(System.nanoTime() - started) / 1_000_000} ms")
+                assertNotNull(still, "the engine gives its picture")
+            }
+            repeat(3) { round ->
+                val away = crossing("away $round") { session.collapse() }
+                shell.await("the dock", state = ::describe) { docked() && covered() }
+                val back = crossing("back $round") { session.expand() }
+                shell.await("the whole window", state = ::describe) { fillsTheWindow() && covered() }
+                val leaving = away.mapNotNull { it.picture?.width }
+                // Until it is the whole window: after that the player's own controls are what that window draws.
+                val coming = back.mapNotNull { it.picture?.width }.let { widths -> widths.take(widths.indexOfFirst { it >= widths.max() - 2 } + 1) }
+                assertTrue(leaving.zipWithNext().all { (a, b) -> b <= a + 2 }, "one way into the dock: $leaving")
+                assertTrue(coming.zipWithNext().all { (a, b) -> b >= a - 2 }, "one way out of it: $coming")
+                assertTrue(leaving.distinct().size > 4 && coming.distinct().size > 4, "seen on the way: $leaving, $coming")
+                assertEquals(PlayerStatus.PLAYING, state.status)
+            }
+        } finally {
+            shell.close()
+            root.toFile().deleteRecursively()
+        }
+    }
+
+    /** What is seen while [change] is carried out: the still the controls window draws, and where the surface and that window are. */
+    private fun crossing(name: String, change: () -> Unit): List<Seen> {
+        val seen = ArrayList<Seen>()
+        val started = System.nanoTime()
+        shell.ui { change() }
+        while (System.nanoTime() - started < 900_000_000L) {
+            shell.ui {
+                val content = shell.window.contentPane
+                val overlay = shell.overlay?.takeIf { it.isShowing }
+                val layer = overlay?.let(::skiaLayer)
+                val shot = layer?.let { it.javaClass.getMethod("screenshot").invoke(it) as org.jetbrains.skia.Bitmap? }
+                // The still is opaque from side to side, the player's controls are here and there, and the rest of that window is nearly nothing.
+                val picture = shot?.takeIf { it.width > 0 }?.let { bitmap ->
+                    val across = (0 until bitmap.width step 2).filter { x -> (bitmap.height / 8 until bitmap.height step (bitmap.height / 40).coerceAtLeast(1)).any { y -> bitmap.getColor(x, y) ushr 24 > 200 } }
+                    if (across.size < 10 || across.size * 2 < (across.last() - across.first()) * 0.97) null else Rectangle(across.first(), 0, across.last() - across.first(), bitmap.height)
+                }
+                shot?.close()
+                seen += Seen((System.nanoTime() - started) / 1_000_000, picture, surfaceInWindow(), overlay?.let { Rectangle(SwingUtilities.convertPoint(it, 0, 0, content), it.size) })
+            }
+            Thread.sleep(3)
+        }
+        note("$name: " + seen.fold(ArrayList<String>()) { said, it ->
+            val line = "picture ${it.picture?.let { p -> "${p.x}+${p.width}" }} surface ${it.surface.x},${it.surface.y} ${it.surface.width}x${it.surface.height} overlay ${it.overlay?.let { o -> "${o.x},${o.y} ${o.width}x${o.height}" }}"
+            if (said.lastOrNull()?.substringAfter(": ") != line) said += "${it.ms}: $line"
+            said
+        }.joinToString("\n  ", prefix = "\n  "))
+        return seen
+    }
+
+    private fun skiaLayer(container: java.awt.Container): Component? = container.components.firstNotNullOfOrNull { child ->
+        child.takeIf { generateSequence<Class<*>>(it.javaClass) { type -> type.superclass }.any { type -> type.name.endsWith("skiko.SkiaLayer") } } ?: (child as? java.awt.Container)?.let(::skiaLayer)
+    }
+
     private fun startsAcrossTheWholeWindow(): PlaybackSession {
         shell.click("Night Drive, 2021")
         shell.awaitShown("Version")
@@ -147,7 +225,8 @@ class MiniPlayerWindowTest {
         // The picture is on screen there, and the page is on screen around it.
         // The window region is a Windows (User32/Gdi32) diagnostic; elsewhere there is none to read.
         if (isWindows) note("region before capture: ${regionNow()}")
-        shell.capture("mini-docked")?.let { image ->
+        // A desktop nobody is looking at is not composed: there the picture of it is one colour, and says nothing.
+        shell.capture("mini-docked")?.takeIf { shot -> (0 until shot.width step 40).any { x -> (0 until shot.height step 40).any { y -> shot.getRGB(x, y) != shot.getRGB(0, 0) } } }?.let { image ->
             if (isWindows) note("region after capture: ${regionNow()}")
             val (inDock, onPage) = shell.ui {
                 val scale = scale()

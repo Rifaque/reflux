@@ -1,5 +1,6 @@
 package dev.reflux.desktop
 
+import androidx.compose.ui.graphics.asComposeImageBitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -252,9 +253,32 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
             x11Errors?.release()
             video.hide()
         }
-        (player as? dev.reflux.playback.mpv.MpvPlayer)?.let { timeKept(it, null) }
+        (player as? dev.reflux.playback.mpv.MpvPlayer)?.let {
+            onSurface = java.lang.ref.WeakReference(it)
+            timeKept(it, null)
+        }
         player?.let(::keptAwake)
         return player
+    }
+
+    /** The engine that renders into the native surface. */
+    private var onSurface = java.lang.ref.WeakReference<dev.reflux.playback.mpv.MpvPlayer>(null)
+
+    /** The picture on the native surface, as an image that can travel in its place (B-370), or null where there is none to have. */
+    suspend fun still(): androidx.compose.ui.graphics.ImageBitmap? {
+        val engine = onSurface.get() ?: return null
+        val answer = kotlinx.coroutines.CompletableDeferred<dev.reflux.playback.mpv.MpvPlayer.Still?>()
+        engine.still { answer.complete(it) }
+        val still = answer.await() ?: return null
+        return withContext(Dispatchers.Default) {
+            runCatching {
+                val info = org.jetbrains.skia.ImageInfo(still.width, still.height, org.jetbrains.skia.ColorType.BGRA_8888, org.jetbrains.skia.ColorAlphaType.OPAQUE)
+                org.jetbrains.skia.Bitmap().apply {
+                    installPixels(info, still.pixels, still.stride)
+                    setImmutable()
+                }.asComposeImageBitmap()
+            }.getOrNull()
+        }
     }
 
     /** The opt-in playback timing log (B-139), for the engine now playing. */

@@ -150,6 +150,37 @@ class MpvPlayer private constructor(
     /** One of the engine's properties as text (`hwdec-current`, `current-vo`, `frame-drop-count`...), for diagnostics; read only. */
     fun property(name: String): String? = if (closed) null else mpv.getString(handle, name)
 
+    /** One picture of the film in its own size: rows of [stride] bytes, four to a pixel (blue, green, red, unused). */
+    class Still(val width: Int, val height: Int, val stride: Int, val pixels: ByteArray)
+
+    @Volatile private var wanted: ((Still?) -> Unit)? = null
+
+    /**
+     * Asks for the picture being shown, without subtitles or anything over it. [onStill] is called on the engine's own thread, with null
+     * where there is none; an earlier request that was not answered yet is answered with null.
+     */
+    fun still(onStill: (Still?) -> Unit) {
+        wanted?.invoke(null)
+        wanted = onStill
+        if (closed || mpv.mpv_command_async(handle, STILL, arrayOf("screenshot-raw", "video", null)) < 0) answer(null)
+    }
+
+    private fun answer(still: Still?) {
+        val asked = wanted
+        wanted = null
+        asked?.invoke(still)
+    }
+
+    private fun stillOf(event: MpvEvent): Still? {
+        // `mpv_event_command` is one node.
+        val node = event.data?.takeIf { event.error >= 0 }?.let(::MpvNode) ?: return null
+        val width = node["w"]?.number?.toInt() ?: return null
+        val height = node["h"]?.number?.toInt() ?: return null
+        val stride = node["stride"]?.number?.toInt() ?: return null
+        if (width <= 0 || height <= 0 || node["format"]?.text != "bgr0") return null
+        return node["data"]?.bytes?.takeIf { it.size >= stride.toLong() * height }?.let { Still(width, height, stride, it) }
+    }
+
     /** The engine's handle, for its render context (MpvGlRender). */
     internal val handlePointer: Pointer get() = handle
 
@@ -212,7 +243,9 @@ class MpvPlayer private constructor(
                     lateSubtitles = emptyList()
                 }
                 // The only word of a late subtitle that failed: unlike `sub-files`, nothing else stops or logs it.
-                LibMpv.EVENT_COMMAND_REPLY -> if (event.error < 0 && event.replyUserdata == loads) {
+                LibMpv.EVENT_COMMAND_REPLY -> if (event.replyUserdata == STILL) {
+                    answer(runCatching { stillOf(event) }.getOrNull())
+                } else if (event.error < 0 && event.replyUserdata == loads) {
                     mutableState.update { it.copy(subtitlesNotLoaded = it.subtitlesNotLoaded + 1) }
                 }
                 LibMpv.EVENT_PLAYBACK_RESTART -> if (!pictureChecked && pictureUndecodable()) {
@@ -373,6 +406,9 @@ class MpvPlayer private constructor(
     }
 
     companion object {
+        /** The answer to [still], told from those to subtitles that arrive late ([loads], which only counts up). */
+        private const val STILL = -1L
+
         private val RUNNING_STATES = setOf(PlayerStatus.PLAYING, PlayerStatus.PAUSED, PlayerStatus.BUFFERING)
 
         /** Options that make libmpv behave as an embedded engine with Reflux's defaults. */
