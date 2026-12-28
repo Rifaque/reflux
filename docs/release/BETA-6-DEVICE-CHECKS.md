@@ -73,6 +73,7 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | After sleep | Let the stick sleep with Reflux open, wake it | Reflux is where it was, or at Home, and answers | — |
 | Size | From the usual seat, Settings, Appearance, Interface size: 100 % (what 90 % was), then 90, 80 and 70 | 100 % is right for the room; at 70 % the text can still be read from the seat | [B-342](../BETA-BUG-TRACKER.md#b-342) |
 | Arranging Home | Settings, Appearance, Home: choose a row, Move, a few steps, OK; again, and Back | OK keeps the place, Back puts the row back | [B-349](../BETA-BUG-TRACKER.md#b-349) |
+| The outline | Sit where you usually sit; move through Home, Movies, Settings and a title | You always see at once where you are, also on bright pictures | [B-356](../BETA-BUG-TRACKER.md#b-356) |
 | Collections in the sidebar | Menu on it | Its menu opens; Move up moves it past a pinned place | [B-348](../BETA-BUG-TRACKER.md#b-348) |
 | Home and Movies | Down and up the whole page, away and back | Posters stay; the first way down Home may still catch now and then | [B-340](../BETA-BUG-TRACKER.md#b-340), [B-341](../BETA-BUG-TRACKER.md#b-341) |
 | Menu sounds | One press at a time, then hold a direction and let go | A tick for each press; silence soon after letting go | [B-345](../BETA-BUG-TRACKER.md#b-345) |
@@ -84,6 +85,7 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Sizes on a 27-inch screen | Home, Movies, a title, Settings | Home's first row is whole; the text is large enough | [sizes](../roadmap/releases/BETA-6.md#sizes-at-a-desk-and-on-a-television) |
 | Text | The menus, Settings and the sidebar, on each screen that is used | Curves are smooth, without steps | [B-352](../BETA-BUG-TRACKER.md#b-352) |
 | Arranging | Drag rows on Home's page and on Navigation, Collections among them | They go where they are dropped and are there after a restart | [B-348](../BETA-BUG-TRACKER.md#b-348), [B-349](../BETA-BUG-TRACKER.md#b-349) |
+| Sizes and outline with a controller | Sidebar open and shrunk, Settings, Search, the Back button of a title | Sizes suit you; the outline is whole and easy to find; mouse and controller never show at the same time | [B-356](../BETA-BUG-TRACKER.md#b-356), [B-357](../BETA-BUG-TRACKER.md#b-357), [B-358](../BETA-BUG-TRACKER.md#b-358) |
 | Volume over the picture | Wheel, keys and a controller | The upright bar at the right, as on Android | [B-317](../BETA-BUG-TRACKER.md#b-317) |
 | A controller in the player | Left stick and D-pad: Left and Right, Up and Down; Y and Menu; X during an intro | Seek; volume; options; skip | [B-316](../BETA-BUG-TRACKER.md#b-316) |
 | The next episode | Settings, Playback, "Play the next episode" off; watch an episode to its end | The next one is offered and waits | item 25 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |

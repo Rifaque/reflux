@@ -236,7 +236,7 @@ For each day write the date, the devices and systems used, roughly what was done
 
 As of 2026-12-28.
 
-**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28 and [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion) with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
+**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28, [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion) and [Phase 5](#phase-5-a-controllers-sizes-and-focus) with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
 
 **Next:**
 
@@ -260,6 +260,28 @@ Asked for by the developer on 2026-12-28, after Phase 3. Each part has its entry
 | [B-355](../../BETA-BUG-TRACKER.md#b-355) Settings, Downloads: where copies are kept | Against the edge of its card | The heading and the inset its neighbors have |
 
 **Order of work:** as listed; the arranging list of B-349 serves B-348 and B-350. **Risks:** the stored order must be read by Beta 5 without loss; a drag must not press what is under it; a text setting must not change widths. **Verification:** tests for each part (order kept after a restart, drag, keys, a remote; the hero's line at real labels and widths; the edges of drawn text), renders on each kind of screen, the full check, then the phone, the tablet, the Fire TV stick and the desktop where each is there. What was seen where is in the entries.
+
+## Phase 5: a controller's sizes, and focus
+
+Asked for by the developer on 2026-12-28. Research, a look through the whole application, a plan and the work; hover, focus and size come from a few shared parts, so nearly all of it is changed there.
+
+**What it rests on:** WCAG 2.2's [2.4.13 Focus Appearance](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance) asks for an area as large as a 2 px outline and a contrast of 3:1 between focused and not; the white ring of 2 dp on a page of nearly black is above both without any fill. Android's [guide to focus on televisions](https://developer.android.com/design/ui/tv/guides/styles/focus-system) names an outline, growth and a glow as separate means and does not ask for all of them; growth and glow are its means for cards.
+
+| Found | Severity | Family | What was done |
+| --- | --- | --- | --- |
+| Focus has hover's fill, a ring and a glow | High | All | [B-356](../../BETA-BUG-TRACKER.md#b-356): the ring |
+| The ring is not parallel to its control at the corners | Medium | All but round ones | B-356: the control's own outline, moved |
+| 56 dp for everything with a controller | High | Sidebar, buttons, icons, rows, menus, sheets | [B-357](../../BETA-BUG-TRACKER.md#b-357): 44 dp |
+| The way back leaves the window | High | Heads of pages | [B-358](../../BETA-BUG-TRACKER.md#b-358) |
+| The player's lists show their place by a fill alone | Medium | Player | B-356: the ring, inside the line |
+| A chosen picture has a white outline, as focus has | Medium | Settings, Appearance | B-356: a quiet edge; the tick stays |
+| Fills of 6, 7, 10, 12 and 14 % for the same state | Low | Rows, Search, menus | Gone for focus. For a pointer they stay: that look is the measure |
+| A tab and a filter are 36 dp beside buttons of 44 | Low | Library's bar, player | Left: with a pointer they are 36 beside 40 as well |
+| Posters are 15 % wider with a controller | — | Library | Left: a picture is chosen from further away, and fewer mean fewer steps |
+| Keys of the Reflux keyboard are filled white, without a ring | — | Keyboard | Left: a grid without gaps has no room for a ring, and the fill is plain |
+| The timeline and the volume grow instead of having a ring | — | Player | Left: what moves is their thumb |
+
+**Risks:** a ring alone could be lost where its surroundings are bright (the sliver of page round it, and the light behind pictures, are for that); sizes that follow the input move the page (they still wait for a press to end, B-297). **Fire TV:** fewer kept pictures of light have to be drawn; its sizes are unchanged.
 
 ## Phase 0: the foundation, complete
 

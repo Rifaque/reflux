@@ -53,13 +53,14 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-356.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-360.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
+| Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358). Open: [B-359](#b-359) |
 | Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352), [B-355](#b-355) |
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
 | Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333), [B-338](#b-338). Fixed: [B-107](#b-107) (a test), [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on a phone: B-290 (Android 17 and the home network) |
@@ -6773,5 +6774,51 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `SettingsPagesUiTest.whereCopiesAreKeptIsInsetAsItsNeighbors`, at a desktop's size and at a phone's and two tablets', upright and on their side: the section had no test of its page before. On Android the section is not shown; those sizes stand for a window of that shape.
 - **Seen:** in renders at each of these sizes. Not yet in the desktop app by hand.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-356"></a>
+### B-356: Focus by a controller is a fill, a ring and a glow at once
+
+- **Kind:** Improvement · **Platforms:** All with a controller, a remote or a keyboard · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer, with screenshots of the sidebar, Search and Settings.
+- **Cause:** three, all in shared parts:
+  - `Pressable` had one "active" state for hover and for focus, so focus had the whole look of hover, and then a ring and a light on top. Each screen chose its own strength for that fill, from 6 to 14 %.
+  - The ring was the control's shape made again at a larger size. A larger rectangle of the same radius is not parallel to the smaller one, so the space between them narrowed at the corners. The light grew its corners and disagreed with the ring.
+  - The light was behind everything, buttons and rows included.
+- **Fix:** a control's content is told apart what is pointed at and what is merely active, and only a pointer lights a surface (62 places). The ring is the control's own outline moved by a distance, corners included. The light is behind pictures only and half as strong. A control grows by 4 % at most.
+- **Found by looking through the rest and fixed with it:** the lists in the player showed their place by a fill alone and now have the ring; a chosen picture in Settings had a white outline like a second focus and now has a quiet edge beside its tick.
+- **Tests:** `FocusLookTest`: a surface under focus is as at rest while a pointer still lies on it; no screen's source lights a surface for focus; the space to the ring at five angles for each radius; nothing left over after changing input. `CollisionAuditTest` walks every page for rings that are cut or lie over something.
+- **Seen:** in renders of every kind of control, on a desktop and a television.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-28
+
+<a id="b-357"></a>
+### B-357: The sidebar and the controls become far larger with a controller
+
+- **Kind:** Improvement · **Platforms:** Windows, Linux, tablets and phones with a controller · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer: most of all the open sidebar; the shrunk one is liked as it is.
+- **Cause:** one value, `minTargetDp`, was 56 dp for a controller, more than for a finger (48). Everything takes at least that: a sidebar's row went from 36 to 56 dp, a button from 40 to 56 and its words from 16 to 19 sp.
+- **Fix:** 44 dp. Rows beside their names are 44, a button and an icon's button 44. The sidebar shrunk to its icons keeps rows of 56 and grows into them as it closes. A pointer, a finger and a television are unchanged.
+- **Tests:** `FocusLookTest.theSidebarIsAStepLargerForAController`; `DesignTest.controllerMorphChangesDensityNotStructure`.
+- **Seen:** in renders, the sidebar open and shrunk.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-28
+
+<a id="b-358"></a>
+### B-358: The way back leaves the window at its top with a controller
+
+- **Kind:** Bug · **Platforms:** Windows, Linux, tablets with a controller · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer, with a screenshot.
+- **Cause:** the button's 44 dp became the controller's 56 in a bar 64 dp high, was drawn 6 % larger with focus and has a ring 5 dp outside: 70 dp in 64.
+- **Fix:** one component for both places that have it. 40 dp are drawn in a target of 44 (a finger has 48, all of it drawn), and the ring ends 7 dp from the window's edge.
+- **Tests:** `FocusLookTest.theWayBackStandsClearOfTheWindowsEdge`, on a film's page, a series' and a page of Settings, on a desktop and a tablet.
+- **Seen:** in renders of six pages.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-359"></a>
+### B-359: A menu can open in the corner when the computer is very busy
+
+- **Kind:** Bug · **Platforms:** Computers and large tablets, where a menu opens beside its button · **Priority:** Low
+- **Found:** 2026-12-28, by the full check: `DownloadStatesUiTest.aTitlesPageTellsItsFourStatesApart` failed once ("beneath its button, not in a corner"). It passed in the full checks before and in three runs alone after.
+- **Cause:** `TriggerOrigin` remembers which control was pressed for 1.5 seconds of real time. A panel that is composed later than that no longer knows its button and stands at the page's corner. The tests of that moment shared the computer with the rest of the check. Not reproduced on purpose.
+- **Not changed yet:** the limit keeps a panel that opens by itself from growing out of the last button, so it cannot simply go.
+- **Status:** Open · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

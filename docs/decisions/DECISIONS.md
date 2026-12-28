@@ -2476,6 +2476,8 @@ Made during the stabilisation of Beta 6 under the developer's standing instructi
 - **The hero's line gives way around the main button (B-351).** "Details" as an icon was preferred to a second line and to smaller words on Resume.
 - **Text on Windows is drawn without hinting (B-352).** It is a little softer at the smallest sizes than fitted text, and has no steps. *Not chosen:* another typeface, or other sizes.
 - **Only a phone's search field unfolds (B-353).**
+- **Focus is a ring and nothing else on a control (B-356).** This replaces the one "active" state that hover and focus shared, and the light behind every focused control. The light stays, at half its strength, behind pictures only. *Why:* fill, ring and light together said one thing three times, with three outlines. *Not chosen:* a fill without a ring, which is too weak across a room and on a surface that is lit already; the same fill at less strength under the ring, which still has two edges beside each other.
+- **A controller's controls are 44 dp and not 56 (B-357).** Focus is moved and not aimed, so it needs no finger's target; what it needs is to be found and read. The sidebar shrunk to its icons keeps 56, as the developer likes it. *Not chosen:* the pointer's own sizes, which are small from a sofa; a factor over everything, which would also enlarge what is right already.
 
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 
