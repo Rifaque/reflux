@@ -741,6 +741,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Short of memory, in front or behind other applications: the kept artwork goes, which a stick with little of it needs most. */
+    @Suppress("DEPRECATION") // The levels while in front are no longer sent from Android 14; Fire OS still does.
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (begun && (level == TRIM_MEMORY_RUNNING_CRITICAL || level >= TRIM_MEMORY_BACKGROUND)) platform.giveUpMemory()
+    }
+
     override fun onDestroy() {
         getSystemService(android.hardware.input.InputManager::class.java)?.unregisterInputDeviceListener(stickWatcher)
         if (!begun) return super.onDestroy() // the library was not opened

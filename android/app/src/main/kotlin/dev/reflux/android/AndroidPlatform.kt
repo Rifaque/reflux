@@ -68,13 +68,23 @@ internal class AndroidArtworkLoader(
         return image
     }
 
+    /**
+     * The system is short of memory: what was used longest ago is let go of, down to an eighth of the budget. What is on the
+     * screen is held by the page itself, and the rest is read from the disk again when it is next shown.
+     */
+    fun giveUpMemory() = synchronized(memory) { shrinkTo(memoryBudgetBytes / 8, keep = null) }
+
     private fun remember(key: Key, image: ImageBitmap) = synchronized(memory) {
         memory.put(key, image)?.let { memoryBytes -= bytesOf(it) }
         memoryBytes += bytesOf(image)
+        shrinkTo(memoryBudgetBytes, keep = key)
+    }
+
+    private fun shrinkTo(bytes: Long, keep: Key?) {
         val eldest = memory.entries.iterator()
-        while (memoryBytes > memoryBudgetBytes && eldest.hasNext()) {
+        while (memoryBytes > bytes && eldest.hasNext()) {
             val entry = eldest.next()
-            if (entry.key == key) continue
+            if (entry.key == keep) continue
             memoryBytes -= bytesOf(entry.value)
             eldest.remove()
         }
@@ -197,7 +207,11 @@ internal class AndroidPlatform(private val environment: AndroidEnvironment, over
     var player: Media3Player? by mutableStateOf(null)
         private set
 
-    override val artwork: ArtworkLoader = AndroidArtworkLoader(environment.artwork, environment.registry::resolve)
+    private val decoded = AndroidArtworkLoader(environment.artwork, environment.registry::resolve)
+    override val artwork: ArtworkLoader get() = decoded
+
+    /** What the system's call for memory ([android.content.ComponentCallbacks2.onTrimMemory]) is answered with. */
+    fun giveUpMemory() = decoded.giveUpMemory()
 
     override val device: DeviceCapabilities get() = environment.capabilities
 
