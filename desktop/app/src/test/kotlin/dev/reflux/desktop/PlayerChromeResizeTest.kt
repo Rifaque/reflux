@@ -158,11 +158,11 @@ class PlayerChromeResizeTest {
             }
             val engine = shell.ui { shell.app.playback }
             val steps = listOf(
-                1000 to 640 to 44f, // compact: today's 44 dp play button
-                1300 to 780 to 48f, // standard
-                1800 to 1000 to 68f, // large
-                1300 to 780 to 48f, // and back down: standard
-                1000 to 640 to 44f, // compact
+                1000 to 640 to 38f, // compact
+                1300 to 780 to 42f, // standard
+                1800 to 1000 to 48f, // large
+                1300 to 780 to 42f, // and back down: standard
+                1000 to 640 to 38f, // compact
             )
             val seen = mutableListOf<Float>()
             for ((size, expected) in steps) {
@@ -202,14 +202,14 @@ class PlayerChromeResizeTest {
             note("drag up: the pause button is ${"%.0f".format(pauseHeight() / scale)} dp (expected ${expectedNow()})")
             val up = assertNotNull(shell.controlsSize())
             val holds = shell.ui { shell.window.graphicsConfiguration.bounds }.let { it.width >= 1800 + 14 && it.height >= 1000 + 37 }
-            if (holds || up.width >= 1760 && up.height >= 960) assertEquals(68f, expectedNow(), "the display holds 1800x1000 dp, and the window is $up")
+            if (holds || up.width >= 1760 && up.height >= 960) assertEquals(48f, expectedNow(), "the display holds 1800x1000 dp, and the window is $up")
             assertEquals(expectedNow(), pauseHeight() / scale, 2f, "after dragging up towards 1800x1000 dp, to ${shell.controlsSize()}")
             drag(1800, 1000, 1000, 640)
             shell.hoverSurface(0.5f, 0.55f)
             shell.awaitShown("Pause")
             Thread.sleep(400)
-            note("drag down: the pause button is ${"%.0f".format(pauseHeight() / scale)} dp (expected 44)")
-            assertEquals(44f, pauseHeight() / scale, 2f, "after dragging back down to 1000x640 dp")
+            note("drag down: the pause button is ${"%.0f".format(pauseHeight() / scale)} dp (expected 38)")
+            assertEquals(38f, pauseHeight() / scale, 2f, "after dragging back down to 1000x640 dp")
             assertSame(engine, shell.ui { shell.app.playback }, "the same session across the drags")
         } finally {
             shell.close()
