@@ -6677,6 +6677,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Seen:** 27 collections of a Jellyfin server on the phone at the size chosen there, with its filters and a search, and on the tablet on its side (**physical**). The page on the Fire TV stick (**physical**); its panel there: automated only.
 - **Status:** Fixed; automated, and verified on the phone and the tablet · **Last updated:** 2026-12-28
 
+<a id="b-348"></a>
 ### B-348: Collections in the navigation has no menu and is always last
 
 - **Kind:** Bug and improvement · **Platforms:** Computers, tablets, televisions · **Priority:** Medium
@@ -6689,6 +6690,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Seen:** its menu on the tablet (long press) and on the Fire TV stick (Menu on the remote; Back returns to the row) (**physical**). On the stick, a page opened later from another row lost focus to the row of the menu; that was so for every pinned place, and is fixed (`ArrangingUiTest.aPageOpenedAfterAMenuWasClosedHasTheFocus`). Moving it past a pinned library: automated only, since no device had one.
 - **Status:** Implemented; automated, and verified on the tablet and the Fire TV stick · **Last updated:** 2026-12-28
 
+<a id="b-349"></a>
 ### B-349: Arranging Home takes a menu for every step, and its page is long
 
 - **Kind:** Improvement · **Platforms:** All · **Priority:** Medium
@@ -6701,6 +6703,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Seen:** dragged on the phone and the tablet, kept after the app was stopped and started; on the Fire TV stick picked up, moved and put back with Back (**physical**). The highlight stayed on the first row there while another was moved; fixed, and in the test. The orders found on the devices were put back.
 - **Status:** Implemented; automated, and verified on the phone, the tablet and the Fire TV stick · **Last updated:** 2026-12-28
 
+<a id="b-350"></a>
 ### B-350: Genres on Home cannot be ordered
 
 - **Kind:** Improvement · **Platforms:** All · **Priority:** Medium
@@ -6712,6 +6715,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Seen:** in renders at every size. Not walked on a device.
 - **Status:** Implemented; automated · **Last updated:** 2026-12-28
 
+<a id="b-351"></a>
 ### B-351: The hero's count takes a line of its own beside "Resume"
 
 - **Kind:** Bug · **Platforms:** Phones · **Priority:** Medium
@@ -6723,6 +6727,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Seen:** "Resume" with the count and the pause on one line on the phone; the tablet and the Fire TV stick as before (**physical**).
 - **Status:** Fixed; automated, and verified on the phone · **Last updated:** 2026-12-28
 
+<a id="b-352"></a>
 ### B-352: Jagged text in places on Windows
 
 - **Kind:** Bug · **Platforms:** Windows · **Priority:** Medium
@@ -6734,6 +6739,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Seen:** text drawn on Windows 11 with and without the change, and compared.
 - **Status:** Fixed; automated on Windows · **Last updated:** 2026-12-28
 
+<a id="b-353"></a>
 ### B-353: Opening Search looks like the page being enlarged
 
 - **Kind:** Improvement · **Platforms:** Computers, tablets, phones · **Priority:** Medium
@@ -6745,6 +6751,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Seen:** five openings on the phone (**physical**, compiled as a release): 0.58 % late frames, 2.7 % the same morning before the change, with the same kind of steps but not the same script.
 - **Status:** Implemented; automated, and verified on the phone · **Last updated:** 2026-12-28
 
+<a id="b-354"></a>
 ### B-354: Downloads' head takes two lines on a phone
 
 - **Kind:** Improvement · **Platforms:** Phones · **Priority:** Low
