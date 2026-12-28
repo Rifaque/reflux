@@ -263,8 +263,8 @@ class OfflineUiTest {
             onNode(destination("Sources")).performClick()
             awaitText("Add media")
             onNodeWithText("Downloads").performClick()
-            awaitText("Keep what you're watching")
-            onNodeWithText("Keep what you're watching").performClick()
+            await("it on the page") { onAllNodesWithContentDescription("Keep what you're watching").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithContentDescription("Keep what you're watching").performClick()
             awaitText("Ready to keep")
             assertTrue(shows("Ronin") && shows("Continue watching"))
             assertTrue(shows("4.2 GB needed") && shows("available"), "what it costs and what there is")

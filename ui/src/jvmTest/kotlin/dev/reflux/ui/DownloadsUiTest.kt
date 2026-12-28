@@ -378,6 +378,29 @@ class DownloadsUiTest {
         }
     }
 
+    /** B-367: the page's own two are level with its name, choosing is on the line beneath, and that holds at every width. */
+    @Test
+    fun theHeadOfThePageIsTwoLinesAtEveryWidth() {
+        for ((width, height) in listOf(412 to 915, 800 to 1280, 960 to 600, 1280 to 800, 1920 to 1080)) {
+            val downloads = DownloadsWorld()
+            screen(downloads.world, downloads.platform, width = width, height = height) { app ->
+                awaitText("Recently Added")
+                with(downloads) { begin(app) }
+                runBlocking { with(downloads.offline) { enqueue(planFor(listOf(downloads.ronin))) } }
+                await("the copy") { app.library.downloads().any { it.state == DownloadState.COMPLETED } }
+                runOnIdle { app.navigator.show(Destination.Downloads) }
+                await("$width: the head") { has("Select downloads") && has("Download settings") }
+                fun at(name: String) = onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot
+                val name = onAllNodes(hasText("Downloads") and androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Heading)).fetchSemanticsNodes().single().boundsInRoot
+                val settings = at("Download settings")
+                val select = at("Select downloads")
+                assertTrue(settings.center.y in name.top..name.bottom && settings.left >= name.left, "$width: level with the name: $settings beside $name")
+                assertTrue(select.top >= name.bottom && select.top >= settings.center.y, "$width: on the line beneath: $select under $name")
+                assertTrue(select.right <= width && settings.right <= width, "$width: on the page")
+            }
+        }
+    }
+
     @Test
     fun itFitsUnderAThumb() {
         val downloads = DownloadsWorld()

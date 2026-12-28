@@ -171,30 +171,24 @@ internal fun DownloadsScreen(app: AppState) {
         kept(context, model)
     } else Page {
         item(key = "heading") {
-            // A phone held upright has little room beside the name: what is there is its icon alone.
-            val upright = LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR
             // What there is and what room is left are a line of their own, under the name: beside the buttons it broke.
             Column(Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val summary: @Composable () -> Unit = { if (!model.empty) Text(model.summary, color = RefluxColors.contentSecondary) }
                 val selects = !extras.guest && copies.isNotEmpty()
                 val keeps = !extras.guest && suggestion == true
-                // The name is one line. Where the words beside it leave too little room (a larger interface, a wide font), what is
-                // beside it is its icon alone, as on a phone; asked again when the room or the size of the text changes,
-                // and not when only the input does: the button being pressed would be replaced under the pointer.
-                val room = LocalLayout.current
-                var tight by remember(room.columns, room.posterWidthDp, room.navigationWidthDp, LocalDensity.current, selects, keeps) { mutableStateOf(false) }
-                val select: @Composable () -> Unit = { if (selects) Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads") }
+                // Two lines, each with its own (B-367). The name has the page's two beside it, as icons, so that it is what the
+                // line says; a television, where no pointer can rest on an icon and ask, has the words. What is listed, and
+                // choosing among it, are the line beneath. The same on every width: nothing changes place as a window is resized.
+                val named = LocalLayout.current.formFactor == dev.reflux.design.FormFactor.TV
                 // Where the profile's button is in the corner beside it: level with that, and ending before it.
-                Row((if (insets.besideCorner) Modifier.raised(16.dp).padding(end = 48.dp) else Modifier).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (upright) 0.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { PageName { if (it > 1) tight = true } }
-                    if (!upright) select()
-                    if (keeps) KeepWatching(brief = upright || tight) { app.offlineOpen = true }
+                Row((if (insets.besideCorner) Modifier.raised(16.dp).padding(end = 48.dp) else Modifier).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (named) 12.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { PageName() }
+                    if (keeps) KeepWatching(brief = !named) { app.offlineOpen = true }
                     IconButton(Icon.SETTINGS, "Download settings", { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.DOWNLOADS)) }, tint = RefluxColors.contentSecondary)
                 }
-                // An upright phone has the page's own two on the name's line (B-354), and choosing among what is listed on the list's.
-                if (upright && selects) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (selects) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { summary() }
-                    select()
+                    Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads")
                 } else summary()
             }
         }
@@ -247,12 +241,12 @@ private fun Modifier.raised(by: androidx.compose.ui.unit.Dp) = layout { measurab
 
 /** The page's name, by itself: what is beside and beneath it is the page's own. */
 @Composable
-private fun PageName(lines: (Int) -> Unit = {}) =
-    Text("Downloads", Modifier.semantics { heading() }, style = LocalTypography.current.headline, onTextLayout = { lines(it.lineCount) })
+private fun PageName() =
+    Text("Downloads", Modifier.semantics { heading() }, style = LocalTypography.current.headline, maxLines = 1)
 
 /**
- * Keeps what is being watched, from the head of the page beside its settings: a quiet button, or its icon alone
- * ([brief]) on a phone held upright, which has not the room for its words.
+ * Keeps what is being watched, from the head of the page beside its settings: its icon alone ([brief]), which a pointer can ask
+ * for its name, or on a television a quiet button with the words.
  */
 @Composable
 private fun KeepWatching(brief: Boolean, onOpen: () -> Unit) {
