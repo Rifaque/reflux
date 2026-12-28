@@ -211,13 +211,15 @@ private fun sample(image: ImageBitmap): LongArray {
     val width = image.width
     val height = image.height
     if (width <= 0 || height <= 0) return LongArray(0)
-    val row = IntArray(width)
+    // In one read: Android keeps artwork where only the graphics chip reaches it, and copies all of it back for every read, however small.
+    // Read a row at a time it was copied 24 times, and a phone stood still for half a second (B-374).
+    val all = IntArray(width * height)
+    image.readPixels(all, width = width, height = height)
     val step = (width / 96).coerceAtLeast(1)
     val pixels = ArrayList<Long>(ATMOSPHERE_ROWS * (width / step + 1))
     for (i in 0 until ATMOSPHERE_ROWS) {
         val y = ((i + 0.5f) / ATMOSPHERE_ROWS * height).toInt().coerceIn(0, height - 1)
-        image.readPixels(row, startX = 0, startY = y, width = width, height = 1)
-        for (x in 0 until width step step) pixels += row[x].toLong() and 0xFFFFFFFFL
+        for (x in 0 until width step step) pixels += all[y * width + x].toLong() and 0xFFFFFFFFL
     }
     return pixels.toLongArray()
 }
@@ -247,13 +249,24 @@ internal object ArtworkSamples {
 
     private fun of(image: ImageBitmap): Facts = facts.getOrPut(key(image)) {
         reads++
+        learn(image)
+    }
+
+    private fun learn(image: ImageBitmap): Facts {
         val pixels = runCatching { sample(image) }.getOrDefault(LongArray(0))
-        Facts(ArtworkAtmosphere.dominantHue(pixels), Materials.backdropOf(pixels))
+        return Facts(ArtworkAtmosphere.dominantHue(pixels), Materials.backdropOf(pixels))
     }
 
     fun hue(image: ImageBitmap): Double? = of(image).hue
 
-    fun backdrop(image: ImageBitmap): Argb? = of(image).backdrop
+    /** [image]'s backdrop. It is read away from the interface's own thread, which a large picture would hold up; called on that thread. */
+    suspend fun backdrop(image: ImageBitmap): Argb? {
+        facts[key(image)]?.let { return it.backdrop }
+        reads++
+        val learnt = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { learn(image) }
+        facts[key(image)] = learnt
+        return learnt.backdrop
+    }
 }
 
 /**
@@ -280,7 +293,8 @@ fun rememberPageTone(image: ImageBitmap?, title: String, atmosphere: Boolean): C
 fun ReportMaterialBackdrop(image: ImageBitmap?, presence: () -> Float) {
     val backdrop = LocalMaterialBackdrop.current ?: return
     if (!LocalMaterialTier.current.adaptsToBackdrop) return
-    val measured = remember(image) { image?.let(ArtworkSamples::backdrop) }
+    // Until a new picture's is known, the last one's stays.
+    val measured by androidx.compose.runtime.produceState<Argb?>(null, image) { value = image?.let { ArtworkSamples.backdrop(it) } }
     val over by remember { androidx.compose.runtime.derivedStateOf { presence() > 0.5f } }
     DisposableEffect(measured, over) {
         backdrop.color = if (over) measured else Palette.background
