@@ -216,6 +216,25 @@ abstract class GenerateTestMedia : DefaultTask() {
                 )
             }
         }
+        // Three subtitle tracks in one language, a line a second in each, and a key frame every five seconds: what tells a track that has
+        // stopped from one with nothing to say, and one track's line from another's (B-363, SubtitlesStayOnDeviceTest).
+        val lines = "abc".map { track ->
+            temporaryDir.resolve("$track.srt").apply {
+                writeText((1..178).joinToString("\n") { second ->
+                    fun at(ms: Int) = "%02d:%02d:%02d,%03d".format(ms / 3_600_000, ms / 60_000 % 60, ms / 1000 % 60, ms % 1000)
+                    "$second\n${at(second * 1000)} --> ${at(second * 1000 + 960)}\nline $track$second\n"
+                })
+            }
+        }
+        exec.exec {
+            commandLine(
+                listOf("ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=5", "-f", "lavfi", "-i", "sine=frequency=440") +
+                    lines.flatMap { listOf("-i", it.path) } +
+                    listOf("-map", "0:v", "-map", "1:a", "-map", "2", "-map", "3", "-map", "4", "-t", "180", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "38", "-pix_fmt", "yuv420p", "-g", "25") +
+                    listOf("-c:a", "aac", "-b:a", "32k", "-c:s", "srt", "-metadata:s:a:0", "language=eng") +
+                    (0..2).flatMap { listOf("-metadata:s:s:$it", "language=eng") } + output.get().file("three-subtitles.mkv").asFile.path,
+            )
+        }
         // One colour in many shapes: what is seen of each on the screen says whether the picture is put where it belongs
         // (B2-012, VideoGeometryOnDeviceTest). The windowboxed one has bars of its own, as some real files do.
         for ((name, size, filter) in listOf(
