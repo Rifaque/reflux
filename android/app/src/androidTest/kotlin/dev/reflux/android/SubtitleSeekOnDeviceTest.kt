@@ -89,6 +89,38 @@ class SubtitleSeekOnDeviceTest {
         assertNotNull(player.cueWithin(3_000), "and after a seek inside it")
     }
 
+    /** B-371: lines inside the film's own file, which begin before the key frame a jump lands on: forward, back, and paused. */
+    @Test
+    fun aLineThatBeganBeforeTheKeyFrameIsDrawnAfterAJumpIntoIt() {
+        val world = DeviceWorld("long-lines").also { worlds += it }
+        val file = File(world.media, "long.mkv").also { file ->
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets.open("long-lines.mkv").use { input -> file.outputStream().use(input::copyTo) }
+        }
+        val player = Media3Player(context, world.environment.capabilities).also { players += it }
+        player.load(PlaybackRequest(PlaybackTarget(world.tree.open(file.path)), "Long lines"))
+        player.await("playback to start") { it.status == PlayerStatus.PLAYING && it.positionMs > 300 }
+        player.chooseEnglish()
+        val took = ArrayList<Long>()
+        fun jump(toMs: Long, line: Int?) {
+            val at = System.currentTimeMillis()
+            player.seekTo(toMs)
+            player.await("the jump to $toMs") { it.positionMs in toMs..toMs + 1_800 && it.status != PlayerStatus.BUFFERING }
+            took += System.currentTimeMillis() - at
+            Thread.sleep(300)
+            org.junit.Assert.assertEquals("at $toMs", line?.let { "long line $it" }.orEmpty(), player.cues.value.joinToString { it.text.toString() })
+        }
+        jump(57_000, 5)
+        jump(107_000, 10)
+        jump(26_500, 2)
+        // Between two lines the one before it is over, however early the reading began.
+        jump(68_600, null)
+        jump(35_000, 3)
+        player.pause()
+        player.await("the pause") { it.status == PlayerStatus.PAUSED }
+        jump(87_000, 8)
+        android.util.Log.i("RefluxLines", "jumps took $took ms")
+    }
+
     /** Paused, a jump into a line and a choice of subtitles each show the line, without waiting for Play (B-284). */
     @Test
     fun whilePausedASeekIntoALineAndAChoiceOfSubtitlesShowTheLine() {

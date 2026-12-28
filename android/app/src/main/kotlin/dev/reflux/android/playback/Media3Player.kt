@@ -212,6 +212,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
 
         override fun onIsPlayingChanged(isPlaying: Boolean) = publish()
         override fun onTracksChanged(tracks: Tracks) {
+            noteLineInFile()
             val undecodable = undecodableVideo(tracks)
             if (undecodable.isNotEmpty()) {
                 // Media3 would play the sound on over a black picture. Said first: [publish] keeps an error until the next load.
@@ -330,7 +331,11 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setDefaultRequestProperties(request.target.headers)
         // Side-loaded subtitle files are decoded whole by the text renderer ([SubtitleRenderers]), not cut into
         // samples while extracting: cut up, a line already showing where a seek lands was never drawn (M7, Phone 2a).
-        val media = DefaultMediaSourceFactory(DefaultDataSource.Factory(application, http))
+        val local = android.net.Uri.parse(request.target.uri).scheme.let { it == null || it == "file" || it == "content" }
+        val bandwidth = androidx.media3.exoplayer.upstream.DefaultBandwidthMeter.getSingletonInstance(application)
+        lineInFile = false
+        val extractors = LinesInProgress(androidx.media3.extractor.DefaultExtractorsFactory(), { lineInFile }) { LinesInProgress.budgetBytes(bandwidth.bitrateEstimate, local) }
+        val media = DefaultMediaSourceFactory(DefaultDataSource.Factory(application, http), extractors)
             .experimentalParseSubtitlesDuringExtraction(false)
             .createMediaSource(item)
         val pgs = sup.map { (index, subtitle) ->
@@ -427,6 +432,16 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         publish()
     }
 
+    /** Whether the subtitles chosen are a track inside the film's own file ([LinesInProgress]). Written on the main thread, read by the engine's. */
+    @Volatile
+    private var lineInFile = false
+
+    private fun noteLineInFile() {
+        lineInFile = engine?.currentTracks?.groups.orEmpty().any { group ->
+            group.type == C.TRACK_TYPE_TEXT && (0 until group.length).any { group.isTrackSelected(it) && group.getTrackFormat(it).id?.contains("external-") != true }
+        }
+    }
+
     /** Where the film was when the last subtitle line came, for the device's log only. */
     private var lastLineAtMs = 0L
 
@@ -449,6 +464,8 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
                 .clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
             mutableCues.value = emptyList()
         } else {
+            // Before it is chosen: choosing it makes the engine read again from here, and the line now being said is wanted too.
+            lineInFile = true
             select(trackId, C.TRACK_TYPE_TEXT)
             showWhilePaused()
         }
