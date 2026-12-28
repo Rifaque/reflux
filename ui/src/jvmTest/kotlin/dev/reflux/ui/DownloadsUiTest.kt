@@ -329,7 +329,8 @@ class DownloadsUiTest {
                 }
             }
             await("the film under way") { shows("Downloading") && downloadingSaid() && onAllNodesWithContentDescription("Pause the download of Ronin, 1998").fetchSemanticsNodes().isNotEmpty() }
-            assertTrue(shows("1080p  ·  64 KB  ·  from Living Room"), "which version, how large, and from where")
+            // The size is the catalogue's until the server has answered with the file's own (B-372): that it does is what is waited for.
+            await("which version, how large, and from where") { shows("1080p  ·  64 KB  ·  from Living Room") }
             save("downloads-page-active")
 
             // Paused, it waits, and the others go ahead.

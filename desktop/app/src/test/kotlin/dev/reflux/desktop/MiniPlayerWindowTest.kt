@@ -105,11 +105,17 @@ class MiniPlayerWindowTest {
      * is seen on the way, and is never there without the surface or the still under the viewer's eye.
      */
     @Test
-    fun aStillOfThePictureCrossesThePageBothWays() {
+    fun aStillOfThePictureCrossesThePageBothWays() = crossesBothWays("640x360", 15, 150)
+
+    /** The same with a film as large as they come: its still is sixty times the size, and has to be there as soon. */
+    @Test
+    fun aLargeFilmsPictureCrossesThePageBothWaysToo() = crossesBothWays("3840x2160", 24, 60)
+
+    private fun crossesBothWays(size: String, rate: Int, seconds: Int) {
         assumeTrue("window tests not requested", windowTestsRequested)
         assumeTrue("a still is Windows' way", isWindows)
         assumeTrue("libmpv and ffmpeg are needed", needs("libmpv and ffmpeg", SampleMedia.available))
-        SampleMedia.video(first, seconds = 150)
+        SampleMedia.video(first, seconds, size, rate)
         environment = DesktopEnvironment(root.resolve("data"))
         media.addedOneAfterAnother()
         environment.addLocalFolder(media)
