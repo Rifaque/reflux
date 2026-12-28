@@ -53,14 +53,14 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-347.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-348.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
-| Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344), [B-346](#b-346). Fixed: [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
+| Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
 | Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333), [B-338](#b-338). Fixed: [B-107](#b-107) (a test), [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on a phone: B-290 (Android 17 and the home network) |
 | Beta 6, Phase 2 (Downloads) | Implemented: [B-319](#b-319) to [B-321](#b-321), [B-323](#b-323). Fixed: [B-318](#b-318), [B-322](#b-322) |
 | Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
@@ -6662,5 +6662,17 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** library pages and Home's posters follow the three choices. Each poster size is a different number of columns on every window; on a phone two of them were the same. Reflux opens on the page chosen, after a PIN or the question who is watching, and Back leads Home.
 - **Tests:** `LibraryLookTest`.
 - **Status:** Fixed (automated); seen in part on the tablet · **Last updated:** 2026-12-28
+
+<a id="b-347"></a>
+### B-347: Collections ignores poster size and cards, and has no sort, filter or search
+
+- **Kind:** Bug and improvement · **Platforms:** All, reported on a phone · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** the page had a grid and cards of its own. [B-346](#b-346) applied the choices of Settings, Library to the other library pages and to Home, and missed this one.
+- **Fix:** Collections is a library page like Movies, Shows and a pinned place. Poster size, cards, captions, the order, the filters and the search are the same code, and how the page was left is kept for each profile. A television has them in its one panel.
+- **What a filter asks of a collection:** what any of its titles answers to ("Has 4K", "Has HDR", "Has favorites", genre, source, on this device); watched once every title is, in progress once some are. Its year is that of its first title, its date that of its newest, its rating the average. "Number of titles" is an order only this page has.
+- **Wide cards** show the collection's own wide picture, or else those of its titles.
+- **Tests:** `CollectionsTest.aCollectionAnswersToWhatItsTitlesDo`; `CollectionsUiTest`: every size, both cards and all captions on a phone and at a desk; order, filter and search on a phone; the panel by a remote.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

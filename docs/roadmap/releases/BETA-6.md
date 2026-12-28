@@ -80,7 +80,7 @@ Counted on 2026-12-27 before Phase 3: of the 49 items, 14 were built, one was cl
 
 Phase 3 built 18 items and fixed B-306. The stabilisation of 2026-12-28 built items 3 to 7, 10 to 12, 33, 41 to 43 and 47. By the table above that is 45 of the 49 built; 25 is research, done, and 44 goes on throughout. **Two items and one issue are left:** 8 (blurry text) and 9 (slow movement on a phone), which both need a physical device, and B-300, which has not been reproduced. B-200, B-206 and B-221 are part of item 9; what was done for them so far is in their entries.
 
-After that, on the developer's word of the same day: a television's sizes, the Collections page, Settings for each device, pictures in memory, menu sounds and the choices of Library that did nothing ([B-340](../../BETA-BUG-TRACKER.md#b-340) to [B-346](../../BETA-BUG-TRACKER.md#b-346)), and item 25.
+After that, on the developer's word of the same day: a television's sizes, the Collections page, Settings for each device, pictures in memory, menu sounds and the choices of Library that did nothing ([B-340](../../BETA-BUG-TRACKER.md#b-340) to [B-347](../../BETA-BUG-TRACKER.md#b-347)), and item 25.
 
 ### Sizes at a desk and on a television
 

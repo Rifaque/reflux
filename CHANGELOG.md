@@ -26,6 +26,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 ### Navigation & Controllers
 
 - The Collections button over Movies and Shows is gone. "Collections page" in Settings, Appearance, Navigation shows or hides the page; on a phone it stands between Shows and Search. Hiding it deletes nothing.
+- Collections can be sorted, filtered and searched like Movies and Shows, and follows the poster size, cards and captions you chose.
 - The sounds of the menus no longer go on after you stop moving.
 - In Settings, Left and Right change a value such as Interface size with a controller, a remote and a keyboard. Left no longer jumps to the sidebar.
 - While something plays, Up and Down on a controller change the volume. Y and Menu open the player's options, and X skips an intro, a recap or credits. A TV remote works as before.
