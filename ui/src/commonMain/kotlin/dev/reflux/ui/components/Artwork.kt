@@ -484,8 +484,7 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
                 StateBadges(card)
                 // Without words beneath it, the card says its name where the viewer is: under a pointer, or with focus.
                 if (words == dev.reflux.library.CaptionStyle.NONE_ON_HOVER && active && image != null && layout.modality != dev.reflux.core.input.InputModality.TOUCH) {
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))))
-                    Text(card.title, Modifier.align(Alignment.BottomStart).padding(10.dp).semantics { testTag = CARD_NAME }, style = LocalTypography.current.captionStrong, maxLines = 2)
+                    NameOnPicture(card.title)
                 }
                 // A hairline edge defines the poster against the black without framing it.
                 Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), shape))
@@ -517,6 +516,12 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
             }
         }
     }
+}
+
+/** A card's name on its picture, for a profile that wants no words beneath it. */
+@Composable
+internal fun NameOnPicture(name: String) = Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f)))) {
+    Text(name, Modifier.align(Alignment.BottomStart).padding(10.dp).semantics { testTag = CARD_NAME }, style = LocalTypography.current.captionStrong, maxLines = 2)
 }
 
 /** A card's contextual action (F-P3): Quick View of the film or show it leads to, where Quick View can be opened. */

@@ -260,7 +260,15 @@ internal fun LibraryGrid(
     val cards = remember(model, listing) { listing.works.mapNotNull { model.cards[it.item.id] } }
     val nothing = cards.isEmpty() && model.works.isNotEmpty()
     val grid = rememberLazyGridState()
-    // Another order or other filters is another list: it is seen from its top.
+    SeenFromItsTop(page, grid)
+    PosterGrid(app, cards, startsOnFirst = cards.isNotEmpty(), scope = scope, pullToRefresh = pullToRefresh, grid = grid) {
+        LibraryHeader(app, page, nothing, below, leading, heading)
+    }
+}
+
+/** Another order or other filters is another list: it is seen from its top. */
+@Composable
+internal fun SeenFromItsTop(page: LibraryPage, grid: androidx.compose.foundation.lazy.grid.LazyGridState) {
     val view = page.view
     var seen by remember(page) { mutableStateOf(view) }
     LaunchedEffect(view) {
@@ -269,36 +277,43 @@ internal fun LibraryGrid(
             grid.scrollToItem(0)
         }
     }
-    PosterGrid(app, cards, startsOnFirst = cards.isNotEmpty(), scope = scope, pullToRefresh = pullToRefresh, grid = grid) {
-        Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (model.mixed || LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR) {
-                // A page of films and shows has its tabs on the controls' line, and a phone has no room for the heading and the
-                // controls side by side: the controls under the heading, as wide as they need.
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
-                // Their first icon stands under the heading's first letter, and the works follow closely: a finger's room round an
-                // icon is not to be seen as an indent and an empty band (B-344).
-                val tucked = !model.mixed && !nothing && page.active().isEmpty()
-                Box(if (tucked) Modifier.tuckedIn(start = 12.dp, bottom = 16.dp) else Modifier) { LibraryControls(app, page, if (nothing) Modifier.initialFocus() else Modifier, leading) }
-            } else {
-                // The heading and its count at the start, how the page is sorted and narrowed at the end of the same line (B-213).
-                // Up from the works comes to Sort and filter, as it did when it stood above them (AC-UX-26-3): the tabs are beside it.
-                val controls = remember { androidx.compose.ui.focus.FocusRequester() }
-                androidx.compose.foundation.layout.Row(
-                    Modifier.fillMaxWidth().focusProperties {
-                        onEnter = {
-                            // Asked for, not cancelled first: a cancelled change is looked on from, to the Back button above (B-277).
-                            if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Up) controls.requestFocus()
-                        }
-                    }.focusGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom,
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
-                    LibraryControls(app, page, (if (nothing) Modifier.initialFocus() else Modifier).focusRequester(controls), leading)
-                }
+}
+
+/** What stands above a library page's works: its [heading], its controls, and what it has to say [below] them. */
+@Composable
+internal fun LibraryHeader(
+    app: AppState, page: LibraryPage, /** Its filters or its search leave nothing. */ nothing: Boolean, below: @Composable () -> Unit = {}, leading: @Composable () -> Unit = {},
+    heading: @Composable () -> Unit,
+) {
+    val mixed = page.model?.mixed == true
+    Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (mixed || LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR) {
+            // A page of films and shows has its tabs on the controls' line, and a phone has no room for the heading and the
+            // controls side by side: the controls under the heading, as wide as they need.
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
+            // Their first icon stands under the heading's first letter, and the works follow closely: a finger's room round an
+            // icon is not to be seen as an indent and an empty band (B-344).
+            val tucked = !mixed && !nothing && page.active().isEmpty()
+            Box(if (tucked) Modifier.tuckedIn(start = 12.dp, bottom = 16.dp) else Modifier) { LibraryControls(app, page, if (nothing) Modifier.initialFocus() else Modifier, leading) }
+        } else {
+            // The heading and its count at the start, how the page is sorted and narrowed at the end of the same line (B-213).
+            // Up from the works comes to Sort and filter, as it did when it stood above them (AC-UX-26-3): the tabs are beside it.
+            val controls = remember { androidx.compose.ui.focus.FocusRequester() }
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().focusProperties {
+                    onEnter = {
+                        // Asked for, not cancelled first: a cancelled change is looked on from, to the Back button above (B-277).
+                        if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Up) controls.requestFocus()
+                    }
+                }.focusGroup(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom,
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
+                LibraryControls(app, page, (if (nothing) Modifier.initialFocus() else Modifier).focusRequester(controls), leading)
             }
-            below()
-            if (nothing) NothingMatches(page)
         }
+        below()
+        if (nothing) NothingMatches(page)
     }
 }
 

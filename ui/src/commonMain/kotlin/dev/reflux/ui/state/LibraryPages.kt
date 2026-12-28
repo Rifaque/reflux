@@ -33,6 +33,8 @@ internal class LibraryPageModel(
     val cards: Map<MediaId, MediaCard>,
     val placeNames: Map<LibraryPlace, String>,
     val view: LibraryView,
+    /** Its works are collections, each standing for its titles. */
+    val collections: Boolean = false,
 ) {
     /** Films and shows both: the page can be looked at as either, and its cards say which they are. */
     val mixed: Boolean = works.any { it.entry.item.kind == MediaKind.SHOW } && works.any { it.entry.item.kind == MediaKind.MOVIE }
@@ -103,10 +105,16 @@ internal class LibraryPage(private val app: AppState, val key: String) {
         val narrowed = listing.works.size != listing.total || view.filterCount > 0
         return when {
             listing.total == 0 && query.isBlank() -> "Nothing here yet"
-            narrowed -> "${listing.works.size} of ${titles(listing.total)}"
-            else -> titles(listing.total)
+            narrowed -> "${listing.works.size} of ${counted(listing.total)}"
+            else -> counted(listing.total)
         }
     }
+
+    /** [count] of what the page has: titles, or collections. */
+    fun counted(count: Int): String = if (model?.collections == true) (if (count == 1) "1 collection" else "$count collections") else titles(count)
+
+    /** What is listed has others within it: shows, or collections. Then a filter says what some of them have. */
+    private val holdsOthers: Boolean get() = onlyShows || model?.collections == true
 
     /** The filters in force, each with how the page is without it. */
     fun active(): List<FilterOption> = options().filter { it.on }
@@ -118,33 +126,34 @@ internal class LibraryPage(private val app: AppState, val key: String) {
         fun <T> some(offered: List<T>, chosen: Set<T>, group: FilterGroup, name: (T) -> String, change: (Set<T>) -> LibraryView) =
             (offered + chosen.filter { it !in offered }).map { FilterOption(group, name(it), it in chosen, change(if (it in chosen) chosen - it else chosen + it)) }
         return some(listing.watched, view.watched, FilterGroup.WATCHED, ::label) { view.copy(watched = it) } +
-            (if (listing.favorites || view.favorites) listOf(FilterOption(FilterGroup.FAVORITES, "Favorites", view.favorites, view.copy(favorites = !view.favorites))) else emptyList()) +
+            (if (listing.favorites || view.favorites) listOf(FilterOption(FilterGroup.FAVORITES, if (model?.collections == true) "Has favorites" else "Favorites", view.favorites, view.copy(favorites = !view.favorites))) else emptyList()) +
             some(listing.genres, view.genres, FilterGroup.GENRE, { it }) { view.copy(genres = it) } +
             some(listing.decades, view.decades, FilterGroup.DECADE, { "${it}s" }) { view.copy(decades = it) } +
             some(listing.resolutions, view.resolutions, FilterGroup.RESOLUTION, { label(it) }) { view.copy(resolutions = it) } +
-            (if (listing.hdr || view.hdr) listOf(FilterOption(FilterGroup.HDR, if (onlyShows) "Has HDR" else "HDR", view.hdr, view.copy(hdr = !view.hdr))) else emptyList()) +
+            (if (listing.hdr || view.hdr) listOf(FilterOption(FilterGroup.HDR, if (holdsOthers) "Has HDR" else "HDR", view.hdr, view.copy(hdr = !view.hdr))) else emptyList()) +
             some(listing.places.filter { it in model?.placeNames.orEmpty() }, view.places, FilterGroup.PLACE, { model?.placeNames?.get(it) ?: "A library that is gone" }) { view.copy(places = it) } +
             // Only where some work has a finished copy (AC-DOWN-12-2): a filter that could only empty the page is not offered.
             (if (listing.onDevice || view.onDevice) listOf(FilterOption(FilterGroup.ON_DEVICE, "On this device", view.onDevice, view.copy(onDevice = !view.onDevice))) else emptyList())
     }
 
     /** Said where the picture is asked about and some copies have not been looked into (AC-LIB-05-2). */
-    fun unchecked(): String? = listing?.unchecked?.takeIf { it > 0 }?.let { if (it == 1) "1 title hasn't been checked yet" else "$it titles haven't been checked yet" }
+    fun unchecked(): String? = listing?.unchecked?.takeIf { it > 0 }?.let { if (it == 1) "${counted(1)} hasn't been checked yet" else "${counted(it)} haven't been checked yet" }
 
     private fun label(resolution: Resolution): String = when (resolution) {
         Resolution.UHD -> "4K"
         Resolution.HD1080 -> "1080p"
         Resolution.HD720 -> "720p"
         Resolution.SD -> "SD"
-    }.let { if (onlyShows) "Has $it" else it }
+    }.let { if (holdsOthers) "Has $it" else it }
 
     fun label(sort: LibrarySort): String = when (sort) {
         LibrarySort.TITLE -> "Title"
         LibrarySort.YEAR -> "Year"
-        LibrarySort.ADDED -> if (onlyShows) "Latest episode added" else "Date added"
+        LibrarySort.ADDED -> if (model?.collections == true) "Latest title added" else if (onlyShows) "Latest episode added" else "Date added"
         LibrarySort.RATING -> "Rating"
         LibrarySort.RUNTIME -> "Running time"
         LibrarySort.PLAYED -> "Recently watched"
+        LibrarySort.SIZE -> "Number of titles"
     }
 
     companion object {
@@ -165,6 +174,7 @@ internal fun direction(sort: LibrarySort, descending: Boolean): String = when (s
     LibrarySort.RATING -> if (descending) "Highest first" else "Lowest first"
     LibrarySort.RUNTIME -> if (descending) "Longest first" else "Shortest first"
     LibrarySort.PLAYED -> if (descending) "Latest first" else "Longest ago first"
+    LibrarySort.SIZE -> if (descending) "Most first" else "Fewest first"
 }
 
 /** A kind of filter. Choices of one kind widen the page, kinds narrow each other; [single] is one choice, on or off. */

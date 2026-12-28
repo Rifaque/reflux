@@ -26,7 +26,7 @@ class CollectionsRenderTest {
             screen(world, platform, width = (size.width * size.density).toInt(), height = (size.height * size.density).toInt(), density = size.density) { app ->
                 val name = size.name.lowercase()
                 runOnIdle { app.go(Destination.Collections) }
-                await("the list") { onAllNodesWithContentDescriptionText("2 collections") }
+                await("the list") { onAllNodesWithContentDescriptionText("4 collections") }
                 save("review-collections-$name")
                 runOnIdle { app.navigator.open(Destination.Collection(world.library.listedCollections().last().id)) }
                 await("the server's page") { onAllNodesWithContentDescriptionText("Living Room") }

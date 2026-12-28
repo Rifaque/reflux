@@ -27,8 +27,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
+import dev.reflux.core.input.InputModality
 import dev.reflux.core.model.ArtworkLocator
+import dev.reflux.library.CaptionStyle
 import dev.reflux.library.CollectionSummary
 import dev.reflux.library.LibraryScope
 import dev.reflux.library.MediaCollection
@@ -38,8 +41,11 @@ import dev.reflux.ui.ReportPageScroll
 import dev.reflux.ui.components.ArtworkImage
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
+import dev.reflux.ui.components.CARD_CAPTION
 import dev.reflux.ui.components.EmptyState
 import dev.reflux.ui.components.Icon
+import dev.reflux.ui.components.LocalLibraryLook
+import dev.reflux.ui.components.NameOnPicture
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.TitlePlaceholder
 import dev.reflux.ui.components.heading
@@ -52,10 +58,9 @@ import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.CollectionsModel
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.collectionPage
-import dev.reflux.ui.state.collectionsModel
+import dev.reflux.ui.state.collectionsPage
 import dev.reflux.ui.state.inWords
 import dev.reflux.ui.state.origin
-import dev.reflux.ui.state.pageState
 import dev.reflux.ui.state.removeCollection
 import dev.reflux.ui.state.titlesCount
 import dev.reflux.ui.theme.LocalLayout
@@ -66,56 +71,69 @@ import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Text
 
 /**
- * The collections there are (LIB-13): the servers' own and Reflux's together, alphabetically, each with its artwork, how many
- * titles it holds and where it comes from. Those made in an earlier version follow in a group of their own. Nothing here
- * makes or edits one (AC-LIB-13-1).
+ * The collections there are (LIB-13): the servers' own and Reflux's together, each with its artwork, how many titles it holds and
+ * where it comes from. Those made in an earlier version follow in a group of their own. It is a library page like the others: the
+ * profile's poster size, cards and captions, and an order, filters and a search, each asked of the titles a collection has (B-347).
+ * Nothing here makes or edits one (AC-LIB-13-1).
  */
 @Composable
 internal fun CollectionsScreen(app: AppState) {
-    val loaded by app.pageState("collections") { collectionsModel() }
-    val model = loaded ?: return
+    val (page, loaded) = app.collectionsPage()
+    val name: @Composable () -> Unit = { Text("Collections", Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1) }
+    val model = loaded ?: return LoadingPosters { Column(Modifier.padding(bottom = 6.dp)) { name() } }
+    val listing = page.listing ?: return
+    val shown = remember(model, listing) {
+        val summaries = model.summaries.associateBy { it.work.entry.item.id }
+        listing.works.mapNotNull { summaries[it.item.id] }
+    }
+    val listed = remember(shown, model) { shown.filter { it in model.listed } }
+    val earlier = remember(shown, model) { shown.filter { it in model.earlier } }
+    val none = model.summaries.isEmpty()
+    val nothing = shown.isEmpty() && !none
     val layout = LocalLayout.current
     val grid = rememberLazyGridState()
+    SeenFromItsTop(page, grid)
     ReportPageScroll(remember { derivedStateOf { grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > 0 } }.value)
     LazyVerticalGrid(
-        columns = EqualColumns(layout.posterWidthDp.dp),
+        columns = libraryCells(),
         modifier = Modifier.fillMaxSize(),
         state = grid,
         contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
         horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
-        val first = (model.listed.firstOrNull() ?: model.earlier.firstOrNull())?.collection?.id
+        val first = (listed.firstOrNull() ?: earlier.firstOrNull())?.collection?.id
         fun card(summary: CollectionSummary) = @Composable {
             CollectionCard(summary, if (summary.collection.id == first) Modifier.initialFocus() else Modifier) { app.navigator.open(Destination.Collection(summary.collection.id)) }
         }
         fullWidth("header") {
-            Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.pane("Collections"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Collections", Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
-                    Text(
-                        when (model.listed.size) { 0 -> "None"; 1 -> "1 collection"; else -> "${model.listed.size} collections" },
-                        color = RefluxColors.contentTertiary,
-                    )
+            LibraryHeader(
+                app, page, nothing,
+                below = {
                     if (model.listed.isNotEmpty() && model.serversHaveNone) {
                         Text("No collections on ${model.servers.joinToString(" or ")}.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
                     }
+                },
+            ) {
+                Column(Modifier.pane("Collections"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    name()
+                    Text(if (none) "None" else page.count(), color = RefluxColors.contentTertiary)
                 }
             }
         }
         if (model.listed.isEmpty()) {
             fullWidth("none") {
                 EmptyState("No collections yet", noCollections(model)) {
-                    val focus = if (first == null) Modifier.initialFocus() else Modifier
+                    val focus = if (first == null && !nothing) Modifier.initialFocus() else Modifier
                     Button("Movies", { app.go(Destination.Movies) }, focus, icon = Icon.MOVIES)
                     Button("Shows", { app.go(Destination.Shows) }, icon = Icon.SHOWS)
                 }
             }
         }
-        items(model.listed, key = { it.collection.id }) { card(it)() }
-        if (model.earlier.isNotEmpty()) {
+        items(listed, key = { it.collection.id }) { card(it)() }
+        if (earlier.isNotEmpty()) {
             fullWidth("earlier") { Text("Made in an earlier version", Modifier.heading(), style = LocalTypography.current.title) }
-            items(model.earlier, key = { it.collection.id }) { card(it)() }
+            items(earlier, key = { it.collection.id }) { card(it)() }
         }
     }
 }
@@ -135,27 +153,33 @@ private fun CollectionCard(summary: CollectionSummary, modifier: Modifier, onCli
     val shape = Shapes.medium
     val earlier = collection is MediaCollection.Manual || collection is MediaCollection.Smart
     val said = "${collection.name}, ${titlesCount(summary.count)}, ${collection.origin}"
+    val wide = libraryCardsAreWide
+    val words = LocalLibraryLook.current.captions
+    val pictures = if (wide) summary.wides.ifEmpty { summary.covers.take(1) } else summary.covers
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Pressable({ focusReturn.leaving(); onClick() }, modifier.then(focusReturn.modifier).semantics { contentDescription = said }.testTag("collection:${collection.id}"), shape, lift = 0f) { active ->
-            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(shape).clearAndSetSemantics { }) {
-                Cover(collection.name, summary.covers)
+            Box(Modifier.fillMaxWidth().aspectRatio(if (wide) 16f / 9f else 2f / 3f).clip(shape).clearAndSetSemantics { }) {
+                Cover(collection.name, pictures)
                 if (active) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
+                if (words == CaptionStyle.NONE_ON_HOVER && active && pictures.isNotEmpty() && LocalLayout.current.modality != InputModality.TOUCH) NameOnPicture(collection.name)
                 Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), shape))
             }
         }
-        Column(Modifier.padding(horizontal = 2.dp).clearAndSetSemantics { }) {
+        if (words != CaptionStyle.NONE_ON_HOVER) Column(Modifier.padding(horizontal = 2.dp).clearAndSetSemantics { testTag = CARD_CAPTION }) {
             Text(collection.name, style = LocalTypography.current.captionStrong, maxLines = 1)
-            Text(titlesCount(summary.count), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
-            // The group's heading says it of those made before.
-            if (!earlier) Text(collection.origin, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+            if (words == CaptionStyle.TITLE_AND_YEAR) {
+                Text(titlesCount(summary.count), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
+                // The group's heading says it of those made before.
+                if (!earlier) Text(collection.origin, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+            }
         }
     }
 }
 
-/** Artwork made of the works: four posters where there are four, the first where there are fewer, and the name where there is none. */
+/** Artwork made of the works: four pictures where there are four, the first where there are fewer, and the name where there is none. */
 @Composable
 private fun Cover(name: String, covers: List<ArtworkLocator>) {
-    val width = LocalLayout.current.posterWidthDp.dp
+    val width = libraryCells().minimum
     when {
         covers.size >= 4 -> Column(Modifier.fillMaxSize()) {
             for (row in 0..1) Row(Modifier.weight(1f).fillMaxWidth()) {

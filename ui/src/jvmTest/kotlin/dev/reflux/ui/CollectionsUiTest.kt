@@ -8,19 +8,33 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import dev.reflux.core.input.Key
 import dev.reflux.core.input.SemanticAction
+import dev.reflux.library.CaptionStyle
+import dev.reflux.library.CardShape
+import dev.reflux.library.LibraryPresentation
 import dev.reflux.library.LibrarySort
 import dev.reflux.library.LibraryView
+import dev.reflux.library.PosterSize
 import dev.reflux.library.SmartRule
 import dev.reflux.library.addToCollection
 import dev.reflux.library.createCollection
 import dev.reflux.library.listedCollections
+import dev.reflux.library.libraryView
+import dev.reflux.library.setLibraryPresentation
 import dev.reflux.library.setSourceIncluded
 import dev.reflux.library.userCollections
+import dev.reflux.ui.components.CARD_CAPTION
+import dev.reflux.ui.screens.FILTER_BUTTON
+import dev.reflux.ui.screens.FIND_BUTTON
+import dev.reflux.ui.screens.FIND_FIELD
+import dev.reflux.ui.screens.SORT_BUTTON
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import kotlin.test.Test
@@ -188,6 +202,83 @@ class CollectionsUiTest {
             remote(app, Key.DPAD_CENTER)
             await("its page") { saysAnywhere("3 titles · Living Room") }
             await("something has focus", { focusSays() }) { focusSays() != "nothing" }
+        }
+    }
+
+    private fun DesktopComposeUiTest.card(name: String) = onNodeWithContentDescription(name, substring = true).fetchSemanticsNode()
+
+    /** B-347: poster size, cards and captions are the profile's, on this page as on every library page. */
+    @Test
+    fun itLooksAsTheProfileChose() {
+        for ((width, height) in listOf(412 to 915, 1440 to 900)) {
+            fun shown(look: LibraryPresentation, name: String, check: DesktopComposeUiTest.() -> Unit) {
+                val world = server().also { it.library.setLibraryPresentation(look) }
+                screen(world, FakePlatform(startsWithTouch = width < 1000), width, height) { app ->
+                    await("the profile") { app.activeProfile != null }
+                    runOnIdle { app.go(Destination.Collections) }
+                    await("listed") { has("Desert films, 2 titles") }
+                    mainClock.advanceTimeBy(1_000)
+                    waitForIdle()
+                    save("collections-$name-$width")
+                    check()
+                }
+            }
+            val widths = PosterSize.entries.map { size -> var wide = 0; shown(LibraryPresentation(size = size), "size-${size.key}") { wide = card("Desert films").size.width }; wide }
+            assertTrue(widths[0] < widths[1] && widths[1] < widths[2], "$width: $widths")
+            shown(LibraryPresentation(shape = CardShape.WIDE), "wide") { assertEquals(16f / 9f, card("Desert films").size.let { it.width / it.height.toFloat() }, 0.03f) }
+            var both = 0
+            shown(LibraryPresentation(), "words") { both = onAllNodesWithTag(CARD_CAPTION).fetchSemanticsNodes().first().size.height }
+            shown(LibraryPresentation(captions = CaptionStyle.TITLE), "title") { assertTrue(onAllNodesWithTag(CARD_CAPTION).fetchSemanticsNodes().first().size.height < both) }
+            shown(LibraryPresentation(captions = CaptionStyle.NONE_ON_HOVER), "none") { assertEquals(0, onAllNodesWithTag(CARD_CAPTION).fetchSemanticsNodes().size) }
+        }
+    }
+
+    /** B-347: the order, the filters and the search of Movies and Shows, kept as theirs are. */
+    @Test
+    fun itIsSortedFilteredAndSearchedAsMoviesAre() {
+        val world = server()
+        screen(world, FakePlatform(startsWithTouch = true), 412, 915) { app ->
+            runOnIdle { app.go(Destination.Collections) }
+            await("listed") { has("Desert films, 2 titles") && has("2 collections") }
+            onNodeWithTag(SORT_BUTTON).performClick()
+            await("the orders") { has("Number of titles") }
+            save("collections-sort-412")
+            press("Number of titles, Most first")
+            runOnIdle { app.closeViewPanel() }
+            await("most first") { val a = card("Old favourites").boundsInRoot; val b = card("Desert films").boundsInRoot; a.top < b.top || a.top == b.top && a.left < b.left }
+            await("kept") { world.library.libraryView("collections").sort == LibrarySort.SIZE }
+            onNodeWithTag(FILTER_BUTTON).performClick()
+            await("the filters") { has("Show 2 collections") }
+            save("collections-filter-412")
+            runOnIdle { app.closeViewPanel() }
+            waitForIdle()
+            onNodeWithTag(FIND_BUTTON).performClick()
+            await("the field") { onAllNodesWithTag(FIND_FIELD).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag(FIND_FIELD).performTextInput("desert")
+            await("found") { has("1 collection") && !has("Old favourites") }
+            save("collections-find-412")
+            onNodeWithTag(FIND_FIELD).performTextInput("x")
+            await("nothing") { has("Nothing here is called") }
+            press("Show everything")
+            await("all again") { has("Old favourites") && has("Desert films") }
+        }
+    }
+
+    /** A remote comes from the collections up to Sort and filter, and back down. */
+    @Test
+    fun aRemoteReachesTheOrder() {
+        television(server()) { app ->
+            runOnIdle { app.go(Destination.Collections) }
+            await("focus on the first collection", { focusSays() }) { "Desert films" in focusSays() }
+            remote(app, Key.ARROW_UP)
+            await("on Sort and filter", { focusSays() }) { "Sort and filter" in focusSays() }
+            remote(app, Key.DPAD_CENTER)
+            await("the panel") { has("Sort by") }
+            save("collections-sort-television")
+            remote(app, Key.BACK)
+            await("closed") { app.viewPanel == null }
+            remote(app, Key.ARROW_DOWN)
+            await("back on a collection", { focusSays() }) { "titles" in focusSays() }
         }
     }
 }

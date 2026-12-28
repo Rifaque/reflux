@@ -426,7 +426,7 @@ private fun ColumnScope.Filters(app: AppState, page: LibraryPage, title: String)
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Button(page.listing?.works?.size.let { if (it == null || it == 0) "Done" else "Show ${LibraryPage.titles(it)}" }, { app.closeViewPanel() }, style = ButtonStyle.PRIMARY)
+        Button(page.listing?.works?.size.let { if (it == null || it == 0) "Done" else "Show ${page.counted(it)}" }, { app.closeViewPanel() }, style = ButtonStyle.PRIMARY)
         Button("Clear all", { page.change(page.view.cleared()) }, style = ButtonStyle.QUIET, enabled = page.view.filterCount > 0)
     }
 }

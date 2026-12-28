@@ -20,6 +20,9 @@ enum class LibrarySort(val key: String, val descendingFirst: Boolean) {
     /** Films only: a show's running time is one episode's. */
     RUNTIME("runtime", false),
     PLAYED("played", true),
+
+    /** Collections only: how many titles each has. */
+    SIZE("size", true),
 }
 
 /** How far the active profile is through a work. */
@@ -137,6 +140,8 @@ class LibraryWork(
     /** For a show: how many of its episodes have a finished copy, and how many it has. */
     val episodesOnDevice: Int = 0,
     val episodes: Int = 0,
+    /** For a collection: how many titles it has; null for a work. */
+    val titles: Int? = null,
 ) {
     internal val sortKey: String by lazy { TitleText.sortKey(entry.item.title) }
     val year: Int? get() = yearOf(entry.item)
@@ -229,6 +234,7 @@ private fun LibraryWork.value(sort: LibrarySort): Double? = when (sort) {
     LibrarySort.RATING -> entry.metadata?.rating
     LibrarySort.RUNTIME -> (entry.metadata?.runtimeMinutes ?: entry.watchState?.durationMs?.let { (it / 60_000).toInt() })?.takeIf { it > 0 }?.toDouble()
     LibrarySort.PLAYED -> entry.lastPlayedAtEpochMs?.toDouble()
+    LibrarySort.SIZE -> titles?.toDouble()
 }
 
 /** A work without the value comes after every one with it, whichever way round; equals are by title, year and identity. */

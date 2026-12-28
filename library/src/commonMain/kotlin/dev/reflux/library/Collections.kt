@@ -3,9 +3,11 @@ package dev.reflux.library
 import dev.reflux.core.identify.TitleText
 import dev.reflux.core.model.ArtworkKind
 import dev.reflux.core.model.ArtworkLocator
+import dev.reflux.core.model.Availability
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.MediaKind
 import dev.reflux.core.model.MediaLocation
+import dev.reflux.core.model.Movie
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.model.StableIds
 import dev.reflux.core.source.CatalogCollection
@@ -342,7 +344,15 @@ fun Library.smartWorks(rule: SmartRule): List<LibraryWork> = when (rule) {
 private const val SMART_LIMIT = 10_000
 
 /** A collection with what a list of them says of it: how many works it holds now, and up to four posters. */
-data class CollectionSummary(val collection: MediaCollection, val count: Int, val covers: List<ArtworkLocator>)
+data class CollectionSummary(
+    val collection: MediaCollection,
+    val count: Int,
+    val covers: List<ArtworkLocator>,
+    /** The same for a wide card: the collection's own wide picture, else those of its works. */
+    val wides: List<ArtworkLocator>,
+    /** What a page of collections is sorted and filtered by, gathered from its works as a show's is from its episodes. */
+    val work: LibraryWork,
+)
 
 /**
  * Every collection the Collections page lists (AC-LIB-13-2, 13-6): [listedCollections], then those the active profile made in an
@@ -352,24 +362,71 @@ data class CollectionSummary(val collection: MediaCollection, val count: Int, va
 fun Library.collectionSummaries(): List<CollectionSummary> {
     val cache = HashMap<Pair<LibraryScope, MediaKind?>, List<LibraryWork>>()
     fun works(scope: LibraryScope, base: MediaKind?) = cache.getOrPut(scope to base) { libraryWorks(scope, base) }
-    fun covers(entries: List<LibraryEntry>) = entries.mapNotNull { it.artwork[ArtworkKind.POSTER] }.take(4)
+    val known by lazy { works(LibraryScope.Unified, null).associateBy { it.entry.item.id } }
+    fun pictures(entries: List<LibraryEntry>, kind: ArtworkKind) = entries.mapNotNull { it.artwork[kind] }.take(4)
+    fun summary(collection: MediaCollection, entries: List<LibraryEntry>, members: List<LibraryWork>, artwork: Map<ArtworkKind, ArtworkLocator>, ownFirst: Boolean): CollectionSummary {
+        val own = listOfNotNull(artwork[ArtworkKind.POSTER])
+        val theirs = pictures(entries, ArtworkKind.POSTER)
+        return CollectionSummary(
+            collection, entries.size,
+            covers = if (ownFirst) own.ifEmpty { theirs } else theirs.ifEmpty { own },
+            wides = listOfNotNull(artwork[ArtworkKind.BACKDROP]).ifEmpty { pictures(entries, ArtworkKind.BACKDROP) },
+            work = collectionWork(collection, entries.size, members),
+        )
+    }
     val listed = listedCollections().map { collection ->
         val entries = collectionEntries(collection)
-        val own = when (collection) {
-            is MediaCollection.Server -> listOfNotNull(collection.artwork[ArtworkKind.POSTER])
-            else -> covers(entries).ifEmpty { listOfNotNull((collection as? MediaCollection.Franchise)?.artwork?.get(ArtworkKind.POSTER)) }
+        val artwork = when (collection) {
+            is MediaCollection.Server -> collection.artwork
+            is MediaCollection.Franchise -> collection.artwork
+            else -> emptyMap()
         }
-        CollectionSummary(collection, entries.size, own.ifEmpty { covers(entries) })
+        summary(collection, entries, entries.mapNotNull { known[it.item.id] }, artwork, ownFirst = collection is MediaCollection.Server)
     }
     val earlier = userCollections().map { collection ->
-        val entries = when (collection) {
-            is MediaCollection.Smart -> when (val rule = collection.rule) {
-                is SmartRule.Saved -> rule.view.of(works(rule.scope, rule.base)).works
-                is SmartRule.Search -> collectionEntries(collection)
-            }
-            else -> collectionEntries(collection)
+        val saved = (collection as? MediaCollection.Smart)?.rule as? SmartRule.Saved
+        if (saved != null) {
+            val all = works(saved.scope, saved.base)
+            val entries = saved.view.of(all).works
+            val ids = entries.mapTo(HashSet()) { it.item.id }
+            summary(collection, entries, all.filter { it.entry.item.id in ids }, emptyMap(), ownFirst = false)
+        } else {
+            val entries = collectionEntries(collection)
+            summary(collection, entries, entries.mapNotNull { known[it.item.id] }, emptyMap(), ownFirst = false)
         }
-        CollectionSummary(collection, entries.size, covers(entries))
     }
     return listed + earlier
+}
+
+/**
+ * [collection] as a page's work: what any of its [members] answers to, it answers to; watched once all of them are. Its year is
+ * the first of theirs, its date the newest, its rating their average.
+ */
+private fun collectionWork(collection: MediaCollection, titles: Int, members: List<LibraryWork>): LibraryWork {
+    val entries = members.map { it.entry }
+    val ratings = entries.mapNotNull { it.metadata?.rating }
+    return LibraryWork(
+        entry = LibraryEntry(
+            item = Movie(MediaId(collection.id), collection.name, members.mapNotNull { it.year }.minOrNull()),
+            artwork = emptyMap(),
+            watchState = null,
+            availability = if (entries.any { it.availability == Availability.AVAILABLE }) Availability.AVAILABLE else entries.firstOrNull()?.availability ?: Availability.UNKNOWN,
+            favorite = entries.any { it.favorite },
+            metadata = ItemMetadata(
+                ref = null, title = collection.name, originalTitle = null, overview = null, tagline = null,
+                genres = members.flatMap { it.genres }.distinct(), runtimeMinutes = null, releaseDate = null,
+                rating = if (ratings.isEmpty()) null else ratings.average(), contentRating = null, externalIds = emptyMap(),
+            ),
+            episodes = EpisodeProgress(entries.size, entries.count { it.watched }, entries.count { it.started }, entries.mapNotNull { it.lastPlayedAtEpochMs }.maxOrNull()),
+        ),
+        addedAtEpochMs = members.mapNotNull { it.addedAtEpochMs }.maxOrNull(),
+        seenAtEpochMs = members.maxOfOrNull { it.seenAtEpochMs } ?: 0,
+        resolutions = members.flatMapTo(LinkedHashSet()) { it.resolutions },
+        hdr = members.any { it.hdr },
+        unchecked = members.any { it.unchecked },
+        unsure = false,
+        places = members.flatMapTo(LinkedHashSet()) { it.places },
+        onDevice = members.any { it.onDevice },
+        titles = titles,
+    )
 }

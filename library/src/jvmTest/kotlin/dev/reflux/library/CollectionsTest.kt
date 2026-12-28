@@ -151,4 +151,31 @@ class CollectionsTest {
         assertEquals(1, summaries.getValue("Old").count)
         assertEquals(0, library.collectionSummaries().first { it.collection.name == "Old" }.covers.size, "no artwork: the page draws the title")
     }
+
+    /** B-347: a page of collections is ordered and narrowed as any library page is, by what the titles of each say. */
+    @Test
+    fun aCollectionAnswersToWhatItsTitlesDo() = runTest {
+        val (heat, alien, casino) = films("Heat (1995)", "Alien (1979)", "Casino (1995)")
+        val picks = library.createCollection("Picks")
+        listOf(heat, alien).forEach { library.addToCollection(picks.id, it) }
+        val one = library.createCollection("Alone")
+        library.addToCollection(one.id, casino)
+        library.setWatched(casino, true)
+        library.setWatched(heat, true)
+        library.setFavorite(alien, true)
+        val works = library.collectionSummaries().map { it.work }
+        fun names(view: LibraryView) = view.of(works).works.map { it.item.title }
+        assertEquals(listOf("Alone", "Picks"), names(LibraryView()))
+        assertEquals(listOf("Picks", "Alone"), names(LibraryView(sort = LibrarySort.SIZE)))
+        assertEquals(listOf("Picks", "Alone"), names(LibraryView(sort = LibrarySort.YEAR, descending = false)), "by its first film")
+        assertEquals(listOf("Alone"), names(LibraryView(watched = setOf(WatchedFilter.WATCHED))), "watched once all of it is")
+        assertEquals(listOf("Picks"), names(LibraryView(watched = setOf(WatchedFilter.STARTED))))
+        assertEquals(listOf("Picks"), names(LibraryView(favorites = true)))
+        val listing = LibraryView().of(works)
+        assertTrue(LibrarySort.SIZE in listing.sorts && LibrarySort.RUNTIME !in listing.sorts)
+        assertFalse(LibrarySort.SIZE in LibraryView().of(library.libraryWorks()).sorts, "not for films")
+        val view = LibraryView(sort = LibrarySort.SIZE)
+        library.setLibraryView("collections", view)
+        assertEquals(view, library.libraryView("collections"))
+    }
 }

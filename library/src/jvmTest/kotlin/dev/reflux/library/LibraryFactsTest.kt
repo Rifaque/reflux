@@ -237,7 +237,7 @@ class LibraryFactsTest {
             LibrarySort.RUNTIME to (listOf("Dogwood", "The Birch", "Aspen", "Cedar") to listOf("Aspen", "The Birch", "Dogwood", "Cedar")),
             LibrarySort.PLAYED to (listOf("The Birch", "Dogwood", "Aspen", "Cedar") to listOf("Dogwood", "The Birch", "Aspen", "Cedar")),
         )
-        assertEquals(LibrarySort.entries.toSet(), expected.keys)
+        assertEquals(LibrarySort.entries.toSet() - LibrarySort.SIZE, expected.keys, "a number of titles is a collection's alone (CollectionsTest)")
         for ((sort, orders) in expected) {
             assertEquals(orders.first, LibraryView(sort, descending = false).titles(), "$sort, ascending")
             assertEquals(orders.second, LibraryView(sort, descending = true).titles(), "$sort, descending")

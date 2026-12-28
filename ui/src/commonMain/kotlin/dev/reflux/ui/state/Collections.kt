@@ -36,6 +36,8 @@ internal class CollectionsModel(
     val summaries: List<CollectionSummary>,
     /** What the servers that can keep collections are called, for saying that they have none. */
     val servers: List<String>,
+    /** The same collections as a library page has its works, for its order, its filters and its search. */
+    val page: LibraryPageModel,
 ) {
     val listed: List<CollectionSummary> = summaries.filter { it.collection is MediaCollection.Server || it.collection is MediaCollection.Franchise }
     val earlier: List<CollectionSummary> = summaries - listed.toSet()
@@ -44,8 +46,27 @@ internal class CollectionsModel(
     val serversHaveNone: Boolean get() = servers.isNotEmpty() && listed.none { it.collection is MediaCollection.Server }
 }
 
-internal fun Library.collectionsModel() =
-    CollectionsModel(collectionSummaries(), userSources().filter { it.type in COLLECTING_SOURCES }.map { it.displayName })
+internal const val COLLECTIONS_PAGE = "collections"
+
+internal fun Library.collectionsModel(): CollectionsModel {
+    val summaries = collectionSummaries()
+    val page = LibraryPageModel(summaries.map { it.work }, emptyMap(), everyPlaceNamed(), libraryView(COLLECTIONS_PAGE), collections = true)
+    return CollectionsModel(summaries, userSources().filter { it.type in COLLECTING_SOURCES }.map { it.displayName }, page)
+}
+
+/** What every source and library is called. */
+private fun Library.everyPlaceNamed(): Map<LibraryPlace, String> = userSources().flatMap { source ->
+    listOf(LibraryPlace(source.id) to source.displayName) + sourceLibraries(source.id).map { LibraryPlace(source.id, it.id) to "${it.name} · ${source.displayName}" }
+}.toMap()
+
+/** The Collections page's list with how it is looked at; the model is null while it is read. */
+@Composable
+internal fun AppState.collectionsPage(): Pair<LibraryPage, CollectionsModel?> {
+    val page = remember { LibraryPage(this, COLLECTIONS_PAGE) }
+    val loaded by pageState("collections") { collectionsModel() }
+    if (page.model !== loaded?.page) page.model = loaded?.page
+    return page to loaded
+}
 
 /** What one collection's page reads: the works as a library page has them, and what says what the collection is. */
 internal class CollectionModel(
@@ -69,9 +90,7 @@ internal fun Library.collectionModel(id: String): CollectionModel? {
     val collection = collection(id) ?: return null
     val rule = (collection as? MediaCollection.Smart)?.rule
     val key = pageKeyOf(id)
-    val names = userSources().flatMap { source ->
-        listOf(LibraryPlace(source.id) to source.displayName) + sourceLibraries(source.id).map { LibraryPlace(source.id, it.id) to "${it.name} · ${source.displayName}" }
-    }.toMap()
+    val names = everyPlaceNamed()
     val saved = rule as? SmartRule.Saved
     val all = libraryWorks(saved?.scope ?: LibraryScope.Unified, saved?.base)
     val works = if (saved != null) {
@@ -155,6 +174,7 @@ internal fun sortWords(sort: LibrarySort, descending: Boolean, shows: Boolean = 
         LibrarySort.RATING -> "rating"
         LibrarySort.RUNTIME -> "running time"
         LibrarySort.PLAYED -> "last watched"
+        LibrarySort.SIZE -> "number of titles"
     }
     return "$by, ${direction(sort, descending).replaceFirstChar { it.lowercase() }}"
 }
