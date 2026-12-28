@@ -46,6 +46,8 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Finger, then keyboard, then finger | Tap a button in Settings right after using the keyboard | The button does not move from under the finger | [B-297](../BETA-BUG-TRACKER.md#b-297) |
 | Search and back | Open a title far down the results, then Back | The results stand where they stood, and no keyboard comes up | [B-339](../BETA-BUG-TRACKER.md#b-339) |
 | Upright and on its side | Home, Movies, a title, Settings in both | Nothing cut off or on top of something else | — |
+| Subtitles through a whole film | A film with several tracks, from beginning to end, with a few jumps | They stay. If they go, note the time and the film, and connect the device the same day | [B-363](../BETA-BUG-TRACKER.md#b-363) |
+| The mini-player | Full player to mini-player and back, upright and on its side | One even movement both ways | [B-370](../BETA-BUG-TRACKER.md#b-370) |
 | Mark a film unwatched | Leave, come back, refresh, restart | It stays unwatched | [B-202](../BETA-BUG-TRACKER.md#b-202) |
 
 ## Phone
@@ -61,6 +63,7 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Search | Open and close it a few times, upright and on its side | The field opens evenly and can be typed in at once | [B-353](../BETA-BUG-TRACKER.md#b-353) |
 | Sharp text | Look at headings and small text on every page | Sharp. If not, a screenshot at full size and the page's name | item 8 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
 | A long download, screen off | Start a large one, lock the phone | It goes on, or says why it waits | [B-310](../BETA-BUG-TRACKER.md#b-310) |
+| Hold for double speed | Hold anywhere on the picture, playing and paused; let go | It starts and stops at once, only the timeline shows, and a paused film is paused again | [B-365](../BETA-BUG-TRACKER.md#b-365) |
 | Volume and brightness by finger | In the player, at both edges | As in Beta 5 | [B-316](../BETA-BUG-TRACKER.md#b-316) |
 
 ## Television stick
@@ -88,6 +91,8 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Arranging | Drag rows on Home's page and on Navigation, Collections among them | They go where they are dropped and are there after a restart | [B-348](../BETA-BUG-TRACKER.md#b-348), [B-349](../BETA-BUG-TRACKER.md#b-349) |
 | Sizes and outline with a controller | Sidebar open and shrunk, Settings, Search, the Back button of a title | Sizes suit you; the outline is whole and easy to find; mouse and controller never show at the same time | [B-356](../BETA-BUG-TRACKER.md#b-356), [B-357](../BETA-BUG-TRACKER.md#b-357), [B-358](../BETA-BUG-TRACKER.md#b-358) |
 | Volume over the picture | Wheel, keys and a controller | The upright bar at the right, as on Android | [B-317](../BETA-BUG-TRACKER.md#b-317) |
+| The mini-player | Full player to mini-player and back, in a window and fullscreen, on each screen | One movement both ways, no black or empty frame | [B-370](../BETA-BUG-TRACKER.md#b-370) |
+| Hold for double speed, arrow keys | Hold the left mouse button on the picture; with the controls away press Left and Right | 2× at once, back at once; the arrows show the timeline alone | [B-365](../BETA-BUG-TRACKER.md#b-365), [B-366](../BETA-BUG-TRACKER.md#b-366) |
 | A controller in the player | Left stick and D-pad: Left and Right, Up and Down; Y and Menu; X during an intro | Seek; volume; options; skip | [B-316](../BETA-BUG-TRACKER.md#b-316) |
 | The next episode | Settings, Playback, "Play the next episode" off; watch an episode to its end | The next one is offered and waits | item 25 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
 | A long film | Two hours, windowed and fullscreen, with a change of screen or a sleep between | Picture and sound stay together, and Reflux stays open | [B-139](../BETA-BUG-TRACKER.md#b-139), [B-061](../BETA-BUG-TRACKER.md#b-061) |

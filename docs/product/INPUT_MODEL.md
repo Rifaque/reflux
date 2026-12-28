@@ -83,7 +83,7 @@ Touch/pointer/keyboard interaction should still remain possible.
 - A remote's keys are named for what they do (OK, Back, Menu), so prompts are only shown for controllers.
 - Where loudness is the device's own (`Platform.systemVolume`: Android's volume keys, a television's remote), up and down in the player are not the volume: down opens the player's lists, and up takes what is offered on screen (skip intro, recap, credits). A controller is not a remote (B-316, Beta 6; before that B-132 gave it the remote's map): its D-pad and left stick, up and down, are the volume on every device, its lists are on Y and Menu, and X takes the offer. Where the volume cannot be changed from here (a stick on HDMI) its up and down do nothing. A desk keyboard's arrows are the volume. A desk keyboard has no key for the offer; it is a button for the pointer.
 - The volume by moving focus (PLAY-21): with a remote or a controller the lists have one named Volume (Louder, Quieter, Mute), which stays open for the next press. A device whose volume is fixed has none, and nor has a stick or a box on HDMI: there the television does the volume, by the keys of its own remote. With headphones on the stick the list is there.
-- A finger on the picture (PLAY-20, PLAY-22): drawn up or down on the right half it is the device's media volume; held still it plays at 2× until it is lifted, and the speed there was comes back. A finger that comes down within 32 dp of a side or 56 dp of the top or bottom is the system's. There is no brightness gesture.
+- A finger on the picture (PLAY-20, PLAY-22): drawn up or down on the right half it is the device's media volume; held still for 200 ms, or pressed with a mouse's first button for 250, it plays at 2× until it is let go, a paused film too, and the speed and the pause there were come back (B-365). A drag that begins within 32 dp of a side or 56 dp of the top or bottom is the system's; a hold may be anywhere. There is no brightness gesture.
 - A jump (PLAY-23) is shown on the timeline where it lands, for every input: "+10", adding up while presses follow within a second, and never more than the position moved.
 - A television shows no Back arrow: the remote's Back is the way back, and an arrow for it would only be one more stop.
 
@@ -218,7 +218,9 @@ Back is one semantic action with one derivation (`AppState.backRoute`; docs/prod
 
 ## Held keys (M10)
 
-A held seek key (a remote's, a keyboard's) is one seek: down is the ten-second seek at once; repeats move a shown target faster the longer the key is held (10, 30, then 60 media seconds per second); one seek is made on release. The shells say which presses are repeats and when a key is let go (`AppState.onKey(key, repeat)`, `onKeyReleased`); the semantic actions are unchanged.
+A held seek key (a remote's, a keyboard's) is one seek: down is the ten-second seek at once; repeats move a shown target faster the longer the key is held (10, 30, then 60 media seconds per second); one seek is made on release. The shells say which presses are repeats and when a key is let go (`AppState.onKey(key, repeat)`, `onKeyReleased`); the semantic actions are unchanged. With the controls away a seek shows the timeline alone and what it moved (B-366).
+
+**Double speed has no held button** (2026-12-28). A controller's and a remote's confirm button plays and pauses as it is pressed; waiting to see whether it is held would make every pause late, and every other button already has a meaning. Speed is in the lists, three presses away.
 
 ## Configuration
 

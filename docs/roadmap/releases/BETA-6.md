@@ -236,7 +236,7 @@ For each day write the date, the devices and systems used, roughly what was done
 
 As of 2026-12-28.
 
-**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28, [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion), [Phase 5](#phase-5-a-controllers-sizes-and-focus) and [Phase 6](#phase-6-the-sidebars-movement) with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
+**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28, [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion), [Phase 5](#phase-5-a-controllers-sizes-and-focus), [Phase 6](#phase-6-the-sidebars-movement) and [Phase 7](#phase-7-player-downloads-and-home) with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
 
 **Next:**
 
@@ -302,6 +302,26 @@ Asked for by the developer on 2026-12-28: the page, the grids, the hero and a co
 **Not chosen:** drawing the old page and fading to the new (two pages at once, and focus on neither); a toolkit animation for each card, which would run after a page that is itself moving, and end later; keeping the number of columns, which looks wrong at the end.
 
 **Where it does not apply.** A television's column opens over the page, which does not move; a phone and a tablet's column of icons do not open. They have nothing of this to measure or draw. **Risk:** a page is laid out at each frame of those 220 ms. Two costs were taken out for it, and it is measured in VERIFICATION.md.
+
+## Phase 7: player, Downloads and Home
+
+Asked for by the developer on 2026-12-28. The player's state, its gestures, its engines and its surface were read first; the findings and what was chosen for each:
+
+| Observed | Cause | Chosen | Entry |
+| --- | --- | --- | --- |
+| The head of Downloads is crowded | One row for the name, three equal actions and figures | Two lines, the same at every width | [B-367](../../BETA-BUG-TRACKER.md#b-367) |
+| Posters tremble as the sidebar moves | A new layout, in whole pixels, in each frame | One layout, and the way there drawn | [B-368](../../BETA-BUG-TRACKER.md#b-368) |
+| The number on new episodes | A bright disc with a bare number over the artwork | Words under the title | [B-369](../../BETA-BUG-TRACKER.md#b-369) |
+| Subtitles disappear in one film | The film's file, as the developer concluded; no loss in any test | A test for it and a line in the device's log | [B-363](../../BETA-BUG-TRACKER.md#b-363) |
+| Controls go while it waits for data | A wait was a state that replaced them | A sign beside them | [B-364](../../BETA-BUG-TRACKER.md#b-364) |
+| Double speed is late and in the way | The system's long press, then the sound already in the buffer | A shorter hold, the device's own speed change, the timeline alone | [B-365](../../BETA-BUG-TRACKER.md#b-365), [B-366](../../BETA-BUG-TRACKER.md#b-366) |
+| The mini-player's movement stalls or is missing | It began again with each layout of the dock; Windows cannot resize a video window evenly | One movement; on Windows a still of the picture | [B-370](../../BETA-BUG-TRACKER.md#b-370) |
+
+**A controller and a remote** were followed through every action of the player, while playing and while waiting: play and pause, seek, volume, every list, speed, fullscreen, the mini-player and back. All were reachable; `PlayerMenusTest.aControllerAloneDoesEverythingThePlayerDoes` keeps it so. Holding for double speed has no button there ([why](../../product/INPUT_MODEL.md#held-keys-m10)).
+
+**How the player is built** did not need changing at large. One session holds the state, one pure function says what is drawn, and the shells place the picture. Two things were in the wrong place and are not any more: a wait for data was a mode of the controls, and the picture's movement hung on the dock's layout. Speed, pause and their return belong to the session (`startBoost`, `endBoost`), so every way out of a hold is one call.
+
+**Not chosen:** choosing the subtitle track again every so often, which would hide the fault; a fade between the full player and the mini-player, which would hide the jump; resizing the Windows video window in each frame, measured in 2026-11 as uneven.
 
 ## Phase 0: the foundation, complete
 

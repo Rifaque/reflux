@@ -14,7 +14,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - A title's page shows whether it is not downloaded, downloading, paused, stopped or on this device. Its download button opens what you can do: play from this device, remove, pause or try again.
 - Removing a download on a title's page no longer deletes it for other profiles that keep it.
 - "Keep what you're watching" is beside the download settings. Choosing several downloads keeps the posters, with a box at the left of each.
-- On a phone the head of Downloads is one line.
+- The head of Downloads is tidier on every screen.
 - Settings, Downloads: what is under "Where copies are kept" has the same space around it as the rest.
 - The ring round the Downloads icon is centred on it, and an arrow inside it shows that something is downloading.
 
@@ -22,6 +22,10 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 
 - On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture: frames that come too late are skipped.
 - On a computer, a change of the volume with the controls hidden shows an upright bar at the right, as on Android.
+- Holding the picture for double speed starts and stops almost at once, works with the mouse too, and on a paused film. Only the timeline stays on the picture, with "2×" on it.
+- The player's controls stay and work while it waits for data.
+- With the controls hidden, a seek key shows only the timeline and how far it went.
+- The picture moves evenly to the mini-player and back, on Windows as well.
 
 - "Play the next episode" in Settings, Playback: turned off, the next episode is offered and waits for you.
 

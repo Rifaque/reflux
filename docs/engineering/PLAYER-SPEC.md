@@ -284,6 +284,8 @@ There is no custom `RemoteAction` (the media session supplies controls); no PiP 
 
 ## 7. The chrome model
 
+> **Changed on 2026-12-28 (B-364 to B-366).** LOADING is opening only. A wait for data once playing is a sign beside what is drawn (`waits()`), and takes no control away; the pin WAITING keeps controls that are up. BAR is a new mode: the timeline alone, for a picture held for double speed and for a seek key with the controls away. The pin SEEK_HOLD became `ChromeHold.seekHeld`. Where the text below, section 12 and the criteria say otherwise, this and `ChromeModel.kt` hold.
+
 ### 7.1 Modes and layers
 
 ```kotlin

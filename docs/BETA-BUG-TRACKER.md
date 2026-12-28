@@ -53,7 +53,7 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-363.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-373.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
@@ -61,6 +61,7 @@ As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358). Open: [B-359](#b-359) |
+| Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370). Implemented: [B-367](#b-367), [B-369](#b-369). Closed, not a Reflux fault: [B-363](#b-363). Open: [B-371](#b-371), [B-372](#b-372) |
 | Beta 6, Phase 6 (the sidebar's movement) | Fixed: [B-360](#b-360), [B-361](#b-361), [B-362](#b-362) |
 | Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352), [B-355](#b-355) |
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
@@ -6828,10 +6829,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug · **Platforms:** Windows, Linux, tablets wide enough for a sidebar · **Priority:** High
 - **Reported:** 2026-12-28, the developer: Home has a black strip at its right as the sidebar opens, then shifts; the hero moves in stages.
 - **Cause:** the page took its last width on the first frame and was then only moved, by as much as the sidebar still had to go (UX-01, a choice made to lay a page out once). Opening, it was 140 dp too narrow for where it stood: the strip. Closing, it reached 140 dp past the window. The hero's picture is cut to the page's width, so it was cut anew at once and moved afterwards; what stands at the hero's right, its dots, left the window and came back.
-- **Fix:** the page begins at the sidebar's edge and ends at the window's in every frame. One moving value gives the sidebar, the page, the bar above it and a notice their place, in whole pixels, and is read only while measuring. What a page composes for its width (which picture, at what size) is chosen once, for the width it will have (`SettledRoom`).
-- **Tests:** `SidebarTransitionTest`: the page's two edges, the hero's button and its dots, at each frame, both ways, on Home, Movies and Settings. They failed on the code before.
-- **Seen:** frame by frame in renders. With the installed application: see VERIFICATION.md, "Beta 6, Phase 6".
-- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+- **Fix:** the page begins at the sidebar's edge and ends at the window's in every frame. One moving value gives the sidebar, the page, the bar above it and a notice their place, in whole pixels, and is read only while measuring. What a page composes for its width (which picture, at what size) is chosen once, for the width it will have (`SettledRoom`). The light behind the entry the viewer is at was told of its place a frame late and lay some pixels over the page as the sidebar closed; it is drawn where the entry is.
+- **Tests:** `SidebarTransitionTest`: the page's two edges, the hero's button and its dots, at each frame, both ways, on Home, Movies and Settings. They failed on the code before, as did the one for the light behind the entry.
+- **Seen:** frame by frame in the built application on Windows 11 (physical), Home at the top and scrolled, at a mouse's and a controller's sizes, both ways and turned round half-way ([how](verification/VERIFICATION.md#beta-6-phase-6-the-sidebars-movement-2026-12-28)).
+- **Status:** Verified on Windows (physical); by automated tests alone on Linux and for a tablet · **Last updated:** 2026-12-28
 
 <a id="b-361"></a>
 ### B-361: Posters jump to another row, or change their size at once, as the sidebar moves
@@ -6839,10 +6840,11 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug · **Platforms:** as B-360 · **Priority:** High
 - **Reported:** 2026-12-28, the developer, on Movies and Shows: with a mouse the last poster of a row lands in the next; with a controller the posters get their new size first and the page moves after.
 - **Cause:** B-360's, twice. Where the number of columns stays, the posters had their last size from the first frame. Where it changes, every card after the first row had another place from the first frame: in the test one went from the start of the second row to the end of the first in one frame.
-- **Fix:** the posters are as wide as the page allows at each frame. A grid has the number of columns of its last width from the start, so that it never passes through a number it does not end with, and each card is drawn between its old place and its new one by the share of the sidebar's own way that is left (`GridReflow`). A row moves like a belt: a card that goes to another row leaves past the end of its own and comes in at the start of the other, and none crosses another. The card with focus holds the page's height. Turned round half-way, everything goes back from where it is. Movies, Shows, a source's pages, Collections and Search have it. A resized window is as it was.
+- **Fix:** the posters are as wide as the page allows at each frame. A grid has the number of columns of its last width from the start, so that it never passes through a number it does not end with, and each card is drawn between its old place and its new one by the share of the sidebar's own way that is left (`GridReflow`). A row moves like a belt: a card that goes to another row leaves past the end of its own and comes in at the start of the other, and none crosses another. Each changes rows as it crosses the page's edge: when all did so half-way, far down a grid half a row was empty for some frames. The card with focus holds the page's height. Turned round half-way, everything goes back from where it is. Movies, Shows, a source's pages, Collections and Search have it. A resized window is as it was.
 - **Cost:** a poster no longer composes itself again for each pixel its height changes. Figures in VERIFICATION.md.
-- **Tests:** `SidebarTransitionTest`, with a pointer and a controller, at four window widths, scrolled, turned round six times: no card that stays in a row jumps, changes its size at once, leaves the page or lies over another, none is missing on the first frame, and after an even number of turns all is where it was.
-- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+- **Tests:** `SidebarTransitionTest`, with a pointer and a controller, at four window widths, scrolled, turned round six times: no card that stays in a row jumps, changes its size at once, leaves the page or lies over another, none is missing on the first frame, after an even number of turns all is where it was, and a scrolled grid has no gap wider than 300 px in any frame (at most 196 now, 531 before).
+- **Seen:** in the built application on Windows 11 (physical), Movies and Shows, scrolled and turned round half-way.
+- **Status:** Verified on Windows (physical); by automated tests alone on Linux and for a tablet · **Last updated:** 2026-12-28
 
 <a id="b-362"></a>
 ### B-362: A controller's hints jump as the sidebar opens and closes
@@ -6853,5 +6855,106 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** the bar's left end follows the sidebar and its right end is the window's. Start's hint has room for both of its wordings.
 - **Tests:** `SidebarTransitionTest.aControllersHintsDoNotMove`: one place through 40 frames, both ways, on two pages at three sizes of window.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-363"></a>
+### B-363: Subtitles disappear while a film plays
+
+- **Kind:** Bug · **Platforms:** Tablet with Android 16 (as reported) · **Priority:** High
+- **Reported:** 2026-12-28, the developer: during a film of 2 h 47 min from a Jellyfin server its subtitles stopped, came back when another track was chosen, and stopped again, more than once.
+- **The film:** Matroska, H.264, AAC 5.1, three embedded SubRip tracks, all in English, all marked default, none marked forced.
+- **Looked into:** the whole way of a line, from the choice of a track through the engine to the drawing. After the choice nothing in Reflux selects, deselects or empties them; a wait for data, a seek, a change of sound and the mini-player keep the choice.
+- **Tried:** test films with three tracks of one language, one of film length, played to the end of many rounds of seeks, track changes, pauses, broken connections and time in the background, on a phone and a tablet; and through the whole application ([figures](verification/VERIFICATION.md#beta-6-phase-7-player-downloads-and-home-2026-12-28)). No lasting loss. Single lines were missing for another reason, [B-371](#b-371).
+- **Conclusion:** not a fault of Reflux. The developer, who watched it, puts it down to the film's file, whose subtitles are bad (2026-12-28). The tests agree in so far as nothing was lost in any of them; the file itself was not examined, and the tests ran on builds that are not shrunk, unlike the one it was seen on.
+- **Built:** `SubtitlesStayOnDeviceTest`, so that a loss of this kind is noticed; and the device's log says when a track was chosen, when the last line came and every silence longer than two minutes, without what a line says. No timed refresh was added: it would only hide this.
+- **If it is seen with another film,** this is opened again: note the time and read the device's log the same day.
+- **Status:** Closed, not a Reflux fault (the film's file) · **Last updated:** 2026-12-28
+
+<a id="b-364"></a>
+### B-364: The player's controls disappear while it waits for data
+
+- **Kind:** Bug · **Platforms:** All · **Priority:** High
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** a wait longer than 600 ms was a state of its own that drew the loader and took the controls away (PLAYER-SPEC, section 7, as it was decided). A pause, a jump or the way out had to wait for the network.
+- **Fix:** only opening a film is such a state. Afterwards a wait is a sign beside whatever is shown, and one loader. Controls that are up stay up for as long as it lasts; a wait does not bring them up.
+- **Tests:** `ChromeModelTest`, `PlayerFeedbackTest.aWaitForDataLeavesTheControlsWhereTheyAre`; with a controller, `PlayerMenusTest.aControllerAloneDoesEverythingThePlayerDoes`.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-365"></a>
+### B-365: Holding the picture for double speed is slow to begin and to end, and covers the picture
+
+- **Kind:** Improvement · **Platforms:** All with touch or a mouse · **Priority:** High
+- **Reported:** 2026-12-28, the developer.
+- **Cause of the delay:** three waits, one after another. The system's long press (400 to 500 ms) before it began; and on Android the engine changed the speed of the sound before it went into the device's buffer, so what was in there was still heard, and seen, at the old speed, at both ends.
+- **Fix:** a hold is told from a tap after 200 ms, a mouse's after 250. On Android the device's own sound output changes the speed. While held, only the timeline is on the picture, where it always is, with "2×" on it at the place the film is at. It may be pressed anywhere but on a control. A paused film plays while held and is paused again. Whatever ends it gives back the speed and the pause there were: letting go, the system taking the touch, another window, another command, the mini-player, the end, a failure.
+- **Measured** on the tablet (physical), from the touch to the film running at the new speed: 800 to 919 ms before, 228 to 311 ms after; from letting go, 649 to 771 ms before, 19 to 33 ms after.
+- **A controller and a remote** have no held button for it, on purpose: their confirm button acts as it is pressed, and waiting to see whether it is held would make every pause late. Speed is in the lists.
+- **Tests:** `PlayerFeedbackTest` (five of them), `SubtitlesStayOnDeviceTest.aHoldIsTwiceTheSpeedAndEndsWithTheFingerOrTheSystem`.
+- **Open:** the times on a phone, which hands on simulated touches about five seconds late; at a desk with a mouse they were not measured.
+- **Status:** Verified on a tablet (physical); by automated tests with a mouse · **Last updated:** 2026-12-28
+
+<a id="b-366"></a>
+### B-366: A seek key brings up all the controls
+
+- **Kind:** Improvement · **Platforms:** All with keys · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer, for the arrow keys at a desk.
+- **Fix:** with the controls away, a seek key or button shows the timeline alone and what it moved; with them up they stay.
+- **Tests:** `PlayerFeedbackTest.aSeekKeyWithTheControlsAwayBringsTheTimelineAlone`, `ChromeModelTest`.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-367"></a>
+### B-367: The head of Downloads is crowded
+
+- **Kind:** Improvement · **Platforms:** Tablet, Windows, Linux · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer, with pictures of a tablet and a desktop.
+- **Cause:** the page's name, three actions of equal weight and a line of figures shared one row, whose buttons lost their words when the room ran out.
+- **Fix:** two lines at every width. The name with what belongs to the page: "Keep what you're watching" and the settings, as icons with names. Beneath it, what is kept, and Select, which acts on the list. On a television, where nothing can rest on an icon and ask, the first has its words.
+- **Tests:** `OfflineUiTest`; looked at in renders of a phone, a tablet, a desktop and a television.
+- **Status:** Implemented (automated) · **Last updated:** 2026-12-28
+
+<a id="b-368"></a>
+### B-368: Posters tremble as the sidebar moves
+
+- **Kind:** Bug · **Platforms:** Windows, Linux, tablets wide enough for a sidebar · **Priority:** High
+- **Reported:** 2026-12-28, the developer, on Movies and Shows.
+- **Cause:** the grid was laid out anew in each frame, and a layout knows whole pixels only. A card stood still for some frames and then stepped, the last of a row by a pixel for each card before it. Measured in a test, cards were up to 10.3 px off the way they should go.
+- **Fix:** the grid is laid out once, for the width it is going to have, and each card is drawn between its old place and size and the new ones, in fractions of a pixel. A poster is scaled as a whole and keeps its shape; the words beneath it keep their size (`GridReflow`).
+- **Tests:** `SidebarTransitionTest`: at most 0.0003 px off now.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-369"></a>
+### B-369: The number on new episodes in Home's Latest row is loud and unclear
+
+- **Kind:** Improvement · **Platforms:** All · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Fix:** it is words beneath the title, "3 new episodes", or "3 new" where a card is narrow, and no longer lies on the artwork. Where captions are off a small dark label says it.
+- **Tests:** `CardLayoutTest.newEpisodesAreSaidInWordsAndNotOverTheArtwork` (phone, tablet, desktop, television; with captions and without).
+- **Status:** Implemented (automated) · **Last updated:** 2026-12-28
+
+<a id="b-370"></a>
+### B-370: The picture stalls on its way to the mini-player, and jumps back from it
+
+- **Kind:** Bug · **Platforms:** All with a mini-player · **Priority:** High
+- **Reported:** 2026-12-28, the developer: it stops half-way everywhere; at a desk the way back has no movement at all.
+- **Cause:** the movement began again each time the dock was laid out, and on a phone the returning system bars laid it out several times on the way: the picture stood still for 300 to 660 ms. Besides, the video's surface was laid out anew in each frame. On Windows the picture is a window of the system's, which cannot be resized evenly (DECISIONS.md, 2026-11-12), and was put in its place in one step.
+- **Fix:** a dock that is laid out again no longer restarts it. On Android the surface is laid out once and only moved and scaled, and the page no longer changes its edges with the system bars. On Windows a still of the picture crosses the page and the surface takes its place beneath it; the film and its sound go on.
+- **Seen:** [frames and times](verification/VERIFICATION.md#beta-6-phase-7-player-downloads-and-home-2026-12-28) on a phone (physical) and with real windows on Windows 11.
+- **Limits:** on Windows the picture stands still for those 300 ms. On Linux it is put there in one step as before: its integrated renderer could move it, which has not been tried on a Linux desktop. HDR films and turned ones were not looked at.
+- **Tests:** `MiniPlayerTest.aDockThatIsLaidOutAgainMeanwhileDoesNotHoldThePictureUp`, `MiniPlayerWindowTest.aStillOfThePictureCrossesThePageBothWays`, `MiniPlayerTravelOnDeviceTest`.
+- **Status:** Verified on a phone (physical) and with automated window tests on Windows 11 (physical); unchanged on Linux · **Last updated:** 2026-12-28
+
+<a id="b-371"></a>
+### B-371: After a jump into the middle of a subtitle line, that line is missing
+
+- **Kind:** Bug · **Platforms:** Android, Google TV, Fire TV · **Priority:** Low
+- **Found:** 2026-12-28, while looking into [B-363](#b-363).
+- **Cause:** the engine reads from the key frame before the place jumped to. A line that began before that key frame is not read, so it does not show; the next one does.
+- **Status:** Open · **Last updated:** 2026-12-28
+
+<a id="b-372"></a>
+### B-372: `DownloadsUiTest` fails now and then
+
+- **Kind:** Test · **Platforms:** Windows · **Priority:** Low
+- **Found:** 2026-12-28: `theDownloadsPageListsEveryCopyWithWhatCanBeDoneAboutIt` failed once in a full check and passed in the next, on the same code. The cause is not known.
+- **Status:** Open · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

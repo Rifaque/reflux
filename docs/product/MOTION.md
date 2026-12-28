@@ -87,7 +87,7 @@ No source gave durations to rely on; these are Reflux's own.
 | Page | Offline sheet | Sheet | Slid in, faded out | Leaves the way it came | Back to its opener | `OfflineUiTest` |
 | Field | Reflux keyboard and PIN pad | Sheet | Slid in, faded out | Slides in and out; a chosen key comes up as it is lit | The field | `TypingWalkTest`, `PageMotionTest` |
 | Keyboard | Its other presentation or page | — | Keys travel (F-P4) | Unchanged | The key | `AdaptiveKeyboardTest` |
-| Player | Mini-player, and back | — | The picture travels where the toolkit composes it; moved once where it is a native window (Windows; DECISIONS.md, 2026-11-12) | Unchanged: the limit is the native window's | Player | `MiniPlayerTest`, window tests |
+| Player | Mini-player, and back | — | The picture travels: the surface itself on Android, a still of it on Windows; on Linux it is put there in one step (B-370) | One movement that a new layout does not restart | Player | `MiniPlayerTest`, window tests |
 | Mini-player | Closed | — | Fade | Unchanged (B-056 is deferred) | Page | `MiniPlayerTest` |
 | Player | Its controls, menus, notices | Overlay | Fade | Unchanged: they report their place to a native window frame by frame, and moving them costs it | Player | `PlayerControlsTest`, `ChromeModelTest` |
 | Card | Focused, hovered | Focus | Lift; Continue Watching's words apart | One card (B2-019); brought whole into view (B2-017) | — | `CardFocusTest` |

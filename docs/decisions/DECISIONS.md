@@ -2480,6 +2480,10 @@ Made during the stabilisation of Beta 6 under the developer's standing instructi
 - **A controller's controls are 44 dp and not 56 (B-357).** Focus is moved and not aimed, so it needs no finger's target; what it needs is to be found and read. The sidebar shrunk to its icons keeps 56, as the developer likes it. *Not chosen:* the pointer's own sizes, which are small from a sofa; a factor over everything, which would also enlarge what is right already.
 - **The page beside a moving sidebar is laid out at every frame (B-360).** This replaces UX-01's "laid out once and carried along", which left the window's edge bare. *Not chosen:* a layer the colour of the page over the strip.
 - **A grid that changes its columns moves in rows, like a belt (B-361).** Cards flying straight to their new places were built first and not kept: they crossed the others, and left gaps.
+- **A wait for data takes no control away (B-364).** This replaces "LOADING is exclusive" for everything after a film has opened: pausing, seeking and leaving all make sense during a wait.
+- **Double speed: 200 ms for a finger, 250 for a mouse (B-365)**, not the system's long press, and the device's own output changes the speed on Android. *Not chosen:* a held button on a controller or a remote, which would delay every pause.
+- **A still of the picture travels on Windows (B-370).** "A native surface does not travel" (2026-11-12) holds; its picture does, for 300 ms, and the surface takes its place beneath it. *Not chosen:* a fade over the jump.
+- **No timed choosing again of subtitles (B-363).** The film's file is at fault, not Reflux, and it would hide a real fault.
 
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

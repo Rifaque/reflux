@@ -113,7 +113,7 @@ On Android the application is drawn under the status and navigation bars: the sh
 | `sheetEnter`, `sheetExit` | 260, 200 ms | Sheets and panels |
 | `inputMorph` | 360 ms | The controller morph |
 | `selectionTravel` | 260 ms | Where the viewer is, moving from one destination to another |
-| `playerDock` | 280 ms | The mini-player's dock arriving; a video surface the toolkit composes travelling to it (a native one moves once) |
+| `playerDock` | 300 ms | The mini-player's dock arriving, and the picture travelling to it and back: the surface itself on Android, a still of it on Windows, in one step on Linux |
 
 The question of who is watching arrives as a page does, and leaves past the viewer as their Home is there behind it.
 

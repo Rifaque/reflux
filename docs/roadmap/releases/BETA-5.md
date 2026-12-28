@@ -96,7 +96,7 @@ The volume is the system's, as decided before (D-58, D-59); Reflux has none of i
 ### PLAY-22 Hold for double speed (phone and tablet)
 
 - **AC-PLAY-22-1** Holding a finger on the picture plays at 2×, with a sign that says so; letting go gives back the speed there was, whichever it was.
-- **AC-PLAY-22-2** A tap, a double tap, a volume drag and a paused film never start it; leaving the player while holding gives the speed back.
+- **AC-PLAY-22-2** A tap, a double tap, and a volume drag never start it; leaving the player while holding gives the speed back. (Until Beta 6 a paused film did not either; since [B-365](../../BETA-BUG-TRACKER.md#b-365) it plays while held and is paused again.)
 
 ### PLAY-23 A jump shows what it did
 

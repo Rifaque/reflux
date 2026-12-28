@@ -3196,3 +3196,56 @@ On `beta-6` after `fdb33a11b`. "Compiled as a release" is a debug build with a r
 - **In renders only:** dragging in Navigation, the order of genres, the other pages with the phone on its side, the tablet upright, 130 and 200 % text, and search at a desk. Nobody dragged or searched in the desktop app by hand.
 - **Hosted CI on `9c79982ee`:** Packaging 52259094068 passed. CI 52259093978 failed in two tests of `HeroPhoneLayoutTest`, every other passed: the font there is wider. One had found a real fault, two dp of the count over its pause; the other held a label that Reflux does not have to one line, and now holds it to being whole ([B-351](../BETA-BUG-TRACKER.md#b-351)).
 - **Not run for this:** an emulator, a virtual machine, a Linux desktop. The late frames of a drag were not measured.
+
+## Beta 6, Phase 5: a controller's sizes and focus (2026-12-28)
+
+[B-356](../BETA-BUG-TRACKER.md#b-356) to [B-358](../BETA-BUG-TRACKER.md#b-358). Fire TV Stick 4K (physical), compiled as a release, the same remote keys by script, three runs: on `2f28f329e` 10.4, 9.9 and 18.1 % of 182 frames late along a row and none of 18 while the sidebar opened; before the change, on `2c0ec8da3`, 12.1, 5.0 and 11.0 % along the row. The runs of one build differ by more than the builds do.
+
+## Beta 6, Phase 6: the sidebar's movement (2026-12-28)
+
+[B-360](../BETA-BUG-TRACKER.md#b-360) to [B-362](../BETA-BUG-TRACKER.md#b-362), on `bc8751493`.
+
+- **How it was looked at:** the built application on Windows 11 (physical), with a library of its own, on a desktop of the system's that is not displayed, every frame kept as a picture: Home, Movies and Shows, scrolled too, at a mouse's and a controller's sizes, both ways and turned round half-way.
+- **Cost of a frame while the sidebar moves** (desktop renderer in a test, 1920 × 1080): Home median 4.7 ms and 9.1 ms at the 95th percentile, Movies 7.3 and 17.4 ms. Before: Home 3.4 to 3.8 and 20 ms, Movies 2.7 and 17 to 18 ms.
+- **Fire TV Stick 4K (physical), compiled as a release:** 4.4, 3.3 and 16.0 % of 181 frames late along a row, none of 18 while the sidebar opened, three runs.
+- **The full check** on `bc8751493` (Windows 11, physical) passed in 5 min 46 s; the run before it failed once in `DownloadsUiTest` ([B-372](../BETA-BUG-TRACKER.md#b-372)). **Linux (VM, WSL2):** the whole interface suite passed on `f16fde0af`, the tests of this work again on `bc8751493`.
+
+## Beta 6, Phase 7: player, Downloads and Home (2026-12-28)
+
+[B-363](../BETA-BUG-TRACKER.md#b-363) to [B-372](../BETA-BUG-TRACKER.md#b-372), on `beta-6` after `bc8751493`. The device tests ran on a build that is compiled ahead and not debuggable, but not shrunk. Every film was made for the tests; nothing of a real library was played.
+
+**Subtitles (B-363), three SubRip tracks of one language**
+
+| Where | What | Result |
+| --- | --- | --- |
+| Tablet with Android 16 (physical), the engine | 121 rounds of seeks, track changes, pauses, standby and dropped connections over a film of full length | No loss |
+| The same, 24 Mbit/s, AC-3, over HTTP, subtitles turned on during the film | 80 rounds | No lasting loss; five single lines missing after a jump into them ([B-371](../BETA-BUG-TRACKER.md#b-371)) |
+| Phone with Android 17 (physical), the engine | 38 and about 40 rounds | No loss |
+| Tablet, phone and Fire TV Stick 4K (physical), the whole application | Turned on during the film, ± 10 s, far jumps, each track, double speed, a pause, the mini-player where there is one, off and on, then 25 s left alone | Every line there |
+
+The film in which it was seen was not played. The build it was seen on is shrunk; these were not.
+
+**Double speed (B-365)** on the tablet, from the touch until the film ran at twice the speed, and from letting go until it ran at its own:
+
+| Place | Before | After |
+| --- | --- | --- |
+| Middle (the system takes the touch) | 919 and 771 ms | 311 and 29 ms |
+| Left | 800 and 649 ms | 228 and 19 ms |
+| Low on the right | 831 and 649 ms | 237 and 33 ms |
+| Paused | 264 ms | 282 ms |
+
+One run each; 200 ms of the first number tell a hold from a tap. The phone hands on simulated touches only after about five seconds, so the times there are not known; that the hold works there was seen on its screen.
+
+**Mini-player (B-370)**
+
+| Where | Before | After |
+| --- | --- | --- |
+| Phone (physical), three times each way | 637 to 1,034 ms to the dock in 11 to 16 frames, standing still for 300 to 660 ms on the way (debug build) | 275 to 286 ms in 24 to 34 frames, the longest usually 10 to 17 ms, once 31 |
+| Windows 11 (physical), real windows and libmpv, on a desktop that is not displayed | One step | About 20 steps each way in one direction; the surface is in its place before the still goes; also on a second display at another scale and in fullscreen |
+
+- **Tablet (physical):** `MiniPlayerTravelOnDeviceTest`, `PlayerByTouchOnDeviceTest`, `VideoGeometryOnDeviceTest` and `SurfaceHandoverOnDeviceTest`: 14 tests, 0 failed.
+- **Phone:** the last run of `PlayerByTouchOnDeviceTest` and of the hold's times failed, for the late touches named above. They are to be run again.
+- **Posters (B-368):** at most 0.0003 px off their way in a test, 10.3 px before.
+- **The full check** (`./gradlew --continue check`, Windows 11, physical) passed in 7 min 27 s: 1,419 interface tests, 0 failed, 15 skipped. The first run is not counted: a second build was started beside it and replaced its classes. It and the run after it did find two breaches of the rules for movement, put right since.
+- **Linux (VM, WSL2):** the tests of the player, its controls, the sidebar, cards, Downloads, the hero, grids and Collections passed.
+- **Not checked:** the movement on Windows on a visible display, HDR and turned films in it; the mini-player on a Linux desktop, which is unchanged; the hold's times with a mouse.
