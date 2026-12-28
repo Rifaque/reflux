@@ -53,14 +53,14 @@
 
 As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; nothing was tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-339.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-340.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
-| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
+| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
 | Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
@@ -6543,5 +6543,15 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not touched:** favorites, collections and the library itself. Nothing more is read from the database.
 - **Tests:** `HomeRowsChosenTest` (on, off, another order, the same each time), `HomeEditorUiTest`.
 - **Status:** Implemented (automated) · **Last updated:** 2026-12-28
+
+<a id="b-339"></a>
+### B-339: Back from a title to Search lands in the search field, at the top of the results
+
+- **Kind:** Bug, focus · **Platforms:** All (seen on a Fire TV Stick 4K, **physical**) · **Priority:** Medium
+- **Found:** 2026-12-28, in a walk with remote keys.
+- **Cause:** Search always began in its field and searched again, so nothing it could come back to was there yet. On a phone the keyboard came up with it.
+- **Fix:** what was found is kept with what was asked and by whom, for the way back only. Search is then as it was left: the results where they stood, and focus on the title.
+- **Tests:** `ReturnPlaceTest.searchIsComeBackToOnTheTitleThatWasOpened`, by a remote on a television and by keys at a desk.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).
