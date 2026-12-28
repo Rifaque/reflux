@@ -14,6 +14,7 @@ import dev.reflux.library.HomeLayout
 import dev.reflux.library.HomeSection
 import dev.reflux.library.activeProfile
 import dev.reflux.library.createProfile
+import dev.reflux.library.homeChoices
 import dev.reflux.library.profileSetting
 import dev.reflux.library.setProfileSetting
 import dev.reflux.library.switchProfile
@@ -69,6 +70,19 @@ class HomeEditorUiTest {
         waitForIdle()
         mainClock.advanceTimeBy(300)
         waitForIdle()
+    }
+
+    @Test
+    fun eachTitleOnceIsSwitchedOnHere() {
+        val world = populated()
+        screen(world, width = 1440, height = 3600) { app ->
+            runOnIdle { app.navigator.open(Destination.HomeLayout) }
+            await("the page") { has("Show each title once") }
+            assertTrue(!world.library.homeChoices().noRepeats, "off until somebody wants it")
+            onAllNodes(hasTestTag("no-repeats"))[0].performScrollTo().performClick()
+            await("it is kept") { world.library.homeChoices().noRepeats }
+            save("home-each-title-once")
+        }
     }
 
     @Test

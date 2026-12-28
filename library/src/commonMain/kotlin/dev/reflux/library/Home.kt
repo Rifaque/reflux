@@ -342,7 +342,10 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
 
     // The profile's own layout (L): its sections in its order, those it hid left out. The hero is not a section.
     val rank = layout.shown.withIndex().associate { it.value to it.index }
-    val arranged = HomeRules.compose(candidates, rowLimit)
+    // Without repeats, each row is read further than it is shown: what a row above has is made up for (Beta 6, item 47).
+    val choices = homeChoices()
+    val read = if (choices.noRepeats) rowLimit * HomeRules.SPARE else rowLimit
+    val arranged = HomeRules.compose(candidates, read, apart = !choices.noRepeats)
         .withIndex().sortedWith(compareBy({ HomeSection.of(it.value.id)?.let(rank::get) ?: Int.MAX_VALUE }, { it.index })).map { it.value }
 
     val week = time - Hero.ADDED_DAYS * DAY_MS
@@ -358,7 +361,7 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         ),
         day, viewer,
     )
-    val rows = customiseHome(arranged, layout, reading, rowLimit, listed)
+    val rows = customiseHome(arranged, layout, reading, read, listed, choices).let { if (choices.noRepeats) HomeRules.withoutRepeats(it, rowLimit) else it }
     genresOnHome.update { it + (viewer to rows.filter { it.id.startsWith("genre:") }.mapTo(HashSet()) { row -> row.title }) }
     return HomeFeed(hero, rows)
 }

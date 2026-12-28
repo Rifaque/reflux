@@ -317,7 +317,7 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
             val back = rememberFocusReturn("settings/$key")
             Option(icon, title, body, modifier.then(back.modifier)) { back.leaving(); open() }
         })
-    led("home-layout", Icon.HOME, "Home", "Choose which rows Home shows, and their order", "rows order continue watching recently added layout hide", SettingsCategory.APPEARANCE, group = "places") { app.navigator.open(Destination.HomeLayout) }
+    led("home-layout", Icon.HOME, "Home", "Choose which rows Home shows, and their order", "rows order continue watching recently added layout hide repeat repeated twice duplicate titles once", SettingsCategory.APPEARANCE, group = "places") { app.navigator.open(Destination.HomeLayout) }
     led("navigation", Icon.PIN, "Navigation", "Choose which pinned sources and libraries the navigation shows, their icons and order, and Collections' place", "pins pinned sidebar bar tabs icons collections order hide", SettingsCategory.APPEARANCE, group = "places") { app.navigator.open(Destination.NavigationLayout) }
     addAll(lookSettings(app))
     addAll(languageSettings(app))

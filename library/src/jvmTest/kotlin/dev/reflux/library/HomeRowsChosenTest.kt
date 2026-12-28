@@ -70,6 +70,70 @@ class HomeRowsChosenTest {
         assertTrue(library.homeChoices().isDefault)
     }
 
+    private fun titles(row: String) = library.home().rows.firstOrNull { it.id == row }?.entries.orEmpty().map { it.item.title }
+
+    @Test
+    fun withoutRepeatsTheFirstRowKeepsATitle() = runTest {
+        films("Heat (1995)", "Alien (1979)", "Ronin (1998)", "The Thing (1982)", "The Thing (2011)", "Speed (1994)")
+        val works = library.movies().associateBy { it.item.title + (it.item as dev.reflux.core.model.Movie).year }
+        library.setFavorite(works.getValue("Heat1995").item.id, true)
+        library.setFavorite(works.getValue("The Thing1982").item.id, true)
+        library.progress(works.getValue("Alien1979").item.id, 1_000_000, 6_000_000)
+        library.setProfileSetting(HomeLayout.KEY, HomeLayout.DEFAULT.moved(HomeSection.FAVORITES, -100).encode())
+        val before = library.home().rows
+        assertTrue(before.count { row -> row.entries.any { it.item.title == "Heat" } } > 1, "$before")
+
+        library.setHomeChoices(HomeChoices(noRepeats = true))
+        assertEquals(HomeChoices(noRepeats = true), library.homeChoices(), "it is kept")
+        assertEquals(listOf("Alien"), titles("continue"))
+        assertEquals(setOf("Heat", "The Thing"), titles("favorites").toSet())
+        val shown = library.home().rows.flatMap { it.entries }.map { it.item.id }
+        assertEquals(shown.distinct(), shown, "no title twice")
+        assertEquals(library.movies().map { it.item.id }.toSet(), shown.toSet(), "and every title still somewhere")
+        assertTrue(works.getValue("The Thing2011").item.id in shown, "another film of the same name is another film")
+        assertEquals(library.home(), library.home(), "the same each time")
+
+        // The order of the rows says which comes first.
+        val moviesFirst = HomeLayout.DEFAULT.moved(HomeSection.MOVIES, -100)
+        library.setProfileSetting(HomeLayout.KEY, moviesFirst.encode())
+        assertEquals(6, titles("movies").size)
+        assertEquals(emptyList(), titles("favorites"), "all of them are above")
+        assertEquals(listOf("Alien"), titles("continue"), "what was begun stays whole, wherever it is")
+        assertEquals(2, library.favorites().size, "nothing but Home changed")
+
+        library.setHomeChoices(HomeChoices.NONE)
+        library.setProfileSetting(HomeLayout.KEY, HomeLayout.DEFAULT.moved(HomeSection.FAVORITES, -100).encode())
+        assertEquals(before, library.home().rows, "switched off, Home is as it was")
+    }
+
+    @Test
+    fun aRowIsFilledFromWhatIsFurtherBackAndACollectionIsWhole() = runTest {
+        films(*Array(12) { "Film ${'A' + it} (2001)" })
+        val works = library.movies().map { it.item.id }
+        val picks = library.createCollection("Picks")
+        works.take(3).forEach { library.addToCollection(picks.id, it) }
+        works.take(4).forEach { library.setFavorite(it, true) }
+        val layout = HomeLayout.DEFAULT.moved(HomeSection.FAVORITES, -100)
+        library.setProfileSetting(HomeLayout.KEY, layout.encode())
+        library.setHomeChoices(HomeChoices(noRepeats = true).with(ChosenRow.collection(picks.id, null), layout))
+        val rows = library.home(rowLimit = 5).rows.associate { row -> row.id to row.entries.map { it.item.id } }
+        assertEquals(works.take(3).toSet(), rows.getValue(ChosenRow.collection(picks.id, null).key).toSet())
+        val others = rows - "favorites" - ChosenRow.collection(picks.id, null).key
+        assertTrue(others.values.first().size == 5, "still full: $rows")
+        assertTrue(others.values.flatten().none { it in works.take(4) })
+    }
+
+    @Test
+    fun anEpisodeCountsAsItsShow() {
+        val id = dev.reflux.core.model.MediaId("show")
+        fun entry(item: dev.reflux.core.model.MediaItem) = LibraryEntry(item, emptyMap(), null, dev.reflux.core.model.Availability.entries.first(), favorite = false)
+        val show = entry(dev.reflux.core.model.Show(id, "Severance", 2022))
+        val episodes = (1..2).map { entry(dev.reflux.core.model.Episode(dev.reflux.core.model.MediaId("e$it"), id, dev.reflux.core.model.MediaId("s1"), 1, it)) }
+        val rows = HomeRules.withoutRepeats(listOf(HomeRow("episodes", "New Episodes", episodes), HomeRow("shows", "TV Shows", listOf(show))), 20)
+        assertEquals(listOf("episodes"), rows.map { it.id })
+        assertEquals(episodes, rows.single().entries, "two episodes of one show are both there")
+    }
+
     @Test
     fun anEarlierLayoutKeepsItsOrderWhenARowAppears() = runTest {
         films("Heat (1995)")

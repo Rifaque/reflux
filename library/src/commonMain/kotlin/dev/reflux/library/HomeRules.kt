@@ -2,6 +2,7 @@ package dev.reflux.library
 
 import dev.reflux.core.model.ArtworkKind
 import dev.reflux.core.model.Availability
+import dev.reflux.core.model.Episode
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.MediaKind
 import dev.reflux.core.model.Movie
@@ -72,20 +73,21 @@ internal object HomeRules {
      * next; a row that would begin with the same [FIRST] works as an earlier one gives up its first until it does not; a row
      * with fewer than its minimum left is not shown. A row that keeps its content is left as it is, and counts for the rows
      * after it. Nothing here depends on chance.
+     * Not [apart], no row gives way to another here: [withoutRepeats] sees to that, by the order the rows are shown in.
      */
-    fun compose(candidates: List<RowCandidate>, rowLimit: Int): List<HomeRow> {
+    fun compose(candidates: List<RowCandidate>, rowLimit: Int, apart: Boolean = true): List<HomeRow> {
         val uses = HashMap<MediaId, Int>()
         val beginnings = mutableListOf<Set<MediaId>>()
         val suggested = mutableListOf<Set<MediaId>>()
         val rows = mutableListOf<HomeRow>()
         for (candidate in candidates) {
             var entries = candidate.entries.distinctBy { it.item.id }
-            if (!candidate.keepsItsContent) entries = entries.filter { (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }.take(rowLimit)
+            if (!candidate.keepsItsContent) entries = entries.filter { !apart || (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }.take(rowLimit)
             // The two rules each move works; both are applied until neither changes the row (each only removes or reorders, so it ends).
             do {
                 val before = entries
-                while (!candidate.keepsItsStart && !candidate.keepsItsContent && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
-                if (candidate.discovery) entries = apart(entries, suggested)
+                while (apart && !candidate.keepsItsStart && !candidate.keepsItsContent && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
+                if (apart && candidate.discovery) entries = apart(entries, suggested)
             } while (entries != before)
             if (entries.isEmpty() || entries.size < candidate.minimum) continue
             if (candidate.discovery) suggested += entries.take(OVERLAP_SPAN).mapTo(HashSet()) { it.item.id }
@@ -96,6 +98,30 @@ internal object HomeRules {
         }
         return rows
     }
+
+    /**
+     * [rows], as they are shown from the top, with no film or show twice (Beta 6, item 47): the first row that has it keeps it. An episode
+     * counts as its show, and works are told apart by their identity in the library, never by their names. A row that is a whole
+     * keeps everything, and counts for the rows after it: what one is in the middle of, new episodes, and a collection. Each other row is filled
+     * from what is further back in it, to [rowLimit]; one with nothing of its own left goes, since all of it is above.
+     */
+    fun withoutRepeats(rows: List<HomeRow>, rowLimit: Int): List<HomeRow> {
+        val seen = HashSet<MediaId>()
+        fun work(entry: LibraryEntry) = (entry.item as? Episode)?.showId ?: entry.item.id
+        return rows.mapNotNull { row ->
+            val section = HomeSection.of(row.id)
+            val whole = section in WHOLE_ROWS || row.id.startsWith(ChosenRow.Kind.COLLECTION.key + ":")
+            val entries = if (whole) row.entries else row.entries.filter { work(it) !in seen }
+            val shown = if (section == HomeSection.RECENT) entries else entries.take(rowLimit)
+            shown.mapTo(seen, ::work)
+            if (shown.isEmpty()) null else row.copy(entries = shown)
+        }
+    }
+
+    private val WHOLE_ROWS = setOf(HomeSection.CONTINUE, HomeSection.NEW_EPISODES, HomeSection.COLLECTIONS)
+
+    /** How many times a row's length is read of it while no title is repeated, so that it is still full without those above. */
+    const val SPARE = 4
 
     /**
      * [entries] arranged so that its first [OVERLAP_SPAN] share at most half with each of [earlier] (AC-HOME-10-5): in order, a work

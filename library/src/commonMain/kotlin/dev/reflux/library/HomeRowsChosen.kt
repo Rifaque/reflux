@@ -54,6 +54,8 @@ data class HomeChoices(
     /** Cards that are not the row's usual: by a section's key or a chosen row's key, wide or poster. */
     val wide: Set<String> = emptySet(),
     val poster: Set<String> = emptySet(),
+    /** No film or show in a row when a row above has it ([HomeRules.withoutRepeats]). */
+    val noRepeats: Boolean = false,
 ) {
     val isDefault: Boolean get() = this == NONE
 
@@ -123,6 +125,7 @@ data class HomeChoices(
         put("genre-off", genresOff)
         put("wide", wide)
         put("poster", poster)
+        if (noRepeats) add("no-repeats=1")
     }.joinToString(";")
 
     companion object {
@@ -142,7 +145,7 @@ data class HomeChoices(
                 ChosenRow(kind, parts[1], after, parts[3] == "1")
             }.distinctBy { it.key }
             fun of(name: String) = fields.firstOrNull { it.first == name }?.let { values(it.second) }.orEmpty()
-            return HomeChoices(rows, of("genre-on"), of("genre-off"), of("wide"), of("poster"))
+            return HomeChoices(rows, of("genre-on"), of("genre-off"), of("wide"), of("poster"), "1" in of("no-repeats"))
         }
     }
 }

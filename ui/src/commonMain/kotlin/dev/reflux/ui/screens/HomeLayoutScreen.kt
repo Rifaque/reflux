@@ -110,6 +110,12 @@ internal fun HomeLayoutScreen(app: AppState) {
                     }
                 }
             }
+            item(key = "repeats") {
+                SwitchRow(
+                    "Show each title once", "A film or show is left out of a row when a row above it has it. Continue Watching, New Episodes and collections stay whole.",
+                    choices.noRepeats, Modifier.padding(top = 12.dp).testTag("no-repeats"),
+                ) { app.changeHome { l, c -> l to c.copy(noRepeats = !c.noRepeats) } }
+            }
             item(key = "genres") {
                 Column2 {
                     Section("Genres")
@@ -183,7 +189,7 @@ internal fun HomeLayoutScreen(app: AppState) {
                         enabled = !layout.isDefault || !choices.isDefault, name = "Reset Home to its default",
                     )
                     Text(
-                        "Puts the rows back in Reflux's order, all shown, with their usual cards, and takes off the rows and genres you added or switched. Your collections and pinned libraries are not touched.",
+                        "Puts the rows back in Reflux's order, all shown, with their usual cards, takes off the rows and genres you added or switched, and shows a title in more than one row again. Your collections and pinned libraries are not touched.",
                         style = LocalTypography.current.caption, color = RefluxColors.contentTertiary,
                     )
                 }
