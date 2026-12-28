@@ -126,7 +126,9 @@ class SilentSourceTest {
         val requests = server.requests
         server.resume()
         awaitReal("playback to go on by itself", 20_000) { world.player.state.value.status == PlayerStatus.PLAYING }
-        assertNull(world.app.playback?.error, "the message made way")
+        // The engine says it plays a moment before the session has been given its turn to hear of it (B-107).
+        awaitReal("the message to make way") { world.app.playback?.error == null }
+        assertNotNull(world.app.playback, "the playback itself goes on")
         assertEquals(requests, server.requests, "on the connection that was held, without trying again")
         world.app.playback?.close()?.let { release -> awaitReal("the engine to be released", 10_000) { release.isCompleted } }
     }

@@ -3167,3 +3167,4 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 - **Blurry text (item 8):** letters measured at 1 to 1.08 times their size and at 100, 125, 150 and 200 %: no loss. A render on a computer, not a device's screen.
 - **The full check with all of this** (`./gradlew --continue check`, Windows 11, physical): passed in 7 min 44 s.
 - **Hosted CI on the third push** (`64f7666e3`): CI 52198494562 passed in 12 min, Packaging 52198494560 in 17 min.
+- **Hosted CI on the fourth push** (`8fc86db6b`): CI 52213337313 failed in one test of the desktop window tests, [B-107](../BETA-BUG-TRACKER.md#b-107), every other job passed; Packaging 52213337225 passed. The test's fault was reproduced on purpose on Windows 11 (physical), 3 of 3, and is gone, 3 of 3.
