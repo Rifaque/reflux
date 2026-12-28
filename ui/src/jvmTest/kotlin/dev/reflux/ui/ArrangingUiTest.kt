@@ -261,6 +261,28 @@ class ArrangingUiTest {
         }
     }
 
+    /** Seen on a Fire TV: the menu's row was kept, and took focus again when a page was opened from another row later. */
+    @Test
+    fun aPageOpenedAfterAMenuWasClosedHasTheFocus() {
+        val world = pinned()
+        television(world, platform(world, television = true)) { app ->
+            await("the places") { Destination.Collections in app.navigationPlaces }
+            fun focused() = onAllNodes(isFocused()).fetchSemanticsNodes().firstOrNull()
+            fun inNavigation() = focused()?.let { node -> generateSequence(node) { it.parent }.any { it.config.getOrNull(SemanticsProperties.TestTag) == NAVIGATION_COLUMN } }
+            remote(app, Key.ARROW_LEFT)
+            remote(app, Key.ARROW_DOWN, times = app.navigationDestinations.indexOf(Destination.Collections))
+            runOnIdle { app.dispatch(SemanticAction.MENU) }
+            await("its menu") { there(DETAILS_SHEET) && has("Unpin") }
+            remote(app, Key.BACK)
+            await("the navigation again") { !there(DETAILS_SHEET) && inNavigation() == true }
+            remote(app, Key.ARROW_DOWN, times = app.navigationDestinations.indexOf(Destination.Settings) - app.navigationDestinations.indexOf(Destination.Collections))
+            remote(app, Key.DPAD_CENTER)
+            await("Settings") { app.navigator.current == Destination.Settings }
+            mainClock.advanceTimeBy(1_500); waitForIdle()
+            assertEquals(false, inNavigation(), "focus is on the page: ${focused()?.config}")
+        }
+    }
+
     /**
      * B-352: on Windows a letter's curves are smoothed at their tops and feet as at their sides, at the sizes the interface is set in.
      * Hinted, the first row of a curve is as bright as its stroke at once, whatever the size; smoothed, it begins faint at most sizes.

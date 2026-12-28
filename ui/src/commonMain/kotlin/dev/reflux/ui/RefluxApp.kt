@@ -259,6 +259,8 @@ internal data class ChromeInsets(
     val top: Dp,
     val bottom: Dp,
     val start: Dp = 0.dp,
+    /** A phone's page starts level with the profile's button in the corner, and not beneath the row that has the way back. */
+    val besideCorner: Boolean = false,
     /**
      * How far a page that opens on artwork indents its own content: where its artwork runs under the navigation, the page is the
      * whole window and its content starts after [start]. Zero on every other page, which is placed beside the navigation instead.
@@ -330,7 +332,7 @@ private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompt
     val insets = when (navigation) {
         // A page reached from somewhere has a way back in its top corner; with a controller in hand, its
         // button prompts sit above the sections, and the page ends clear of them too.
-        NavigationStyle.BOTTOM_BAR -> ChromeInsets(top = if (onSection) 20.dp else 72.dp, bottom = if (typing) 12.dp else 10.dp + NavigationBarHeight + 28.dp + if (prompts) 52.dp else 0.dp)
+        NavigationStyle.BOTTOM_BAR -> ChromeInsets(besideCorner = onSection, top = if (onSection) 20.dp else 72.dp, bottom = if (typing) 12.dp else 10.dp + NavigationBarHeight + 28.dp + if (prompts) 52.dp else 0.dp)
         // A remote has its own Back: a television's pages start close to the top of its safe area (a page that opens on artwork reaches the window's top).
         // With a controller's prompts across its top, a page that starts with a control (Search's field) starts beneath them,
         // where focus already stops (B2-017): the field cannot scroll any lower than where the page starts (H2 to H4, B-144).
@@ -1526,6 +1528,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
     // Closed by Back or by a choice that leaves its row there, focus comes to that row again, and not to where the viewer is.
     var menuFrom by remember { mutableStateOf<Destination?>(null) }
     val menuReturn = dev.reflux.ui.components.rememberPanelReturn()
+    var menuHad by remember { mutableStateOf(false) }
     val closeMenu: (Boolean) -> Unit = { toRow ->
         menuOf = null
         if (toRow) {
@@ -1651,7 +1654,10 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                         shown,
                         busy,
                         (if (here) Modifier.focusRequester(focus.current) else Modifier)
-                            .then(if (destination == menuFrom) Modifier.returnsFocus(menuReturn) else Modifier),
+                            .then(if (destination == menuFrom) Modifier.returnsFocus(menuReturn).onFocusChanged {
+                                // The viewer moved on from it: it is no longer where focus is to come back to.
+                                if (it.isFocused) menuHad = true else if (menuHad && menuOf == null) { menuHad = false; focus.menuRow = null; entry?.afterPanel = null }
+                            } else Modifier),
                         Modifier.selectionPlace(track, destination),
                         viewer,
                         unfolded = if (sidebar) unfolded else null,

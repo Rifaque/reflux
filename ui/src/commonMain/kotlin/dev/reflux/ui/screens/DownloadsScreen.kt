@@ -184,8 +184,8 @@ internal fun DownloadsScreen(app: AppState) {
                 val room = LocalLayout.current
                 var tight by remember(room.columns, room.posterWidthDp, room.navigationWidthDp, LocalDensity.current, selects, keeps) { mutableStateOf(false) }
                 val select: @Composable () -> Unit = { if (selects) Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads") }
-                // Level with the profile's button in the corner, and ending before it.
-                Row((if (upright) Modifier.raised(16.dp).padding(end = 48.dp) else Modifier).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (upright) 0.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Where the profile's button is in the corner beside it: level with that, and ending before it.
+                Row((if (insets.besideCorner) Modifier.raised(16.dp).padding(end = 48.dp) else Modifier).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (upright) 0.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { PageName { if (it > 1) tight = true } }
                     if (!upright) select()
                     if (keeps) KeepWatching(brief = upright || tight) { app.offlineOpen = true }

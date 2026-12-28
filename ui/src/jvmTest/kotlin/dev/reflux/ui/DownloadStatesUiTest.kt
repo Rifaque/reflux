@@ -193,6 +193,14 @@ class DownloadStatesUiTest {
                 val profile = onAllNodesWithContentDescription("Profile", substring = true).fetchSemanticsNodes().map { it.boundsInRoot }
                 assertTrue(profile.none { it.overlaps(settings) || it.overlaps(at) }, "$size: and the profile's button is over neither")
                 assertTrue(at.right <= settings.left && settings.left - at.right <= 24f * size.density, "$size: beside it ($at, $settings)")
+                if (size == ReviewSize.PHONE) {
+                    // Opened from Profile there is a way back above it, and the line has the whole width.
+                    runOnIdle { app.go(Destination.Profiles); app.navigator.nest(Destination.Downloads) }
+                    await("the page again, in its place") { runCatching { onNodeWithContentDescription("Download settings").fetchSemanticsNode().boundsInRoot.right > size.width - 24f }.getOrDefault(false) }
+                    settled(); save("downloads-keep-phone-back")
+                    val back = onNodeWithContentDescription("Back").fetchSemanticsNode().boundsInRoot
+                    assertTrue(onNode(keep).fetchSemanticsNode().boundsInRoot.top >= back.bottom - 1f, "beneath the way back")
+                }
                 onNode(keep).performClick()
                 await("what it would keep") { shows("Ready to keep") && shows("Ronin") }
                 settled(); save("downloads-keep-sheet-${size.name.lowercase()}")
