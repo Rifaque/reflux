@@ -3270,3 +3270,5 @@ One run each; 200 ms of the first number tell a hold from a tap. On the phone (p
 - **What this is not:** a remote or a controller in the hand. The keys are the system's simulated events; the controller is a virtual device of the kernel.
 - **Windows (physical), a real window with the real engine on a hidden desktop:** `HoldSpaceWindowTest`, 1 test, 0 failed; the presses were simulated, repeated as Windows does and as X11 does.
 - **The full check** (Windows 11, physical): first run 2 of 1,431 interface tests failed: a television test whose simulated remote never let OK go, which was put right, and `CollectionsUiTest` ([B-376](../BETA-BUG-TRACKER.md#b-376)). Second run: passed.
+- **Hosted on `dbd2ca5cc`:** CI 52318139906 and Packaging 52318139790 passed.
+- **Installed:** the shrunk build of `dbd2ca5cc` over the one before it on the tablet, the phone and the Fire TV Stick (physical). It was started on the tablet and the stick, without a crash; on the stick the library was seen as it was. It was not started on the phone, which was in use.
