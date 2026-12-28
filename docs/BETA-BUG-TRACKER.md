@@ -6955,9 +6955,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the engine reads from the key frame before the place jumped to. A line that began before that key frame is not read, so it does not show; the next one does.
 - **Only inside Matroska files:** a subtitle file beside the film is read whole and was never affected.
 - **Fix:** with an embedded track chosen, a jump begins reading up to ten seconds earlier, and only the subtitles of that stretch are handed on (`LinesInProgress`). It reads no more than the connection brings in 0.3 s, 16 MB at most; where even three seconds cost more, it does as before.
-- **Tests:** `LinesInProgressTest`; `SubtitleSeekOnDeviceTest.aLineThatBeganBeforeTheKeyFrameIsDrawnAfterAJumpIntoIt` on a tablet and a Fire TV Stick (physical): without the fix it fails ("expected long line 2, but was empty"), with it 4 tests pass and jumps take 5 to 122 ms.
+- **Tests:** `LinesInProgressTest`; `SubtitleSeekOnDeviceTest.aLineThatBeganBeforeTheKeyFrameIsDrawnAfterAJumpIntoIt` on a phone, a tablet and a Fire TV Stick (physical): without the fix it fails on the stick ("expected long line 2, but was empty"), with it 4 tests pass on each and jumps take 5 to 240 ms.
 - **What is left:** a film resumed inside a line, with its track chosen by default, can still miss that one line; so can a very large film over a slow connection.
-- **Status:** Verified on a tablet and a Fire TV Stick (physical) · **Last updated:** 2026-12-28
+- **Status:** Verified on a phone, a tablet and a Fire TV Stick (physical) · **Last updated:** 2026-12-28
 
 <a id="b-372"></a>
 ### B-372: `DownloadsUiTest` fails now and then

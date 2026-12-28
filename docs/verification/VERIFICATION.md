@@ -3283,13 +3283,15 @@ One run each; 200 ms of the first number tell a hold from a tap. On the phone (p
 | --- | --- | --- | --- |
 | Fire TV Stick | 1 of 4 failed: "expected long line 2, but was empty" | 4 passed | 5 to 122 ms |
 | Tablet, Android 16 | Not run | 4 passed | 11 to 108 ms |
+| Phone, Android 17 | Not run | 4 passed | 11 to 240 ms |
 
-**What the player looks like.** `PlayerPicturesOnDeviceTest` plays a film with forty chapters and twelve subtitle tracks with long names, opens every list, scrolls the chapters, holds for double speed and goes to the mini-player. It passed on the phone (Android 17, upright and on its side), the tablet (both ways) and, by simulated remote keys, the Fire TV Stick. Its pictures were looked at: the shade reaches every edge, beside the cutout too; the controls are clear of it; the lists end at their panel; the tabs stay; the hold leaves the timeline and "2×". The equal width of the seven speeds came after these pictures and is covered by the interface tests.
+**What the player looks like.** `PlayerPicturesOnDeviceTest` plays a film with forty chapters and twelve subtitle tracks with long names, opens every list, scrolls the chapters, holds for double speed and goes to the mini-player. It passed on the phone (Android 17, upright and on its side), the tablet (both ways) and, by simulated remote keys, the Fire TV Stick. Its pictures were looked at: the shade reaches every edge, beside the cutout too; the controls are clear of it; the lists end at their panel; the tabs stay; the hold leaves the timeline and "2×". The equal width of the seven speeds came later; it was seen on the phone.
 
 **The mini-player.**
 
 | Where | Sets out after | Takes | Longest step |
 | --- | --- | --- | --- |
+| Phone, 14 trips | 58 to 196 ms | 242 to 292 ms, 18 to 34 frames | 32 ms |
 | Tablet, 14 trips | 45 to 167 ms | 247 to 298 ms, 28 to 35 frames | 29 ms |
 | Windows 11, a 640 × 360 film, 6 trips | 85 to 179 ms | about 300 ms | 28 ms |
 | Windows 11, a 3840 × 2160 film, 6 trips | 159 to 273 ms | about 300 ms | 33 ms |
@@ -3300,6 +3302,8 @@ Windows ran in real windows with the real engine on a desktop that is not displa
 
 **The full check** (`./gradlew --continue check`, Windows 11, physical) passed in 8 min 26 s: 1,434 interface tests, 0 failed, 15 skipped. The run before it failed in Android's lint alone, for a missing opt-in in a new file, which was put right. The website's tests, build and link checks passed.
 
-**Hosted on `2efd58fc6`:** CI 52337380782 failed in one of 310 window tests, `PlayerChromeResizeTest`, which still expected the old sizes of the buttons; window tests are not part of the local check. With the new sizes (38, 42 and 48 dp) it passed on Linux (VM, WSL2, Xvfb).
+**Hosted on `2efd58fc6`:** CI 52337380782 failed in one of 310 window tests, `PlayerChromeResizeTest`, which still expected the old sizes of the buttons; window tests are not part of the local check. With the new sizes (38, 42 and 48 dp) it passed on Linux (VM, WSL2, Xvfb). On `df942e088` CI 52340437023 passed at its second attempt (in the first, one job could not download its packages) and Packaging 52340436821 passed.
 
-**Not checked:** a remote, a controller or a mouse in the hand; Windows on a visible display; the phone's mini-player again after this change, since the phone was no longer connected; a Linux desktop; Google TV.
+**Installed:** the shrunk build of `2efd58fc6` on the phone, the tablet and the Fire TV Stick. It started on each without a crash.
+
+**Not checked:** a remote, a controller or a mouse in the hand; Windows on a visible display; a Linux desktop; Google TV.
