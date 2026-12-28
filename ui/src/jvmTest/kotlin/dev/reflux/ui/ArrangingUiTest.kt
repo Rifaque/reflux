@@ -153,11 +153,15 @@ class ArrangingUiTest {
             save("arrange-home-tv-sheet")
             onAllNodes(hasContentDescription("Move", substring = true) or hasText("Move"))[0].performSemanticsAction(SemanticsActions.OnClick)
             await("picked up") { app.arranging != null && has("2 of ") }
+            fun onRow(key: String) = onAllNodes(isFocused() and hasTestTag("row:$key")).fetchSemanticsNodes().isNotEmpty()
+            await("the highlight on it") { onRow(before[1]) }
             repeat(3) { press(Key.ARROW_DOWN) }
             await("three down", { "${order(world)}" }) { has("5 of ") }
             save("arrange-home-tv-held")
+            assertTrue(onRow(before[1]), "and it goes along")
             press(Key.BACK)
             assertEquals(null, app.arranging)
+            assertTrue(onRow(before[1]), "and stays with it")
             assertEquals(Destination.HomeLayout, app.navigator.current, "Back put the row back, and nothing else")
             assertEquals(before, order(world))
             onAllNodes(hasTestTag("row:${before[1]}"))[0].performSemanticsAction(SemanticsActions.OnClick)
@@ -168,6 +172,12 @@ class ArrangingUiTest {
             press(Key.DPAD_CENTER)
             await("kept") { order(world).first() == before[1] }
             assertEquals(null, app.arranging)
+            // Taken off Home from its sheet: the highlight is on the row that takes its place.
+            onAllNodes(hasTestTag("row:${before[2]}"))[0].performSemanticsAction(SemanticsActions.RequestFocus)
+            onAllNodes(hasTestTag("row:${before[2]}"))[0].performSemanticsAction(SemanticsActions.OnClick)
+            await("its sheet") { there(DETAILS_SHEET) }
+            onAllNodes(hasContentDescription("Remove from Home", substring = true))[0].performSemanticsAction(SemanticsActions.OnClick)
+            await("the next row") { !there("row:${before[2]}") && onRow(before[3]) }
         }
     }
 

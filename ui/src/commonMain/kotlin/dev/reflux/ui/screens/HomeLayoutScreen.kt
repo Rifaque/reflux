@@ -56,6 +56,8 @@ import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.rememberArrange
+import dev.reflux.ui.components.rememberPanelReturn
+import dev.reflux.ui.components.returnsFocus
 import dev.reflux.ui.components.says
 import dev.reflux.ui.components.takesFocus
 import dev.reflux.ui.state.AppState
@@ -107,7 +109,17 @@ internal fun HomeLayoutScreen(app: AppState) {
     val genresOn = choices.genresInOrder(model.genres.filter { choices.showsGenre(it.name, it.automatic) }) { it.name }
     val genreOrder = genres.order(genresOn.map { GENRE + it.name })
 
-    open?.let(byKey::get)?.let { entry -> HomeRowSheet(app, entry, model, order, { rows.pickUp(entry.key, order) }, { genresOpen = true }) { open = null } }
+    // Focus goes back to the row its sheet was opened from, which it is then moved with; and to its neighbour where the row was taken off.
+    val back = rememberPanelReturn()
+    var backTo by remember { mutableStateOf<String?>(null) }
+    open?.let(byKey::get)?.let { entry ->
+        HomeRowSheet(app, entry, model, order, { rows.pickUp(entry.key, order) }, { genresOpen = true }) { removed ->
+            open = null
+            val at = order.indexOf(entry.key)
+            backTo = if (removed) order.getOrNull(at + 1) ?: order.getOrNull(at - 1) else entry.key
+            back.back()
+        }
+    }
     when (asking) {
         COLLECTION -> ChooseSheet(
             app, "Add a collection", model.collections.map { Triple(it.id, it.name, it.origin) }, "Every collection you have is on Home already, or you have none yet.",
@@ -141,7 +153,7 @@ internal fun HomeLayoutScreen(app: AppState) {
                     Arranged(rows, key) {
                         HomeRowLine(
                             app, rows, order, entry, model, index, phone, television, genresOpen,
-                            Modifier.then(if (index == 0) Modifier.initialFocus() else Modifier).testTag("row:$key"),
+                            Modifier.then(if (index == 0) Modifier.initialFocus() else Modifier).then(if (key == backTo) Modifier.returnsFocus(back) else Modifier).testTag("row:$key"),
                             onGenres = { genresOpen = !genresOpen },
                         ) { open = key }
                     }
@@ -416,12 +428,12 @@ private fun CardsSketch(wide: Boolean, modifier: Modifier = Modifier, scale: Flo
  * and moved on the page itself, where its new place is seen; a finger, which can drag it by its grip, has a step up and down as well.
  */
 @Composable
-private fun HomeRowSheet(app: AppState, entry: HomeItem, model: HomeLayoutModel, order: List<String>, onPickUp: () -> Unit, onGenres: () -> Unit, onClose: () -> Unit) {
+private fun HomeRowSheet(app: AppState, entry: HomeItem, model: HomeLayoutModel, order: List<String>, onPickUp: () -> Unit, onGenres: () -> Unit, onClose: (removed: Boolean) -> Unit) {
     val name = entry.name(model)
     val wide = entry.wide(model.choices)
     val at = order.indexOf(entry.key)
     fun move(by: Int) = app.changeHome { l, c -> c.stepped(l, entry.key, by) }
-    DetailsSheet(app, name, onClose, width = 380.dp, header = {
+    DetailsSheet(app, name, { onClose(false) }, width = 380.dp, header = {
         Column(Modifier.fillMaxWidth().padding(bottom = 4.dp).heading().semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(name, style = LocalTypography.current.title, maxLines = 2)
             Text(entry.note(model), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2)
@@ -433,14 +445,14 @@ private fun HomeRowSheet(app: AppState, entry: HomeItem, model: HomeLayoutModel,
                 CardsChoice("Wide", true, wide, "Wide cards for $name", Modifier.weight(1f).testTag("wide:${entry.key}")) { app.chooseCards(entry, true) }
             }
             if (at >= 0) Column {
-                if (LocalLayout.current.showsFocus) SheetAction(Icon.GRIP, "Move", "Now ${at + 1} of ${order.size}") { onClose(); onPickUp() }
+                if (LocalLayout.current.showsFocus) SheetAction(Icon.GRIP, "Move", "Now ${at + 1} of ${order.size}") { onClose(false); onPickUp() }
                 else {
                     if (at > 0) SheetAction(Icon.CHEVRON_UP, "Move up", "Now ${at + 1} of ${order.size}") { move(-1) }
                     if (at < order.lastIndex) SheetAction(Icon.CHEVRON_DOWN, "Move down", if (at == 0) "Now first" else null) { move(1) }
                 }
-                if (entry.key == HomeSection.GENRES.key) SheetAction(Icon.SORT, "Choose and order genres", null) { onClose(); onGenres() }
+                if (entry.key == HomeSection.GENRES.key) SheetAction(Icon.SORT, "Choose and order genres", null) { onClose(false); onGenres() }
                 SheetAction(Icon.EYE_OFF, "Remove from Home", if (entry is HomeItem.Chosen) "Nothing is deleted. You can add it again" else "Nothing is deleted. It waits under Add to Home") {
-                    onClose()
+                    onClose(true)
                     app.changeHome { l, c -> entry.hiddenIn(l, c) }
                 }
             }
