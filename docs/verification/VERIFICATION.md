@@ -3248,4 +3248,6 @@ One run each; 200 ms of the first number tell a hold from a tap. The phone hands
 - **Posters (B-368):** at most 0.0003 px off their way in a test, 10.3 px before.
 - **The full check** (`./gradlew --continue check`, Windows 11, physical) passed in 7 min 27 s: 1,419 interface tests, 0 failed, 15 skipped. The first run is not counted: a second build was started beside it and replaced its classes. It and the run after it did find two breaches of the rules for movement, put right since.
 - **Linux (VM, WSL2):** the tests of the player, its controls, the sidebar, cards, Downloads, the hero, grids and Collections passed.
+- **Hosted CI on `b36750091`:** CI 52300610627 passed. Packaging 52300610636 made every package and failed in one question of the check of Reflux Setup on Linux, which its own kill had caused ([B-373](../BETA-BUG-TRACKER.md#b-373)).
+- **Installed and started,** each with its library as it was: `b36750091` over the build before it on the tablet and the Fire TV Stick (physical).
 - **Not checked:** the movement on Windows on a visible display, HDR and turned films in it; the mini-player on a Linux desktop, which is unchanged; the hold's times with a mouse.

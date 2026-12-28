@@ -53,7 +53,7 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-373.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-374.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
@@ -61,7 +61,7 @@ As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358). Open: [B-359](#b-359) |
-| Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370). Implemented: [B-367](#b-367), [B-369](#b-369). Closed, not a Reflux fault: [B-363](#b-363). Open: [B-371](#b-371), [B-372](#b-372) |
+| Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370). Implemented: [B-367](#b-367), [B-369](#b-369). Closed, not a Reflux fault: [B-363](#b-363). Open: [B-371](#b-371), [B-372](#b-372). A check put right: [B-373](#b-373) |
 | Beta 6, Phase 6 (the sidebar's movement) | Fixed: [B-360](#b-360), [B-361](#b-361), [B-362](#b-362) |
 | Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352), [B-355](#b-355) |
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
@@ -6956,5 +6956,14 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Test · **Platforms:** Windows · **Priority:** Low
 - **Found:** 2026-12-28: `theDownloadsPageListsEveryCopyWithWhatCanBeDoneAboutIt` failed once in a full check and passed in the next, on the same code. The cause is not known.
 - **Status:** Open · **Last updated:** 2026-12-28
+
+<a id="b-373"></a>
+### B-373: The packaging check now and then blames the uninstall for a folder its own kill left
+
+- **Kind:** Test · **Platforms:** Linux · **Priority:** Low
+- **Found:** 2026-12-28, Packaging 52300610636: "no downloads are left behind" failed, with one folder of the install command left in the cache.
+- **Cause:** the check stops an installation with a kill, as a loss of power would. The pattern it kills by also fits the command's own clearing up; hit there, the folder stays, and the command removes such folders only after twelve hours. That a killed clearing up leaves the folder was shown apart (WSL2); that this is what happened on the runner is the likely reading, not seen.
+- **Fix:** the check removes what its kills left before it goes on, so that its last question is about the commands that ran undisturbed.
+- **Status:** Fixed in source · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).
