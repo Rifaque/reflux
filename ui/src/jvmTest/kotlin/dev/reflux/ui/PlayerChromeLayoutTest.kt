@@ -46,10 +46,10 @@ class PlayerChromeLayoutTest {
         val large = sizes(2560, 1440)
         assertTrue(compact.pause < standard.pause && standard.pause < large.pause, "play/pause: ${compact.pause} < ${standard.pause} < ${large.pause}")
         assertTrue(compact.timelineHeight < standard.timelineHeight && standard.timelineHeight < large.timelineHeight, "the timeline's target grows")
-        assertEquals(44f, compact.pause, 1f, "a compact window keeps today's play button")
-        assertEquals(28f, compact.timelineHeight, 1f, "and today's timeline target")
-        assertEquals(68f, large.pause, 1f)
-        assertEquals(44f, large.timelineHeight, 1f)
+        // B-377: the largest window's are not far above the smallest's; a pointer aims as well in either.
+        assertEquals(38f, compact.pause, 1f)
+        assertEquals(48f, large.pause, 1f)
+        assertEquals(30f, large.timelineHeight, 1f)
     }
 
     /** AC-PLAY-18-3: a wide window's timeline is as wide as the window, less its margins and the two clocks. */
@@ -107,8 +107,14 @@ class PlayerChromeLayoutTest {
                     for ((name, box) in all) {
                         if (box.left < 0f || box.right > w + 0.5f || box.bottom > h + 0.5f) found += "$what: $name leaves the window: $box"
                         if (box.top < timeline.bottom - 0.5f) found += "$what: $name is not beneath the timeline"
-                        if (box.height < 39.5f || (box.width < 39.5f)) found += "$what: $name is ${box.width} x ${box.height}"
+                        if (box.height < 35.5f || (box.width < 35.5f)) found += "$what: $name is ${box.width} x ${box.height}"
                     }
+                    // B-377: the bar is compact and at the window's foot, and as near to its sides.
+                    val foot = h - all.maxOf { it.second.bottom }
+                    if (foot > 12f) found += "$what: $foot dp are left beneath the buttons"
+                    val line = h - timeline.center.y
+                    if (line > 80f) found += "$what: the timeline is $line dp above the foot"
+                    if (playback.isNotEmpty() && playback.first().second.left > 32f || w - all.maxOf { it.second.right } > 32f) found += "$what: the buttons are far from the sides"
                     all.zipWithNext { a, b -> if (b.second.left < a.second.right - 1f) found += "$what: ${b.first} is not after ${a.first}" }
                     if (w >= 960 && others.first().second.left - playback.last().second.right < 40f) found += "$what: the two groups are not apart"
                     onAllNodesWithText("Skip intro").fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.let {

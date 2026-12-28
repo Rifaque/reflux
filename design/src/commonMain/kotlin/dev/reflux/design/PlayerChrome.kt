@@ -14,6 +14,8 @@ enum class PlayerChromeTier { BASELINE, COMPACT, STANDARD, LARGE }
 data class PlayerChromeSpec(
     val tier: PlayerChromeTier,
     val buttonDp: Float,
+    /** What is drawn in a button, whatever its target grows to for a finger. */
+    val glyphDp: Float,
     val playButtonDp: Float,
     val playGlyphDp: Float,
     val buttonGapDp: Float,
@@ -28,8 +30,8 @@ data class PlayerChromeSpec(
     /** A pointer's height for the timeline: what is drawn stays a thin line through its middle. */
     val timelineHitDp: Float,
     val clockGapDp: Float,
-    /** Beyond the layout's own safe margin; 0 where that margin is enough. */
-    val sideMarginDp: Float,
+    /** From the window's sides (from a phone's cutout); null for the page's own margin, which on a television is its safe area. */
+    val sideMarginDp: Float?,
     val bottomPaddingDp: Float,
     val topPaddingDp: Float,
     val cornerLiftDp: Float,
@@ -56,29 +58,35 @@ object PlayerChrome {
     }
 
     private val BASELINE = PlayerChromeSpec(
-        PlayerChromeTier.BASELINE, buttonDp = 40f, playButtonDp = 44f, playGlyphDp = 22f, buttonGapDp = 2f, clockSp = 13f, titleSp = 30f,
+        PlayerChromeTier.BASELINE, buttonDp = 40f, glyphDp = 20f, playButtonDp = 44f, playGlyphDp = 22f, buttonGapDp = 2f, clockSp = 13f, titleSp = 30f,
         subtitleSp = 14f, trackDp = 4f, trackActiveDp = 6f, thumbDp = 0f, thumbActiveDp = 14f, timelineHitDp = 28f, clockGapDp = 12f,
-        sideMarginDp = 0f, bottomPaddingDp = 20f, topPaddingDp = 18f, cornerLiftDp = 104f,
+        sideMarginDp = null, bottomPaddingDp = 20f, topPaddingDp = 18f, cornerLiftDp = 80f,
         inactiveTrackAlpha = 0.26f, trackHalo = false,
     )
 
-    /** A small desktop window: today's sizes, with the timeline made easier to see (a thumb at rest, a stronger track, a soft edge). */
-    private val COMPACT = BASELINE.copy(tier = PlayerChromeTier.COMPACT, thumbDp = 10f, inactiveTrackAlpha = 0.40f, trackHalo = true)
+    /** In the hand: the targets are a finger's and end where the screen does, so nothing is left beneath them. */
+    private val HANDHELD = BASELINE.copy(sideMarginDp = 12f, bottomPaddingDp = 0f, topPaddingDp = 4f)
+
+    /** A small desktop window, with the timeline easier to see than a handheld's (a thumb at rest, a stronger track, a soft edge). */
+    private val COMPACT = BASELINE.copy(
+        tier = PlayerChromeTier.COMPACT, buttonDp = 36f, glyphDp = 18f, playButtonDp = 38f, playGlyphDp = 20f, thumbDp = 10f, timelineHitDp = 24f,
+        sideMarginDp = 12f, bottomPaddingDp = 4f, topPaddingDp = 8f, inactiveTrackAlpha = 0.40f, trackHalo = true,
+    )
 
     private val STANDARD = COMPACT.copy(
-        tier = PlayerChromeTier.STANDARD, buttonDp = 44f, playButtonDp = 48f, playGlyphDp = 24f, buttonGapDp = 4f, clockSp = 14f,
-        thumbDp = 12f, thumbActiveDp = 16f, timelineHitDp = 32f, bottomPaddingDp = 24f,
-        topPaddingDp = 20f, cornerLiftDp = 112f,
+        tier = PlayerChromeTier.STANDARD, buttonDp = 38f, glyphDp = 20f, playButtonDp = 42f, playGlyphDp = 23f, clockSp = 13.5f,
+        thumbDp = 12f, thumbActiveDp = 16f, timelineHitDp = 26f, sideMarginDp = 16f, bottomPaddingDp = 6f, topPaddingDp = 10f, cornerLiftDp = 88f,
     )
 
     private val LARGE = STANDARD.copy(
-        tier = PlayerChromeTier.LARGE, buttonDp = 60f, playButtonDp = 68f, playGlyphDp = 36f, buttonGapDp = 8f, clockSp = 17f, titleSp = 40f,
-        subtitleSp = 17f, trackDp = 5f, trackActiveDp = 8f, thumbDp = 16f, thumbActiveDp = 22f, timelineHitDp = 44f, clockGapDp = 18f,
-        sideMarginDp = 64f, bottomPaddingDp = 40f, topPaddingDp = 28f, cornerLiftDp = 144f,
+        tier = PlayerChromeTier.LARGE, buttonDp = 44f, glyphDp = 23f, playButtonDp = 48f, playGlyphDp = 27f, buttonGapDp = 4f, clockSp = 14.5f, titleSp = 34f,
+        subtitleSp = 15f, trackDp = 5f, trackActiveDp = 7f, thumbDp = 14f, thumbActiveDp = 18f, timelineHitDp = 30f, clockGapDp = 14f,
+        sideMarginDp = 24f, bottomPaddingDp = 10f, topPaddingDp = 14f, cornerLiftDp = 104f,
     )
 
-    fun spec(tier: PlayerChromeTier): PlayerChromeSpec = when (tier) {
-        PlayerChromeTier.BASELINE -> BASELINE
+    /** @param handheld a phone or a tablet, whose controls end at the screen's edge; a television's keep to its safe area. */
+    fun spec(tier: PlayerChromeTier, handheld: Boolean = false): PlayerChromeSpec = when (tier) {
+        PlayerChromeTier.BASELINE -> if (handheld) HANDHELD else BASELINE
         PlayerChromeTier.COMPACT -> COMPACT
         PlayerChromeTier.STANDARD -> STANDARD
         PlayerChromeTier.LARGE -> LARGE

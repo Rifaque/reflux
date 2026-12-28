@@ -62,6 +62,8 @@ internal fun screen(
     around: @Composable (@Composable () -> Unit) -> Unit = { it() },
     /** The system's bars around the window, as an edge-to-edge shell passes them. */
     bars: SystemBars = SystemBars.None,
+    /** What keeps the player's controls clear of a cutout, as an Android shell passes it (`PlayerOverlay`'s `safe`). */
+    playerSafe: Modifier = Modifier,
     /** The on-screen keyboard's room, as an Android shell passes it (`RefluxApp`'s `keyboard`). */
     keyboard: Modifier = Modifier,
     /** Where library reads run: a slow one shows what a large library looks like while it is read. */
@@ -96,7 +98,7 @@ internal fun screen(
                                 picture?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
                             }
                         }
-                        if (session.presentation == PlayerPresentation.FULL && placement.full) PlayerOverlay(state, session)
+                        if (session.presentation == PlayerPresentation.FULL && placement.full) PlayerOverlay(state, session, safe = playerSafe)
                     }
                 }
             }

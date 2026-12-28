@@ -107,6 +107,7 @@ internal fun VolumeControl(session: PlaybackSession, reading: VolumeReading, chr
             reading.buttonName(),
             { session.pressSpeaker(showing) },
             size = chrome.buttonDp.dp,
+            iconSize = chrome.glyphDp.dp,
             shortcut = "M",
             expanded = showing,
         )

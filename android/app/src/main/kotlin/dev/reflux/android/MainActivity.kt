@@ -448,7 +448,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (session != null && presentation == PlayerPresentation.FULL && placement.full) {
-                PlayerOverlay(app, session, Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
+                PlayerOverlay(app, session, safe = Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
             }
             // The system's window shows the picture, and what the viewer must not miss: its controls are the system's own.
             if (session != null && presentation == PlayerPresentation.SYSTEM) SystemWindowOverlay(app, session)

@@ -821,7 +821,8 @@ fun ProgressRing(fraction: Float, modifier: Modifier = Modifier, stroke: Dp = 2.
 
 /**
  * One of a set of places to be: a section of the library, a season, a list in the player. The one that is
- * selected is white on a soft pill; the rest are grey until pointed at. [compact] is for small panels.
+ * selected is white on a soft pill; the rest are grey until pointed at. [compact] is for small panels: its pill is no larger than its
+ * word needs, in the middle of a target as large as any (B-379).
  */
 @Composable
 fun Tab(
@@ -841,12 +842,14 @@ fun Tab(
     }
     Pressable(
         onClick, modifier.semantics { this.selected = selected }.because(why).then(if (why != null) Modifier.followPointer(pointer) else Modifier),
-        CircleShape, enabled, lift = 0f, role = Role.Tab,
+        CircleShape, enabled, lift = 0f, role = Role.Tab, inset = if (compact) ((target - COMPACT_PILL) / 2).coerceAtLeast(0.dp) else 0.dp,
     ) { active, pointed ->
         if (why != null) HoverLabel(pointer, why)
+        val lit = States.layer(if (selected) StateLayers.SELECTED else if (pointed) StateLayers.HOVER else 0f)
+        if (compact) Box(Modifier.matchParentSize().padding(vertical = ((target - COMPACT_PILL) / 2).coerceAtLeast(0.dp)).background(lit, CircleShape))
         Box(
-            Modifier.background(States.layer(if (selected) StateLayers.SELECTED else if (pointed) StateLayers.HOVER else 0f)).heightIn(min = target)
-                .then(if (compact) Modifier.padding(horizontal = 11.dp, vertical = 7.dp) else Modifier.padding(horizontal = if (layout.formFactor == FormFactor.PHONE) 10.dp else 16.dp)),
+            Modifier.then(if (compact) Modifier else Modifier.background(lit)).heightIn(min = target)
+                .then(if (compact) Modifier.padding(horizontal = 10.dp, vertical = 6.dp) else Modifier.padding(horizontal = if (layout.formFactor == FormFactor.PHONE) 10.dp else 16.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -858,6 +861,8 @@ fun Tab(
         }
     }
 }
+
+private val COMPACT_PILL = 30.dp
 
 /** A section title with an optional trailing action ("See all"). */
 @Composable
@@ -882,6 +887,11 @@ data class SliderStyle(
     val inactiveAlpha: Float = 0.26f,
     /** A soft dark edge under the track, so a thin line stays visible over a bright scene. */
     val halo: Boolean = false,
+    /**
+     * How far beneath the middle of a finger's target the line is drawn, for a line with other targets close under it: the target then
+     * reaches further up, where nothing else is, and the line is near what belongs to it (B-377).
+     */
+    val touchDropDp: Float = 0f,
 ) {
     companion object {
         val Default = SliderStyle()
@@ -974,7 +984,7 @@ fun Slider(
             }
         },
     ) {
-        val y = size.height / 2
+        val y = size.height / 2 + if (touch) style.touchDropDp.dp.toPx() else 0f
         val stroke = thickness.toPx()
         val x = size.width * fraction.coerceIn(0f, 1f)
         if (style.halo) drawLine(Color.Black.copy(alpha = 0.35f), Offset(0f, y), Offset(size.width, y), stroke + 2.dp.toPx(), StrokeCap.Round)

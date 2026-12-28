@@ -235,6 +235,40 @@ abstract class GenerateTestMedia : DefaultTask() {
                     (0..2).flatMap { listOf("-metadata:s:s:$it", "language=eng") } + output.get().file("three-subtitles.mkv").asFile.path,
             )
         }
+        // Lines that last eight seconds and begin every ten, with a key frame every two: a jump to the end of one lands after key frames that
+        // came later than the line did (B-371, SubtitleSeekOnDeviceTest).
+        val long = temporaryDir.resolve("long.srt").apply {
+            writeText((1..11).joinToString("\n") { "$it\n00:%02d:%02d,000 --> 00:%02d:%02d,000\nlong line $it\n".format(it * 10 / 60, it * 10 % 60, (it * 10 + 8) / 60, (it * 10 + 8) % 60) })
+        }
+        exec.exec {
+            commandLine(
+                "ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=5", "-f", "lavfi", "-i", "sine=frequency=440", "-i", long.path,
+                "-map", "0:v", "-map", "1:a", "-map", "2", "-t", "120", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "38", "-pix_fmt", "yuv420p", "-g", "10",
+                "-c:a", "aac", "-b:a", "32k", "-c:s", "srt", "-metadata:s:s:0", "language=eng", output.get().file("long-lines.mkv").asFile.path,
+            )
+        }
+        // As much as a film's lists can hold: forty chapters, and a dozen subtitle tracks with names longer than a line (PlayerPicturesOnDeviceTest).
+        val many = temporaryDir.resolve("many.ffmetadata").apply {
+            writeText(
+                ";FFMETADATA1\n" + (0 until 40).joinToString("") { index ->
+                    val title = if (index % 7 == 3) "Chapter ${index + 1}, in which rather more happens than its name has room for" else "Chapter ${index + 1}"
+                    "[CHAPTER]\nTIMEBASE=1/1000\nSTART=${index * 5000}\nEND=${index * 5000 + 5000}\ntitle=$title\n"
+                },
+            )
+        }
+        val oneLine = temporaryDir.resolve("one.srt").apply { writeText("1\n00:00:00,500 --> 00:03:00,000\nA line of the subtitles that are chosen\n") }
+        val names = listOf("English", "English for the deaf and hard of hearing, with descriptions of sound and music", "Latin American Spanish", "Brazilian Portuguese")
+        exec.exec {
+            commandLine(
+                listOf(
+                    "ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1280x536:rate=24,eq=brightness=0.25", "-f", "lavfi", "-i", "sine=frequency=440",
+                    "-i", oneLine.path, "-i", many.path, "-t", "200", "-map", "0:v", "-map", "1:a",
+                ) + (0 until 12).flatMap { listOf("-map", "2") } +
+                    listOf("-map_metadata", "3", "-map_chapters", "3", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "40", "-pix_fmt", "yuv420p", "-g", "24", "-c:a", "aac", "-b:a", "32k", "-c:s", "srt") +
+                    (0 until 12).flatMap { listOf("-metadata:s:s:$it", "title=${names[it % names.size]}", "-metadata:s:s:$it", "language=${listOf("eng", "eng", "spa", "por")[it % 4]}") } +
+                    output.get().file("many-lists.mkv").asFile.path,
+            )
+        }
         // One colour in many shapes: what is seen of each on the screen says whether the picture is put where it belongs
         // (B2-012, VideoGeometryOnDeviceTest). The windowboxed one has bars of its own, as some real files do.
         for ((name, size, filter) in listOf(
