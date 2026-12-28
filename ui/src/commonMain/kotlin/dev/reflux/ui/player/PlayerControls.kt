@@ -65,6 +65,13 @@ object PlayerControls {
         return controls.copy(lists = inline, more = controls.lists.firstOrNull { it !in inline })
     }
 
+    /** Where the transport is, for a device of [formFactor] in use by [modality]. */
+    fun transportOf(formFactor: FormFactor, modality: InputModality): Transport = when {
+        formFactor == FormFactor.TV -> Transport.REMOTE
+        formFactor == FormFactor.PHONE || modality == InputModality.TOUCH -> Transport.CENTRE
+        else -> Transport.BAR
+    }
+
     /**
      * Whether the player has a volume of its own to offer (D-59): a desktop's, with the speaker, its level and the indicator. Not
      * a phone's or a tablet's in hand, nor a television's, whose volume is the device's.
@@ -92,7 +99,7 @@ object PlayerControls {
         val lists = menus.filter { it !in tabsOnly }
         val inline = if (phone) lists.filter { it in phoneLists } else lists
         return PlayerControlSet(
-            transport = if (phone || modality == InputModality.TOUCH) Transport.CENTRE else Transport.BAR,
+            transport = transportOf(formFactor, modality),
             back = true,
             // Previous at the start of a film would only go back to its beginning, which the timeline does. A phone's
             // episode before is in its Episodes list, which has a button: one fewer in a narrow bar.

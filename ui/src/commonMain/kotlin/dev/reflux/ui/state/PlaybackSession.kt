@@ -762,7 +762,10 @@ class PlaybackSession internal constructor(
     fun handle(action: SemanticAction): Boolean {
         // The volume does not bring the controls up (B-207): it counts as still watching, and where the controls are showing
         // the player keeps them for as long as it keeps for any change of the volume.
-        if (changesVolume(action)) stillWatching() else touch()
+        // Nor does a seek key where they are away: the timeline alone answers it (docs/product/INPUT_MODEL.md, "Player").
+        if (changesVolume(action) || seeksWithControlsAway(action)) stillWatching() else touch()
+        // Another command while the picture is held is no longer the hold.
+        if (!changesVolume(action)) endBoost()
         // The right stick's scene navigation takes the buttons while it is under way (B-029): A commits, B cancels,
         // left and right fine-tune by one scene; nothing else acts until it ends.
         if (sceneScrub != null) {
@@ -827,6 +830,14 @@ class PlaybackSession internal constructor(
         SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN -> sceneScrub == null && menu == null && error == null && upAndDown != UpAndDown.LISTS
         else -> false
     }
+
+    /** Whether the player's controls are up, as its overlay last drew them. */
+    var controlsShown: Boolean = false
+        internal set
+
+    private fun seeksWithControlsAway(action: SemanticAction): Boolean =
+        (action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD) &&
+            !controlsShown && sceneScrub == null && menu == null && error == null && upNext == null && !volumePanelOpen
 
     /** What up and down are in the player, by what is in hand (docs/product/INPUT_MODEL.md, "Controller mapping"). */
     private enum class UpAndDown { VOLUME, LISTS, NOTHING }
@@ -940,7 +951,7 @@ class PlaybackSession internal constructor(
      */
     internal fun seekKey(action: SemanticAction, repeat: Boolean, nowMs: Long = UiClock.nowMs()) {
         val direction = if (action == SemanticAction.SEEK_FORWARD) 1 else -1
-        touch()
+        if (seeksWithControlsAway(action)) stillWatching() else touch()
         if (repeat && seekHold.repeats(direction, nowMs)) {
             val target = seekHold.repeat(nowMs) ?: return
             seekPreview = target
@@ -960,7 +971,7 @@ class PlaybackSession internal constructor(
         val underWay = seekJump != null && nowMs - jumpAtMs < SEEK_JUMP_REST_MS && abs(state.positionMs - jumpFrom) < abs(state.positionMs - jumpGoal)
         val from = if (underWay) jumpGoal else state.positionMs
         val goal = seekHold.press(direction, from, state.durationMs, nowMs)
-        if (underWay) seekTo(goal) else controller?.handle(action)
+        if (underWay) seekQuietly(goal) else controller?.handle(action)
         if (state.seekable == false) return
         jumpBefore = seekJump?.takeIf { it.forward == direction > 0 }?.amountMs ?: 0L
         jumpFrom = from
@@ -976,7 +987,7 @@ class PlaybackSession internal constructor(
         seekIdle?.cancel()
         val target = seekHold.release()
         seekPreview = null
-        if (target != null) seekTo(target)
+        if (target != null) seekQuietly(target)
     }
 
     private fun cancelSeekHold() {
@@ -1475,6 +1486,11 @@ class PlaybackSession internal constructor(
 
     fun seekTo(positionMs: Long) {
         touch()
+        seekQuietly(positionMs)
+    }
+
+    /** The seek without the controls: a seek key has said already that the viewer is there. */
+    private fun seekQuietly(positionMs: Long) {
         cancelUpNext()
         val target = positionMs.coerceAtLeast(0)
         if (player.state.value.seekable == false) seekRefused(target) else player.seekTo(target)
@@ -1503,30 +1519,39 @@ class PlaybackSession internal constructor(
 
     fun setSpeed(speed: Double) {
         touch()
-        boosted = false
+        endBoost()
         applySpeed(speed)
     }
 
-    /** A finger is held on the picture, and it plays at [BOOST_SPEED] for as long (PLAY-22). */
+    /** The picture is held, by a finger or a mouse button, and it plays at [BOOST_SPEED] for as long (PLAY-22). */
     var boosted by mutableStateOf(false)
         private set
     private var speedBeforeBoost = 1.0
+    private var pausedBeforeBoost = false
 
-    /** Plays at [BOOST_SPEED] until [endBoost]. False, and nothing happens, unless a picture is playing with nothing over it. */
+    /**
+     * Plays at [BOOST_SPEED] until [endBoost], a paused film too. False, and nothing happens, unless there is a picture with
+     * nothing over it.
+     */
     fun startBoost(): Boolean {
         val state = player.state.value
-        if (closed || boosted || state.status != PlayerStatus.PLAYING || presentation != PlayerPresentation.FULL || menu != null || error != null || upNext != null) return false
+        if (closed || boosted || state.status !in BOOSTABLE || presentation != PlayerPresentation.FULL || menu != null || error != null || upNext != null) return false
         stillWatching()
+        cancelSeekHold()
         speedBeforeBoost = state.speed
+        pausedBeforeBoost = state.status == PlayerStatus.PAUSED
         boosted = true
         applySpeed(BOOST_SPEED)
+        if (pausedBeforeBoost) player.play()
         return true
     }
 
-    /** The finger is lifted, or the player is left: the speed there was, whichever it was. */
+    /** Let go of, or the player is left or stops by itself: what there was, the speed whichever it was, and the pause. */
     fun endBoost() {
         if (!boosted) return
         boosted = false
+        // The pause first, so that nothing of what follows is heard at the other speed.
+        if (pausedBeforeBoost && player.state.value.status in BOOSTABLE) player.pause()
         applySpeed(speedBeforeBoost)
     }
 
@@ -1733,6 +1758,8 @@ class PlaybackSession internal constructor(
                 error = null
             }
         }
+        // The end, a failure or another film under a held picture ends the hold; the finger may stay where it is.
+        if (boosted && state.status !in BOOSTABLE) endBoost()
         watchWaiting(state.status)
         watchSilence(state)
         watchPassthrough(state)
@@ -1837,6 +1864,9 @@ class PlaybackSession internal constructor(
         /** How long after playback starts the source is asked what it did: its first report has arrived by then. */
         const val EVIDENCE_AFTER_MS = 5_000L
         val WAITING = setOf(PlayerStatus.LOADING, PlayerStatus.BUFFERING)
+
+        /** In these there is a picture to hold for double speed. */
+        val BOOSTABLE = setOf(PlayerStatus.PLAYING, PlayerStatus.PAUSED, PlayerStatus.BUFFERING)
 
         /** After a failure the player has one or two things left to do: every "go on" takes the first, back the way back. */
         val LEAVING = setOf(SemanticAction.BACK, SemanticAction.SELECT, SemanticAction.PLAY_PAUSE)

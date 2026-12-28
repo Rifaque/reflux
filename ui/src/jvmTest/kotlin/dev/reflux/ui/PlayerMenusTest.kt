@@ -119,6 +119,58 @@ class PlayerMenusTest {
         }
     }
 
+    /** Everything the player does, with a controller and nothing else, while it plays and while it waits for data. */
+    @Test
+    fun aControllerAloneDoesEverythingThePlayerDoes() {
+        val platform = FakePlatform(docksVideo = true)
+        screen(populated(), platform) { app ->
+            playShow(app, platform)
+            val player = platform.players.last()
+            val session = app.playback!!
+            fun press(button: GamepadButton) { runOnIdle { app.onGamepadButton(button, ControllerFamily.XBOX) }; waitForIdle() }
+            for (waiting in listOf(false, true)) {
+                val step = if (waiting) "waiting" else "playing"
+                runOnIdle { player.playTo(100_000); if (waiting) player.buffer() }
+                press(GamepadButton.FACE_SOUTH)
+                await("$step: A pauses") { player.state.value.status == dev.reflux.core.playback.PlayerStatus.PAUSED }
+                press(GamepadButton.FACE_SOUTH)
+                await("$step: and plays") { player.state.value.status != dev.reflux.core.playback.PlayerStatus.PAUSED }
+                if (waiting) runOnIdle { player.buffer() }
+                val from = player.state.value.positionMs
+                press(GamepadButton.DPAD_RIGHT)
+                await("$step: right is ten seconds on") { player.state.value.positionMs >= from + 9_000 }
+                val volume = player.state.value.volume
+                press(GamepadButton.DPAD_DOWN)
+                await("$step: down is quieter") { player.state.value.volume < volume }
+                press(GamepadButton.DPAD_UP)
+                await("$step: up is louder") { player.state.value.volume == volume }
+                // Every list, one after another, and out of them again.
+                press(GamepadButton.FACE_NORTH)
+                await("$step: the lists") { session.menu == PlayerMenu.SUBTITLES }
+                val lists = buildSet { repeat(4) { press(GamepadButton.DPAD_LEFT) }; repeat(8) { session.menu?.let(::add); press(GamepadButton.DPAD_RIGHT) } }
+                assertTrue(lists.containsAll(setOf(PlayerMenu.EPISODES, PlayerMenu.CHAPTERS, PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED, PlayerMenu.ADVANCED)), "$step: $lists")
+                press(GamepadButton.FACE_EAST)
+                await("$step: B closes the lists") { session.menu == null }
+                // Twice the speed is two choices away: the list, and a step in it. There is no held button for it (INPUT_MODEL.md).
+                press(GamepadButton.FACE_NORTH)
+                press(GamepadButton.DPAD_RIGHT)
+                await("$step: the speeds") { session.menu == PlayerMenu.SPEED }
+                press(GamepadButton.DPAD_DOWN)
+                press(GamepadButton.FACE_SOUTH)
+                await("$step: another speed") { player.state.value.speed != 1.0 }
+                runOnIdle { session.setSpeed(1.0); session.closeMenu() }
+                press(GamepadButton.SELECT)
+                await("$step: View is fullscreen") { platform.fullscreen }
+                press(GamepadButton.SELECT)
+                await("$step: and back") { !platform.fullscreen }
+                press(GamepadButton.FACE_EAST)
+                await("$step: B is the mini-player") { app.docked === session }
+                press(GamepadButton.STICK_RIGHT)
+                await("$step: RS is the player again") { app.docked == null && app.playback === session }
+            }
+        }
+    }
+
     /** B-262: the details are sentences; each is there whole, however many lines it takes. */
     @Test
     fun theDetailsAreNotCutShort() {

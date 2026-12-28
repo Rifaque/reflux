@@ -7,6 +7,7 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.unit.dp
@@ -25,32 +26,43 @@ private val EDGE_ACROSS = 32.dp
 private val EDGE_UP_DOWN = 56.dp
 
 /**
- * A finger on the picture beyond a tap (PLAY-20, PLAY-22): drawn up or down on the right half it is the device's volume, where
- * [changesVolume]; held still it plays at double speed until it is lifted. A tap, a double tap, a sideways drag and whatever a
- * control has taken are left to what else listens. Placed inside the tap detector, so that what it uses is no tap.
+ * How long the picture is pressed before it plays at double speed: as short as still tells it from a tap, which must go on
+ * meaning play, pause or a double tap. A tap is over in about a tenth of a second; the systems' own long press is 400 to 500 ms,
+ * which here is a wait. A mouse's click is the slower of the two.
+ */
+internal const val HOLD_TOUCH_MS = 200L
+internal const val HOLD_MOUSE_MS = 250L
+
+/**
+ * A press on the picture beyond a tap (PLAY-20, PLAY-22): a finger drawn up or down on the right half is the device's volume,
+ * where [changesVolume]; a finger or a mouse's first button held still plays at double speed until it is let go, wherever on the
+ * picture it is. A tap, a click, a double one, a sideways drag and whatever a control has taken are left to what else listens.
+ * Placed inside the tap detector, so that what it uses is no tap.
  *
- * @param onTaken the finger is one of the two: a press that brought the controls up only for this puts them away again.
+ * @param onHeld the picture begins to be held for double speed, and is let go.
  * @param onVolume whether a finger is on the volume now.
  */
-internal fun Modifier.pictureGestures(session: PlaybackSession, changesVolume: () -> Boolean, onTaken: () -> Unit, onVolume: (Boolean) -> Unit): Modifier = pointerInput(session) {
+internal fun Modifier.pictureGestures(session: PlaybackSession, changesVolume: () -> Boolean, onHeld: (Boolean) -> Unit, onVolume: (Boolean) -> Unit): Modifier = pointerInput(session) {
     awaitEachGesture {
         val down = awaitFirstDown()
-        if (down.type != PointerType.Touch) return@awaitEachGesture
-        val onRight = down.position.x > size.width / 2f && changesVolume()
+        val finger = down.type == PointerType.Touch
+        if (!finger && !(down.type == PointerType.Mouse && currentEvent.buttons.isPrimaryPressed)) return@awaitEachGesture
+        // A drag from an edge is the system's; a press that lies still there is as good as anywhere.
         val atEdge = down.position.x < EDGE_ACROSS.toPx() || down.position.x > size.width - EDGE_ACROSS.toPx() ||
             down.position.y < EDGE_UP_DOWN.toPx() || down.position.y > size.height - EDGE_UP_DOWN.toPx()
-        if (atEdge) return@awaitEachGesture
-        when (withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { doing(down, onRight) } ?: Finger.HOLD) {
+        val volume = finger && !atEdge && down.position.x > size.width / 2f && changesVolume()
+        when (withTimeoutOrNull(if (finger) HOLD_TOUCH_MS else HOLD_MOUSE_MS) { doing(down, volume) } ?: Finger.HOLD) {
             Finger.HOLD -> if (session.startBoost()) {
                 try {
-                    onTaken()
+                    onHeld(true)
                     whileDown(down.id) { }
                 } finally {
+                    // However it ends: let go, taken by the system, or the player gone from under it.
                     session.endBoost()
+                    onHeld(false)
                 }
             }
             Finger.UP_OR_DOWN -> try {
-                onTaken()
                 onVolume(true)
                 val from = currentEvent.changes.first { it.id == down.id }.position.y
                 val level = session.volumeReading().shown

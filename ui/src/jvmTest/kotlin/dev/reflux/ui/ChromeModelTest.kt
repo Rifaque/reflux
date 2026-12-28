@@ -8,6 +8,7 @@ import dev.reflux.ui.player.Pin
 import dev.reflux.ui.player.chrome
 import dev.reflux.ui.player.layers
 import dev.reflux.ui.player.nextChange
+import dev.reflux.ui.player.waits
 import dev.reflux.ui.state.PlayerPresentation
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The chrome is one derived value (docs/engineering/PLAYER-SPEC.md, section 7): no combination of facts draws a loader beside controls. */
+/** The chrome is one derived value (docs/engineering/PLAYER-SPEC.md, section 7): a wait never takes the controls away, and nothing is drawn that its mode does not list. */
 class ChromeModelTest {
     private fun facts(
         status: PlayerStatus = PlayerStatus.PLAYING,
@@ -54,7 +55,7 @@ class ChromeModelTest {
 
     @Test
     fun openingIsLoadingAtOnceWhateverTheViewerWasDoing() {
-        assertEquals(ChromeMode.LOADING, chrome(facts(PlayerStatus.LOADING), hold(10_000, Pin.SCRUBBING, Pin.SEEK_HOLD, Pin.SCREEN_READER), 0))
+        assertEquals(ChromeMode.LOADING, chrome(facts(PlayerStatus.LOADING), hold(10_000, Pin.SCRUBBING, Pin.SCREEN_READER).copy(seekHeld = true, boosted = true), 0))
     }
 
     @Test
@@ -62,15 +63,42 @@ class ChromeModelTest {
         val buffering = facts(PlayerStatus.BUFFERING, bufferingSince = 1_000)
         assertEquals(ChromeMode.HIDDEN, chrome(buffering, hold(), 1_300))
         assertEquals(ChromeMode.SHOWN, chrome(buffering, hold(5_000), 1_300), "the controls that were up stay")
-        assertEquals(ChromeMode.LOADING, chrome(buffering, hold(5_000), 1_600), "a wait that goes on is a wait")
-        assertEquals(ChromeMode.LOADING, chrome(buffering, hold(), 9_000))
+        assertFalse(waits(buffering, hold(5_000), 1_599))
+        assertTrue(waits(buffering, hold(5_000), 1_600), "a wait that goes on is a wait")
+    }
+
+    /** B-364: the loader comes beside what is up. */
+    @Test
+    fun aWaitForDataTakesNothingAway() {
+        val buffering = facts(PlayerStatus.BUFFERING, bufferingSince = 0)
+        for (now in listOf(0L, 700L, 60_000L)) {
+            assertEquals(ChromeMode.SHOWN, chrome(buffering, hold(0, Pin.WAITING), now), "controls that were up stay for the whole wait")
+            assertEquals(ChromeMode.HIDDEN, chrome(buffering, hold(), now), "and a wait does not bring them up")
+            assertEquals(ChromeMode.HIDDEN, chrome(buffering, hold(0, Pin.WAITING, dismissed = true), now), "a touch still puts them away")
+            assertEquals(ChromeMode.BAR, chrome(buffering, hold().copy(seeking = true), now), "a jump that ran out of data is still said")
+        }
+        for (hidden in listOf(facts(PlayerStatus.BUFFERING, PlayerPresentation.MINI, 0), facts(PlayerStatus.BUFFERING, bufferingSince = 0, failed = true), facts(PlayerStatus.BUFFERING, bufferingSince = 0, postPlay = true))) {
+            assertFalse(waits(hidden, hold(), 5_000))
+        }
+        assertFalse(waits(facts(PlayerStatus.LOADING), hold(), 5_000), "opening has the loader of its own mode")
+    }
+
+    /** B-365, B-366: the timeline alone. */
+    @Test
+    fun aHeldPictureAndASeekKeyBringTheTimelineAlone() {
+        assertEquals(ChromeMode.BAR, chrome(facts(), hold(9_000, Pin.MENU).copy(boosted = true), 0), "held, nothing else is drawn, whatever was up")
+        assertEquals(ChromeMode.BAR, chrome(facts(), hold().copy(seeking = true), 0))
+        assertEquals(ChromeMode.BAR, chrome(facts(), hold().copy(seekHeld = true), 0))
+        assertEquals(ChromeMode.SHOWN, chrome(facts(), hold(9_000).copy(seeking = true), 0), "controls that are up stay up")
+        val layers = ChromeMode.BAR.layers()
+        assertEquals(layers.copy(timeline = false), ChromeMode.NONE.layers(), "the timeline and nothing else")
     }
 
     @Test
     fun aSeekOfTheViewersOwnIsNotAWaitTheyAreShownAsOne() {
         val buffering = facts(PlayerStatus.BUFFERING, bufferingSince = 0)
-        assertEquals(ChromeMode.SHOWN, chrome(buffering, hold(0, Pin.SCRUBBING), 5_000))
-        assertEquals(ChromeMode.SHOWN, chrome(buffering, hold(0, Pin.SEEK_HOLD), 5_000))
+        assertFalse(waits(buffering, hold(0, Pin.SCRUBBING), 5_000))
+        assertFalse(waits(buffering, hold().copy(seekHeld = true), 5_000))
     }
 
     @Test
@@ -95,8 +123,8 @@ class ChromeModelTest {
     }
 
     @Test
-    fun noCombinationOfFactsDrawsALoaderBesideControls() {
-        val pinSets = listOf(emptySet(), Pin.entries.toSet(), setOf(Pin.PAUSED), setOf(Pin.MENU), setOf(Pin.SCRUBBING, Pin.SEEK_HOLD))
+    fun noCombinationOfFactsDrawsTheOpeningsLoaderBesideControls() {
+        val pinSets = listOf(emptySet(), Pin.entries.toSet(), setOf(Pin.PAUSED), setOf(Pin.MENU), setOf(Pin.SCRUBBING))
         for (status in PlayerStatus.entries) for (since in listOf(null, 0L, 5_000L)) for (failed in listOf(false, true)) for (post in listOf(false, true)) {
             for (pins in pinSets) for (until in listOf(0L, 100_000L)) for (now in listOf(0L, 700L, 10_000L)) {
                 val layers = chrome(facts(status, bufferingSince = since, failed = failed, postPlay = post), ChromeHold(until, pins), now).layers()

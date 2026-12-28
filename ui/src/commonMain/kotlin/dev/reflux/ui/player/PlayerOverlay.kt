@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -63,6 +64,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -167,8 +169,8 @@ internal val playerTint = Materials.spec(MaterialRole.FLOATING).tint.toColor().c
  *
  * What is drawn is one derived value, [chrome], and nothing else decides it (docs/engineering/PLAYER-SPEC.md, section
  * 7): the player's state and the viewer's last doing go in, one deadline is waited for, and each [ChromeMode] has the
- * layers it may draw. While opening or waiting for data it is the Reflux loader and the way out, and nothing that
- * cannot act on a wait.
+ * layers it may draw. While opening it is the Reflux loader and the way out; a wait for data once playing puts the loader
+ * beside whatever is up, and takes nothing away ([waits]).
  *
  * The background stays transparent so the shell's video shows through.
  *
@@ -191,6 +193,8 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         val nowMs = LocalNowMs.current
         var now by remember { mutableLongStateOf(nowMs()) }
         var bufferingSince by remember { mutableStateOf<Long?>(null) }
+        // The controls were up during this wait for data, so they stay for it.
+        var keptForWait by remember { mutableStateOf(false) }
         var opening by remember { mutableStateOf(false) }
         var scrubbing by remember { mutableStateOf(false) }
         var focusInside by remember { mutableStateOf(false) }
@@ -198,6 +202,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         val pointerOver by hover.collectIsHoveredAsState()
         var shownAtPress by remember { mutableStateOf(true) }
         var lastPointerMs by remember { mutableLongStateOf(LONG_AGO) }
+        var pressedMs by remember { mutableLongStateOf(LONG_AGO) }
 
         // Any interaction reveals the controls for the viewer's patience, and gives back what a touch put away.
         LaunchedEffect(session.interactions, patience) {
@@ -229,9 +234,9 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             if (pointerOver) add(Pin.POINTER_OVER_CONTROLS)
             if (scrubbing) add(Pin.SCRUBBING)
             if (session.volumePanelOpen) add(Pin.VOLUME_PANEL)
-            if (session.seekPreview != null) add(Pin.SEEK_HOLD)
+            if (keptForWait) add(Pin.WAITING)
         }
-        val hold = ChromeHold(revealedUntil, pins, dismissed)
+        val hold = ChromeHold(revealedUntil, pins, dismissed, session.boosted, seeking = session.seekJump != null, seekHeld = session.seekPreview != null)
         // The one timer: the next moment the chrome changes by itself, and nothing else is waited for.
         LaunchedEffect(facts, hold) {
             now = nowMs()
@@ -244,6 +249,19 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         // What the pointer handlers below ask: the mode as it is at the moment of the press, not as it was when they started.
         val currentMode by rememberUpdatedState(mode)
         val layers = mode.layers()
+        val waiting = waits(facts, hold, now)
+        SideEffect { session.controlsShown = mode == ChromeMode.SHOWN }
+        // Controls that are up when the data runs out, or that the viewer brings up meanwhile, stay until it is back, and then for
+        // as long as after anything the viewer does.
+        LaunchedEffect(state.status == PlayerStatus.BUFFERING, mode == ChromeMode.SHOWN) {
+            if (state.status == PlayerStatus.BUFFERING) {
+                if (mode == ChromeMode.SHOWN) keptForWait = true
+            } else if (keptForWait) {
+                now = nowMs()
+                revealedUntil = maxOf(revealedUntil, now + patience)
+                keptForWait = false
+            }
+        }
         // A list left open under a wait would be open and not drawn; the volume's level goes with the controls.
         LaunchedEffect(mode) {
             if (mode == ChromeMode.LOADING) session.closeMenu()
@@ -305,7 +323,15 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                             if (event.type != PointerEventType.Move && event.type != PointerEventType.Press && event.type != PointerEventType.Enter) continue
                             // Pointer movement is continuous; a few reports a second are enough to keep controls up.
                             val at = event.changes.firstOrNull()?.uptimeMillis ?: continue
-                            if (event.type == PointerEventType.Press) shownAtPress = currentMode == ChromeMode.SHOWN
+                            if (event.type == PointerEventType.Press) {
+                                pressedMs = at
+                                shownAtPress = currentMode == ChromeMode.SHOWN
+                            }
+                            // Held for double speed, the picture is all there is to see. And what a finger, or a button, that has
+                            // just come down is for is not known yet: controls that are away wait for the tap.
+                            if (session.boosted) continue
+                            val pressed = event.type == PointerEventType.Press || event.changes.any { it.pressed }
+                            if (pressed && currentMode != ChromeMode.SHOWN) continue
                             if (at - lastPointerMs >= POINTER_REPORT_MS || event.type == PointerEventType.Press) {
                                 lastPointerMs = at
                                 session.touch()
@@ -328,7 +354,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 .pointerInput(session) {
                     var lastTapMs = LONG_AGO
                     detectTapGestures { position ->
-                        val at = lastPointerMs
+                        val at = pressedMs
                         val again = at - lastTapMs <= DOUBLE_CLICK_MS
                         if (session.menu != null) {
                             session.closeMenu()
@@ -350,6 +376,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                                     revealedUntil = 0L
                                     dismissed = true
                                 }
+                                else -> session.touch()
                             }
                         } else {
                             // Click toggles playback at once; a second click soon after also toggles fullscreen.
@@ -362,14 +389,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 .pictureGestures(
                     session,
                     changesVolume = { app.platform.systemVolume && session.reachesSystemVolume && layout.formFactor != FormFactor.TV && session.menu == null && session.error == null },
-                    onTaken = {
-                        // The press brought the controls up; for these it was not meant to.
-                        if (!shownAtPress) {
-                            now = nowMs()
-                            revealedUntil = 0L
-                            dismissed = true
-                        }
-                    },
+                    onHeld = { held -> if (!held && shownAtPress) session.touch() },
                     onVolume = { onVolume = it },
                 )
                 .then(if (mode == ChromeMode.HIDDEN && hiddenCursor != null) Modifier.pointerHoverIcon(hiddenCursor) else Modifier),
@@ -379,7 +399,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             val chrome = chromeOf(app, layout, maxWidth.value, maxHeight.value)
             // Subtitles move above the bar while it shows, rather than being read through it.
             var bar by remember { mutableFloatStateOf(0f) }
-            val clearance = if (mode == ChromeMode.SHOWN) bar else 0f
+            val clearance = if (layers.timeline) bar else 0f
             LaunchedEffect(clearance) { session.keepSubtitlesClear(clearance) }
 
             // The controls fade in and out as one layer. A change of mode (a wait begins, the episode ends) is at once, so
@@ -389,17 +409,24 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 if (mode == ChromeMode.HIDDEN || mode == ChromeMode.NONE) 0f else 1f,
                 if (mode == ChromeMode.HIDDEN) Motion.controlsHide.tween() else Motion.controlsShow.tween(),
             )
-            val drawn = if (fading && alpha > 0.01f) ChromeMode.SHOWN else mode
+            // What fades is what was there: the controls, or the timeline alone.
+            var last by remember { mutableStateOf(ChromeMode.SHOWN) }
+            SideEffect { if (mode != ChromeMode.HIDDEN && mode != ChromeMode.NONE) last = mode }
+            val drawn = if (fading && alpha > 0.01f && last.layers().timeline) last else mode
             // A back gesture on its way: the controls go first, and the picture, which the shell shrinks, is what is left.
             val preview = app.backPreview?.let { 1f - minOf(1f, it / 0.4f) } ?: 1f
+            // Beneath the controls, which stay in reach: where they have the middle of the picture it is just above them.
+            if (layers.loader || waiting) {
+                val aside = waiting && mode == ChromeMode.SHOWN && session.menu == null && PlayerControls.transportOf(layout.formFactor, layout.sizesFor) == Transport.CENTRE
+                Spinner(Modifier.align(Alignment.Center).then(if (aside) Modifier.offset(y = -(if (layout.formFactor == FormFactor.PHONE) 84.dp else 104.dp)) else Modifier).cutsVideo())
+            }
             if (drawn != ChromeMode.HIDDEN && drawn != ChromeMode.NONE) {
                 Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = (if (fading) alpha else 1f) * preview }.onFocusChanged { focusInside = it.hasFocus }) {
                     Controls(app, session, state, drawn, hover, chrome, volumeChanging = hasVolume && indicatorOn, { scrubbing = it }) { bar = it }
                 }
             }
-            if (layers.loader) Spinner(Modifier.align(Alignment.Center).cutsVideo())
             // Said as it happens, from a node that was already here.
-            Box(Modifier.announces(if (mode == ChromeMode.LOADING) (if (bufferingSince != null) "Buffering" else "Loading ${session.title}") else null))
+            Box(Modifier.announces(if (waiting) "Buffering" else if (layers.loader) "Loading ${session.title}" else null))
 
             // The volume, where the controls are away: at the right, with no surface of its own. It leaves at once when
             // the controls come (its layer is not there in any other mode), and while the overlay is open the button shows it.
@@ -430,9 +457,6 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                         .testTag(VOLUME_DRAG),
                 )
             }
-            // Double speed for as long as a finger is held (PLAY-22).
-            if (session.boosted) BoostSign(Modifier.align(Alignment.TopCenter).padding(top = 28.dp))
-
             // Kept off the screen's edges where the window is narrower than the notice can be.
             Box(Modifier.align(Alignment.TopCenter).padding(top = 28.dp).padding(horizontal = layout.safeMarginDp.dp).announces(app.notice)) {
                 AnimatedVisibility(
@@ -465,18 +489,6 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
     }
 }
 
-/** What a held finger does, said while it does it. */
-@Composable
-private fun BoostSign(modifier: Modifier = Modifier) = Row(
-    modifier.cutsVideo().testTag(BOOST_SIGN).glass(MaterialRole.MODAL, CircleShape, tint = playerTint.copy(alpha = 0.92f)).padding(horizontal = 16.dp, vertical = 8.dp)
-        .semantics(mergeDescendants = true) { contentDescription = "Playing at double speed" },
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    Text(Formatting.speed(PlaybackSession.BOOST_SPEED), style = LocalTypography.current.bodyStrong, maxLines = 1)
-    Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) { repeat(2) { Icon(Icon.PLAY, size = 14.dp) } }
-}
-
 internal const val BOOST_SIGN = "boost-sign"
 
 /** How long the level at the side stays once the finger is lifted. */
@@ -501,7 +513,7 @@ private fun menuIcon(menu: PlayerMenu): Icon = when (menu) {
 
 /**
  * What [mode] draws (its [layers]): the way out and what is playing; in [ChromeMode.SHOWN] also the transport in the middle
- * of the picture, one row at the bottom, and an open list.
+ * of the picture, one row at the bottom, and an open list; in [ChromeMode.BAR] the timeline alone, where it is in SHOWN.
  */
 @Composable
 private fun Controls(
@@ -545,8 +557,8 @@ private fun Controls(
     val listsKey = "O"
     val shown = mode == ChromeMode.SHOWN
     // Scrims carry the title and controls over bright scenes; the picture between them is left alone.
-    if (shown) {
-        Box(Modifier.fillMaxWidth().fillMaxHeight(0.18f).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = if (solid) 0.85f else 0.55f), Color.Transparent))))
+    if (layers.timeline) {
+        if (layers.context) Box(Modifier.fillMaxWidth().fillMaxHeight(0.18f).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = if (solid) 0.85f else 0.55f), Color.Transparent))))
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.32f).background(Brush.verticalGradient(0f to Color.Transparent, 0.5f to Color.Black.copy(alpha = if (solid) 0.6f else 0.34f), 1f to Color.Black.copy(alpha = if (solid) 0.85f else 0.72f))))
     } else {
         Box(Modifier.fillMaxWidth().fillMaxHeight(0.14f).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = if (solid) 0.85f else 0.5f), Color.Transparent))))
@@ -555,7 +567,7 @@ private fun Controls(
     // The way out, and what is playing: a phone keeps the title at the top, beside it, clear of the transport in the
     // middle of the picture; elsewhere it is above the bar, and comes to the top while the bar is not there.
     val minimizes = controls.back && layers.minimize && app.miniPlayerAvailable
-    Row(
+    if (layers.context) Row(
         Modifier.align(Alignment.TopStart).fillMaxWidth().cutsVideo().padding(horizontal = margin, vertical = chrome.topPaddingDp.dp).hoverable(hover),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -611,7 +623,7 @@ private fun Controls(
         }
     }
 
-    if (!layers.bar) return@BoxWithConstraints
+    if (!layers.timeline) return@BoxWithConstraints
     @Composable
     fun Timeline(modifier: Modifier) = Timeline(session, state, remote = controls.transport == Transport.REMOTE, chrome, onScrubbing, modifier)
 
@@ -676,7 +688,7 @@ private fun Controls(
         horizontalAlignment = Alignment.End,
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
-            if (!compact) NowPlaying(session, compact = false, chrome, Modifier.weight(1f).padding(start = 6.dp)) else Spacer(Modifier.weight(1f))
+            if (!compact && layers.bar) NowPlaying(session, compact = false, chrome, Modifier.weight(1f).padding(start = 6.dp)) else Spacer(Modifier.weight(1f))
             if (layers.menus && open != null) MenuPanel(session, menus, open, session.options(open, state))
         }
         // On the scrim: no panel of glass over the picture. Clicks on it must not reach the video's click-to-pause.
@@ -694,6 +706,11 @@ private fun Controls(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             when {
+                // The actions' room stays, so that the timeline is where it was.
+                !layers.bar -> {
+                    Timeline(Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(actionsHeight(controls, chrome)))
+                }
                 controls.listHints -> {
                     Timeline(Modifier.fillMaxWidth())
                     Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -748,6 +765,13 @@ private fun buttonsWidth(controls: PlayerControlSet, chrome: PlayerChromeSpec): 
     val pieces = buttons + (if (bar) 1 else 0) + (if (speed > 0f) 1 else 0)
     return buttons * chrome.buttonDp + (if (bar) chrome.playButtonDp else 0f) + speed + pieces * chrome.buttonGapDp + (if (controls.volume) VOLUME_LEVEL_ROOM_DP else 0f)
 }
+
+/** The height of the row beneath the timeline: its tallest button, or a television's line of names. */
+@Composable
+private fun actionsHeight(controls: PlayerControlSet, chrome: PlayerChromeSpec): Dp =
+    if (controls.listHints) with(LocalDensity.current) { LocalTypography.current.captionStrong.lineHeight.toDp() } + 4.dp
+    // An icon button is never smaller than what the way of using Reflux now needs to hit (IconButton).
+    else maxOf(chrome.buttonDp, minOf(LocalLayout.current.minTargetDp, 56f), if (controls.transport == Transport.BAR) chrome.playButtonDp else 0f).dp
 
 /** The title of what is playing, with the episode or year beneath it. */
 @Composable
@@ -829,9 +853,9 @@ private fun Timeline(session: PlaybackSession, state: PlayerState, remote: Boole
             marks = if (duration == null) emptyList() else state.chapters.map { it.startMs.toFloat() / duration }.filter { it > 0.005f && it < 0.995f },
             enabled = duration != null,
         )
-            session.seekJump?.takeIf { duration != null && dragged == null && it.amountMs != 0L }?.let { jump ->
-                JumpPill(jump, if (duration == null) 0f else (position.toFloat() / duration).coerceIn(0f, 1f), chrome, Modifier.align(Alignment.CenterStart))
-            }
+            val at = if (duration == null) 0f else (position.toFloat() / duration).coerceIn(0f, 1f)
+            if (session.boosted) BoostPill(at, chrome, Modifier.align(Alignment.CenterStart))
+            else session.seekJump?.takeIf { duration != null && dragged == null && it.amountMs != 0L }?.let { jump -> JumpPill(jump, at, chrome, Modifier.align(Alignment.CenterStart)) }
             if (previewMs != null && duration != null) {
                 TimelinePreview(previews, previewMs, (previewMs.toFloat() / duration).coerceIn(0f, 1f))
             }
@@ -855,21 +879,40 @@ private fun JumpPill(jump: SeekJump, fraction: Float, chrome: PlayerChromeSpec, 
     val seconds = (kotlin.math.abs(jump.amountMs) + 500) / 1000
     if (seconds == 0L) return
     val label = (if (jump.forward) "+" else "\u2212") + if (seconds < 60) "$seconds" else Formatting.clock(seconds * 1000)
-    Box(
+    ThumbPill(fraction, SEEK_JUMP, "${if (jump.forward) "Forward" else "Back"} $seconds seconds", modifier) {
+        Text(label, style = pillText(chrome), color = Color.Black, maxLines = 1)
+    }
+}
+
+/** The picture is held and plays at double speed (PLAY-22): said at the thumb, as a jump is, and it goes along with it. */
+@Composable
+private fun BoostPill(fraction: Float, chrome: PlayerChromeSpec, modifier: Modifier = Modifier) =
+    ThumbPill(fraction, BOOST_SIGN, "Playing at double speed", modifier) {
+        Text(Formatting.speed(PlaybackSession.BOOST_SPEED), style = pillText(chrome), color = Color.Black, maxLines = 1)
+        Row(horizontalArrangement = Arrangement.spacedBy((-chrome.clockSp * 0.45f).dp)) { repeat(2) { Icon(Icon.PLAY, size = chrome.clockSp.dp, tint = Color.Black) } }
+    }
+
+@Composable
+private fun pillText(chrome: PlayerChromeSpec): TextStyle =
+    LocalTypography.current.captionStrong.copy(fontSize = chrome.clockSp.sp, fontFeatureSettings = TABULAR_FIGURES)
+
+/** A white pill over the timeline's thumb, at [fraction] of its width. */
+@Composable
+private fun ThumbPill(fraction: Float, tag: String, says: String, modifier: Modifier, content: @Composable () -> Unit) {
+    Row(
         modifier.layout { measurable, constraints ->
             val placeable = measurable.measure(androidx.compose.ui.unit.Constraints())
             val x = (constraints.maxWidth * fraction - placeable.width / 2f).toInt().coerceIn(0, (constraints.maxWidth - placeable.width).coerceAtLeast(0))
             // As wide as the line and no higher than nothing: it is laid over the line and moves neither it nor the row.
             layout(constraints.maxWidth, 0) { placeable.place(x, -placeable.height / 2) }
         }
-            .testTag(SEEK_JUMP)
+            .testTag(tag)
             .background(Color.White, CircleShape)
             .padding(horizontal = 9.dp, vertical = 2.dp)
-            .clearAndSetSemantics { contentDescription = "${if (jump.forward) "Forward" else "Back"} $seconds seconds" },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = LocalTypography.current.captionStrong.copy(fontSize = chrome.clockSp.sp, fontFeatureSettings = TABULAR_FIGURES), color = Color.Black, maxLines = 1)
-    }
+            .clearAndSetSemantics { contentDescription = says },
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content() }
 }
 
 internal const val SEEK_JUMP = "seek-jump"

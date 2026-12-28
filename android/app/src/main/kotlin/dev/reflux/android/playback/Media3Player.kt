@@ -248,6 +248,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
 
         override fun onCues(cueGroup: CueGroup) {
             mutableCues.value = cueGroup.cues
+            lineHeard(cueGroup.cues.isNotEmpty())
         }
 
         override fun onRenderedFirstFrame() = publish()
@@ -408,8 +409,23 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         publish()
     }
 
+    /** Where the film was when the last subtitle line came, for the device's log only. */
+    private var lastLineAtMs = 0L
+
+    /**
+     * Whether subtitles that go missing are the film's doing or Reflux's is hard to tell afterwards (B-363). The device's log has when
+     * a track was chosen and every long silence that a line ended: never what a line says.
+     */
+    private fun lineHeard(says: Boolean) {
+        if (!says) return
+        val now = engine?.currentPosition ?: return
+        if (now - lastLineAtMs >= LONG_WITHOUT_LINES_MS) android.util.Log.i(TAG, "subtitles: a line at $now ms, the one before at $lastLineAtMs ms")
+        lastLineAtMs = now
+    }
+
     override fun selectSubtitle(trackId: String?) = onMain {
         val player = engine ?: return@onMain
+        android.util.Log.i(TAG, "subtitles: ${trackId ?: "off"} chosen at ${player.currentPosition} ms, the last line at $lastLineAtMs ms")
         if (trackId == null) {
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                 .clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
@@ -654,6 +670,9 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         )
         private const val TAG = "RefluxPlayer"
 
+        /** Longer than most quiet scenes. */
+        private const val LONG_WITHOUT_LINES_MS = 120_000L
+
         internal fun pauseReason(reason: Int): String = when (reason) {
             EnginePlayer.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST -> "asked"
             EnginePlayer.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS -> "audio focus lost"
@@ -814,6 +833,9 @@ private class SubtitleRenderers(context: Context, refused: Set<String>) : androi
         }
         setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON)
         setEnableDecoderFallback(true)
+        // The device's own output changes the speed, and so of what is already waiting in it. Changed by the engine before it gets there, half a
+        // second of the old speed was heard, and seen, after a hold began and after it ended (B-365: 800 ms and 650 ms on a tablet).
+        setEnableAudioOutputPlaybackParameters(true)
     }
 
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink =

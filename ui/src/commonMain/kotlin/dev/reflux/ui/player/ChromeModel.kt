@@ -7,8 +7,8 @@ import dev.reflux.ui.state.PlayerPresentation
  * What the full player draws over the picture, as one value (docs/engineering/PLAYER-SPEC.md, section 7).
  *
  * It is derived, never stored and never set by a component: the player's state and the viewer's last doing go in, and the
- * layers that may be drawn come out. A layer that a mode does not list is absent, so a loader beside a transport, or a
- * stale pause button over a wait, cannot be expressed.
+ * layers that may be drawn come out. A layer that a mode does not list is absent. A wait for data once playing is not a mode:
+ * it is a sign beside whatever is drawn ([waits]), and takes nothing away from the viewer.
  */
 enum class ChromeMode {
     /** Not the full player's to draw: the mini-player, the system's window, or the window is arriving there. */
@@ -20,7 +20,10 @@ enum class ChromeMode {
     /** The controls: title and the way out, the transport, the bar, an open list. */
     SHOWN,
 
-    /** Opening, or waiting for data: the Reflux loader and the way out, and nothing that cannot act on a wait. */
+    /** The timeline alone, where the controls would have it: a seek by key with the controls away, or the picture held for double speed. */
+    BAR,
+
+    /** Opening: the Reflux loader and the way out, since there is nothing yet to control. */
     LOADING,
 
     /** The next episode's countdown, or "Still watching?". */
@@ -66,8 +69,8 @@ enum class Pin(val hard: Boolean) {
     /** The timeline is being dragged. */
     SCRUBBING(true),
 
-    /** A seek key is held down, and the target is showing. */
-    SEEK_HOLD(true),
+    /** Playback waits for data and the controls were up, or were brought up, meanwhile: the wait is no reason to take them away. */
+    WAITING(false),
 }
 
 /** What the viewer's doing says: the deadline their last action set, what pins the controls, and whether a touch put them away. */
@@ -76,6 +79,12 @@ data class ChromeHold(
     val pins: Set<Pin> = emptySet(),
     /** The viewer touched the picture to put the controls away: what pins softly (a pause, a resting pointer) no longer keeps them. */
     val dismissed: Boolean = false,
+    /** The picture is held for double speed: the timeline says so, and everything else is out of the way. */
+    val boosted: Boolean = false,
+    /** A seek key's jump is showing. With the controls away it brings the timeline and no more. */
+    val seeking: Boolean = false,
+    /** The seek key is held down, and only its target moves. */
+    val seekHeld: Boolean = false,
 ) {
     internal fun pinned(): Boolean = pins.any { it.hard || !dismissed }
 }
@@ -92,10 +101,11 @@ object ChromeClock {
  * 1. Not the full player ([PlayerPresentation.FULL]), or entering the system's window: [ChromeMode.NONE].
  * 2. A failure: [ChromeMode.FAILURE].
  * 3. The next episode's prompt: [ChromeMode.ENDING].
- * 4. Opening: [ChromeMode.LOADING]. Buffering for longer than [ChromeClock.LOADING_GRACE_MS] is LOADING too, unless the
- *    viewer is dragging the timeline or holding a seek (they are waiting for their own seek, and see the target).
- * 5. Pinned, or within the time of the viewer's last action: [ChromeMode.SHOWN].
- * 6. [ChromeMode.HIDDEN].
+ * 4. Opening: [ChromeMode.LOADING].
+ * 5. The picture is held for double speed: [ChromeMode.BAR].
+ * 6. Pinned, or within the time of the viewer's last action: [ChromeMode.SHOWN].
+ * 7. A seek key's jump is showing: [ChromeMode.BAR].
+ * 8. [ChromeMode.HIDDEN].
  */
 fun chrome(facts: ChromeFacts, hold: ChromeHold, nowMs: Long): ChromeMode = when {
     facts.presentation != PlayerPresentation.FULL -> ChromeMode.NONE
@@ -103,15 +113,23 @@ fun chrome(facts: ChromeFacts, hold: ChromeHold, nowMs: Long): ChromeMode = when
     facts.failed -> ChromeMode.FAILURE
     facts.postPlay -> ChromeMode.ENDING
     facts.status == PlayerStatus.LOADING -> ChromeMode.LOADING
-    facts.status == PlayerStatus.BUFFERING && waitedPastGrace(facts, hold, nowMs) -> ChromeMode.LOADING
+    hold.boosted -> ChromeMode.BAR
     hold.pinned() || nowMs < hold.revealedUntilMs -> ChromeMode.SHOWN
+    hold.seeking || hold.seekHeld -> ChromeMode.BAR
     else -> ChromeMode.HIDDEN
 }
 
-private fun waitedPastGrace(facts: ChromeFacts, hold: ChromeHold, nowMs: Long): Boolean {
-    val since = facts.bufferingSinceMs ?: return false
-    if (Pin.SCRUBBING in hold.pins || Pin.SEEK_HOLD in hold.pins) return false
-    return nowMs - since >= ChromeClock.LOADING_GRACE_MS
+/**
+ * Whether the loader shows beside what [chrome] draws: playing, and out of data for longer than [ChromeClock.LOADING_GRACE_MS],
+ * unless the viewer is dragging the timeline or holding a seek (they are waiting for their own seek, and see the target).
+ */
+fun waits(facts: ChromeFacts, hold: ChromeHold, nowMs: Long): Boolean = graceEnds(facts, hold)?.let { nowMs >= it } == true
+
+/** When a wait for data becomes one to show; null where there is none to show. */
+private fun graceEnds(facts: ChromeFacts, hold: ChromeHold): Long? = when {
+    facts.presentation != PlayerPresentation.FULL || facts.systemTransition || facts.failed || facts.postPlay -> null
+    facts.status != PlayerStatus.BUFFERING || Pin.SCRUBBING in hold.pins || hold.seekHeld -> null
+    else -> facts.bufferingSinceMs?.let { it + ChromeClock.LOADING_GRACE_MS }
 }
 
 /**
@@ -121,10 +139,7 @@ private fun waitedPastGrace(facts: ChromeFacts, hold: ChromeHold, nowMs: Long): 
 fun nextChange(facts: ChromeFacts, hold: ChromeHold, nowMs: Long): Long? {
     if (facts.presentation != PlayerPresentation.FULL || facts.systemTransition || facts.failed || facts.postPlay) return null
     val deadlines = ArrayList<Long>(2)
-    val since = facts.bufferingSinceMs
-    if (facts.status == PlayerStatus.BUFFERING && since != null && Pin.SCRUBBING !in hold.pins && Pin.SEEK_HOLD !in hold.pins) {
-        (since + ChromeClock.LOADING_GRACE_MS).takeIf { it > nowMs }?.let(deadlines::add)
-    }
+    graceEnds(facts, hold)?.takeIf { it > nowMs }?.let(deadlines::add)
     if (!hold.pinned() && hold.revealedUntilMs > nowMs) deadlines += hold.revealedUntilMs
     return deadlines.minOrNull()
 }
@@ -139,8 +154,11 @@ data class ChromeLayers(
     val centreTransport: Boolean,
     /** The bottom row: timeline, times, and the actions. */
     val bar: Boolean,
+    /** The timeline and its times, in the same place, whether or not the actions are with it. */
+    val timeline: Boolean,
     /** An open list, and the tracks and speed that open it. */
     val menus: Boolean,
+    /** The loader in place of controls, while opening. A wait once playing has its own ([waits]). */
     val loader: Boolean,
     /** The offer to skip an intro or the credits. */
     val skipOffer: Boolean,
@@ -154,11 +172,12 @@ data class ChromeLayers(
 )
 
 fun ChromeMode.layers(): ChromeLayers = when (this) {
-    ChromeMode.NONE -> ChromeLayers(false, false, false, false, false, false, false, false, false, false)
-    ChromeMode.HIDDEN -> ChromeLayers(false, false, false, false, false, false, true, false, false, true)
-    ChromeMode.SHOWN -> ChromeLayers(true, true, true, true, true, false, true, false, false, false)
-    ChromeMode.LOADING -> ChromeLayers(true, true, false, false, false, true, false, false, false, false)
-    ChromeMode.ENDING -> ChromeLayers(true, true, false, false, false, false, false, true, false, false)
+    ChromeMode.NONE -> ChromeLayers(false, false, false, false, false, false, false, false, false, false, false)
+    ChromeMode.HIDDEN -> ChromeLayers(false, false, false, false, false, false, false, true, false, false, true)
+    ChromeMode.SHOWN -> ChromeLayers(true, true, true, true, true, true, false, true, false, false, false)
+    ChromeMode.BAR -> ChromeLayers(false, false, false, false, true, false, false, false, false, false, false)
+    ChromeMode.LOADING -> ChromeLayers(true, true, false, false, false, false, true, false, false, false, false)
+    ChromeMode.ENDING -> ChromeLayers(true, true, false, false, false, false, false, false, true, false, false)
     // A failure is answered where it is: it is not put aside into the mini-player.
-    ChromeMode.FAILURE -> ChromeLayers(true, false, false, false, false, false, false, false, true, false)
+    ChromeMode.FAILURE -> ChromeLayers(true, false, false, false, false, false, false, false, false, true, false)
 }
