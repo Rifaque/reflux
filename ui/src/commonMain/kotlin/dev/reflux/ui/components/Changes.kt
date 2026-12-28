@@ -58,10 +58,10 @@ import dev.reflux.ui.theme.unlessStill
 
 /**
  * An icon that may become another (UX-04): the old one leaves as the new one arrives from 0.97 of its size, in one place. The
- * first is simply there. A heart that fills goes a little past its size and settles.
+ * first is simply there. A heart that fills goes a little past its size and settles. [within]: see [Icon].
  */
 @Composable
-fun IconSwap(icon: Icon, modifier: Modifier = Modifier, size: Dp = 20.dp, tint: Color = RefluxColors.contentPrimary) {
+fun IconSwap(icon: Icon, modifier: Modifier = Modifier, size: Dp = 20.dp, tint: Color = RefluxColors.contentPrimary, within: Dp = size) {
     val seen = remember { arrayOfNulls<Icon>(2) }
     val change = remember(icon) {
         val was = seen[1]
@@ -74,10 +74,10 @@ fun IconSwap(icon: Icon, modifier: Modifier = Modifier, size: Dp = 20.dp, tint: 
     LaunchedEffect(change) { if (change.value < 1f) change.animateTo(1f, Motion.iconSwap.tween()) }
     LaunchedEffect(bounce) { if (bounce.value != 1f) bounce.animateTo(1f, Motion.lively.spring()) }
     val before = seen[0]
-    Canvas(modifier.size(size)) {
+    Canvas(modifier.size(within)) {
         val at = change.value
         fun glyph(which: Icon, alpha: Float, by: Float) = scale(by, pivot = center) {
-            scale(this.size.minDimension / 24f, pivot = Offset.Zero) { draw(which, tint.copy(alpha = tint.alpha * alpha)) }
+            centred(size, within) { draw(which, tint.copy(alpha = tint.alpha * alpha)) }
         }
         if (at < 1f && before != null) glyph(before, 1f - at, 1f - (1f - Motion.APPEAR) * at)
         glyph(icon, at, (Motion.APPEAR + (1f - Motion.APPEAR) * at) * bounce.value)
@@ -107,11 +107,11 @@ enum class Mark(internal val off: Icon, internal val on: Icon, internal val add:
 @Composable
 fun MarkButton(
     mark: Mark, on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier,
-    glass: Boolean = false, size: Dp = 40.dp, iconSize: Dp? = null, compact: Boolean = false, drawn: Dp? = null, lit: Boolean = true,
+    glass: Boolean = false, size: Dp = 40.dp, iconSize: Dp? = null, compact: Boolean = false, drawn: Dp? = null, lit: Boolean = true, ground: Color = Color.Transparent,
 ) = IconButton(
     if (on) mark.on else mark.off, if (on) mark.remove else mark.add, onToggle,
     modifier.semantics { if (on) stateDescription = mark.state },
-    size = size, glass = glass, selected = on, iconSize = iconSize, compact = compact, drawn = drawn, lit = lit,
+    size = size, glass = glass, selected = on, iconSize = iconSize, compact = compact, drawn = drawn, lit = lit, ground = ground,
 )
 
 /** A switch's mark: its thumb travels from one side to the other, and on is filled as well as to the right (UX-16). */

@@ -7055,7 +7055,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the heart was put beneath the watched mark on purpose ([B-272](#b-272)), without the mark's dark circle and at a size of its own. It was also drawn over the card and not in it, so it stayed where it was while the poster and its mark grew under the pointer.
 - **Fix:** the heart is a mark like the others: the same circle, 22 dp, 8 dp from the top. It stands in the corner, or 6 dp to the left of the mark that is there (watched, or the count of new episodes), whose measured width it follows, and it is lifted with the poster. Its target is 34 dp. It is still shown only under a pointer; Quick View and a screen reader's action are as they were.
 - **Tests:** `MarksAndUndoTest.theHeartStandsBesideTheWatchedMark`: watched and favorite, either and neither, on posters, large posters and wide cards.
-- **Seen in the application:** not yet with a pointer.
+- **Reported again:** 2026-12-29, the developer, on Windows: the heart was not in the middle of its circle, and the light under the pointer did not cover all of it. The circle and the button were laid out apart and each rounded to whole pixels: at 125 % the heart was 1 px to the right and 1 px down. Now the button has the circle itself, one disc with its light, and the icon is drawn in its exact middle; the watched mark's too.
+- **Tests for that:** `HeartMarkTest`, at five screen scales, a favorite and not, at rest and pointed at. It failed before the change.
 - **Status:** Fixed, verified by automated tests and their pictures · **Last updated:** 2026-12-28
 
 <a id="b-381"></a>

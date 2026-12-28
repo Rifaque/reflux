@@ -1,5 +1,6 @@
 package dev.reflux.ui.components
 
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
@@ -595,6 +596,8 @@ fun IconButton(
     disabledReason: String? = null,
     /** Drawn in place of [icon], at the size the icon would have: a sign made of more than one part (a download's ring). */
     glyph: (@Composable (Dp) -> Unit)? = null,
+    /** What it stands on, where it is over a picture and has no glass: one disc with its light, so that neither shows past the other (B-380). */
+    ground: Color = Color.Transparent,
 ) {
     val layout = LocalLayout.current
     val why = disabledReason?.takeIf { !enabled && it.isNotBlank() }
@@ -623,11 +626,11 @@ fun IconButton(
             Box(
                 Modifier.size(width?.coerceAtLeast(target) ?: face, if (width == null) face else target)
                     .then(if (glass) Modifier.glass(MaterialRole.INTERACTIVE, CircleShape) else Modifier)
-                    .background(States.layer((if (selected && lit) StateLayers.ON else 0f) + (if (pointed) StateLayers.ACTIVE_ON_GLASS else 0f)), CircleShape),
+                    .background(States.layer((if (selected && lit) StateLayers.ON else 0f) + (if (pointed) StateLayers.ACTIVE_ON_GLASS else 0f)).compositeOver(ground), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 val across = iconSize ?: ((if (drawn != null) minOf(target, size) else target).value * 0.5f).dp
-                if (glyph != null) glyph(across) else IconSwap(icon, size = across, tint = if (enabled) tint else RefluxColors.contentTertiary)
+                if (glyph != null) glyph(across) else IconSwap(icon, size = across, tint = if (enabled) tint else RefluxColors.contentTertiary, within = if (ground != Color.Transparent) face else across)
             }
         }
     }

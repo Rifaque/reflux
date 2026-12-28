@@ -1,5 +1,6 @@
 package dev.reflux.ui.components
 
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -34,10 +35,17 @@ enum class Icon {
 }
 
 @Composable
-fun Icon(icon: Icon, modifier: Modifier = Modifier, size: Dp = 20.dp, tint: Color = RefluxColors.contentPrimary) {
-    Canvas(modifier.size(size)) {
-        scale(this.size.minDimension / 24f, pivot = Offset.Zero) { draw(icon, tint) }
-    }
+fun Icon(icon: Icon, modifier: Modifier = Modifier, size: Dp = 20.dp, tint: Color = RefluxColors.contentPrimary, within: Dp = size) {
+    Canvas(modifier.size(within)) { centred(size, within) { draw(icon, tint) } }
+}
+
+/**
+ * Draws a 24 by 24 icon at [size] in the very middle of a canvas of [within]. Laid out one in the other, each rounded to whole pixels, the two
+ * can be half a pixel apart or more, which shows where the icon is in a small round mark (B-380).
+ */
+internal fun DrawScope.centred(size: Dp, within: Dp, draw: DrawScope.() -> Unit) {
+    val drawn = if (within == size) this.size.minDimension else size.toPx()
+    translate((this.size.width - drawn) / 2, (this.size.height - drawn) / 2) { scale(drawn / 24f, pivot = Offset.Zero) { draw() } }
 }
 
 private val line = Stroke(width = 1.9f, cap = StrokeCap.Round, join = StrokeJoin.Round)

@@ -1,6 +1,7 @@
 package dev.reflux.ui.components
 
-import androidx.compose.foundation.layout.wrapContentSize
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.layout
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.animation.animateColorAsState
@@ -396,11 +397,26 @@ internal const val CARD_PICTURE = "card-picture"
 @Composable
 private fun StateMark(icon: Icon, modifier: Modifier) {
     Box(
-        modifier.padding(STATE_MARK_INSET).size(STATE_MARK_SIZE).clip(CircleShape).background(RefluxColors.background.copy(alpha = 0.78f)),
+        modifier.padding(STATE_MARK_INSET).size(STATE_MARK_SIZE).background(MARK_GROUND, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, size = if (icon == Icon.WATCHED) 15.dp else 13.dp)
+        Icon(icon, size = if (icon == Icon.WATCHED) 15.dp else 13.dp, within = STATE_MARK_SIZE)
     }
+}
+
+/** The heart over a card, as a state mark that can be pressed: its target is larger than the mark, and ends where the next one begins. */
+@Composable
+internal fun HeartMark(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, button: Modifier = Modifier) {
+    MarkButton(
+        Mark.FAVORITE, on, onToggle,
+        // It takes the room of the mark alone, to the pixel: the target around it reaches over what is beside it.
+        modifier.layout { measurable, _ ->
+            val target = measurable.measure(androidx.compose.ui.unit.Constraints())
+            val mark = STATE_MARK_SIZE.roundToPx()
+            layout(mark, mark) { ((target.width - mark) / 2f).roundToInt().let { target.place(-it, -it) } }
+        }.focusProperties { canFocus = false }.then(button),
+        size = STATE_MARK_SIZE + STATE_MARK_GAP * 2, iconSize = 13.dp, compact = true, drawn = STATE_MARK_SIZE, lit = false, ground = MARK_GROUND,
+    )
 }
 
 /** The new episodes of a show in Latest that are still to see; null for anything else, and where there are none. */
@@ -433,6 +449,9 @@ internal const val CARD_NEW = "card-new"
 /** A state mark's size, and how far it sits in from the card's corner. */
 internal val STATE_MARK_SIZE = 22.dp
 internal val STATE_MARK_INSET = 8.dp
+
+/** The dark circle a mark stands on. */
+private val MARK_GROUND = RefluxColors.background.copy(alpha = 0.78f)
 
 /** Between two marks side by side in a corner. */
 private val STATE_MARK_GAP = 6.dp
@@ -538,18 +557,13 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
             val scale = animateFloatAsState(if (hovered) layout.focusScale else 1f, Motion.focusChange.tween())
             if (hovered) Box(Modifier.matchParentSize().graphicsLayer { scaleX = scale.value; scaleY = scale.value }) {
                 // A mark like the others, in the corner or beside the mark that has it (B-272, B-380).
-                Box(
+                HeartMark(
+                    card.entry.favorite, { favorite(card.entry) },
                     Modifier.align(Alignment.TopEnd)
                         .offset { androidx.compose.ui.unit.IntOffset(if (marked) STATE_MARK_INSET.roundToPx() * 2 - corner - STATE_MARK_GAP.roundToPx() else 0, 0) }
-                        .padding(STATE_MARK_INSET).size(STATE_MARK_SIZE).background(RefluxColors.background.copy(alpha = 0.78f), CircleShape),
-                ) {
-                    // Its target is larger than the mark, and ends where the next one begins.
-                    MarkButton(
-                        Mark.FAVORITE, card.entry.favorite, { favorite(card.entry) },
-                        Modifier.wrapContentSize(unbounded = true).focusProperties { canFocus = false }.hoverable(interaction),
-                        size = STATE_MARK_SIZE + STATE_MARK_GAP * 2, iconSize = 13.dp, compact = true, drawn = STATE_MARK_SIZE, lit = false,
-                    )
-                }
+                        .padding(STATE_MARK_INSET),
+                    Modifier.hoverable(interaction),
+                )
             }
         }
       }
