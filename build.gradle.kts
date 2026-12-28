@@ -283,6 +283,12 @@ subprojects {
         tasks.withType<JavaExec>().configureEach { systemProperty("jna.library.path", developmentNatives) }
     }
     tasks.withType<Test>().configureEach {
+        // What tests write to the temporary folder goes to one of the task's own, emptied before and after: tens of thousands of
+        // folders had gathered in the system's (B-336). Not an input: a cached result does not depend on where it was.
+        val temporary = File(temporaryDir, "t")
+        jvmArgumentProviders.add(TemporaryFolder(temporary))
+        doFirst { temporary.deleteRecursively(); temporary.mkdirs() }
+        doLast { temporary.deleteRecursively() }
         for (name in trackedTestEnvironment) inputs.property("env.$name", providers.environmentVariable(name).orElse(""))
         // A blank value is no file: CI's Windows check sets FONTCONFIG_FILE to '' (Linux-only setting), and an empty path
         // is not a file Gradle can fingerprint (CI 45881492615).
@@ -301,4 +307,9 @@ subprojects {
         outputs.upToDateWhen { !untracked() }
     }
     tasks.matching { it.name == "check" }.configureEach { dependsOn(":verifySharedSources") }
+}
+
+/** Tells a test process where its temporary files go. */
+class TemporaryFolder(@get:Internal val folder: File) : CommandLineArgumentProvider {
+    override fun asArguments() = listOf("-Djava.io.tmpdir=${folder.path}")
 }
