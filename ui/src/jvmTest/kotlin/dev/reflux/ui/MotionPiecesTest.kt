@@ -91,7 +91,13 @@ class MotionPiecesTest {
         val button = Rect(10f, 10f, 50f, 50f)
         TriggerOrigin.note(button)
         assertEquals(button, TriggerOrigin.recent(10.seconds))
+        // B-359: however long the computer takes to draw what the press opened, that is still the press's.
+        assertEquals(button, TriggerOrigin.recent(Duration.ZERO))
+        TriggerOrigin.drawn(TriggerOrigin.presses)
         assertNull(TriggerOrigin.recent(Duration.ZERO), "a panel that opens later was not opened by it")
+        TriggerOrigin.note(button)
+        TriggerOrigin.drawn(TriggerOrigin.presses - 1)
+        assertEquals(button, TriggerOrigin.recent(Duration.ZERO), "what an earlier press changed being drawn does not count for this one")
         TriggerOrigin.clear()
         assertNull(TriggerOrigin.recent(10.seconds))
     }

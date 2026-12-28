@@ -37,9 +37,11 @@ import dev.reflux.ui.screens.FIND_FIELD
 import dev.reflux.ui.screens.SORT_BUTTON
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** LIB-13: the Collections page and a collection's page, with a server's collections, Reflux's, and those made before. */
@@ -230,6 +232,33 @@ class CollectionsUiTest {
             shown(LibraryPresentation(), "words") { both = onAllNodesWithTag(CARD_CAPTION).fetchSemanticsNodes().first().size.height }
             shown(LibraryPresentation(captions = CaptionStyle.TITLE), "title") { assertTrue(onAllNodesWithTag(CARD_CAPTION).fetchSemanticsNodes().first().size.height < both) }
             shown(LibraryPresentation(captions = CaptionStyle.NONE_ON_HOVER), "none") { assertEquals(0, onAllNodesWithTag(CARD_CAPTION).fetchSemanticsNodes().size) }
+        }
+    }
+
+    /**
+     * B-376: the look is there as soon as the profile is, and no page is drawn in the usual one first. It had a read of its own that began
+     * again with every change of the library, and at a start, when those come one after another, it came after the page did.
+     */
+    @Test
+    fun theLookComesWithTheProfile() {
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
+        val slow = java.util.concurrent.Executor { task -> pool.execute { Thread.sleep(120); task.run() } }.asCoroutineDispatcher()
+        val chosen = LibraryPresentation(captions = CaptionStyle.TITLE)
+        try {
+            screen(server().also { it.library.setLibraryPresentation(chosen) }, FakePlatform(), background = slow) { app ->
+                mainClock.autoAdvance = false
+                val deadline = System.currentTimeMillis() + 20_000
+                while (app.activeProfile == null && System.currentTimeMillis() < deadline) {
+                    app.invalidate()
+                    mainClock.advanceTimeByFrame()
+                    Thread.sleep(2)
+                }
+                assertNotNull(app.activeProfile)
+                assertEquals(chosen, app.presentation)
+                mainClock.autoAdvance = true
+            }
+        } finally {
+            pool.shutdownNow()
         }
     }
 

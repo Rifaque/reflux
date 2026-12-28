@@ -74,6 +74,8 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
     val layout = LocalLayout.current
     val phone = layout.navigation == NavigationStyle.BOTTOM_BAR || layout.navigation == NavigationStyle.COMPACT_RAIL
     val bars = LocalSystemBars.current
+    // It grows from the card it was opened from (UX-11), asked for before it is read; a phone's sheet rises from beneath it.
+    val opener = remember { TriggerOrigin.recent() }
     Box(
         // A calm dim behind, not a wash (the owner's walk, 2026-11-20: the page beneath was too blurred and the view too light).
         Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = 0.6f)).pointerInput(app) { detectTapGestures { app.closeQuickView() } },
@@ -83,8 +85,6 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
         // Loading takes a moment at most: nothing is drawn until there is something to say, then it is said whole.
         val state = loaded ?: return@Box
         val details = state.details
-        // It grows from the card it was opened from (UX-11); a phone's sheet rises from beneath it.
-        val opener = remember { TriggerOrigin.recent() }
         Column(
             panel.growsFrom(opener, bottomAnchored = phone).widthIn(max = if (layout.formFactor == FormFactor.TV) 760.dp else 640.dp).fillMaxWidth()
                 .then(if (phone) Modifier else Modifier.padding(horizontal = layout.safeMarginDp.dp + 8.dp, vertical = 24.dp))

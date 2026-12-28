@@ -2555,7 +2555,9 @@ class AppState(
 
     internal suspend fun loadProfiles() {
         val before = activeProfile?.id
-        val loaded = read { Triple(profiles(), guestEnabled(), profilePreferences()) }
+        val (loaded, look) = read { Triple(profiles(), guestEnabled(), profilePreferences()) to runCatching { libraryPresentation() }.getOrNull() }
+        // Together: a page of this profile is never drawn in another's look, or in none, first (B-376).
+        look?.let { presentation = it }
         profiles = loaded.first
         guestOffered = loaded.second
         loaded.third.let { (languages, atmosphere, contrast, motion, recent, ask) ->
@@ -3189,7 +3191,14 @@ class AppState(
     internal suspend fun chooseArtworkOf(id: MediaId, candidate: dev.reflux.library.ArtworkCandidate, offered: Collection<dev.reflux.library.ArtworkCandidate>) = pipeline.chooseArtwork(id, candidate, offered)
     internal suspend fun resetArtworkOf(id: MediaId) = pipeline.resetArtwork(id)
 
-    /** The active profile's library presentation (PERS-01), read again when the profile or the library changes. */
+    /** The active profile's library presentation (PERS-01), as last read: with the profile, and again when the library changes. */
+    internal var presentation by mutableStateOf(dev.reflux.library.LibraryPresentation())
+        private set
+
+    internal suspend fun readPresentation() {
+        presentation = presentationNow()
+    }
+
     internal suspend fun presentationNow(): dev.reflux.library.LibraryPresentation =
         runCatching { read { libraryPresentation() } }.getOrDefault(dev.reflux.library.LibraryPresentation())
 

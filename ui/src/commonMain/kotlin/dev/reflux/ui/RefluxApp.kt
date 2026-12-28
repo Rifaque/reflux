@@ -391,7 +391,8 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
         // A file the system handed over (SRC-08) is answered once a profile's PIN allows: see AppState.answerOpening.
         androidx.compose.runtime.LaunchedEffect(app.opening) { if (app.opening != null) app.answerOpening() }
         // The profile's poster size (PERS-01); a profile that chose nothing gets the layout itself, exactly.
-        val presentation by androidx.compose.runtime.produceState(dev.reflux.library.LibraryPresentation(), app.activeProfile, app.revision) { value = app.presentationNow() }
+        val presentation = app.presentation
+        androidx.compose.runtime.LaunchedEffect(app.activeProfile, app.revision) { app.readPresentation() }
         val accessibility = app.accessibility
         // The tablet's rail is as wide as its longest name is, at the text size the viewer has (the system's and the application's together).
         val railName = railNameWidth(app, Density(LocalDensity.current.density, LocalDensity.current.fontScale * accessibility.textScale))
@@ -496,6 +497,7 @@ fun RefluxApp(
     keyboard: Modifier = Modifier,
 ) {
     RefluxTheme(app, modifier) {
+        dev.reflux.ui.components.AgesTriggers()
         val focus = LocalFocusManager.current
         val entry = remember { FocusEntry() }
         val focused = remember { FocusedControl() }

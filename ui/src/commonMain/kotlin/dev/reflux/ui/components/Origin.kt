@@ -4,9 +4,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
@@ -39,18 +41,31 @@ internal fun originWithin(trigger: Rect?, panel: Rect?, bottomAnchored: Boolean 
     return TransformOrigin(x, y)
 }
 
-/** The bounds of the control that was activated last, and when. */
+/**
+ * The bounds of the control that was activated last. Its time begins once what the press changed has been drawn ([drawn]), not at the press:
+ * on a computer too busy to draw for a second or two, the panel it opens is composed only after that, and still belongs to it (B-359).
+ */
 internal object TriggerOrigin {
     private var bounds: Rect? = null
     private var at: TimeMark? = null
 
+    /** Counts the activations, for whoever tells [drawn]. */
+    var presses by mutableIntStateOf(0)
+        private set
+
     fun note(trigger: Rect) {
         bounds = trigger
-        at = TimeSource.Monotonic.markNow()
+        at = null
+        presses++
     }
 
-    /** The control activated within [maxAge] (a panel that opens later than that was not opened by it), or null. */
-    fun recent(maxAge: Duration = RECENT): Rect? = bounds?.takeIf { at?.let { mark -> mark.elapsedNow() < maxAge } == true }
+    /** What activation number [press] changed is on the screen. */
+    fun drawn(press: Int) {
+        if (press == presses && bounds != null && at == null) at = TimeSource.Monotonic.markNow()
+    }
+
+    /** The control activated last, unless it was more than [maxAge] ago (a panel that opens later than that was not opened by it). */
+    fun recent(maxAge: Duration = RECENT): Rect? = bounds?.takeIf { at?.let { mark -> mark.elapsedNow() < maxAge } ?: true }
 
     fun clear() {
         bounds = null
@@ -58,6 +73,16 @@ internal object TriggerOrigin {
     }
 
     private val RECENT = 1_500.milliseconds
+}
+
+/** Tells [TriggerOrigin] when what a press changed has been composed and drawn: the first frame after it does both, the second is after that. */
+@Composable
+internal fun AgesTriggers() {
+    val press = TriggerOrigin.presses
+    LaunchedEffect(press) {
+        repeat(2) { withFrameNanos { } }
+        TriggerOrigin.drawn(press)
+    }
 }
 
 /**
