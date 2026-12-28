@@ -53,13 +53,14 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-348.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-355.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
+| Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352) |
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
 | Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333), [B-338](#b-338). Fixed: [B-107](#b-107) (a test), [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on a phone: B-290 (Android 17 and the home network) |
 | Beta 6, Phase 2 (Downloads) | Implemented: [B-319](#b-319) to [B-321](#b-321), [B-323](#b-323). Fixed: [B-318](#b-318), [B-322](#b-322) |
@@ -6675,5 +6676,83 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `CollectionsTest.aCollectionAnswersToWhatItsTitlesDo`; `CollectionsUiTest`: every size, both cards and all captions on a phone and at a desk; order, filter and search on a phone; the panel by a remote.
 - **Seen:** 27 collections of a Jellyfin server on the phone at the size chosen there, with its filters and a search, and on the tablet on its side (**physical**). Not looked at on the Fire TV.
 - **Status:** Fixed; automated, and verified on the phone and the tablet · **Last updated:** 2026-12-28
+
+### B-348: Collections in the navigation has no menu and is always last
+
+- **Kind:** Bug and improvement · **Platforms:** Computers, tablets, televisions · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** only pinned places had an order that is kept and a menu; Collections was added after them wherever the navigation was drawn.
+- **Fix:** Collections is a place among the pinned ones. Its menu has Move up, Move down, Arrange navigation and Unpin, opened as theirs is. On the Navigation page it is a row in the one list, moved by the same grip ([B-349](#b-349)). Unpin leaves its page when it is open, keeps its place, and can be undone.
+- **Not offered:** Change icon, since its mark is Reflux's own as those of Movies and Shows are; and Hide, which would do the same as Unpin.
+- **Storage:** its place is an entry of its own in the profile's list of pins. Beta 5 does not know the entry, leaves it out and keeps it where it is.
+- **Tests:** `NavigationChoicesTest.collectionsHasAPlaceAmongThePinsThatIsKept`; `ArrangingUiTest.collectionsHasAMenuAndAPlaceAmongThePinnedOnes` (menu, order after a restart, drag, Unpin, Undo) and `onATelevisionCollectionsHasItsMenuFromTheRail`.
+- **Seen:** its menu on the tablet (long press) and on the Fire TV stick (Menu on the remote; Back returns to the row) (**physical**). On the stick, a page opened later from another row lost focus to the row of the menu; that was so for every pinned place, and is fixed (`ArrangingUiTest.aPageOpenedAfterAMenuWasClosedHasTheFocus`). Moving it past a pinned library: automated only, since no device had one.
+- **Status:** Implemented; automated, and verified on the tablet and the Fire TV stick · **Last updated:** 2026-12-28
+
+### B-349: Arranging Home takes a menu for every step, and its page is long
+
+- **Kind:** Improvement · **Platforms:** All · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** a row was moved one place at a time in a menu, and taken off Home in the same menu; four sections and three resets stood under one another.
+- **Fix:** the page is Home's rows in their order. A row is dragged by its grip: it follows the hand, the others make room, its place is outlined, and the page goes on at the edges. Its cards (posters or wide, drawn small) and "Remove from Home" are on the row; a phone has them in the row's sheet, where Move up and Move down are too. What is not on Home stands under "Add to Home". The resets are behind one line.
+- **A remote, a controller, a keyboard:** a row is picked up (from its sheet on a television, by its grip elsewhere), moved with Up and Down, put down with OK and put back with Back. It says where it is ("3 of 15"), and nothing is kept until it is put down.
+- **Storage:** the order is the one that was there. A row that is off Home keeps its place.
+- **Tests:** `ArrangingUiTest`: a drag on a phone upright and on its side, a tablet and a desktop, kept after a restart; scrolling moves no row; a tap on a grip; a remote, with Back. `HomeEditorUiTest`, `HomeRowsChosenUiTest` and `HomeChoicesTest` go the new ways. `HomeRowsChosenTest.rowsArePutInAnOrderAtOnce`.
+- **Seen:** dragged on the phone and the tablet, kept after the app was stopped and started; on the Fire TV stick picked up, moved and put back with Back (**physical**). The highlight stayed on the first row there while another was moved; fixed, and in the test. The orders found on the devices were put back.
+- **Status:** Implemented; automated, and verified on the phone, the tablet and the Fire TV stick · **Last updated:** 2026-12-28
+
+### B-350: Genres on Home cannot be ordered
+
+- **Kind:** Improvement · **Platforms:** All · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** a profile could turn a genre on and off; the order was Reflux's.
+- **Fix:** the Genres row opens to its genres. Those on Home have the same grip and "Remove from Home"; the others are a press each. The order is kept for the profile, and a genre that is turned off and on again is where it was, once the genres were ordered.
+- **Storage:** a new field of Home's choices, which Beta 5 passes over; saved there again, the order of genres is lost and nothing else.
+- **Tests:** `HomeRowsChosenTest.genresAreInTheProfilesOrderAndOneThatIsOffKeepsItsPlace`; `ArrangingUiTest.genresAreOpenedUnderTheirRowOrderedAndTurnedOffAndOn`.
+- **Seen:** in renders at every size. Not walked on a device.
+- **Status:** Implemented; automated · **Last updated:** 2026-12-28
+
+### B-351: The hero's count takes a line of its own beside "Resume"
+
+- **Kind:** Bug · **Platforms:** Phones · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** beside the buttons the count needs 72 dp and the pause 48. "Play" left that much on a phone and "Resume", which is wider, did not, so both went above the buttons.
+- **Fix:** one line, whatever the button says. The words are measured before anything is drawn, and what is beside the main button gives way first: the dots become a count, "Details" becomes its icon, the count stands over the pause; last the main button closes on its words. Its words are never cut.
+- **Limit:** with a label of 13 letters or more, larger text and a phone 320 dp wide, the words alone fill the line, and the count goes above them. Reflux's own labels, "Play" and "Resume", never come to that.
+- **Tests:** `HeroPhoneLayoutTest.theLineIsOneLineWhateverTheMainButtonSays`: five labels, among them "Resume S1 E1" and "Resume S12 E104", at four widths and two text sizes; 130 and 200 % text. `HeroControlsFitTest` for tablets, desktops and televisions.
+- **Seen:** "Resume" with the count and the pause on one line on the phone; the tablet and the Fire TV stick as before (**physical**).
+- **Status:** Fixed; automated, and verified on the phone · **Last updated:** 2026-12-28
+
+### B-352: Jagged text in places on Windows
+
+- **Kind:** Bug · **Platforms:** Windows · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** the toolkit asks Windows for hinted text. Windows then smooths letters from side to side and not up and down, at the sizes most of the interface is set in: curves end in flat steps. Larger titles are smoothed both ways, so only some places looked rough. Seen by drawing one text with each setting.
+- **Fix:** text on Windows is drawn without hinting, set in the one place every text style is made. Sizes, weights and spacing are as they were. Android and Linux are left alone: they smooth both ways already.
+- **Not the same as** item 8 of the backlog (blurry text), which stays open.
+- **Tests:** `ArrangingUiTest.smallTextIsSmoothedUpAndDownOnWindows`: the tops and feet of a letter at eight sizes, with and without the change.
+- **Seen:** text drawn on Windows 11 with and without the change, and compared.
+- **Status:** Fixed; automated on Windows · **Last updated:** 2026-12-28
+
+### B-353: Opening Search looks like the page being enlarged
+
+- **Kind:** Improvement · **Platforms:** Computers, tablets, phones · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** the field unfolded from its magnifier on every screen but a television. Made for a phone's bar, it grew across a whole desktop page. On a phone the page slid sideways at the same time.
+- **Fix:** on a computer and a tablet the field is there at once and the page arrives as every page does. On a phone it unfolds in 280 ms instead of 320, what is in it comes in sooner, and the page under it stays still. Coming back to Search it is whole at once. The field takes focus and typing from the first frame, as before.
+- **Looked at and left:** the motion between pages, menus and sheets. Each has one meaning and one length ([MOTION.md](product/MOTION.md)); nothing abrupt was found that a change would have made better.
+- **Tests:** `MotionPiecesTest.aFieldGrowsFromItsIconToItsOwnWidth`; the search tests at every size.
+- **Seen:** five openings on the phone (**physical**, compiled as a release): 0.58 % late frames, 2.7 % the same morning before the change, with the same kind of steps but not the same script.
+- **Status:** Implemented; automated, and verified on the phone · **Last updated:** 2026-12-28
+
+### B-354: Downloads' head takes two lines on a phone
+
+- **Kind:** Improvement · **Platforms:** Phones · **Priority:** Low
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** held upright, the page's name had a line and its buttons another, to keep clear of the profile's button in the corner.
+- **Fix:** "Downloads", then "Keep what you're watching" and the settings as icons, on one line that is level with the profile's button and ends before it. Select stands beside what there is, on the next line.
+- **Tests:** `DownloadStatesUiTest.keepingWhatIsWatchedIsBesideTheSettings`: one line, touching neither the name nor the profile's button, at 360 dp, on a tablet, a desktop and a television.
+- **Seen:** on the phone (**physical**). Opened from Profile there is a way back above it, and the line has the whole width.
+- **Status:** Implemented; automated, and verified on the phone · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

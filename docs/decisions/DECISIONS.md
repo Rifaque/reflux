@@ -2471,6 +2471,11 @@ Made during the stabilisation of Beta 6 under the developer's standing instructi
 - **One playback setting is added: "Play the next episode" (item 25).** On until it is turned off, for each profile; off, the next episode is offered and waits. *Not chosen:* a default speed, which the player already offers where it is wanted; automatic skipping of intros, since X skips them (item 48 and 49's decision); another length of jump, which the marks on the buttons, the hints and the gestures would all have to follow; choices of decoder or buffer, which nobody can judge and which can break playback.
 - **Ticks of the menus are at least 200 ms apart while moving (B-345).** *Not chosen:* cutting a tick off when movement stops, which cannot be done once the television has it.
 - **Preparing whole rows ahead was measured and not kept (B-340).**
+- **Collections takes a place among the pinned ones (B-348)**, kept in the same list. *Not chosen:* a number of its own beside the list, which every change of a pin would have to correct.
+- **Rows are dragged by a grip and not by holding the row (B-349).** A finger that scrolls never moves a row, and what moves is seen. With the directions a row is picked up and put down, and nothing is kept before that. *Not chosen:* arrows on every row, which are three presses for three places and make each row wider.
+- **The hero's line gives way around the main button (B-351).** "Details" as an icon was preferred to a second line and to smaller words on Resume.
+- **Text on Windows is drawn without hinting (B-352).** It is a little softer at the smallest sizes than fitted text, and has no steps. *Not chosen:* another typeface, or other sizes.
+- **Only a phone's search field unfolds (B-353).**
 
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

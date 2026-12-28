@@ -1066,7 +1066,7 @@ Accepted when:
 - **AC-HOME-03-2** A layout saved by an earlier version keeps its order when new rows appear.
 - **AC-HOME-03-3** A viewer who changes nothing sees the default Home.
 - **AC-HOME-03-4** Rows can be reordered, and each shown or hidden, with a remote or controller's directions, a keyboard, a pointer and a touch, on phone, tablet, desktop and television, by one editor; the choice is kept for each profile across restarts and upgrades (D-70).
-- **AC-HOME-03-5** "Restore recommended order" puts the sections in the recommended order and leaves what is hidden; "Restore recommended visibility" shows every section and leaves the order; neither changes the cards chosen or the rows added (D-70).
+- **AC-HOME-03-5** "Recommended order", under Reset, puts the sections in the recommended order and leaves what is hidden; "Show every row" shows every section and leaves the order; neither changes the cards chosen or the rows added (D-70).
 - **AC-HOME-03-6** A hidden row never appears and is not computed; a shown row with fewer works than its minimum still does not appear; hiding a row deletes nothing and showing it again brings the same row back (D-70).
 
 ### HOME-04 A Home layout for each profile

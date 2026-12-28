@@ -17,7 +17,7 @@ A profile that does not manage the device (PROF-10) sees its own settings, and o
 
 | Category | This profile | This device |
 | --- | --- | --- |
-| **Appearance** | Home's rows and their order; Navigation (the Collections page, pins, icons, order); Library presentation (poster size, cards, captions, the page to open on); Media Atmosphere; More contrast; Less motion | Interface size; Controller hints; Interface haptics; Controller rumble |
+| **Appearance** | Home's rows, their order and cards, and its genres; Navigation (the Collections page, pins, icons, order); Library presentation (poster size, cards, captions, the page to open on); Media Atmosphere; More contrast; Less motion | Interface size; Controller hints; Interface haptics; Controller rumble |
 | **Playback** | Play the next episode | HDR output (Windows and Linux) |
 | **Audio** | Audio languages (a page of its own) | Menu sounds and their volume; *Sound for a receiver*, closed: one switch per format (Windows and Linux) |
 | **Subtitles** | Subtitle languages (a page of its own); When subtitles show; Captions for the hard of hearing; Subtitle appearance | — |

@@ -184,7 +184,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | Stage | What happens | Ends when | State |
 | --- | --- | --- | --- |
 | 1 Foundation (Phase 0) | The branch, the record of open issues, the safeguards, a check that packages without publishing | The branch is pushed, and CI and the packaging check pass on it | **Complete** 2026-12-27 ([record](#phase-0-the-foundation-complete)) |
-| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | **Under way**: [Phase 1](#phase-1), [Phase 2](#phase-2-downloads), [Phase 3](#phase-3-sources-and-settings) |
+| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | **Under way**: [Phase 1](#phase-1), [Phase 2](#phase-2-downloads), [Phase 3](#phase-3-sources-and-settings), [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion) |
 | 3 Qualification | The full checks, the owed ones the developer asks for, an update from Beta 5, then the [stability rule](#stability) on a named build or commit | The rule is met and the results are recorded | Not started |
 | 4 Release decision | The developer decides whether it is released, and whether it is the last beta | Released, or sent back to development | Not started |
 
@@ -236,13 +236,29 @@ For each day write the date, the devices and systems used, roughly what was done
 
 As of 2026-12-28.
 
-**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28 with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
+**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28 and [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion) with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
 
 **Next:**
 
 1. Five days of everyday use, with the [device checks](../../release/BETA-6-DEVICE-CHECKS.md#the-five-days). They are not the stability count.
 2. Before the first Beta 6 build, on the developer's word: the website says "Settings → About" where it says "Settings → About Reflux", the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
 3. Whether `beta-3` is retired is a separate decision; it has not been taken.
+
+## Phase 4: navigation, Home's own page, text and motion
+
+Asked for by the developer on 2026-12-28, after Phase 3. Each part has its entry in the tracker, with its cause, what was done and what was seen where.
+
+| Part | What is wrong, and why | What it becomes |
+| --- | --- | --- |
+| [B-348](../../BETA-BUG-TRACKER.md#b-348) Collections in the navigation | It has no menu, and is always last: only pinned places have a stored order | A place like the others: it stands in the profile's order, which is kept, and has a menu |
+| [B-349](../../BETA-BUG-TRACKER.md#b-349) Appearance, Home | A row is moved one place at a time in a menu, and taken off Home in the same menu; four sections and three resets make the page long | One list that is Home. A row is dragged by its grip; its cards and its removal are on it, or in its sheet on a phone. A remote picks a row up, moves it and puts it down |
+| [B-350](../../BETA-BUG-TRACKER.md#b-350) Genres | They can be switched, not ordered | Ordered under their own row, with the same grip, in the same stored choices |
+| [B-351](../../BETA-BUG-TRACKER.md#b-351) The hero's line | The count needs 72 dp and the pause beside the buttons, and takes a line of its own where a longer word leaves less | One line: the dots become a count, "Details" its icon, the count stands over the pause, and only then the main button closes on its words |
+| [B-352](../../BETA-BUG-TRACKER.md#b-352) Jagged text | On Windows the text is hinted, and Windows then smooths small sizes across but not up and down | Drawn without hinting on Windows: smooth both ways at every size |
+| [B-353](../../BETA-BUG-TRACKER.md#b-353) Search and transitions | The field unfolds from its icon on every screen but a television; made for a phone, it looks like a page being enlarged at a desk | Unfolds on a phone only, sooner; elsewhere the page arrives whole, by the motion pages have |
+| [B-354](../../BETA-BUG-TRACKER.md#b-354) Downloads' head on a phone | The name has a line, its buttons another | Name, "Keep what you're watching" and the settings on one line |
+
+**Order of work:** as listed; the arranging list of B-349 serves B-348 and B-350. **Risks:** the stored order must be read by Beta 5 without loss; a drag must not press what is under it; a text setting must not change widths. **Verification:** tests for each part (order kept after a restart, drag, keys, a remote; the hero's line at real labels and widths; the edges of drawn text), renders on each kind of screen, the full check, then the phone, the tablet, the Fire TV stick and the desktop where each is there. What was seen where is in the entries.
 
 ## Phase 0: the foundation, complete
 

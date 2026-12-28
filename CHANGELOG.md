@@ -14,6 +14,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - A title's page shows whether it is not downloaded, downloading, paused, stopped or on this device. Its download button opens what you can do: play from this device, remove, pause or try again.
 - Removing a download on a title's page no longer deletes it for other profiles that keep it.
 - "Keep what you're watching" is beside the download settings. Choosing several downloads keeps the posters, with a box at the left of each.
+- On a phone the head of Downloads is one line.
 - The ring round the Downloads icon is centred on it, and an arrow inside it shows that something is downloading.
 
 ### Playback & Media
@@ -27,6 +28,8 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 
 - The Collections button over Movies and Shows is gone. "Collections page" in Settings, Appearance, Navigation shows or hides the page; on a phone it stands between Shows and Search. Hiding it deletes nothing.
 - Collections can be sorted, filtered and searched like Movies and Shows, and follows the poster size, cards and captions you chose.
+- Collections in the sidebar has a menu like your pinned places and can stand anywhere among them. In Settings, Appearance, Navigation you drag places into order.
+- Search opens faster on a phone, and without growing across the page on a computer or tablet.
 - The sounds of the menus no longer go on after you stop moving.
 - In Settings, Left and Right change a value such as Interface size with a controller, a remote and a keyboard. Left no longer jumps to the sidebar.
 - While something plays, Up and Down on a controller change the volume. Y and Menu open the player's options, and X skips an intro, a recap or credits. A TV remote works as before.
@@ -45,6 +48,9 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - After an update a notice offers what is new, and the notes open over the page. On Android they are part of the app now.
 - Posters stay in place when you come back to a page or scroll back, instead of loading again. On a Fire TV Movies and Home scroll much more smoothly.
 - With a larger interface size the arrows through the suggestions no longer cover the buttons beside them.
+- Arrange Home by dragging its rows. Cards and "Remove from Home" are on each row. With a remote or a controller, pick a row up, move it and put it down.
+- Genres on Home can be put in the order you want.
+- On a phone the count of suggestions stays beside Resume and Details.
 - "Show each title once", in Settings, Appearance, Home, leaves a film or show out of a row when a row above it has it. It is off unless you want it.
 - Every row can be removed with "Remove from Home". Nothing is deleted, and the row can be put back.
 
@@ -53,6 +59,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - On a computer a large library is read at least twice as fast for Home, Movies, Shows and search.
 - With a remote, a controller or a keyboard, focus stays with a download as it starts and finishes.
 - Phones and tablets: the first tap after opening Reflux no longer makes the buttons grow under the finger.
+- Windows: small text is smooth, without jagged edges.
 - Windows: Reflux goes on when the graphics driver restarts or the graphics card is switched, where it could close before.
 
 ### Sources
