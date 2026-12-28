@@ -94,6 +94,26 @@ class NavigationChoicesTest {
         assertTrue(library.navigationChoices().collectionsShown)
     }
 
+    /** B-348: Collections has a place among the pins, wherever it is put, after a restart too; and Beta 5 reads the pins as they are. */
+    @Test
+    fun collectionsHasAPlaceAmongThePinsThatIsKept() {
+        pins(films, anime)
+        assertEquals(listOf(films, anime, null), library.pinList().places, "last until it is put somewhere")
+        library.setPinList(library.pinList().arranged(listOf(films, null, anime)))
+        assertEquals(listOf(films, null, anime), library.pinList().places)
+        assertEquals(listOf(films, anime), library.pinList().pins.map { it.scope })
+        // What a Reflux that does not know of it does: leaves out what is not a pin, and keeps it where it is.
+        val stored = library.profileSetting(PinList.KEY)!!
+        assertEquals(listOf(4, 1, 4), stored.removePrefix("v1;").split(';').map { it.split('|').size })
+        // A pin added, hidden or taken away leaves its place alone.
+        library.setPinList(library.pinList().with(Pin(share.sourceId, null, null, "Share")).changed(anime) { it.copy(hidden = true) })
+        assertEquals(listOf(films, null, anime, share), library.pinList().places)
+        library.setPinList(library.pinList().without(films))
+        assertEquals(listOf(null, anime, share), library.pinList().places)
+        library.setPinList(library.pinList().arranged(listOf(share, anime, null)))
+        assertEquals(listOf(share, anime, null), library.pinList().places)
+    }
+
     @Test
     fun choicesAreTheProfilesOwn() {
         pins(films)

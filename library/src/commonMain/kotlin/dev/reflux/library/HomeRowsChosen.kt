@@ -56,6 +56,11 @@ data class HomeChoices(
     val poster: Set<String> = emptySet(),
     /** No film or show in a row when a row above has it ([HomeRules.withoutRepeats]). */
     val noRepeats: Boolean = false,
+    /**
+     * The genres in the order the profile put them (B-350), those it has turned off since included, so that one turned on again is
+     * where it was. A genre that is not here comes after them, in Reflux's order.
+     */
+    val genreOrder: List<String> = emptyList(),
 ) {
     val isDefault: Boolean get() = this == NONE
 
@@ -86,7 +91,10 @@ data class HomeChoices(
         val from = items.indexOfFirst { it.key == key }
         val to = (from + by).coerceIn(0, items.lastIndex.coerceAtLeast(0))
         if (from < 0 || from == to) return layout to this
-        val order = items.toMutableList().apply { add(to, removeAt(from)) }
+        return placed(layout, items.toMutableList().apply { add(to, removeAt(from)) })
+    }
+
+    private fun placed(layout: HomeLayout, order: List<HomeItem>): Pair<HomeLayout, HomeChoices> {
         var anchor: HomeSection? = null
         val chosen = mutableListOf<ChosenRow>()
         val sections = mutableListOf<HomeSection>()
@@ -95,6 +103,24 @@ data class HomeChoices(
             is HomeItem.Chosen -> chosen += item.row.copy(after = anchor)
         }
         return layout.copy(order = sections) to copy(rows = chosen)
+    }
+
+    /** The sections and the chosen rows [keys] in that order; what [keys] does not name (a row off Home) keeps the place it has. */
+    fun arranged(layout: HomeLayout, keys: List<String>): Pair<HomeLayout, HomeChoices> {
+        val items = arrangement(layout)
+        val named = items.filter { it.key in keys }.sortedBy { keys.indexOf(it.key) }.iterator()
+        return placed(layout, items.map { if (it.key in keys) named.next() else it })
+    }
+
+    /** [genres] in the order the profile put them, then those it has not placed, as they came. */
+    fun <T> genresInOrder(genres: List<T>, name: (T) -> String): List<T> =
+        genres.sortedBy { genre -> genreOrder.indexOf(name(genre)).let { if (it < 0) Int.MAX_VALUE else it } }
+
+    /** The genres on Home put in the order of [shown]. One that is off keeps the place it had among them. */
+    fun genresArranged(shown: List<String>): HomeChoices {
+        val moved = shown.iterator()
+        val kept = genreOrder.map { if (it in shown) moved.next() else it }
+        return copy(genreOrder = kept + moved.asSequence())
     }
 
     /** [genre] shown or not; [automatic] says whether Reflux would show it by itself. */
@@ -126,6 +152,7 @@ data class HomeChoices(
         put("wide", wide)
         put("poster", poster)
         if (noRepeats) add("no-repeats=1")
+        if (genreOrder.isNotEmpty()) add("genre-order=" + genreOrder.joinToString("|", transform = ::escaped))
     }.joinToString(";")
 
     companion object {
@@ -145,7 +172,7 @@ data class HomeChoices(
                 ChosenRow(kind, parts[1], after, parts[3] == "1")
             }.distinctBy { it.key }
             fun of(name: String) = fields.firstOrNull { it.first == name }?.let { values(it.second) }.orEmpty()
-            return HomeChoices(rows, of("genre-on"), of("genre-off"), of("wide"), of("poster"), "1" in of("no-repeats"))
+            return HomeChoices(rows, of("genre-on"), of("genre-off"), of("wide"), of("poster"), "1" in of("no-repeats"), of("genre-order").toList())
         }
     }
 }
@@ -206,7 +233,7 @@ internal fun Library.customiseHome(
         val extra = choices.genresOn.filter { it !in present }.sorted().mapNotNull { genre ->
             reading.search("$genre movies").results.takeIf { it.isNotEmpty() }?.let { HomeRow("genre:$genre", genre, it.take(rowLimit), "$genre movies", "A genre you turned on for Home") }
         }
-        return automatic + extra
+        return choices.genresInOrder(automatic + extra) { it.id.removePrefix("genre:") }
     }
     val result = mutableListOf<HomeRow>()
     fun after(section: HomeSection?) { choices.rows.filter { it.after == section }.forEach { row -> chosen(row)?.let { result += styled(it) } } }

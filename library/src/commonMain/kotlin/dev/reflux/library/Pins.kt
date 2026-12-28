@@ -67,6 +67,23 @@ class PinList private constructor(private val entries: List<Entry>) {
 
     val pins: List<Pin> get() = entries.mapNotNull { it.pin }
 
+    /**
+     * The pins and Collections in the one order the navigation has them (B-348); null stands for Collections, which comes last until
+     * the profile puts it somewhere. Its place is an entry of its own among the pins, which a Reflux that does not know it keeps.
+     */
+    val places: List<LibraryScope.OfSource?> get() {
+        val known = entries.filter { it.pin != null || it.stored == COLLECTIONS }.map { it.pin?.scope }
+        return if (null in known) known else known + null
+    }
+
+    /** The same pins and Collections in the order of [places]; what [places] does not name keeps the place it has. */
+    fun arranged(places: List<LibraryScope.OfSource?>): PinList {
+        val slots = if (entries.any { it.stored == COLLECTIONS }) entries else entries + Entry(COLLECTIONS, null)
+        val movable = slots.filter { (it.pin != null || it.stored == COLLECTIONS) && it.pin?.scope in places }
+        val order = movable.sortedBy { places.indexOf(it.pin?.scope) }.iterator()
+        return PinList(slots.map { if (it in movable) order.next() else it })
+    }
+
     fun has(scope: LibraryScope.OfSource): Boolean = pins.any { it.scope == scope }
 
     /** [pin] after the others, or at [place] among them for one that is put back (UX-06); as it is where it is already there. */
@@ -105,6 +122,9 @@ class PinList private constructor(private val entries: List<Entry>) {
         /** As many as the navigation of every screen has room for (D-22). */
         const val LIMIT = 6
         const val KEY = "pins"
+
+        /** What holds the place of Collections among the pins. */
+        private const val COLLECTIONS = "collections"
 
         fun decode(text: String?): PinList {
             if (text == null || !text.startsWith("v1;")) return PinList(emptyList())

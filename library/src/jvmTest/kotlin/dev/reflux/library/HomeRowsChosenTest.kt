@@ -185,6 +185,33 @@ class HomeRowsChosenTest {
         assertEquals(text, HomeChoices.decode(text.encode()))
     }
 
+    /** B-350: genres are in the profile's order; one that is off is not shown and keeps its place, and a new one comes after them. */
+    @Test
+    fun genresAreInTheProfilesOrderAndOneThatIsOffKeepsItsPlace() {
+        val shown = listOf("Comedy", "Drama", "Horror")
+        var choices = HomeChoices.NONE.genresArranged(listOf("Horror", "Comedy", "Drama"))
+        assertEquals(listOf("Horror", "Comedy", "Drama"), choices.genresInOrder(shown) { it })
+        choices = choices.genre("Comedy", shown = false, automatic = true).genresArranged(listOf("Drama", "Horror"))
+        assertEquals(listOf("Drama", "Horror"), choices.genresInOrder(shown.filter { choices.showsGenre(it, true) }) { it })
+        choices = HomeChoices.decode(choices.encode()).genre("Comedy", shown = true, automatic = true)
+        assertEquals(listOf("Drama", "Comedy", "Horror"), choices.genresInOrder(shown) { it }, "back where it was")
+        assertEquals(listOf("Drama", "Comedy", "Horror", "Noir"), choices.genresInOrder(listOf("Noir") + shown) { it })
+        assertTrue(!choices.isDefault)
+    }
+
+    /** B-349: Home put in an order at once, its sections and its chosen rows together; what is not named keeps its place. */
+    @Test
+    fun rowsArePutInAnOrderAtOnce() {
+        val row = ChosenRow.collection("picks", null)
+        val start = HomeChoices.NONE.with(row, HomeLayout.DEFAULT)
+        val keys = start.arrangement(HomeLayout.DEFAULT).map { it.key }
+        val wanted = listOf(row.key) + (keys - row.key).reversed()
+        val (layout, choices) = start.arranged(HomeLayout.DEFAULT, wanted)
+        assertEquals(wanted, choices.arrangement(layout).map { it.key })
+        val (some, _) = start.arranged(HomeLayout.DEFAULT, listOf(keys[2], keys[0]))
+        assertEquals(listOf(keys[2], keys[1], keys[0]), some.order.take(3).map { it.key })
+    }
+
     @Test
     fun twoProfilesKeepTheirOwnRows() = runTest {
         films("Heat (1995)")
