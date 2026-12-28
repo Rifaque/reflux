@@ -3300,4 +3300,6 @@ Windows ran in real windows with the real engine on a desktop that is not displa
 
 **The full check** (`./gradlew --continue check`, Windows 11, physical) passed in 8 min 26 s: 1,434 interface tests, 0 failed, 15 skipped. The run before it failed in Android's lint alone, for a missing opt-in in a new file, which was put right. The website's tests, build and link checks passed.
 
+**Hosted on `2efd58fc6`:** CI 52337380782 failed in one of 310 window tests, `PlayerChromeResizeTest`, which still expected the old sizes of the buttons; window tests are not part of the local check. With the new sizes (38, 42 and 48 dp) it passed on Linux (VM, WSL2, Xvfb).
+
 **Not checked:** a remote, a controller or a mouse in the hand; Windows on a visible display; the phone's mini-player again after this change, since the phone was no longer connected; a Linux desktop; Google TV.
