@@ -3182,3 +3182,16 @@ On `beta-6` after `fdb33a11b`. "Compiled as a release" is a debug build with a r
 - **Every page of Settings** in renders at two upright phone sizes, a phone on its side, a tablet, a desktop and a television, looked at by eye.
 - **The full check** (`./gradlew --continue check`, Windows 11, physical): passed in 7 min 17 s. With Collections as a library page ([B-347](../BETA-BUG-TRACKER.md#b-347)): the first run failed in `LibraryFactsTest`, which did not know the new order, and in `UpdateFlowTest`, which did not finish within its minute while other work ran beside it; the second, on the finished code, passed in 6 min 20 s.
 - **Hosted CI on `b1535d680`:** Packaging 52245944993 passed. CI 52245944971 failed in two jobs. In one, installing the runner's packages took longer than its 15 minutes. In the other, `DetailsArrivalFocusTest` found nothing to scroll: a television draws a tenth smaller now ([B-342](../BETA-BUG-TRACKER.md#b-342)), and with Linux's font a film's page fitted the test's window. The window is a tenth smaller now, so it is as high as before in the television's units.
+
+## Beta 6, Phase 4: arranging, the hero, text and motion (2026-12-28)
+
+[B-348](../BETA-BUG-TRACKER.md#b-348) to [B-354](../BETA-BUG-TRACKER.md#b-354), on `beta-6` after `51ed2bdcf`. The builds on the devices are debug builds compiled as a release.
+
+- **Hosted CI on `51ed2bdcf`** (the stabilisation before this): CI 52248928614 and Packaging 52248928489 passed.
+- **The full check** (`./gradlew --continue check`, Windows 11, physical): the first run failed in `CollectionsRenderTest`, `MotionRulesTest` and `SidebarLayoutTest`, of which one had found a rule broken (an icon that changed without its transition) and two expected the old page. Passed in 7 min 24 s after that, and in 6 min 4 s on `2c0ec8da3`, with the two faults below put right: 1,388 interface tests, 0 failed, 15 skipped.
+- **Phone with Android 17 (physical):** Home's hero with "Resume" and with "Play"; Downloads from Profile; Appearance, Home: a row dragged by its handle, the order there after the app was stopped and started, and put back. Search opened five times: 0.58 % of 2,240 frames late.
+- **Tablet with Android 16 (physical), on its side:** the menu of Collections by a long press; a row of Home dragged and put back.
+- **Fire TV Stick 4K (physical), by remote keys:** the menu of Collections, a row of Home picked up, moved and put back with Back, and the page Collections. Two faults were found here and nowhere else: focus went back to a menu's row when a page was opened later, and the highlight did not go along with a row being moved. The first has a test that failed without the fix; the second is checked in the test for moving a row, which was not run without it. Both were tried again on the stick with the last build.
+- **Windows 11 (physical), beside the everyday Reflux and with a library of its own:** started, and the text of Home and the sidebar looked at in a picture of its window.
+- **In renders only:** dragging in Navigation, the order of genres, the phone on its side, the tablet upright, 130 and 200 % text, and search at a desk. Nobody dragged or searched in the desktop app by hand.
+- **Not run for this:** an emulator, a virtual machine, a Linux desktop. The late frames of a drag were not measured.

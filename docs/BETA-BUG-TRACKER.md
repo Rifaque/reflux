@@ -6674,7 +6674,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What a filter asks of a collection:** what any of its titles answers to ("Has 4K", "Has HDR", "Has favorites", genre, source, on this device); watched once every title is, in progress once some are. Its year is that of its first title, its date that of its newest, its rating the average. "Number of titles" is an order only this page has.
 - **Wide cards** show the collection's own wide picture, or else those of its titles.
 - **Tests:** `CollectionsTest.aCollectionAnswersToWhatItsTitlesDo`; `CollectionsUiTest`: every size, both cards and all captions on a phone and at a desk; order, filter and search on a phone; the panel by a remote.
-- **Seen:** 27 collections of a Jellyfin server on the phone at the size chosen there, with its filters and a search, and on the tablet on its side (**physical**). Not looked at on the Fire TV.
+- **Seen:** 27 collections of a Jellyfin server on the phone at the size chosen there, with its filters and a search, and on the tablet on its side (**physical**). The page on the Fire TV stick (**physical**); its panel there: automated only.
 - **Status:** Fixed; automated, and verified on the phone and the tablet · **Last updated:** 2026-12-28
 
 ### B-348: Collections in the navigation has no menu and is always last
