@@ -175,7 +175,6 @@ import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.Typography
 import dev.reflux.ui.theme.glass
 import dev.reflux.ui.theme.tween
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.draw.clipToBounds
@@ -388,12 +387,12 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
         val sized = remember { arrayOf(app.input.modality) }
         if (!app.pressing) sized[0] = app.input.modality
         val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, sized[0], app.navigationCollapsed, railName)
+            .presented(presentation)
             // What the page does, and whether it shows focus, goes by the input there is now.
             .let { layout ->
                 val now = app.input.modality
                 if (sized[0] == now) layout else layout.copy(modality = now, showsFocus = now == InputModality.DIRECTIONAL || now == InputModality.KEYBOARD)
             }
-            .presented(presentation)
         val roles = if (accessibility.highContrast) ColorRoles.RefluxHighContrast else ColorRoles.Reflux
         // Internal, never a setting: what this device can draw, and what the viewer's system asks for.
         val tier = MaterialTiers.select(
@@ -448,8 +447,8 @@ internal fun Modifier.trackPointer(app: AppState): Modifier = pointerInput(app) 
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
-            app.pressing = event.changes.any { it.pressed }
             val change = event.changes.firstOrNull() ?: continue
+            app.pressing = event.changes.any { it.pressed }
             when {
                 change.type == PointerType.Touch -> app.onSignal(InputSignal.Touch)
                 event.type == PointerEventType.Press -> app.onSignal(InputSignal.PointerClick)
@@ -547,8 +546,8 @@ fun RefluxApp(
                 val back = action == SemanticAction.NAVIGATE_RIGHT && sideNavigation && entry.inChrome
                 // The page focus goes to is the one now chosen, even before it is composed (B-072): until the next frame
                 // the entry still named the page that was leaving, and its start was taken, and lost with it.
-                if (entry.hasFocus && !entry.inChrome && !entry.unchosen && !app.covered) entry.movedOn = true
                 entry.screen = app.navigator.current
+                if (entry.hasFocus && !entry.inChrome && !entry.unchosen && !app.covered) entry.movedOn = true
                 if (entry.unchosen) {
                     entry.unchosen = false
                     if (!app.covered && entry.start()) return@moveFocus true
@@ -777,7 +776,7 @@ fun RefluxApp(
             ) {
                 // Pages start beside a navigation that runs down the side, except a page that opens on artwork where
                 // the material lets it run beneath; focus that scrolls a page stops short of the chrome.
-                Box(Modifier.fillMaxSize().then(keyboard).padding(end = bars.end)) {
+                Box(Modifier.fillMaxSize().then(if (layout.navigation == NavigationStyle.TV_RAIL) Modifier.graphicsLayer { rail.covers?.let { covers -> clip = true; shape = Between(covers(), size.width) } } else Modifier).then(keyboard).padding(end = bars.end)) {
                     // A television's pages begin within the bar (a remote has no prompts); with a controller's prompts in it, what
                     // has focus stops beneath them, as beneath every other form factor's bar (B2-017).
                     val prompted = layout.formFactor == FormFactor.TV && app.namesButtons && !app.hintsHidden && app.keyboard == null
@@ -1422,6 +1421,12 @@ private fun BoxScope.CompactNavigation(app: AppState) {
 internal class RailFocus {
     internal val current = FocusRequester()
 
+    /**
+     * How far a television's rail reaches over the page, in pixels, at this moment; null while there is none. What lies under it is not
+     * drawn: the rail is solid, and that graphics chip has no time for a fifth of the page that nobody sees (B-200).
+     */
+    internal var covers: (Density.() -> Float)? by mutableStateOf(null)
+
     /** Where what has focus is, in the window, asked of the toolkit when a move needs to know. */
     internal val bounds = FocusedBounds()
     internal val focusedBounds: androidx.compose.ui.geometry.Rect? get() = bounds.now()
@@ -1484,16 +1489,24 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
     val layout = LocalLayout.current
     val collapsed = style == NavigationStyle.SIDEBAR && layout.navigationCollapsed
     val motion = LocalMotion.current
-    val openWidth by animateDpAsState(if (open) TV_RAIL_OPEN else layout.navigationWidthDp.dp, motion.railExpand.tween())
+    // How much of a television's rail shows. It is laid out once, as wide as it is going to be, and stays so until it is shut again:
+    // only its edge moves, in the drawing (B-200).
+    val openness = animateFloatAsState(if (open) 1f else 0f, motion.railExpand.tween())
+    val wide by remember(open) { derivedStateOf { open || openness.value > 0f } }
+    val restWidth = layout.navigationWidthDp.dp + LocalSystemBars.current.start
+    val shownWidth: Density.() -> Float = remember(restWidth) { { (restWidth + (TV_RAIL_OPEN - layout.navigationWidthDp.dp) * openness.value).toPx() } }
+    if (television) DisposableEffect(focus, shownWidth) {
+        focus.covers = shownWidth
+        onDispose { focus.covers = null }
+    }
     // A sidebar's edge is where the page's is, at every frame. How much of it is open decides how much of the names there is.
     val sidebar = style == NavigationStyle.SIDEBAR
     val travel = LocalNavigationTravel.current
     val bars = LocalSystemBars.current
-    val width = (if (sidebar) (layout.navigationWidthDp + travel()).dp else openWidth) + bars.start
+    val width = (if (sidebar) (layout.navigationWidthDp + travel()).dp else if (wide) TV_RAIL_OPEN else layout.navigationWidthDp.dp) + bars.start
     val unfolded: () -> Float = remember(travel, layout.navigationWidthDp) {
         { ((layout.navigationWidthDp + travel() - NavigationStyle.COLLAPSED_SIDEBAR_DP) / (NavigationStyle.SIDEBAR.widthDp - NavigationStyle.COLLAPSED_SIDEBAR_DP)).coerceIn(0f, 1f) }
     }
-    val openness by animateFloatAsState(if (open) 1f else 0f, motion.railExpand.tween())
     // The pinned place whose menu is open over everything, asked for from its row.
     var menuOf by remember { mutableStateOf<dev.reflux.library.LibraryScope.OfSource?>(null) }
     // Closed by Back or by a choice that leaves its row there, focus comes to that row again, and not to where the viewer is.
@@ -1511,6 +1524,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
     Box(
         modifier.fillMaxHeight().width(width).semantics { testTag = NAVIGATION_COLUMN }
             .absorbsPointer()
+            .then(if (television) Modifier.graphicsLayer { clip = wide; shape = Between(0f, shownWidth()) } else Modifier)
             .onFocusChanged {
                 focused = it.hasFocus
                 entry?.chrome = SemanticAction.NAVIGATE_RIGHT.takeIf { _ -> it.hasFocus }
@@ -1520,7 +1534,11 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
             // One solid surface, flat to the window's edge, with a hairline at its right edge (D-67): the same column resting and,
             // on a television, open over the page, where it only reaches further and does not move the page.
             Box(Modifier.matchParentSize().background(RefluxColors.surface))
-            Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(1.dp).background(RefluxColors.divider))
+            Box(
+                Modifier.align(Alignment.CenterEnd)
+                    .then(if (television) Modifier.graphicsLayer { if (wide) translationX = shownWidth() - (restWidth + TV_RAIL_OPEN - layout.navigationWidthDp.dp).toPx() } else Modifier)
+                    .fillMaxHeight().width(1.dp).background(RefluxColors.divider),
+            )
         }
         Column(
             Modifier.fillMaxHeight().fillMaxWidth()
@@ -1532,7 +1550,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                 .selectableGroup()
                 .padding(top = if (television) 28.dp else if (compact) 12.dp else 22.dp, bottom = (if (television) 28.dp else if (compact) 12.dp else 22.dp) - RailRingRoom)
                 .padding(horizontal = if (television) 10.dp else if (sidebar) SIDEBAR_INSET else if (compact) 6.dp else RAIL_INSET),
-            horizontalAlignment = if (sidebar || open) Alignment.Start else Alignment.CenterHorizontally,
+            horizontalAlignment = if (sidebar || wide) Alignment.Start else Alignment.CenterHorizontally,
         ) {
             // Reflux says its own name where there is room to: the lockup on a desktop, the mark alone on a tablet, and
             // on a television the mark, joined by the wordmark while the rail is open. A phone's rail has no room.
@@ -1560,8 +1578,9 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                     val height = 20.dp
                     val mark = lockupMarkWidth(height)
                     val whole = height * (dev.reflux.design.BrandMark.LOCKUP_WIDTH / dev.reflux.design.BrandMark.LOCKUP_HEIGHT)
-                    Box(Modifier.padding(start = if (open) 10.dp else 0.dp, bottom = 14.dp).width(mark + (whole - mark) * openness).height(height).clipToBounds().clearAndSetSemantics { }) {
-                        RefluxLockup(Modifier.wrapContentWidth(Alignment.Start, unbounded = true), height = height, color = RefluxColors.contentPrimary.copy(alpha = 0.62f + 0.38f * openness))
+                    // The rail's edge passes over the word, as over the names beneath it.
+                    Box(Modifier.padding(start = if (wide) 10.dp else 0.dp, bottom = 14.dp).width(if (wide) whole else mark).height(height).clipToBounds().graphicsLayer { alpha = 0.62f + 0.38f * openness.value }.clearAndSetSemantics { }) {
+                        RefluxLockup(Modifier.wrapContentWidth(Alignment.Start, unbounded = true), height = height)
                     }
                 }
                 else -> Unit
@@ -1573,7 +1592,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                 style == NavigationStyle.RAIL -> NavigationLabel.BENEATH
                 // A television's item stays one focusable thing whether its name shows or not, so focus never
                 // drops when the rail widens around it.
-                television -> if (open) NavigationLabel.BESIDE else NavigationLabel.HIDDEN
+                television -> if (wide) NavigationLabel.BESIDE else NavigationLabel.HIDDEN
                 else -> NavigationLabel.NONE
             }
             // A phone's rail, on its side, has the height for what its bar holds upright, and one more: its utility area is the
@@ -1590,12 +1609,12 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                     // Where the viewer is: one lit shape with a bar at its leading edge, which travels between destinations.
                     .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact, barAt = RAIL_ICON_CENTRE.takeIf { style == NavigationStyle.RAIL }),
                 verticalArrangement = Arrangement.spacedBy(gap),
-                horizontalAlignment = if (sidebar || open) Alignment.Start else Alignment.CenterHorizontally,
+                horizontalAlignment = if (sidebar || wide) Alignment.Start else Alignment.CenterHorizontally,
             ) {
             for (destination in shownDestinations) androidx.compose.runtime.key(destination) {
                 // The utility area sits apart, at the foot (docs/product/NAVIGATION.md, section 1), beneath a hairline.
                 if (!compact && destination == shownDestinations.firstOrNull { it in app.navigationPlaces }) {
-                    PlacesHeading(if (destination is Destination.Pinned) "Pinned" else null, if (sidebar) unfolded else ({ if (open) openness else 0f }))
+                    PlacesHeading(if (destination is Destination.Pinned) "Pinned" else null, if (sidebar) unfolded else ({ openness.value }))
                 }
                 if (destination == shownDestinations.firstOrNull { it in app.utilityDestinations }) {
                     Spacer(Modifier.weight(1f))
@@ -1692,6 +1711,12 @@ private fun CompactProfileEntry(app: AppState, modifier: Modifier) {
         IconButton(Icon.PROFILE, name, { app.go(Destination.Profiles) }, modifier, size = 44.dp, tint = tabColor(here), selected = here, role = Role.Tab, lit = false)
         if (busy) BusyDot()
     }
+}
+
+/** What lies between two places across, at any height. */
+private data class Between(val from: Float, val to: Float) : androidx.compose.ui.graphics.Shape {
+    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: Density) =
+        androidx.compose.ui.graphics.Outline.Rectangle(androidx.compose.ui.geometry.Rect(from, 0f, minOf(to, size.width), size.height))
 }
 
 /** How wide a television's rail is while it has focus and shows its names. */
