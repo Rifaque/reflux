@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -107,6 +108,9 @@ object States {
     val disabled get() = layer(StateLayers.DISABLED)
 }
 
+/** What the platform's own text drawing is told, for every text there is; null where its way is right as it is. */
+internal expect val platformTextStyle: PlatformTextStyle?
+
 /** The radius family (`design`'s [Radius]) as shapes. A component takes one of these or a pill. */
 object Shapes {
     val small = RoundedCornerShape(Radius.SMALL.dp)
@@ -129,6 +133,7 @@ class Typography(private val scale: Float, formFactor: FormFactor = FormFactor.D
         fontWeight = FontWeight(spec.weight),
         lineHeight = (spec.size * spec.lineHeight * scale).sp,
         letterSpacing = spec.tracking.em,
+        platformStyle = platformTextStyle,
     )
 
     /** Featured titles on Home and details pages: the hero title. */
