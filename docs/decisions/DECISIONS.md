@@ -2478,6 +2478,8 @@ Made during the stabilisation of Beta 6 under the developer's standing instructi
 - **Only a phone's search field unfolds (B-353).**
 - **Focus is a ring and nothing else on a control (B-356).** This replaces the one "active" state that hover and focus shared, and the light behind every focused control. The light stays, at half its strength, behind pictures only. *Why:* fill, ring and light together said one thing three times, with three outlines. *Not chosen:* a fill without a ring, which is too weak across a room and on a surface that is lit already; the same fill at less strength under the ring, which still has two edges beside each other.
 - **A controller's controls are 44 dp and not 56 (B-357).** Focus is moved and not aimed, so it needs no finger's target; what it needs is to be found and read. The sidebar shrunk to its icons keeps 56, as the developer likes it. *Not chosen:* the pointer's own sizes, which are small from a sofa; a factor over everything, which would also enlarge what is right already.
+- **The page beside a moving sidebar is laid out at every frame (B-360).** This replaces UX-01's "laid out once and carried along", which left the window's edge bare. *Not chosen:* a layer the colour of the page over the strip.
+- **A grid that changes its columns moves in rows, like a belt (B-361).** Cards flying straight to their new places were built first and not kept: they crossed the others, and left gaps.
 
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

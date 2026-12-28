@@ -16,7 +16,7 @@ What one thing is to the one it replaces is what its motion says. Six relations 
 
 Families: **focus** 140 ms; **leaving** 120 ms; **rail** 180 to 220 ms; **panel** 260 in, 200 out; **page** 320 (television 240); **arrival and poster** 420, the longest there is. Curves: standard for what moves in place, emphasized for what arrives, exit for what goes.
 
-Rules: an input is answered at once and never waits for motion; a new one takes over from the one under way; layout and focus are where they will be from the first frame, and motion is drawn, not laid out. That holds for the sidebar too (UX-01): the page beside it is laid out once, at its new width, and carried along by the distance its edge still has to go (`LocalNavigationTravel`, `besideNavigation` in `RefluxApp.kt`); a page that opens on artwork leaves the artwork where it is and moves what stands on it; nothing slides across a television; with motion reduced there is none (2026-12-01: one of no length was still drawn once where it began, a page 28 dp from its place; the keyboard's panel and a key's press moved too).
+Rules: an input is answered at once and never waits for motion; a new one takes over from the one under way; layout and focus are where they will be from the first frame, and motion is drawn, not laid out. The sidebar is the exception (B-360): the page beside it begins at the sidebar's edge and ends at the window's in every frame, by one value read while measuring (`LocalBesideSidebar`, `startsAt`), and what it composes for its width is chosen once, for the last one (`SettledRoom`). A grid whose columns change draws each card between its two places by the same value (`GridReflow`). What belongs to the window, a controller's hints for one, does not move; nothing slides across a television; with motion reduced there is none (2026-12-01: one of no length was still drawn once where it began, a page 28 dp from its place; the keyboard's panel and a key's press moved too).
 
 ## Changes in place (UX-02 to UX-10)
 
@@ -80,7 +80,7 @@ No source gave durations to rely on; these are Reflux's own.
 | Sources | Add, Connect, a source's library | Deeper, back | Generic | Depth | Row left | `PageMotionTest` |
 | Connect, Add media | Home or Sources, when it was finished | Arrival | Generic | Arrival, 420 ms | Home's main action | `PageMotionTest` (relation) |
 | Profile question | Home | — | Fade | The question passes the viewer (200 ms) | Home's start | `ProfilesUiTest` |
-| Sidebar full | Icons, and back | — | The page jumped, the sidebar slid over | One motion: the page is laid out once and moved, not laid out at each frame; frame by frame | Where it was | `PageMotionTest` |
+| Sidebar full | Icons, and back | — | The page jumped, the sidebar slid over | One motion: the page fills its room at every frame, a grid's rows move like belts, the hints stay (B-360 to B-362); frame by frame | Where it was | `SidebarTransitionTest`, `PageMotionTest`, `SidebarCollapseTest` |
 | Page | Sidebar, and back (focus) | — | Focus change | Unchanged | Exactly the item left | `HomeFocusTest`, `HomeEntryMatrixTest` |
 | Page | Quick View (a phone: a sheet), folder picker | Panel | Fade | Comes up from 97 %, goes to 97 %; the page only dims; on a phone Quick View rises from the bottom as the filter does | Back to the card | `PageMotionTest`, `PhonePagesTest` |
 | Details | A show's season | Same page, other rows | Instant swap | The rows cross-fade where they are (150 ms), nothing slides; with motion reduced the fade is all there is | The season's tab | `PageMotionTest` |

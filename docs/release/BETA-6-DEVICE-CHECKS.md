@@ -83,6 +83,7 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Check | How | It is right when | Issue |
 | --- | --- | --- | --- |
 | Sizes on a 27-inch screen | Home, Movies, a title, Settings | Home's first row is whole; the text is large enough | [sizes](../roadmap/releases/BETA-6.md#sizes-at-a-desk-and-on-a-television) |
+| The sidebar opening and closing | Home, Movies and Shows, scrolled too: Reflux's name with the mouse, Start with a controller; also again before it has finished | One movement: no black strip, no poster that jumps, and the hints stay | [B-360](../BETA-BUG-TRACKER.md#b-360), [B-361](../BETA-BUG-TRACKER.md#b-361), [B-362](../BETA-BUG-TRACKER.md#b-362) |
 | Text | The menus, Settings and the sidebar, on each screen that is used | Curves are smooth, without steps | [B-352](../BETA-BUG-TRACKER.md#b-352) |
 | Arranging | Drag rows on Home's page and on Navigation, Collections among them | They go where they are dropped and are there after a restart | [B-348](../BETA-BUG-TRACKER.md#b-348), [B-349](../BETA-BUG-TRACKER.md#b-349) |
 | Sizes and outline with a controller | Sidebar open and shrunk, Settings, Search, the Back button of a title | Sizes suit you; the outline is whole and easy to find; mouse and controller never show at the same time | [B-356](../BETA-BUG-TRACKER.md#b-356), [B-357](../BETA-BUG-TRACKER.md#b-357), [B-358](../BETA-BUG-TRACKER.md#b-358) |

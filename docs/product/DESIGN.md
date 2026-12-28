@@ -107,7 +107,7 @@ On Android the application is drawn under the status and navigation bars: the sh
 | `pageLeave` | 120 ms | The page it replaces |
 | `fadeThrough` | 210 ms, after 60 | Between places that have nothing to do with each other |
 | `arrival`, `posterToDetails` | 420 ms | Home at the end of a way in; a poster going to its page |
-| `railExpand` | 220 ms (180 on a television) | A rail or sidebar widening and narrowing. The page beside the sidebar is laid out once and moved with it, not laid out at each frame ([MOTION.md](MOTION.md), "The language") |
+| `railExpand` | 220 ms (180 on a television) | A rail or sidebar widening and narrowing. The page beside the sidebar has the room there is at each frame of it ([MOTION.md](MOTION.md), "The language") |
 | `materialChange` | 200 ms | Material changing strength |
 | `artworkReveal` | 240 ms | Artwork arriving over its placeholder |
 | `sheetEnter`, `sheetExit` | 260, 200 ms | Sheets and panels |

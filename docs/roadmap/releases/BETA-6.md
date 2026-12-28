@@ -236,7 +236,7 @@ For each day write the date, the devices and systems used, roughly what was done
 
 As of 2026-12-28.
 
-**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28, [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion) and [Phase 5](#phase-5-a-controllers-sizes-and-focus) with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
+**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28, [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion), [Phase 5](#phase-5-a-controllers-sizes-and-focus) and [Phase 6](#phase-6-the-sidebars-movement) with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
 
 **Next:**
 
@@ -282,6 +282,26 @@ Asked for by the developer on 2026-12-28. Research, a look through the whole app
 | The timeline and the volume grow instead of having a ring | — | Player | Left: what moves is their thumb |
 
 **Risks:** a ring alone could be lost where its surroundings are bright (the sliver of page round it, and the light behind pictures, are for that); sizes that follow the input move the page (they still wait for a press to end, B-297). **Fire TV:** fewer kept pictures of light have to be drawn; its sizes are unchanged.
+
+## Phase 6: the sidebar's movement
+
+Asked for by the developer on 2026-12-28: the page, the grids, the hero and a controller's hints are to move with the sidebar as one. Looked into first, then planned, built and tested.
+
+**What was found.** One number was animated already, the sidebar's width. Everything else had its last layout on the first frame, in the same pass, and was then carried along by drawing it to one side. No component measured late, and no two animations competed; the layouts were simply not those of the moment.
+
+| What is seen | Why | Entry |
+| --- | --- | --- |
+| A black strip on Home while the sidebar opens; content past the window while it closes | The page has its last width, 140 dp less or more than there is room | [B-360](../../BETA-BUG-TRACKER.md#b-360) |
+| The hero is cut anew, then moves; its dots leave the window | Its picture is cut to that width; the dots stand at its right end | B-360 |
+| With a mouse, a poster lands in another row | The number of columns follows the last width at once, and nothing moves a card between its two places | [B-361](../../BETA-BUG-TRACKER.md#b-361) |
+| With a controller, posters change their size first and the page follows | Fewer, wider posters keep their number; their size is that of the last width | B-361 |
+| The hints jump and slide back | They stand at the right end of a bar that is moved with the sidebar | [B-362](../../BETA-BUG-TRACKER.md#b-362) |
+
+**What was built.** The same number now sets where the page begins, read while measuring. Page rules stay with the pages: a row on Home shows less or more of itself, a grid's posters grow and shrink, the hero is cut to its room. Only a grid whose columns change needs more, and that is drawing alone, by the same number. The curve and the 220 ms are unchanged: with one movement there is nothing left to wait for, and a longer one would only be slower.
+
+**Not chosen:** drawing the old page and fading to the new (two pages at once, and focus on neither); a toolkit animation for each card, which would run after a page that is itself moving, and end later; keeping the number of columns, which looks wrong at the end.
+
+**Where it does not apply.** A television's column opens over the page, which does not move; a phone and a tablet's column of icons do not open. They have nothing of this to measure or draw. **Risk:** a page is laid out at each frame of those 220 ms. Two costs were taken out for it, and it is measured in VERIFICATION.md.
 
 ## Phase 0: the foundation, complete
 

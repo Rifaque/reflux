@@ -53,7 +53,7 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-360.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-363.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
@@ -61,6 +61,7 @@ As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358). Open: [B-359](#b-359) |
+| Beta 6, Phase 6 (the sidebar's movement) | Fixed: [B-360](#b-360), [B-361](#b-361), [B-362](#b-362) |
 | Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352), [B-355](#b-355) |
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
 | Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333), [B-338](#b-338). Fixed: [B-107](#b-107) (a test), [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on a phone: B-290 (Android 17 and the home network) |
@@ -6820,5 +6821,37 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** `TriggerOrigin` remembers which control was pressed for 1.5 seconds of real time. A panel that is composed later than that no longer knows its button and stands at the page's corner. The tests of that moment shared the computer with the rest of the check. Not reproduced on purpose.
 - **Not changed yet:** the limit keeps a panel that opens by itself from growing out of the last button, so it cannot simply go.
 - **Status:** Open · **Last updated:** 2026-12-28
+
+<a id="b-360"></a>
+### B-360: A black strip and a jumping hero while the sidebar opens and closes
+
+- **Kind:** Bug · **Platforms:** Windows, Linux, tablets wide enough for a sidebar · **Priority:** High
+- **Reported:** 2026-12-28, the developer: Home has a black strip at its right as the sidebar opens, then shifts; the hero moves in stages.
+- **Cause:** the page took its last width on the first frame and was then only moved, by as much as the sidebar still had to go (UX-01, a choice made to lay a page out once). Opening, it was 140 dp too narrow for where it stood: the strip. Closing, it reached 140 dp past the window. The hero's picture is cut to the page's width, so it was cut anew at once and moved afterwards; what stands at the hero's right, its dots, left the window and came back.
+- **Fix:** the page begins at the sidebar's edge and ends at the window's in every frame. One moving value gives the sidebar, the page, the bar above it and a notice their place, in whole pixels, and is read only while measuring. What a page composes for its width (which picture, at what size) is chosen once, for the width it will have (`SettledRoom`).
+- **Tests:** `SidebarTransitionTest`: the page's two edges, the hero's button and its dots, at each frame, both ways, on Home, Movies and Settings. They failed on the code before.
+- **Seen:** frame by frame in renders. With the installed application: see VERIFICATION.md, "Beta 6, Phase 6".
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-361"></a>
+### B-361: Posters jump to another row, or change their size at once, as the sidebar moves
+
+- **Kind:** Bug · **Platforms:** as B-360 · **Priority:** High
+- **Reported:** 2026-12-28, the developer, on Movies and Shows: with a mouse the last poster of a row lands in the next; with a controller the posters get their new size first and the page moves after.
+- **Cause:** B-360's, twice. Where the number of columns stays, the posters had their last size from the first frame. Where it changes, every card after the first row had another place from the first frame: in the test one went from the start of the second row to the end of the first in one frame.
+- **Fix:** the posters are as wide as the page allows at each frame. A grid has the number of columns of its last width from the start, so that it never passes through a number it does not end with, and each card is drawn between its old place and its new one by the share of the sidebar's own way that is left (`GridReflow`). A row moves like a belt: a card that goes to another row leaves past the end of its own and comes in at the start of the other, and none crosses another. The card with focus holds the page's height. Turned round half-way, everything goes back from where it is. Movies, Shows, a source's pages, Collections and Search have it. A resized window is as it was.
+- **Cost:** a poster no longer composes itself again for each pixel its height changes. Figures in VERIFICATION.md.
+- **Tests:** `SidebarTransitionTest`, with a pointer and a controller, at four window widths, scrolled, turned round six times: no card that stays in a row jumps, changes its size at once, leaves the page or lies over another, none is missing on the first frame, and after an even number of turns all is where it was.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+
+<a id="b-362"></a>
+### B-362: A controller's hints jump as the sidebar opens and closes
+
+- **Kind:** Bug · **Platforms:** Windows, Linux, tablets with a controller · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Cause:** the hints stand at the right end of the bar that has the way back at its left, and that whole bar was moved with the sidebar's edge: the hints went 140 dp to the right, past the window's edge, and came back. Besides, "Shrink sidebar" became "Expand sidebar", which is wider, and moved the hints beside it.
+- **Fix:** the bar's left end follows the sidebar and its right end is the window's. Start's hint has room for both of its wordings.
+- **Tests:** `SidebarTransitionTest.aControllersHintsDoNotMove`: one place through 40 frames, both ways, on two pages at three sizes of window.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).
