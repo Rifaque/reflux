@@ -158,6 +158,16 @@ Never committed: keystores, passwords, certificates with private keys, signing t
 - Exported: the launcher activity and `ArtworkProvider` (read-only artwork by digest name), both reviewed. No WebView, no debug-only code in the production path, release logging redacted.
 - Lint on `release`: 0 errors, 16 warnings, reviewed (VERIFICATION.md, M6).
 
+### The start profile
+
+`android/app/src/main/baseline-prof.txt` names the classes and methods a start and a walk through the pages use, so that Android compiles them when Reflux is installed or in the next night (B-200). Android's own libraries bring theirs and are left out. The playback pages are not in it yet. It holds names from the source and nothing of a library or a device. A name that is gone is ignored, so an old profile does no harm; record it again when a start or a page has changed much:
+
+1. `./gradlew :android:app:assembleDebug -Preflux.measured=names`, installed on a television or a phone with Android 11 or later and a library.
+2. Walk through Home, Movies, a title, Search, Sources and Settings, then start it a few times.
+3. The two `adb` lines and the script at the head of `tools/qa/baseline-profile.py`.
+
+`-Preflux.measured=true` is the build for measuring. A profiler on the connected computer may look into it, which no released build allows.
+
 ## Desktop artifacts
 
 - `./gradlew :desktop:app:packageDesktopArchive` on the target OS: Compose's distributable (jpackage app image, not minified) with a **pinned Java runtime**, Eclipse Temurin 21 from the Gradle toolchain (never whichever JDK is installed; the first build picked up an end-of-life JDK 22), the JDK modules the app reaches, `LICENSE.txt`, the license texts (`third-party/`), and on Windows libmpv and its source offer. The zip is written with fixed timestamps and sorted entries; the tar.gz with `--sort=name --mtime=1980-01-01`, root ownership, and the executable bits of the launcher and the runtime's tools.

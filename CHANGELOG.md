@@ -29,6 +29,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - Pin is beside sort and view on a library's page, and a pinned library's menu says which library it is for.
 - On a TV more of the sidebar fits on the screen, and nothing runs over the Reflux name when it scrolls.
 - Moving with the remote is much smoother on a Fire TV, most of all along a row and through Movies and Shows.
+- Reflux starts sooner on a Fire TV and other Android devices, soon after it was installed or updated.
 - Back from a title you found in Search returns to it in the results, not to the search field.
 - After a click opens a page, Enter no longer opens something in the sidebar.
 

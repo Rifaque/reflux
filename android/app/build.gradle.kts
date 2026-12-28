@@ -61,12 +61,15 @@ android {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "Reflux (debug)"
             // -Preflux.measured=true: the debug app compiled as a release is, for measuring starts and frames (PERF-04). It
-            // keeps the debug app's identity, key and library, and is never given to anyone.
-            if (providers.gradleProperty("reflux.measured").orNull == "true") {
+            // keeps the debug app's identity, key and library, and is never given to anyone. "names" leaves it unshrunk, so that
+            // the profile it records has the source's names (tools/qa/baseline-profile.py).
+            val measured = providers.gradleProperty("reflux.measured").orNull
+            if (measured == "true" || measured == "names") {
                 isDebuggable = false
-                isMinifyEnabled = true
-                isShrinkResources = true
-                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+                isMinifyEnabled = measured == "true"
+                isShrinkResources = measured == "true"
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "src/measured/names.pro")
+                sourceSets["debug"].manifest.srcFile("src/measured/AndroidManifest.xml")
             }
         }
         release {

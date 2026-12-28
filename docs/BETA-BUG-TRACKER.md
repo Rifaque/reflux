@@ -5023,6 +5023,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **The sidebar's opening (2026-12-28, the same device and kind of build):** the column was composed and laid out again at every width between. It is laid out once now and only its edge moves; and the page is not drawn where the solid sidebar covers it. Median of a frame while it opens 42 → **19 to 20 ms**; the graphics chip's while moving in it 19 → 16 ms. A third of the frames in the sidebar, and about half while pages change, are still later than 16.7 ms.
 - **Before and after** (`dumpsys gfxinfo`, medians of three rounds, late frames and 95th percentile): along a row 66 %, 36 ms → **0 %, 12 ms**; down Movies 50 %, 42 ms → **8 %, 20 ms**; up Movies 52 %, 40 ms → **0 %, 12 ms**; down Home 57 %, 44 ms → **36 %, 26 ms**; in the sidebar 72 %, 48 ms → **34 %, 32 ms**.
 - **What remains:** opening the sidebar (100 % late, 95th percentile 42 ms) and a change of page (59 to 67 % late, 77 to 93 ms), where a whole page is made and laid out.
+- **Where a change of page's time goes (2026-12-28, a CPU profile and the frame statistics):** the interface's own thread is 12 % of the work. In a build just installed, compiling while it runs is 32 % and reading the library in the background 42 %; the scan that follows a start is part of that. Once compiled, the usual frame needs 17 to 19 ms of the graphics chip, a whole Home at 1080p with the sidebar moving over it.
+- **Reflux brings a start profile now** (`baseline-prof.txt`), so Android compiles what a start and the pages use at the install or the next night, and does not learn it first. Cold start, median of seven, installed, started once and compiled, two rounds each: 811 and 917 ms without → **756 and 785 ms** with. Until it is compiled a start takes about 1,200 ms, as before.
+- **Tried and not kept,** since neither changed the frames of a change of page: reading a page again only after it has arrived; a veil of the background in place of the fade.
 - **Status:** Fixed in part (measured on the physical Fire TV Stick 4K); the sidebar's opening and a change of page are still late · **Last updated:** 2026-12-28
 
 ### B-201: Continue Watching shows a finished film without the progress of its new viewing
@@ -6552,6 +6555,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** Search always began in its field and searched again, so nothing it could come back to was there yet. On a phone the keyboard came up with it.
 - **Fix:** what was found is kept with what was asked and by whom, for the way back only. Search is then as it was left: the results where they stood, and focus on the title.
 - **Tests:** `ReturnPlaceTest.searchIsComeBackToOnTheTitleThatWasOpened`, by a remote on a television and by keys at a desk.
-- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
+- **Seen on the device (2026-12-28, the same Fire TV, physical):** the third row of a search's results, a title opened, Back: focus on the same poster in the same place.
+- **Status:** Verified (Fire TV, physical; automated elsewhere) · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).
