@@ -2498,6 +2498,14 @@ The developer's plan for the rest of Beta 6 ([in full](../roadmap/releases/BETA-
 
 *What is given up:* the two days showed that nothing new turned up in real use of the final code. A release on the day of the freeze has only the checks for the last fixes.
 
+## 2026-12-29 — Beta 6: the two days of use come before the date
+
+- **Before the release is prepared, Reflux is used for two calendar days in a row, for real, without a newly found bug.** The rule of 2026-12-26 and 2026-12-27 holds again, in the detail written there. It replaces the clause of 2026-12-28 that made the checks of one day the only gate; those checks are still asked for.
+- **It comes before the calendar.** 2 January 2027 opens nothing by itself. A day on which Reflux was only left open does not count.
+- **A new bug that can be repeated** starts the two days again once it is fixed and verified. Known issues, wishes and faults of the environment do not by themselves.
+- **Approved for the stabilisation:** the checks still owed, corrections of the tracker, and small, safe fixes with a test. Not: new features, a new way to draw Home on television, further sound decoders, a bridge for screen readers on Linux, a new minimum size of the window on Windows.
+- **Each step of a release is still asked for by itself.**
+
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 
 The numbered decisions of the Beta 4 programme, moved here whole when it closed. "Stage", "Phase" and "Run" are its own divisions ([record](../history/BETA-4.md)).

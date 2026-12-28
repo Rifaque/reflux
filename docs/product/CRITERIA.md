@@ -163,7 +163,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-HOME-01-2 | HOME-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-01-3 | HOME-01 | Phase 3 | Run 2 | 8 Consolidated automated passed | `HomeWithoutGenresTest` (`cdfc8263`, merged in `2ba0f564`): 1 of 1, and in `:library:jvmTest` 2026-12-17 (VERI |  |  |
 | AC-HOME-01-4 | HOME-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
-| AC-HOME-01-5 | HOME-01 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | Reworded text (B-210, D-82): `HomeRulesTest.aShowInLatestDoesNotCountTowardsItsTwoRows` and `aWorkStandsInAtMostTwoRows` (13/13, 2026-12-19) | Phase 3 consolidated run | D-82 (taken) |
+| AC-HOME-01-5 | HOME-01 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | Reworded text (B-210, D-82): `HomeRulesTest.aShowInLatestDoesNotCountTowardsItsTwoRows` and `aWorkStandsInAtMostTwoRows` (13/13, 2026-12-19, and in the full check of `00ee67ff1`, 2026-12-28) |  | D-82 (taken) |
 | AC-HOME-02-1 | HOME-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-02-2 | HOME-02 | Phase 3 | Run 2 | 8 Consolidated automated passed | `EverydayCriteriaTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  |  |
 | AC-HOME-02-3 | HOME-02 | Phase 3 | Run 2 | 7 Targeted tests passed | Run 2: partly; automated passes | no server walk |  |

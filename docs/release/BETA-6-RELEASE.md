@@ -1,6 +1,6 @@
 # Beta 6: preparing the release
 
-What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January 2027 ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)). Nothing here has been done or published. The process is [RELEASE.md](RELEASE.md#releasing-a-version-the-unified-process-phase-4)'s; this is its order for the day.
+What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January 2027 ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)). Nothing here has been done or published. **It begins only after [two days of use without a new bug](../roadmap/releases/BETA-6.md#stability) and on the developer's word, whatever the date.** The process is [RELEASE.md](RELEASE.md#releasing-a-version-the-unified-process-phase-4)'s; this is its order for the day.
 
 ## What could stop a release on one day
 

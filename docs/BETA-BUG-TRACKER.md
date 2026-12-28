@@ -51,14 +51,15 @@
 
 ## Current status
 
-As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
+As of 2026-12-29, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
 **The next free ID is B-382.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
-| Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
+| Open, the behaviour confirmed | [B-152](#b-152), [B-200](#b-200) (fixed in part, a limitation remains), B-229, B-230, B-237, B-280, B-281, B-298 |
+| Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358) |
 | Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). A check put right: [B-373](#b-373) |
@@ -73,8 +74,7 @@ As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
 | Open or watched, not reproduced | B-231, B-240, B-252, B-202, B-215, B-283, [B-015](#b-015), [B-081](#b-081), [B-094](#b-094), [B-096](#b-096), [B-101](#b-101), [B-130](#b-130), [B-135](#b-135), [B-148](#b-148), [B-149](#b-149), [B-161](#b-161), [B-164](#b-164), [B-165](#b-165) |
 | Blocked: no device that shows it | [B-088](#b-088) |
-| Fixed, a check still owed (named in the entry or in Beta 5's state) | On a device: B-183, B-185, B-203, B-205, B-207, B-208, B-218, B-219, B-220, B-223, B-225, B-251, B-284, B-285, B-293, B-295, B-303. On a physical Linux computer: [B-031](#b-031), [B-084](#b-084), [B-100](#b-100), [B-103](#b-103), [B-104](#b-104), [B-142](#b-142). Others: B-044, B-089, B-181 (fixed in part), F-002 |
-| Implemented in Beta 4, evidence incomplete | [B-040](#b-040) |
+| Fixed, a check still owed (named in the entry or in Beta 5's state) | On a device: B-183, B-185, B-203, B-205, B-207, B-208, B-219, B-220, B-223 (sideways), B-225, B-251 (a receiver), B-285, B-293, B-295 (sideways). In the Ubuntu VM: B-174 (Beta 6's build), B-303. On a physical Linux computer: [B-084](#b-084) (Hyprland), [B-142](#b-142) (an 8BitDo). Others: B-044, B-089, B-181 (fixed in part), F-002 |
 | Deferred, or a feature not started | [B-056](#b-056), [F-003](#f-003); [F-005](#f-005); [F-004](#f-004) (in progress by design: nothing is sent) |
 | Outside Reflux | [B-121](#b-121), [B-122](#b-122) |
 
@@ -1366,7 +1366,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 
 - **Category:** Bug (Linux compatibility) · **Priority:** High; potentially release-blocking · **Platforms:** L
 - **Components:** `playback:mpv` (`NumericLocale`, `createHandle`, `MpvPlayer`, `MpvProbe`, `MpvDecodeProbe`); `desktop:app` (`main`); `desktop:engine` (`DiagnosticLog`)
-- **Phase:** 1, step 2 · **Status:** Fixed (verified in a VM desktop session and in containers; physical Linux pending) · **Last updated:** 2026-11-19
+- **Phase:** 1, step 2 · **Status:** Verified (Linux VM) · **Last updated:** 2026-12-29
 - **Related:** B-043 (the Linux install hint)
 
 **Original description.** libmpv 0.42.0 reports an error when launched with `LC_NUMERIC=en_US.UTF-8`: `Non-C locale detected. This is not supported. Call 'setlocale(LC_NUMERIC, "C");'`. The application had a workaround using `LC_NUMERIC=C` to launch Reflux. *Expected:* establish the C numeric locale safely before libmpv initialization as required; preserve the user's system language and regional formatting for the rest of the application; avoid forcing the entire application into English or changing all user locale settings; log a meaningful error when needed without flooding logs; investigate Wayland/XWayland separately where relevant, without claiming it is the cause unless confirmed. *Investigate:* initialization order, native library calls, locale safety, Compose/JVM/native interactions, and desktop packaging.
@@ -1397,6 +1397,8 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **RC 1 Part 1 (2026-12-04):** **Verified (Linux VM)**: on `935c4d4` the log shows `de_DE.UTF-8` switched to C for libmpv, and playback ran. Physical Linux is not required (DECISIONS.md, 2026-12-04) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-032"></a>
+- **2026-12-29:** the status above is brought up to the result of 2026-12-04. On 2026-12-04 it was decided that a pass in the Ubuntu VM is enough and no physical Linux computer is required.
+
 ### B-032: Disconnected-source badge overlaps poster/watch indicator
 
 - **Category:** Bug (UI) · **Priority:** Medium · **Platforms:** P T (potentially others)
@@ -1634,7 +1636,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 
 - **Category:** Product improvement · **Priority:** Low to Medium · **Platforms:** all (Home)
 - **Components:** `library` (`Home.kt`, `Library.home()` rows, smart search); `ui` (`HomeScreen`)
-- **Phase:** **Beta 4** (the developer's decision, 2026-12-13; see [the planning findings](#beta-4-planning-findings-2026-12-13)). Before that a V1.1 candidate (the Phase 3 work order, 2026-11-20: researched in Phase 3, not implemented) · **Status:** In Progress (implemented in Beta 4; evidence incomplete) · **Last updated:** 2026-12-27
+- **Phase:** **Beta 4** (the developer's decision, 2026-12-13; see [the planning findings](#beta-4-planning-findings-2026-12-13)). Before that a V1.1 candidate (the Phase 3 work order, 2026-11-20: researched in Phase 3, not implemented) · **Status:** Fixed (automated; all six criteria) · **Last updated:** 2026-12-29
 - **Related:** B-014, B-027
 
 **Original description.** Improve the variety and usefulness of Home recommendations and discovery. *Potential sections* based on available metadata and watch state: because you liked…; similar content; genre-based recommendations; unwatched favourites; recently added; hidden gems; continue watching; next episode; director-based recommendations; franchise collections. *Expected:* meaningful, deterministic, and explainable selection logic where appropriate; avoid duplicate or redundant sections; avoid empty rows; avoid excessive Home scrolling; respect profile privacy and watch-state separation; do not present recommendations that lack sufficient data as if they were personalized.
@@ -1657,6 +1659,8 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **2026-12-27, beside Beta 6's item 47** (Home without repeats): they are two things. This entry's rules choose rows that differ, and only keep a row from opening with the same four titles as another; a title may still be in several rows. Item 47 takes a title out of every row after the first that has it, as the last step, on the rows as they are shown, and is off unless switched on. It needs a rule of its own for a row it leaves nearly empty. **Built on 2026-12-28:** [B-338](#b-338).
 
 <a id="b-041"></a>
+- **2026-12-29:** the full check of `00ee67ff1` (Windows 11, physical, 2026-12-28) was the consolidated run that AC-HOME-01-5 waited for: `HomeRulesTest` 13 of 13, `HomeWithoutGenresTest` 1 of 1.
+
 ### B-041: Cross-platform performance audit
 
 - **Category:** Performance (release readiness) · **Priority:** High (V1 readiness requirement) · **Platforms:** P, T, TV (Android TV, Google TV), F, W, L
@@ -1796,7 +1800,7 @@ Feature proposals, kept apart from bugs. The confirmed defaults are acceptance c
 - **Category:** Feature · **Platforms:** supported game controllers (W, TV, F, controller P/T)
 - **Components (likely):** controller input (`desktop:app` XInput, `android:app` `InputDevice` vibrator), a rumble service, Settings
 - **Phase:** 2, step 9 · **Status:** Fixed (felt on Windows with a physical controller; Linux implemented and tested against a faked kernel, physical pending) · **Last updated:** 2026-11-19
-- **Confirmed default:** **ON**, with a user-disableable setting. **Revised by the owner (2026-11-19, final verification brief):** controller UI haptics are required, on by default, on **Windows and Linux**; Android interface haptics stay off and opt-in, and are not the same thing. Unsupported controllers must not produce errors or unusable behaviour.
+- **Default when this was written (off since 2026-11-30, below):** **ON**, with a user-disableable setting. **Revised by the owner (2026-11-19, final verification brief):** controller UI haptics are required, on by default, on **Windows and Linux**; Android interface haptics stay off and opt-in, and are not the same thing. Unsupported controllers must not produce errors or unusable behaviour.
 - **Related:** F-001, F-003, B-025
 
 **Original description.** Add controller rumble feedback for suitable events. *Requirements:* detect controller rumble capability; gracefully handle unsupported devices; stop rumble immediately when controller disconnects; use appropriate intensity and duration; avoid continuous or annoying vibration; user can disable rumble; persist preference.
@@ -1830,6 +1834,8 @@ Feature proposals, kept apart from bugs. The confirmed defaults are acceptance c
 - **Outstanding:** a physical Xbox controller on Windows, and a controller on the tablet and TV, to feel it and to pull the cable mid-rumble; owner acceptance.
 
 <a id="f-003"></a>
+- **Correction, 2026-12-29:** the default named above was changed later: a controller's rumble is **off** until it is turned on ([F-006](#f-006), decided 2026-11-30).
+
 ### F-003: Video-synchronised haptics
 
 - **Category:** Feature (experimental) · **Platforms:** supported controllers/devices
@@ -3393,13 +3399,15 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Visual · **Priority:** Low · **Platforms:** Linux desktop on the native-window fallback (`linux-x11-shape-fallback`) only
 - **Components:** `LinuxVideoShape` (the X shape is rectangles minus the controls' holes), `SurfaceCorners` (Windows only)
 - **How found:** the owner's final CachyOS session (2026-11-25), `MiniPlayerCornersWalkTest` with `REFLUX_NATIVE_VIDEO_WINDOW=1` on the real desktop: in every docked capture the test card reaches the very corner pixel of the picture box (diagonal offset 0), and the rim's arcs (drawn beneath the native surface) are covered.
-- **Phase:** Beta 3 · **Status:** Fixed (container and VM; physical pending) · **Last updated:** 2026-11-29
+- **Phase:** Beta 3 · **Status:** Verified (Linux VM) · **Last updated:** 2026-12-29
 - **Not a regression:** on `main` (`1d65dcf`) `SurfaceCorners` says "Only on Windows; elsewhere it does nothing and the picture stays square"; Linux's docked video has always been square on the native-window path. The branch rounds only the integrated picture (`pictureClip`, `1da6aaf`), which is what a Linux desktop with OpenGL uses.
 - **Possible fix (for the owner to place):** cut the corners from the surface's X bounding shape (a few rectangles per corner at the dock's radius), with the rim drawn beneath showing at the edge.
 - **Beta 3 Phase 1 (2026-11-29):** the corners are cut from the surface's shape (`405f139`). Before: the film in every corner pixel; after: 5 px in on all four at three sizes. B2-005's work record.
 - **RC 1 Part 1 (2026-12-04):** **Verified (Linux VM)** (corners, Phase 1) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-101"></a>
+- **2026-12-29:** the status above is brought up to the result of 2026-12-04. On 2026-12-04 it was decided that a pass in the Ubuntu VM is enough and no physical Linux computer is required.
+
 ### B-101: Once, a Reflux whose window was closed stayed running without a window (unattributed)
 
 - **Category:** Bug (to be told apart) · **Priority:** Medium (a process left behind) · **Platforms:** Linux (the packaged build, XWayland on Hyprland)
@@ -3432,7 +3440,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 
 - **Category:** Behaviour (for the owner) · **Priority:** Low · **Platforms:** Linux (seen); not checked elsewhere
 - **How found:** the dock walk (2026-11-25): a second launch from the desktop entry started a second process with its own window (the dock counted "2"), rather than bringing the first forward. Reflux has no single-instance handling (none in the code, on `main` either).
-- **Phase:** Beta 3 · **Status:** Fixed; Windows seen; VM pending on the final code; physical Linux pending · **Last updated:** 2026-12-01
+- **Phase:** Beta 3 · **Status:** Verified (Linux VM; seen on Windows) · **Last updated:** 2026-12-29
 - **Ubuntu (2026-11-26):** the same on GNOME: a second launch opened a second Reflux. Unchanged (the owner's decision).
 - **The owner's decision (2026-11-30, OD-2):** "Open the existing window. If Reflux is already running and the user launches it again, bring the existing window to the foreground rather than opening a second instance."
 - **Fix:** `SingleInstance` (`desktop/app`), asked in `main` before the library is opened. The first Reflux for a data folder holds a lock on `instance.lock` (the system lets go of it when the process ends, however it ends) and listens on the loopback address, on a port and with a secret it writes beside it (owner-only where the system has permissions). A second asks it forward and ends. One that is closing is waited for; one that holds the lock and does not answer at all for 10 s does not keep Reflux from opening (but see M1 below); a folder that takes no lock opens as before; each of the last two is written to the log. Another data folder is another Reflux. On Windows the one just launched lets the first come forward (`AllowSetForegroundWindow`).
@@ -3448,12 +3456,14 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **RC 1 Part 1 (2026-12-04):** **Verified (Linux VM)**: on `935c4d4` a second launch left one process and one window, and the launcher exited 0 ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-104"></a>
+- **2026-12-29:** the status above is brought up to the result of 2026-12-04. On 2026-12-04 it was decided that a pass in the Ubuntu VM is enough and no physical Linux computer is required.
+
 ### B-104: Linux integrated player: `vaapi-copy` opens the first render node, which on the Ubuntu laptop is the NVIDIA GPU, so decoding wakes NVIDIA
 
 - **Category:** Bug (power and efficiency; playback works) · **Priority:** Medium · **Platforms:** Linux desktop with the integrated picture on a hybrid laptop whose discrete GPU owns `/dev/dri/renderD128` (seen: the owner's laptop on Ubuntu 26.04.1; not seen on the same laptop under CachyOS)
 - **Components:** `desktop/app` `DesktopPlatform.renderedHwdec` (asks `vaapi-copy,auto-copy-safe` on Mesa); libmpv's VA-API device choice
 - **How found:** the Ubuntu validation (2026-11-26, [BETA-3.md](history/BETA-3.md#linux-cachyos-and-ubuntu)), `IntegratedPlayerPerfTest` on the real GNOME session: the integrated picture drew on Intel's Mesa (as designed), but every file decoded with **`nvdec-copy`** (1080p H.264, 1080p HEVC 10-bit, 4K HEVC); NVIDIA's power rose from 6.7 W (library shown) to 11.6–12.0 W while playing. On CachyOS the same walk gave `vaapi-copy` on Intel (CACHY-011).
-- **Phase:** Beta 3 (found after the freeze; not a playback blocker) · **Status:** Fixed in source (automated; the hybrid laptop pending) · **Last updated:** 2026-11-29
+- **Phase:** Beta 3 (found after the freeze; not a playback blocker) · **Status:** Verified (physical Linux, 2026-12-08) · **Last updated:** 2026-12-29
 - **Cause (measured):** on this Ubuntu install the NVIDIA GPU is `card1`/`renderD128` and the Intel GPU `card2`/`renderD129`. libmpv's `vaapi-copy` makes its own VA display on the default DRM render node, `renderD128`: libva looks for `nvidia_drv_video.so` there and fails ("Failed to initialize VAAPI"), so `auto-copy-safe` takes `nvdec-copy`. `mpv --hwdec=vaapi-copy` (the same libmpv 0.41.0) reproduces it; with `--vaapi-device=/dev/dri/renderD129` VA-API initializes with Intel's iHD driver at once. `vainfo` agrees (`renderD128`: `vaInitialize failed`; `renderD129`: iHD 26.1.2, H.264/HEVC/VP9/AV1 decode). So the design's assumption, "decode on the GPU that draws (`vaapi-copy`) and leave the other asleep", silently fails wherever the drawing GPU is not the first render node.
 - **Impact:** none on the picture or sound (hardware decoding, no dropped decoder frames, A/V sync ~0); the NVIDIA GPU is woken for every playback (about +5 W on this laptop, which matters on battery). Not a regression of the released player (`main`'s Linux player uses its own window and `hwdec=auto-safe`, with no device chosen either).
 - **Proposed fix (Beta 3, for the owner to place):** pass libmpv's `vaapi-device` the render node of the GPU Skiko draws with (the node whose PCI vendor matches the OpenGL vendor Skiko reports, from `/sys/class/drm/renderD*/device/vendor`), and keep today's request where none matches; a unit test for the node choice, and a perf walk on this laptop showing `vaapi-copy` and NVIDIA idle.
@@ -3463,6 +3473,8 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **RC 1 Part 3 (2026-12-08), the hybrid laptop (physical, Ubuntu 26.04.1, the `.deb` from `5e2b2a2`):** the cause reproduced outside Reflux (mpv 0.41, `--hwdec=vaapi-copy`: "Failed to initialize VAAPI" on the default node, then `nvdec`; with `--vaapi-device=/dev/dri/renderD129`, `vaapi-copy`). In Reflux every file decoded with `vaapi-copy`: the process's DRM clients were all Intel's (`0000:00:02.0`), with time on its video engine, NVIDIA's decoder stayed at 0 % and `nvidia-smi` listed no Reflux process. NVIDIA was not idle (P5, about 11.7 W, 15–20 %) because gnome-shell composites the external display it drives; with the library shown it was in P8. **Status: Verified (physical Linux).** At rest Reflux holds NVIDIA's device files (the start-up probe's CUDA), as noted above; NVIDIA stayed in P8.
 
 <a id="b-105"></a>
+- **2026-12-29:** the status above is brought up to the result of 2026-12-08.
+
 ### B-105: `LocalFolderSourceTest.watchesForNewMediaIncludingNewFolders` waited a fixed 300 ms for the folder watcher to register (test race, Windows CI)
 
 - **Category:** Test race · **Priority:** Medium (it fails the hosted Windows check, which stops the build) · **Platforms:** seen on hosted Windows CI; reproduced on Windows 11 under CPU load; any platform in principle
@@ -3884,6 +3896,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Status:** Open (not reproduced; release impact unknown until the tester's evidence or a physical Linux run).
 - **RC 1 Part 3 (2026-12-08), physical Linux** (Ubuntu 26.04.1, GNOME 50 on Wayland, Intel Arrow Lake drawing and decoding with `vaapi-copy`, NVIDIA RTX 5060 driving the external display, PipeWire): C1, 30 minutes untouched, H.264 1080p 23.976 windowed, the `.deb` from `5e2b2a2`: 0 dropped frames (output, decoder), no delayed frame, A/V offset at most 0.017 ms, libmpv's correction constant, memory and render time flat, longest gap between draws 83 ms; standalone libmpv 10 minutes alike; eight codecs for 20 s each and about 40 short plays of real films without drift. The only stalls seen were [B-158](#b-158)'s (the screen locking during the film, now fixed): about half a second as the screen went and as it came back, the mechanism measured above. **Not reproduced on physical Linux with this hardware**; stays open for the tester's own log ([results](history/RC1-REHEARSAL.md#part-3-physical-linux-qualification)).
 - **Beta 6 (2026-12-28): the symptom reproduced, one cause fixed.** Where decoding is slower than the film, libmpv as Reflux set it up showed fewer and fewer frames and fell further behind the sound without end: 2.94 s after 28 s on Windows, 2.98 s in Linux (VM), with the processor cores held to two. It dropped late frames only after decoding them. It may now skip them before (`framedrop=decoder+vo`): 0.03 s and 0.12 s. Where decoding keeps up nothing changed: no frame dropped, no offset ([measurements](engineering/PLAYBACK-SYNC-INVESTIGATION.md#10-a-decoder-slower-than-the-film-beta-6-2026-12-28)). `MpvEngineTest.theDecoderMaySkipFramesThatAreLate` holds the setting.
+- **2026-12-29:** nothing more is changed in playback without evidence. The questions for the tester are written ([what to ask](engineering/PLAYBACK-SYNC-INVESTIGATION.md#11-what-to-ask-the-tester)); they have not been sent. The fault that was found and fixed (a decoder that is too slow) and the tester's report (not confirmed) stay two things.
 - **Status now:** Fixed for a decoder that is too slow, which fits the report in every point; that it was the tester's case is not shown, as their system is not known. Late drawing and their sound path stay possible. **Last updated:** 2026-12-28
 
 <a id="b-140"></a>
@@ -4713,7 +4726,9 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Cause:** sources are opened once, at start (`SourceRegistry.load`); nothing opens them again when the keyring answers later.
 - **Workaround:** start Reflux again after unlocking, or log in with a password.
 - **Fix:** not made. One direction: open such sources again in the background, with the time a store is given.
-- **Status:** Open · **Last updated:** 2026-12-12
+- **Correction, 2026-12-29:** this entry still said that nothing was made. `845e0f6c7` (2026-12-19) and `a0d1f479f` (2026-12-22) made it: `DesktopEnvironment.startKeyringWatch` asks a locked keyring once after the window is up, then looks again for about an hour, and connects what could not be read. `KeyringWatchTest`; in the Ubuntu VM on 2026-12-22 and 23 the share came back without a restart ([record](verification/VERIFICATION.md#a-locked-keyring-with-the-packages-of-2679a001-ubuntu-vm-2026-12-23)).
+- **Outstanding:** the same once with a Beta 6 build; KWallet has not been looked at.
+- **Status:** Fixed; Verified (Linux VM, Beta 4's builds); Beta 6's build outstanding · **Last updated:** 2026-12-29
 
 ## Beta 4 planning findings (2026-12-13)
 
@@ -5074,7 +5089,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not yet:** the check with the physical remote, by ear: hold Down for five seconds in a long row, then about ten presses a second, then OK and Back in a burst; and `dumpsys media.audio_flinger` meanwhile. Whether 80 ms suits the stick.
 - **Listening check, 2026-12-16 (Fire TV Stick 4K Plus, physical, its own remote; debug build of `b56ebddb`; Movies, 182 films, menu sounds on), the developer's report:** holding Down about 10 s and Right about 5 s, the move sounds are acceptable and do not noticeably lag behind focus; the interface itself sometimes lags (B-221). In a fast Down, OK and Back burst the Back sound is present; the OK (select) sound is disliked and is to be replaced (B-217). Not reported either way, so not passed: sounds overlapping while a direction is held, sounds continuing after release, and whether OK or Back is swallowed by moves.
 - **Still owed:** the objective timing on the stick (AC-UX-29-2, 50 ms, D-64), measured apart from the listening check; a confirmation of overlap, after-release and burst behaviour.
-- **Status:** Fixed (automated tests); listening check partly done (moves acceptable, by ear, physical); timing and overlap checks owed · **Last updated:** 2026-12-16
+- **2026-12-29:** what was owed here was followed up in [B-345](#b-345): the sounds that trailed after a movement were found, put right and counted on the stick; none started after the last press.
+- **Status:** Fixed; continued in [B-345](#b-345). The final judgement by ear is outstanding · **Last updated:** 2026-12-29
 
 ### B-204: An episode found by its title is shown as the show, and opens the show at its first season
 
@@ -5107,7 +5123,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Wanted:** HOME-11.
 - **Fix (2026-12-15, JVM only):** each profile's last Home is kept in its profile settings (`home.kept`: row ids, titles, reasons, see-all, card shape, item ids, hero picks) and, after a start, drawn first from ids with `itemsByIds` and `entries` instead of `home()`; the full read then replaces it in place (row and work keys unchanged; `KeptHomeUiTest` shows focus and the hero's work kept when it answers). Dropped when the format, a visible source, the layout or the card choices differ, after 30 days, and for a guest, which is never written. On the JVM with 3,000 films the rebuild takes about 26 ms against 178 ms for `home()` (medians, `KeptHomeTest`); `home()` itself is not made cheaper.
 - **Tests:** `KeptHomeTest` (library), `KeptHomeUiTest` (UI).
-- **Status:** Open (return: fixed in Beta 4 by HOME-07, verified on the phone; start: implemented, verified on the JVM only; the cold-start first frame within 1.5 s on the phone, tablet and Fire TV is not yet measured) · **Last updated:** 2026-12-15
+- **Correction, 2026-12-29:** the start had been measured on devices, and this entry did not say so: on 2026-12-13 and 14 on three devices, and on 2026-12-16 on the phone, where a release-compiled build met AC-HOME-11-1 (Home within 1.5 s of the first frame) in every run ([record](verification/VERIFICATION.md#homes-first-frame-run-3-home-11-2026-12-16-physical-device)).
+- **Measured 2026-12-29** (**physical**, the shrunk build of `00ee67ff1`, seven cold starts each, medians): from Reflux's first pass to Home, tablet 0.23 s, Fire TV Stick 0.75 s; from the process's start, 0.41 s and 0.97 s ([record](verification/VERIFICATION.md#beta-6-measurements-and-corrections-of-2026-12-29)).
+- **Status:** Fixed; Verified (physical) on the phone (2026-12-16), the tablet and the Fire TV Stick · **Last updated:** 2026-12-29
 
 ### B-207: Changing the volume brings up all of the player's controls
 
@@ -5119,7 +5137,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix (`b98a2805`, `d67fb29f`, merged `5f978cb3`):** volume actions (volume keys, mute, and Up and Down where they mean volume) only count as the viewer still watching (`stillWatching()`, for autoplay's question) and no longer reveal the controls. On the desktop a change while the controls are hidden shows only an indicator for 1.2 s (first a vertical one at the left; since 2026-12-17 a small speaker and short bar with no background at the bottom right of the player, clear of the subtitles' band and the offer to skip); with the controls shown, or the volume overlay open, none. The wheel over the volume button turns the system's volume by 2 % a notch. The desktop's volume is the system's master volume (D-58, D-59; see PLAY-17).
 - **Tests:** `VolumeSessionTest` (10) and `VolumeUiTest` (11), new; `PlaybackSessionTest.semanticActionsDriveTheEngine` now asserts volume does not reveal the controls. On the merged branch, 2026-12-16: the volume, player, pointer, screens, layout and chrome classes and `:desktop:app:test`, 374 tests, 0 failed, 38 skipped (the round trips that change the real master volume run only with `-Preflux.masterVolumeTests=true`). JVM only.
 - **Not yet:** a real window on Windows and in the Ubuntu VM; a television with its remote.
-- **Status:** Fixed (automated, JVM); device and desktop checks owed · **Last updated:** 2026-12-16
+- **2026-12-29:** the volume over the picture is one bar on every device since [B-317](#b-317), and a controller's Up and Down change it since [B-316](#b-316). It is checked with those two.
+- **Status:** Fixed (automated); by hand outstanding, with [B-316](#b-316) and [B-317](#b-317) · **Last updated:** 2026-12-29
 
 ### B-208: Leaving fullscreen with F or Escape can also open the mini-player
 
@@ -5207,7 +5226,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Placed:** Run 3 (with HOME-10 recommendations); the investigation was time-boxed in Run 2.
 - **Decided (D-81, the developer, 2026-12-17):** More Like This keeps its similarity rule and never falls back to the profile's taste; with too few similar works it shows fewer, or none. The behaviour recorded under "Known" is what was wanted: no code change is owed for the rule. What remains is to confirm "the same rule for films and shows; gone without a gap" against `MoreLikeThisTest` and `DetailsSimilarUiTest` and close the issue.
 - **Confirmed (2026-12-19, automated):** `MoreLikeThisTest.aShowIsJudgedByTheSameRuleAsAFilm`, `tooFewSimilarGivesFewerOrNoneAndNothingElseIsBroughtIn`, `withFewerThanThreeThereIsNoRow` and `DetailsSimilarUiTest.aFilmWithFewerThanThreeSimilarHasNoRow` hold the decided behaviour; they run again in Phase 3's consolidated run. Closing the issue is the developer's decision.
-- **Status:** Open (behaviour confirmed, no change owed) · **Last updated:** 2026-12-19
+- **2026-12-29:** the tests that hold the decided behaviour (D-81) passed again in the full check of `00ee67ff1`; closed with the developer's approval of the corrections.
+- **Status:** Closed: works as decided; no change was owed · **Last updated:** 2026-12-29
 
 ### B-217: The select (OK) sound is unpleasant
 
@@ -5230,7 +5250,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Approach:** alternatives rendered and presented; **no navigation redesign without the developer's approval.**
 - **Decided (D-83, the developer, 2026-12-19):** remove the selector; Movies and TV Shows are destinations with their own headings; Collections goes to the navigation beside the pinned places where the profile has or shows it.
 - **Fix:** `fb66ce14`. The head of Movies, TV Shows and Collections is the page's name and count, as before B-214, with Sort and filter beneath. Tests: `NavigationTest` (14), `ScreensTest` (23), `PinsUiTest` (11) pass (JVM, 2026-12-19); renders `phone-movies`, `navigation-phone-bar-five` looked at. **Device check owed:** the head of Movies on the Fire TV and a phone.
-- **Status:** Fixed (automated), device check owed · **Last updated:** 2026-12-19
+- **2026-12-29:** the row of places at the head of Movies and Shows was removed by [B-343](#b-343) (2026-12-28), seen on the phone, the tablet and the Fire TV Stick (**physical**). What is reported here can no longer be met.
+- **Status:** Superseded by [B-343](#b-343) · **Last updated:** 2026-12-29
 
 <a id="b-219"></a>
 ### B-219: The focus glow looks like several translucent rings, not a soft glow
@@ -5244,7 +5265,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `FocusGlowTest` (samples the light outward from the ring on a flat background: it only falls, and no step exceeds 2.5 levels at 2x, 4 at 1x). Before: both fail (steps of 6, plateaus). `FocusGlowRendersTest` saves renders at 960 x 540 (2x) and 1440 x 900.
 - **Found after the merge (`b0a8e44e`), 2026-12-16:** `CollisionAuditTest.aDeskAtTheLargestInterfaceSizeSourcesAndProfiles` failed (Sources at 150 %: the "In your library" switch's ring covers the card's header beside it); it passed at `f5dac112`, and the glow's own commit (`1dcd2180`) alone on `f5dac112` fails it, so the glow exposed it. The ring is unchanged: lit by the glow under it, its anti-aliased edge now reads as ring to the audit's probe. The overlap itself is old: the switch's row started 4 dp from the header while a ring reaches 5 dp. Fixed in the layout, not the audit: the row starts `FocusRingReach` (6 dp) from the header. After the fix `CollisionAuditTest` 12 of 12 pass, no findings; `CollisionAuditDevicesTest` passed 18 of 18 with no findings before it.
 - **Verification:** unit and render only (desktop toolkit). **Device check owed:** on the Fire TV Stick 4K Plus, that the glow reads as one gradient and the interface does not lag more than before (B-221); the cost is about 3 times the strokes of the old glow on the one focused element, with no allocation per frame.
-- **Status:** Fixed in source, device check owed · **Last updated:** 2026-12-16
+- **2026-12-29:** the look of focus was made anew in [B-356](#b-356) (2026-12-28), with the light behind the control and a ring that follows its shape. The check owed is of that look.
+- **Status:** Fixed (automated); the look is now [B-356](#b-356)'s; a check on a television by its remote outstanding · **Last updated:** 2026-12-29
 
 ### B-220: Rows clip the focus glow at their edges
 
@@ -5256,7 +5278,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not changed then:** the desktop and tablet sidebar was a rounded glass panel that clipped the glow at its edge; `FocusRoomTest` skipped it. **Since the solid column (UX-30, D-67, merged `d0c3d1ce`)** the skip is gone: the navigation's list is held to the same room as every other scroller, and `FocusRoomTest` walks the column through every destination on the desktop sidebar, the tablet rail and the television rail, requiring each ring to stay `FocusRingReach` from the window's edge and from the hairline (5 tests pass; with the sidebar's inset narrowed to 4 dp as a check, the desktop walk fails at every destination).
 - **Tests:** `FocusRoomTest` walks Home, Movies, TV Shows, Collections, Search, Settings, a show's and a film's page with a controller at 960 x 540 (2x) and 1440 x 900, and fails where what has focus is less than `FocusRoom` from the end of the scroller that scrolls it (the end of its own scroll, not the window's edge).
 - **Verification:** unit (desktop toolkit). **Device check owed:** the Fire TV, first and last tab, the pinned row on a phone, the player's menus.
-- **Status:** Fixed in source, device check owed · **Last updated:** 2026-12-16
+- **2026-12-29:** the look of focus was made anew in [B-356](#b-356) (2026-12-28), with the light behind the control and a ring that follows its shape. The check owed is of that look.
+- **Status:** Fixed (automated); the look is now [B-356](#b-356)'s; a check on a television by its remote outstanding · **Last updated:** 2026-12-29
 
 <a id="b-221"></a>
 ### B-221: The interface sometimes lags while a direction is held on the Fire TV
@@ -5288,7 +5311,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Wanted:** Back from Details returns to the same grid, the same number of columns, the same scroll position and focus on the card that was chosen.
 - **Known:** Cause: a remote's centre key (`Key.DPAD_CENTER`, which `adb shell input keyevent 23` sends, and Back) is read as a controller's on anything but a television (`InputModalityTracker.keyPressed`), so the layout goes from keyboard to directional on the press that opens Details, and a phone's posters grow by 15 % (`AdaptiveLayout.profile`): three columns become two. The change is made while Details is in front; the grid that comes back has its saved scroll position (the same first item) but a row now holds fewer cards, so the card that was chosen lies below what is composed. `rememberFocusReturn` can only give focus back to a card that composes, and nothing did; the toolkit's own fallback took the first. A tablet's wider window holds the same number of columns either way, which is why the Xiaomi Pad 7 passed. The change of columns by that key is the layout's design (a controller's larger targets) and is left as it is. Fix (`dd447e51`): `KeepsTheChosenCardInView` (`GridFocus.kt`): as the grid first appears, and again whenever its columns change for focus that is shown, the card in `FocusEntry.left` is scrolled into the window if it is not in it (a third of the way down), so it composes and takes focus back.
 - **Tests:** `GridFocusKeptTest.backFromAFilmsPageOnAPhoneComesBackToTheCardThatWasChosen` (412 by 915 dp, touch, then arrows, the centre key, Back): failed before the fix (no card had focus after Back), passes after; `backFromAFilmsPageWithAControllerComesBackToTheSameGrid` (a controller throughout: the same columns, the same card in the same place) passes before and after, as a guard.
-- **Status:** Fixed (automated). The Nothing Phone (2a) was not driven: another app was in front when the check was made, so the device walk (`RunTwoFindingsWalkOnDeviceTest`, upright and on its side) is still to be run · **Last updated:** 2026-12-16
+- **2026-12-29:** the walk passed on the phone upright on 2026-12-25 (**physical**, `4fb55edf`; B-295).
+- **Status:** Fixed; Verified on the phone upright (physical); on its side outstanding · **Last updated:** 2026-12-29
 
 ### B-224: Recently Added holds works older than seven days, and works without a usable date
 
@@ -5570,7 +5594,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** a number that changes in place asks for tabular figures. This font's figures are of one width already, but it kerns two 1s, which tabular figures do not stop, so 11:11 was narrower than 10:10 and moved what is beside it.
 - **Fix:** such a number asks for no kerning as well.
 - **Tests:** `FiguresAndMiddleTest.figuresAskForTabularDigitsAndTheDefaultFontKeepsThemOneWidth`, with the platform's font and with Arial.
-- **Status:** Fixed; its tests pass on Windows (2026-12-22), Linux in CI outstanding · **Last updated:** 2026-12-22
+- **2026-12-29:** `FiguresAndMiddleTest` passed on Windows and Linux in [CI run 52361247910](https://github.com/Rifaque/reflux/actions/runs/52361247910), of `00ee67ff1`.
+- **Status:** Fixed (automated, Windows and Linux in CI) · **Last updated:** 2026-12-29
 
 ### B-248: On Linux a tag beside a line of text makes the line a pixel taller
 
@@ -5579,7 +5604,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the tag took room for its outline and its padding, and in a font with tight lines that is more than the line of text has.
 - **Fix:** a tag's outline is drawn around the room it takes, one dp above and below, on every platform. It looks the same.
 - **Tests:** `TypographyRulesTest`.
-- **Status:** Fixed; its tests pass on Windows (2026-12-22), Linux in CI outstanding · **Last updated:** 2026-12-22
+- **2026-12-29:** `TypographyRulesTest` passed on Windows and Linux in [CI run 52361247910](https://github.com/Rifaque/reflux/actions/runs/52361247910), of `00ee67ff1`.
+- **Status:** Fixed (automated, Windows and Linux in CI) · **Last updated:** 2026-12-29
 
 ### B-249: A film whose picture the device cannot decode plays as sound over black
 
@@ -5589,7 +5615,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix (`fb13ea3c`, `6177ec44`):** playback ends with a plain reason that names the format, on libmpv and on Media3, also when the track cannot even be read. A film with no video track still plays as sound. libmpv 0.37 (Ubuntu 24.04) ends such a file at once with an error that gives no reason, which read as an unknown failure; it is now the same plain reason, without the format's name, since the tracks are gone by then (`fd269b4f`).
 - **Tests:** `MpvEngineTest`, `ProblemsTest`, `Media3FailureTest`, `CodecMatrixOnDeviceTest`.
 - **Verification:** the engine tests on Windows 11 (physical); the codec class on the Nothing Phone (2a) and the Xiaomi Pad 7 (physical), 29 tests each without a failure; `MpvEngineTest` with libmpv 0.37 in WSL (VM), 26 of 26. In a Linux package: outstanding.
-- **Status:** Fixed (automated, physical phone and tablet); CI outstanding · **Last updated:** 2026-12-22
+- **2026-12-29:** Its automated tests passed on Windows and Linux in [CI run 52361247910](https://github.com/Rifaque/reflux/actions/runs/52361247910), of `00ee67ff1`.
+- **Status:** Fixed (automated, Windows and Linux in CI); the phone and the tablet (physical) · **Last updated:** 2026-12-29
 
 ### B-250: Uninstalling on Windows leaves the name Reflux's notifications are shown under
 
@@ -5636,7 +5663,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** "What's new" stood on About as one block taller than the window. Focus could not move inside it.
 - **Fix (`3acda83a`):** the notes have a page of their own, one stop to each item, opened from a row on About and from the line shown after an update.
 - **Tests:** `ReturnPlaceTest.aVersionsNotesAreReadToTheEndWithoutAPointerAndLeftToTheirRow`.
-- **Status:** Fixed (automated); CI outstanding · **Last updated:** 2026-12-22
+- **2026-12-29:** Its tests passed on Windows and Linux in [CI run 52361247910](https://github.com/Rifaque/reflux/actions/runs/52361247910), of `00ee67ff1`.
+- **Status:** Fixed (automated, Windows and Linux in CI) · **Last updated:** 2026-12-29
 
 ### B-254: A quick Back returns to a page with nothing focused
 
@@ -5645,7 +5673,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** Back pressed while the page left was still fading out. That page let go of focus as it began to leave, and was then shown again without being made anew, so no item on it found itself the one to come back to.
 - **Fix (`8d4a86b5`):** a page returned to before it had gone gives focus back to the item it was left from.
 - **Tests:** `ReturnPlaceTest.backBeforeThePageHasGoneComesBackToTheRowToo`, which failed before the fix.
-- **Status:** Fixed (automated); CI outstanding · **Last updated:** 2026-12-22
+- **2026-12-29:** `ReturnPlaceTest` passed on Windows and Linux in [CI run 52361247910](https://github.com/Rifaque/reflux/actions/runs/52361247910), of `00ee67ff1`.
+- **Status:** Fixed (automated, Windows and Linux in CI) · **Last updated:** 2026-12-29
 
 ### B-255: The Linux menu entry changes a backslash in a folder's name
 
@@ -5679,7 +5708,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the row is every unwatched film, sorted by rating, and a film without one counts as 0. Its name (D-68) is fixed, so it was there with no rating at all. AC-HOME-10-7 asks that the row makes its reason true.
 - **Fix:** where no unwatched film has a rating the row is "Unwatched Movies", and its reason says only that. With ratings nothing changes.
 - **Tests (automated):** `HomeFixedRowsTest.withoutAnyRatingTheRowDoesNotCallItsFilmsHighlyRated`.
-- **Status:** Fixed, CI outstanding · **Last updated:** 2026-12-22
+- **2026-12-29:** `HomeFixedRowsTest` passed on Windows and Linux in [CI run 52361247910](https://github.com/Rifaque/reflux/actions/runs/52361247910), of `00ee67ff1`.
+- **Status:** Fixed (automated, Windows and Linux in CI) · **Last updated:** 2026-12-29
 
 ### B-259: On GNOME a notification of new media goes away at once
 
@@ -5928,7 +5958,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** while paused, the engine stops working once a picture is there. The subtitle is read and decoded in later passes, and Media3 changes no line in a renderer that is not started.
 - **Fix (`b12e6fc0`):** after a jump or a change of track while paused, the engine is given up to three seconds of passes, and the text renderer draws in them.
 - **Tests:** `SubtitleSeekOnDeviceTest.whilePausedASeekIntoALineAndAChoiceOfSubtitlesShowTheLine`: passes on the Fire TV Stick (physical). A phone and a tablet were not used.
-- **Status:** Fixed; Verified (physical, Fire TV Stick); a phone and a tablet outstanding · **Last updated:** 2026-12-25
+- **Correction, 2026-12-29:** [Beta 5's record](roadmap/releases/BETA-5.md#state) says that it was shown on the phone and the tablet too, and this entry did not.
+- **Status:** Fixed; Verified (physical): Fire TV Stick, phone and tablet · **Last updated:** 2026-12-29
 
 ### B-285: A file that is cut short is said to have been moved or deleted
 
@@ -6150,7 +6181,14 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Another reading, not tested:** both reports break off at a call through an object of the text library that no longer held what it should. That can also come from an object let go too early while Reflux runs, with no ending involved.
 - **Next:** keep the whole report when it happens again, with the list of threads and the JVM's events, which would say whether the process was ending.
 - **Kept:** both reports, in `.reflux/kept/crashes/` (not in Git). The run's own copy goes on 2027-01-03.
-- **Status:** Open; seen twice, not reproduced at will, cause not confirmed · **Last updated:** 2026-12-27
+- **A bounded investigation, 2026-12-29** (WSL2, **VM**; the `.deb` of `569ec5988`; [runs](verification/VERIFICATION.md#beta-6-measurements-and-corrections-of-2026-12-29)):
+- **The pointer has an owner.** In Skia's public source (its main branch, not Skiko 0.150.1's own copy) `bidi_openSized` calls through a table that the library frees when the process ends. The second report's address reads as text (`le;>;Lko`, a piece of a Java type), as memory does that was freed and used again.
+- **The check did something nobody does.** `setup.sh` told the whole group of processes to end, so the virtual display went with Reflux. When its display is lost, libX11 itself calls `exit(1)`, from the thread that notices. Java's threads are not stopped first; those of a native library are not either. Told to quit in the ordinary way, the Java machine stops its threads and then ends the process.
+- **Shown:** with the display taken away, each process on one processor core, and held a moment after each of Skiko's own ends (a test library, not Reflux), 6 of 16 runs ended in SIGSEGV, in a thread of libmpv. It is the same kind of end, not the same crash.
+- **Not shown:** the crash in Skia's text code. 0 in 30 ends with SIGTERM to the whole group, 20 of them with settings meant to overwrite freed memory (that these took effect was not confirmed); 0 in 48 ends in three ways; 0 in 36 of the held runs before the last 16. An ordinary quit crashed in none.
+- **So:** likely, and not confirmed, that both crashes came from the display going away under a running Reflux, as at the end of a session. Damage to memory by something else is not ruled out. No change to how Reflux ends.
+- **The check** tells Reflux to quit while its display is there, checks that it has, and only then ends the display. If the crash is seen again after this, the display was not the cause.
+- **Status:** Open; seen twice, not reproduced; rare; a likely cause, not confirmed · **Last updated:** 2026-12-29
 - **Correction, 2026-12-27 (the record only):** from `e3d56352a` until this date the entry ended with the cause, the fix, the runs and the status "Fixed" of [B-307](#b-307-a-test-of-a-row-pulled-past-its-end-fails-now-and-then-on-a-busy-computer), written over this one's status by mistake. None of it is about this crash. The status was put back to the one recorded in `910c0c169`, Open and not reproduced; later the same day the crash was seen again (above).
 
 ### B-301: Linux: an empty XDG_DATA_HOME put the library wherever Reflux was started from
@@ -6607,7 +6645,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported:** 2026-12-28, the developer.
 - **Before and after** ([B-340](#b-340)'s pictures, and [B-342](#b-342)'s size), frames late: first time down 33.7 % (27.5 % in another run) and 31.6 %, with the slowest hundredth at 200 ms and now 81 ms; up 18.3 and 5.3 %; down again 13.1 and 9.0 %; up again 11.8 and 5.6 %. Along a row 0 to 0.9 % in both.
 - **What is left:** the first way down. In a profile of it, before Android had compiled the build, 39 % of the processor's time was Android compiling Reflux's code. A row is put together the first time it is seen.
-- **Status:** Better, not solved for the first way down · **Last updated:** 2026-12-28
+- **Measured again, 2026-12-29** (Fire TV Stick, **physical**, the shrunk build of `00ee67ff1`, the library in daily use, simulated remote keys, ten steps each way; [runs](verification/VERIFICATION.md#beta-6-measurements-and-corrections-of-2026-12-29)). First way down, three runs as installed: 26 to 42 % of frames late, the slowest hundredth at 150 ms. Two runs after Android had compiled it, as it does by itself when the stick is idle: 44 and 49 % late, but the slowest hundredth at 36 and 48 ms: more frames a little late, none of the long stops. The second way down: 10 to 11 %, and 9 to 10 %.
+- **What decides:** whether the first way down is good enough from the seat. That is the developer's to say. No redesign of how Home is drawn before 1.0 for the sake of these numbers.
+- **Status:** Better; what is left is small once Android has compiled the build. The developer's judgement from the seat is outstanding · **Last updated:** 2026-12-29
 
 <a id="b-342"></a>
 ### B-342: Television: what was 90 % is the new 100 %, and there are smaller sizes

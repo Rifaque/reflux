@@ -183,3 +183,18 @@ B-139 is not closed; its release impact stays unknown until one of section 8's p
 - **Where decoding keeps up nothing changes:** the same file and a 24-frame one on all cores, in software and with `d3d11va-copy`: no frame dropped and no offset, before and after.
 - **What it cannot do:** a computer that is slower than about half of what a film needs still falls behind (the second row).
 - **Still not known:** whether this was the tester's case. A Linux computer whose graphics card does not decode the film, or whose distribution leaves the codec out of it, is where it would show. Android was not measured: its player drops late frames by its own rules.
+
+## 11. What to ask the tester
+
+Written on 2026-12-29; not sent. Beta 6 may already be right for them, so the first question is whether it is.
+
+1. Does it still happen, and with which version (Settings, About Reflux)?
+2. The computer: distribution, desktop, Wayland or X11, processor, graphics card and its driver, and the screen's refresh rate.
+3. How Reflux was installed: `.deb`, archive, Reflux Setup or Flatpak.
+4. One film that shows it: resolution, picture codec and bit depth, frame rate, sound codec, and whether it comes from a disk, a share or a server. Not its title.
+5. After how many minutes it is noticed, and whether a jump or a pause puts it right.
+6. The sound: loudspeakers, HDMI, USB or Bluetooth.
+7. One playback of about ten minutes with Reflux started from a terminal: `REFLUX_PLAYBACK_TIMING=1 /opt/reflux/bin/Reflux` for the `.deb`, `REFLUX_PLAYBACK_TIMING=1 ~/.local/opt/reflux/bin/Reflux` where Reflux Setup installed it for one person. Right after it, before Reflux is closed, "Save a support report" (Settings, About Reflux): it holds the end of the log, with the timing lines, and no titles, paths or addresses.
+8. The same film once with `REFLUX_NATIVE_VIDEO_WINDOW=1` as well: is it better, worse or the same?
+
+**What the answers decide:** many frames skipped by the decoder is the cause found in section 10. Long gaps between draws point at late drawing. Neither, with a growing offset, points at the sound's way.

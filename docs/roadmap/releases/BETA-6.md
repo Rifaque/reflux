@@ -7,7 +7,7 @@ This page holds Beta 6's scope, its state and its stability record. Issues are i
 ## Purpose
 
 - A long development phase after Beta 5: what testers and daily use show, what earlier betas still owe, and the features the developer adds to it.
-- It is released on 2 January 2027 if [the day's checks pass and no serious bug is open](#the-plan-to-the-release).
+- Its release is prepared once [two days of real use in a row have shown no new bug](#stability) and the developer says so; 2 January 2027 was the date aimed at.
 
 **Beta 5** (`0.9.0-beta.5`) is closed and with testers. Its [record](BETA-5.md), builds and tag are not changed by this work. **1.0.0** is reached through the release candidates, against [its own criteria](V1.0.md#criteria). Beta 6 may become the final beta, depending on its qualification and the developer's decision. Nothing here says that it is.
 
@@ -200,11 +200,20 @@ None of this is solved by opening Beta 6.
 
 ## Stability
 
-**The rule** ([decided on 2026-12-28](../../decisions/DECISIONS.md#2026-12-28--beta-6-a-date-instead-of-a-count-of-days)): Beta 6 is qualified when the full check, CI, Packaging and the device checks pass on the frozen commit and no serious bug is open. The rule before it, two days in a row without a new bug, was never started.
+**The rule** ([decided on 2026-12-29](../../decisions/DECISIONS.md#2026-12-29--beta-6-the-two-days-of-use-come-before-the-date)): the release is prepared only after two calendar days in a row of real use without a newly found bug, and on the developer's word. Beta 6 is then qualified when the full check, CI, Packaging and the device checks pass on the frozen commit and no serious bug is open.
+
+- **A new bug that can be repeated** starts the two days again, once it is fixed and verified. Known issues, wishes and faults of the environment do not by themselves; the reason is written down.
+- **A day counts** when Reflux was used, not when it was only open.
 
 - **Serious:** it loses or damages someone's data, shows one profile what is another's, stops Reflux from starting, updating or playing, or crashes in ordinary use. The developer decides in doubt.
 - **A change after the freeze** means the checks again on the new commit.
 - **No set of platforms is required.** What was used is recorded, so that the result claims no more than it shows.
+
+### Days of use
+
+| Day | Build | Used on | New bugs | Counts |
+| --- | --- | --- | --- | --- |
+| Not started: the developer says when the first day is | | | | |
 
 ### Record
 
@@ -223,7 +232,7 @@ None of this is solved by opening Beta 6.
 
 ## State
 
-As of 2026-12-28.
+As of 2026-12-29.
 
 **Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28, [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion), [Phase 5](#phase-5-a-controllers-sizes-and-focus), [Phase 6](#phase-6-the-sidebars-movement) and [Phase 7](#phase-7-player-downloads-and-home) with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
 
@@ -235,7 +244,7 @@ As of 2026-12-28.
 
 ## The plan to the release
 
-The developer's, of 2026-12-28. It approves the plan and its preparation, and nothing that is published.
+The developer's, of 2026-12-28. It approves the plan and its preparation, and nothing that is published. **Since 2026-12-29 [two days of use without a new bug](#stability) come first; the dates below are the earliest, not a promise.**
 
 | When | What |
 | --- | --- |

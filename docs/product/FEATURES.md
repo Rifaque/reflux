@@ -981,7 +981,7 @@ Accepted when:
 | Status today | Implemented, needs refinement (corrected 2026-12-27 from [CRITERIA.md](CRITERIA.md); nothing was run again). AC-HOME-01-1, -2 and -4 are complete, -3 passed a consolidated run, -5 has passed targeted tests only |
 | Evidence | `HomeRules.kt`, `Home.kt`. Before Beta 4: `Library.home()` ranks genres by library count; no "because you watched", hidden gems or unwatched favourites `Home.kt:89` says that rows do not repeat works; no code does it. The shuffle has a new seed at every start. |
 | Tests today | `HomeRulesTest`, `HomeWithoutGenresTest`, `HomeSuggestionsTest`, `SmartLibraryTest.homeFeedForAFreshLibrary` |
-| Tests missing | The consolidated run AC-HOME-01-5 waits for |
+| Tests missing | None; AC-HOME-01-5's consolidated run was the full check of 2026-12-28 |
 | Required behaviour | Because you watched, your genres, unwatched favourites, hidden gems. At least four works each; no row starts with the same four as another; variety changes by day, not by chance. Further rows from the required list, each only if its rule finds enough: new episodes, recently watched, recently downloaded, favourite genres (anime among them) and discoveries in one source. "Popular" is not offered, because nothing on the device knows it. At most one row of a kind, and no more rows than the layout states. The table of rows and rules is in [HOME-AND-SEARCH-RESEARCH.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-1/HOME-AND-SEARCH-RESEARCH.md). |
 | Platforms | All |
 | Depends on | [LIB-11](#lib-11-truthful-library-facts) |

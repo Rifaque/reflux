@@ -3307,3 +3307,45 @@ Windows ran in real windows with the real engine on a desktop that is not displa
 **Installed:** the shrunk build of `2efd58fc6` on the phone, the tablet and the Fire TV Stick. It started on each without a crash.
 
 **Not checked:** a remote, a controller or a mouse in the hand; Windows on a visible display; a Linux desktop; Google TV.
+
+## Beta 6: measurements and corrections of 2026-12-29
+
+On `00ee67ff1`: CI 52361247910 and Packaging 52361247891 passed.
+
+**Accepted by hand (Linux VM), 2026-12-28.** The developer used the `.deb` of `569ec5988` in the Ubuntu 26.04 VM, with a server of their own, and accepted it. It is a VM's result: not a physical computer, no hardware decoding.
+
+**Cold starts,** seven each, from the process's start, median and 90th percentile in milliseconds. Shrunk debug build, the libraries in daily use, both devices physical.
+
+| Step | Tablet | Fire TV Stick |
+| --- | --- | --- |
+| Reflux's first pass | 182 / 209 | 223 / 258 |
+| First frame, as Android counts it | 448 / 496 | 699 / 744 |
+| Home drawn, from what was kept | 411 / 483 | 969 / 1,025 |
+| Home read whole | 671 / 820 | 2,450 / 2,457 |
+
+Home came 0.23 s and 0.75 s after the first pass; AC-HOME-11-1 asks for 1.5 s.
+
+**Home on the Fire TV Stick (physical),** ten steps by simulated remote keys, each round from a new start. "Compiled" is after `cmd package compile -m speed-profile`, which is what Android does by itself on an idle device.
+
+| Way | As installed, 3 rounds: late, slowest hundredth | Compiled, 2 rounds |
+| --- | --- | --- |
+| First down | 29, 26, 42 %; 150 ms each | 49, 44 %; 48 and 36 ms |
+| First up | 8, 14, 30 %; 69 to 105 ms | 5, 4 %; 23 and 36 ms |
+| Second down | 10, 11, 11 %; 73 to 81 ms | 10, 10 %; 57 and 53 ms |
+| Second up | 10, 9, 9 %; 24 and 25 ms | 4, 9 %; 19 and 23 ms |
+
+Android counted more frames on the first way down (259 to 666) than on the others (about 140), since pictures were still arriving; its share of late frames is not to be compared with theirs.
+
+**How Reflux ends on Linux (B-300; WSL2, VM; Xvfb; the `.deb` of `569ec5988`).**
+
+| How it was ended | Ends | Crashes |
+| --- | --- | --- |
+| SIGTERM to the whole group, 0.1 to 2.5 s after the log's first line; 20 of 30 with freed memory set to be overwritten (not confirmed to have worked) | 30 | 0 |
+| The display killed, Reflux told to quit, or both; 0.2 to 1.8 s | 48 | 0 |
+| The same, held after each end of Skiko's by a test library | 36 | 0 |
+| The display killed, held, one processor core each, 1 to 4.75 s | 16 | 6, all in libmpv's thread |
+| The setup check's new steps: Reflux told to quit first, then the display | 3 | 0, and it quit each time |
+
+With the display gone, `exit` was called by libX11 from `AWT-XAWT` or `AWT-EventQueue-0`; told to quit, by the Java machine.
+
+**Not run:** the Ubuntu VM for B-174 and B-303: 7.3 GB of memory were free where a VM asks for 8.

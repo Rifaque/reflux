@@ -15,7 +15,7 @@
 ## Where the work stands
 
 - **Status:** [docs/ROADMAP.md](docs/ROADMAP.md), "Where Reflux is", is the one statement of it. Which document is authoritative for what: [docs/README.md](docs/README.md). Anything under [docs/history/](docs/history/README.md) is the past.
-- **Beta 6 is in development** since 2026-12-27: [scope, state and next steps](docs/roadmap/releases/BETA-6.md). Its release is planned for 2 January 2027 ([the plan](docs/roadmap/releases/BETA-6.md#the-plan-to-the-release)); every step of it still needs the developer's word on the day.
+- **Beta 6 is in development** since 2026-12-27: [scope, state and next steps](docs/roadmap/releases/BETA-6.md). Its release is prepared only after two calendar days of real use in a row without a new bug ([the rule](docs/roadmap/releases/BETA-6.md#stability)), not because 2 January 2027 arrives; every step of it needs the developer's word.
 - **The newest release is Beta 5:** [scope, criteria, state and what is left](docs/roadmap/releases/BETA-5.md). It was released on 2026-12-26 (tag `v0.9.0-beta.5` on `641bd198`; [where each channel stands](docs/release/BETA.md#builds)).
 - **Branches:** `main`, `beta-6` (current work), `beta-5`, `beta-4`, `beta-3`, and no others; what is kept and what may go: [AGENTS.md](AGENTS.md#branches). One checkout, no worktrees.
 - **The Release workflow is switched off on GitHub** since 2026-12-27; switching it on again needs the developer's word.
