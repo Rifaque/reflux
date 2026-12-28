@@ -327,6 +327,20 @@ Asked for by the developer on 2026-12-28. The player's state, its gestures, its 
 
 **Not chosen:** choosing the subtitle track again every so often, which would hide the fault; a fade between the full player and the mini-player, which would hide the jump; resizing the Windows video window in each frame, measured in 2026-11 as uneven.
 
+## Phase 8: the player's interface and the last playback faults
+
+Asked for by the developer on 2026-12-28. The causes, what was chosen and why are in [BETA-6-PLAYER.md](BETA-6-PLAYER.md), the results in [VERIFICATION.md](../../verification/VERIFICATION.md).
+
+| Asked for | Outcome | Entry |
+| --- | --- | --- |
+| A smaller, lower bar with less space around it | New sizes by window; the bar at the foot | [B-377](../../BETA-BUG-TRACKER.md#b-377) |
+| The shade to the edges of a phone's screen | Shade and gestures cover it, controls keep to the safe area | [B-378](../../BETA-BUG-TRACKER.md#b-378) |
+| Lists that stay in their panel | Cut at its edges, smaller tabs, all speeds at once | [B-379](../../BETA-BUG-TRACKER.md#b-379) |
+| The subtitle line after a jump | Read a little earlier, for the lines alone | [B-371](../../BETA-BUG-TRACKER.md#b-371) |
+| The menu in the corner | The button is remembered until the panel can be there | [B-359](../../BETA-BUG-TRACKER.md#b-359) |
+| Two unreliable tests | One was the test's fault, one led to a fault in Reflux | [B-372](../../BETA-BUG-TRACKER.md#b-372), [B-376](../../BETA-BUG-TRACKER.md#b-376) |
+| The way to and from the mini-player | Measured again: even on Android and Windows, and not changed. On Windows it sets out 0.1 to 0.3 s after the press | [B-370](../../BETA-BUG-TRACKER.md#b-370) |
+
 ## Phase 0: the foundation, complete
 
 Completed on 2026-12-27. Every check and its result is in [VERIFICATION.md](../../verification/VERIFICATION.md#beta-6-phase-0-the-foundation-2026-12-27).

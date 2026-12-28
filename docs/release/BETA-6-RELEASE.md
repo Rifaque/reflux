@@ -73,9 +73,9 @@ For the developer's decision. "Defer" means a known issue of Beta 6.
 
 | Issue | Proposal | Why |
 | --- | --- | --- |
-| [B-371](../BETA-BUG-TRACKER.md#b-371) A subtitle line missing after a jump into it (Android) | Put right by 2 January if the change stays small; otherwise defer | Everyone who jumps back a few seconds meets it |
-| [B-359](../BETA-BUG-TRACKER.md#b-359) A menu in the corner on a very busy computer | Put right if a safe way is found | Seen, small, rare |
-| [B-372](../BETA-BUG-TRACKER.md#b-372), [B-376](../BETA-BUG-TRACKER.md#b-376) Tests that fail now and then | Look into them before the 2nd | A false failure on the day costs an hour |
+| [B-371](../BETA-BUG-TRACKER.md#b-371) A subtitle line missing after a jump into it (Android) | Fixed on 2026-12-28 | Checked on a tablet and a Fire TV Stick |
+| [B-359](../BETA-BUG-TRACKER.md#b-359) A menu in the corner on a very busy computer | Fixed on 2026-12-28 | By automated tests |
+| [B-372](../BETA-BUG-TRACKER.md#b-372), [B-376](../BETA-BUG-TRACKER.md#b-376) Tests that failed now and then | Fixed on 2026-12-28 | One was a real fault, the other the test's |
 | [B-316](../BETA-BUG-TRACKER.md#b-316), [B-317](../BETA-BUG-TRACKER.md#b-317), [B-375](../BETA-BUG-TRACKER.md#b-375) Controller, volume bar, held trigger | A minute each by hand | Built, and seen only with simulated input |
 | [B-341](../BETA-BUG-TRACKER.md#b-341), [B-200](../BETA-BUG-TRACKER.md#b-200) What still lags on Fire TV | Defer | Much better than Beta 5; the rest is a larger work |
 | [B-139](../BETA-BUG-TRACKER.md#b-139) Sound ahead of the picture (Linux) | Defer | The case that could be reproduced is fixed; the tester's needs the tester |

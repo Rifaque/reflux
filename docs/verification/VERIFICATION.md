@@ -3272,3 +3272,32 @@ One run each; 200 ms of the first number tell a hold from a tap. On the phone (p
 - **The full check** (Windows 11, physical): first run 2 of 1,431 interface tests failed: a television test whose simulated remote never let OK go, which was put right, and `CollectionsUiTest` ([B-376](../BETA-BUG-TRACKER.md#b-376)). Second run: passed.
 - **Hosted on `dbd2ca5cc`:** CI 52318139906 and Packaging 52318139790 passed.
 - **Installed:** the shrunk build of `dbd2ca5cc` over the one before it on the tablet, the phone and the Fire TV Stick (physical). It was started on the tablet and the stick, without a crash; on the stick the library was seen as it was. It was not started on the phone, which was in use.
+
+### The player's interface and the last playback faults (B-359, B-371, B-372, B-376 to B-379)
+
+2026-12-28, on `5fe6122b5` with the changes of this section. All devices physical; the films are the tests' own.
+
+**Subtitle lines (B-371).** `SubtitleSeekOnDeviceTest`, a film with lines of eight seconds and a key frame every two:
+
+| Device | Without the fix | With it | Jumps |
+| --- | --- | --- | --- |
+| Fire TV Stick | 1 of 4 failed: "expected long line 2, but was empty" | 4 passed | 5 to 122 ms |
+| Tablet, Android 16 | Not run | 4 passed | 11 to 108 ms |
+
+**What the player looks like.** `PlayerPicturesOnDeviceTest` plays a film with forty chapters and twelve subtitle tracks with long names, opens every list, scrolls the chapters, holds for double speed and goes to the mini-player. It passed on the phone (Android 17, upright and on its side), the tablet (both ways) and, by simulated remote keys, the Fire TV Stick. Its pictures were looked at: the shade reaches every edge, beside the cutout too; the controls are clear of it; the lists end at their panel; the tabs stay; the hold leaves the timeline and "2×". The equal width of the seven speeds came after these pictures and is covered by the interface tests.
+
+**The mini-player.**
+
+| Where | Sets out after | Takes | Longest step |
+| --- | --- | --- | --- |
+| Tablet, 14 trips | 45 to 167 ms | 247 to 298 ms, 28 to 35 frames | 29 ms |
+| Windows 11, a 640 × 360 film, 6 trips | 85 to 179 ms | about 300 ms | 28 ms |
+| Windows 11, a 3840 × 2160 film, 6 trips | 159 to 273 ms | about 300 ms | 33 ms |
+
+Windows ran in real windows with the real engine on a desktop that is not displayed, and reading the window for each step is part of its times. A smaller still for large films was tried: it won about 20 ms and was not kept. On a television the picture does not travel, by design.
+
+**The unreliable tests.** With every processor core busy: `DownloadsUiTest` failed 2 of 5 runs before its change; both tests passed 12 of 12 after. `CollectionsUiTest` did not fail in the 5 runs before; its new test fails without the fix.
+
+**The full check** (`./gradlew --continue check`, Windows 11, physical) passed in 8 min 26 s: 1,434 interface tests, 0 failed, 15 skipped. The run before it failed in Android's lint alone, for a missing opt-in in a new file, which was put right. The website's tests, build and link checks passed.
+
+**Not checked:** a remote, a controller or a mouse in the hand; Windows on a visible display; the phone's mini-player again after this change, since the phone was no longer connected; a Linux desktop; Google TV.

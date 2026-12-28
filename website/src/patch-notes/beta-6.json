@@ -45,6 +45,7 @@
     {
       "title": "Player",
       "items": [
+        "The controls are smaller and stand at the bottom edge, and the lists of chapters, subtitles and speeds stay inside their panel.",
         "The controls stay and work while the player waits for data.",
         "With the controls hidden, a seek shows only the timeline and how far it went.",
         "The picture moves evenly to the mini-player and back on phones, tablets and Windows.",
@@ -80,7 +81,8 @@
     {
       "title": "Playback",
       "items": [
-        "On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture."
+        "On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture.",
+        "Android and Fire TV: after a jump into the middle of a subtitle line, the line is shown."
       ]
     },
     {
@@ -126,7 +128,6 @@
   ],
   "knownIssues": [
     { "text": "Fire TV: the first way down through Home after a start, the sidebar's opening and a change of page can still lag a little.", "kind": "release" },
-    { "text": "Android and Fire TV: after a jump into the middle of a subtitle line, that line is missing. The next one is shown.", "kind": "release" },
     { "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts. Jellyfin and Plex convert the sound when streaming.", "kind": "release" },
     { "text": "Fire TV: with some stereo Dolby Digital Plus sound, jumping into the last few seconds of a film can end it.", "kind": "release" },
     { "text": "Linux: Reflux crashed twice in testing as it was closing.", "kind": "release" },

@@ -40,6 +40,7 @@ One home for each fact; other documents link to it. **[ROADMAP.md](ROADMAP.md) i
 | Beta and release | [release/BETA.md](release/BETA.md) | The beta programme: builds, where the known issues are, what the beta must still prove for 1.0, beta operations (Beta 2's scope and gate are archived) |
 | | [release/BETA-NOTES.md](release/BETA-NOTES.md) | What testers read about each beta |
 | | [release/BETA-5-TESTER-GUIDE.md](release/BETA-5-TESTER-GUIDE.md) | Beta 5: installing, known problems by platform, reporting a problem |
+| | [roadmap/releases/BETA-6-PLAYER.md](roadmap/releases/BETA-6-PLAYER.md) | Beta 6: how the player is built, what its last faults came from, and the plan for them |
 | | [release/BETA-6-RELEASE.md](release/BETA-6-RELEASE.md) | Beta 6: the release as prepared: what could stop it, the day's order, the stores' texts, a proposal for the open issues |
 | | [release/BETA-6-TESTER-GUIDE.md](release/BETA-6-TESTER-GUIDE.md) | Beta 6: finding testers, joining, and what they are asked; for use after the release |
 | | [release/BETA-6-DEVICE-CHECKS.md](release/BETA-6-DEVICE-CHECKS.md) | Beta 6 in development: what physical devices still have to show, telling the builds apart, reporting, and use until 1 January |

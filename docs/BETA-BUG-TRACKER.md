@@ -53,15 +53,16 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-377.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-380.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
-| Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358). Open: [B-359](#b-359) |
-| Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). Open: [B-371](#b-371), [B-372](#b-372), [B-376](#b-376). A check put right: [B-373](#b-373) |
+| Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358) |
+| Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). A check put right: [B-373](#b-373) |
+| Beta 6, the player's interface and the last playback faults ([causes and plan](roadmap/releases/BETA-6-PLAYER.md)) | Fixed: [B-359](#b-359), [B-371](#b-371), [B-372](#b-372) (a test), [B-376](#b-376), [B-378](#b-378), [B-379](#b-379). Implemented: [B-377](#b-377) |
 | Beta 6, Phase 6 (the sidebar's movement) | Fixed: [B-360](#b-360), [B-361](#b-361), [B-362](#b-362) |
 | Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352), [B-355](#b-355) |
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
@@ -6820,8 +6821,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug · **Platforms:** Computers and large tablets, where a menu opens beside its button · **Priority:** Low
 - **Found:** 2026-12-28, by the full check: `DownloadStatesUiTest.aTitlesPageTellsItsFourStatesApart` failed once ("beneath its button, not in a corner"). It passed in the full checks before and in three runs alone after.
 - **Cause:** `TriggerOrigin` remembers which control was pressed for 1.5 seconds of real time. A panel that is composed later than that no longer knows its button and stands at the page's corner. The tests of that moment shared the computer with the rest of the check. Not reproduced on purpose.
-- **Not changed yet:** the limit keeps a panel that opens by itself from growing out of the last button, so it cannot simply go.
-- **Status:** Open · **Last updated:** 2026-12-28
+- **Fix:** the button begins to age only once two frames have been drawn after the press. However late a busy computer composes the panel, it knows its button; a panel that opens by itself later still does not. Quick View, which reads the title first, remembers the button before it reads.
+- **Tests:** `MotionPiecesTest` (a press whose panel is composed long after, and one that is old); `DownloadStatesUiTest`.
+- **Status:** Fixed; automated tests only, since it was never reproduced by hand · **Last updated:** 2026-12-28
 
 <a id="b-360"></a>
 ### B-360: A black strip and a jumping hero while the sidebar opens and closes
@@ -6942,6 +6944,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Seen:** [frames and times](verification/VERIFICATION.md#beta-6-phase-7-player-downloads-and-home-2026-12-28) on a phone (physical) and with real windows on Windows 11.
 - **Limits:** on Windows the picture stands still for those 300 ms. On Linux it is put there in one step as before: its integrated renderer could move it, which has not been tried on a Linux desktop. HDR films and turned ones were not looked at.
 - **Tests:** `MiniPlayerTest.aDockThatIsLaidOutAgainMeanwhileDoesNotHoldThePictureUp`, `MiniPlayerWindowTest.aStillOfThePictureCrossesThePageBothWays`, `MiniPlayerTravelOnDeviceTest`.
+- **Measured again on 2026-12-28,** with a 4K film on Windows as well: one even movement both ways, the longest step 33 ms. It sets out 0.1 to 0.3 s after the press, the larger the film the later, since the still has to be taken first. That is what is left.
 - **Status:** Verified on a phone (physical) and with automated window tests on Windows 11 (physical); unchanged on Linux · **Last updated:** 2026-12-28
 
 <a id="b-371"></a>
@@ -6950,14 +6953,21 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug · **Platforms:** Android, Google TV, Fire TV · **Priority:** Low
 - **Found:** 2026-12-28, while looking into [B-363](#b-363).
 - **Cause:** the engine reads from the key frame before the place jumped to. A line that began before that key frame is not read, so it does not show; the next one does.
-- **Status:** Open · **Last updated:** 2026-12-28
+- **Only inside Matroska files:** a subtitle file beside the film is read whole and was never affected.
+- **Fix:** with an embedded track chosen, a jump begins reading up to ten seconds earlier, and only the subtitles of that stretch are handed on (`LinesInProgress`). It reads no more than the connection brings in 0.3 s, 16 MB at most; where even three seconds cost more, it does as before.
+- **Tests:** `LinesInProgressTest`; `SubtitleSeekOnDeviceTest.aLineThatBeganBeforeTheKeyFrameIsDrawnAfterAJumpIntoIt` on a tablet and a Fire TV Stick (physical): without the fix it fails ("expected long line 2, but was empty"), with it 4 tests pass and jumps take 5 to 122 ms.
+- **What is left:** a film resumed inside a line, with its track chosen by default, can still miss that one line; so can a very large film over a slow connection.
+- **Status:** Verified on a tablet and a Fire TV Stick (physical) · **Last updated:** 2026-12-28
 
 <a id="b-372"></a>
 ### B-372: `DownloadsUiTest` fails now and then
 
 - **Kind:** Test · **Platforms:** Windows · **Priority:** Low
-- **Found:** 2026-12-28: `theDownloadsPageListsEveryCopyWithWhatCanBeDoneAboutIt` failed once in a full check and passed in the next, on the same code. The cause is not known.
-- **Status:** Open · **Last updated:** 2026-12-28
+- **Found:** 2026-12-28: `theDownloadsPageListsEveryCopyWithWhatCanBeDoneAboutIt` failed once in a full check and passed in the next, on the same code.
+- **Cause:** the test. It read "1080p · 64 KB · from Living Room" at once. That size is the file's own, which the page has only when the server has answered; until then it is the catalogue's.
+- **Shown:** under load it failed 2 times of 5 before the change.
+- **Fix:** the test waits for the answer it is about. Nothing it asserts is weaker.
+- **Status:** Fixed; repeated under load, see [VERIFICATION.md](verification/VERIFICATION.md) · **Last updated:** 2026-12-28
 
 <a id="b-373"></a>
 ### B-373: The packaging check now and then blames the uninstall for a folder its own kill left
@@ -6997,7 +7007,43 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 ### B-376: `CollectionsUiTest` fails now and then
 
 - **Kind:** Test · **Platforms:** Windows · **Priority:** Low
-- **Found:** 2026-12-28: `itLooksAsTheProfileChose` failed once in a full check, where it compares the height of a card's words with and without their second line; alone it then passed five times of five on the same code. The cause is not known.
-- **Status:** Open · **Last updated:** 2026-12-28
+- **Found:** 2026-12-28: `itLooksAsTheProfileChose` failed once in a full check, where it compares the height of a card's words with and without their second line; alone it then passed five times of five on the same code.
+- **Cause:** most likely Reflux, not the test. The profile's look (captions, card shape, poster size) had a read of its own, which began again with every change of the library. At a start, when those come one after another, a page can be drawn in the usual look first, and the test then measures that. The failure itself did not come back on purpose: 5 runs under load passed without the fix.
+- **Fix:** the look is read together with the profile and is there from its first page on. The same holds when another profile is chosen.
+- **Tests:** `CollectionsUiTest.theLookComesWithTheProfile`, with slowed reads and a library that keeps changing: it fails without the fix; `itLooksAsTheProfileChose`, unchanged.
+- **Status:** Fixed; repeated under load, see [VERIFICATION.md](verification/VERIFICATION.md) · **Last updated:** 2026-12-28
+
+<a id="b-377"></a>
+### B-377: The player's controls are large and stand high
+
+- **Kind:** Improvement · **Platforms:** All · **Priority:** High
+- **Reported:** 2026-12-28, the developer, with pictures of a phone and a large window.
+- **Cause:** the largest desktop size had buttons of 60 and 68 dp and two side margins added together, above 40 dp of empty space; a phone, a tablet and a television had padding beneath rows that were already tall.
+- **What it became:** buttons of 36, 40 and 44 dp by window size, glyphs of 18 to 23, and one margin at each side. On a touch screen what is drawn is smaller and its target stays 48 dp; the line is drawn low in its target, close to the buttons beneath it. A television keeps its safe margins and its focus sizes. The numbers: [DESIGN.md](product/DESIGN.md).
+- **Tests:** `PlayerChromeTest`, `PlayerChromeLayoutTest` (every size of window: order, foot, sides, smallest target).
+- **Seen on** a phone, a tablet and a Fire TV Stick (physical), in the pictures of `PlayerPicturesOnDeviceTest`.
+- **Status:** Implemented · **Last updated:** 2026-12-28
+
+<a id="b-378"></a>
+### B-378: The shade behind the player's controls ends before the screen does
+
+- **Kind:** Bug · **Platforms:** Android phones and tablets · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer, with pictures of a phone: an edge in the shade beside the camera's cutout.
+- **Cause:** the whole overlay was kept inside the safe area, its shade and its gestures too.
+- **Fix:** the shade and the gestures cover the whole screen; only the controls keep to the safe area.
+- **Tests:** `PlayerPanelTest.theShadeReachesTheEdgesAndTheControlsStayClearOfACutout`.
+- **Seen on** a phone with a cutout and a tablet (physical), in the pictures of `PlayerPicturesOnDeviceTest`.
+- **Status:** Verified on physical devices · **Last updated:** 2026-12-28
+
+<a id="b-379"></a>
+### B-379: The player's lists are drawn over their tabs and push the bar away
+
+- **Kind:** Bug · **Platforms:** All; worst on phones · **Priority:** High
+- **Reported:** 2026-12-28, the developer, with pictures of Chapters, Subtitles and Speed.
+- **Cause:** the lists were allowed to draw 22 dp past their own edges, room meant for a focus glow. The panel was measured before the bar and took what height it liked.
+- **Fix:** the bar is measured first and the panel has what is left beneath the top row. Its list scrolls and is cut at its own edges, with room for the focus ring inside. The tabs are smaller marks in full targets and the chosen one is brought into view. A long name has two lines; all speeds are in sight at once.
+- **Tests:** `PlayerPanelTest`: six lists at six window sizes, with forty chapters, scrolled by finger and wheel; `PlayerMenusTest` for keyboard, controller and remote.
+- **Seen on** a phone, a tablet and a Fire TV Stick (physical), in the pictures of `PlayerPicturesOnDeviceTest`.
+- **Status:** Verified on physical devices · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).
