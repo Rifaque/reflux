@@ -113,6 +113,8 @@ class MiniPlayerTravelOnDeviceTest {
         val gaps = frames.filter { it.ms in first..last }.zipWithNext { a, b -> b.ms - a.ms }
         val still = frames.filter { it.ms in first..last }.zipWithNext().count { (a, b) -> a.width == b.width && a.top == b.top }
         Log.i("RefluxTravel", "$name: starts $first ms, takes ${last - first} ms, ${gaps.size} frames, longest ${gaps.maxOrNull()} ms, still $still: " + frames.filter { it.ms in (first - 20)..(last + 20) }.joinToString(" ") { "${it.ms}:${it.width}@${it.top}" })
+        // The display may be asked for the film's pace (five frames a second here), and then the whole application is held to a multiple of it.
+        assertTrue(gaps.sorted()[gaps.size / 2] < 45, "$name: at the display's pace, not at the film's: ${gaps.sorted()}")
         return frames
     }
 
@@ -128,6 +130,18 @@ class MiniPlayerTravelOnDeviceTest {
             assertTrue(away.zipWithNext().all { (a, b) -> b.width <= a.width + 1 }, "one way into the dock")
             assertTrue(back.zipWithNext().all { (a, b) -> b.width >= a.width - 1 }, "and one way out of it")
             assertEquals(PlayerStatus.PLAYING, app.playback?.state?.value?.status)
+        }
+    }
+
+    /** Left alone until the controls are gone and the display goes at the film's pace, which is when Android's own Back sets it off. */
+    @Test
+    fun itTravelsAsEvenlyOnceThePlayerHasBeenLeftAlone() {
+        instrumentation.runOnMainSync { app.play(red) }
+        repeat(3) { round ->
+            until("the controls to go") { app.playback?.let { it.state.value.positionMs > 500 && !it.controlsShown } == true }
+            Thread.sleep(1_500)
+            travel("left alone, away $round") { app.playback!!.collapse() }
+            travel("left alone, back $round") { app.playback!!.expand() }
         }
     }
 }

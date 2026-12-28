@@ -832,7 +832,7 @@ class PlaybackSession internal constructor(
     }
 
     /** Whether the player's controls are up, as its overlay last drew them. */
-    var controlsShown: Boolean = false
+    var controlsShown: Boolean by mutableStateOf(false)
         internal set
 
     private fun seeksWithControlsAway(action: SemanticAction): Boolean =

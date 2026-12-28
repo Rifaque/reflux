@@ -270,6 +270,24 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         engine?.setVideoSurfaceView(view)
     }
 
+    private var pacesDisplay = true
+
+    /**
+     * Whether the display may be asked to run at a pace that suits the film's. Android then holds the whole of an application that asks to
+     * that pace, not only the picture: with a film of 24 frames a second the mini-player and the page beside it moved 24 times a second (B-370).
+     */
+    fun pacesDisplay(paces: Boolean) = onMain {
+        if (paces == pacesDisplay) return@onMain
+        pacesDisplay = paces
+        engine?.let(::pace)
+    }
+
+    private fun pace(player: ExoPlayer) {
+        player.setVideoChangeFrameRateStrategy(if (pacesDisplay) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
+        // Turned off, the engine asks for nothing more and leaves what it asked for where it is.
+        if (!pacesDisplay && android.os.Build.VERSION.SDK_INT >= 30) surface?.holder?.surface?.takeIf { it.isValid }?.setFrameRate(0f, android.view.Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+    }
+
     override fun load(request: PlaybackRequest) {
         // Whoever asked sees at once that something is loading, whichever thread they are on.
         mutableState.update { PlayerState(status = PlayerStatus.LOADING, volume = it.volume, muted = it.muted, speed = it.speed) }
@@ -523,6 +541,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
                 }
             })
             player.setVideoSurfaceView(surface)
+            if (!pacesDisplay) pace(player)
             player.volume = if (muted) 0f else volume / 100f
             main.post(ticker)
             val controls = SystemControls(player, inSight = { !outOfSight }, onSkip = { forward -> onSkip?.invoke(forward) })

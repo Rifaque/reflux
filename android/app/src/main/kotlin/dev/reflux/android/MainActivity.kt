@@ -433,6 +433,13 @@ class MainActivity : ComponentActivity() {
                 // frame another engine left in a buffer (B-001). The same engine keeps its one surface across the full
                 // player, the dock, and the system's window, as before.
                 key(player) {
+                    // On a television nothing travels, and the film's pace is what matters.
+                    val paced = platform.television || placement.full && app.playback?.controlsShown == false
+                    LaunchedEffect(player, paced) {
+                        // Only once it is at rest: the engine asks on a thread of its own, and what is taken back at once it asks for afterwards.
+                        if (paced) kotlinx.coroutines.delay(PICTURE_AT_REST_MS)
+                        player.pacesDisplay(paced)
+                    }
                     VideoLayer(player, placement, subtitles = presentation != PlayerPresentation.MINI && placement.full, onPicture = { pictureBounds = it })
                 }
                 // In the dock, and on the way there and back, the picture is only the way back to the player.
@@ -791,6 +798,7 @@ private const val START_TAG = "RefluxStart"
 
 /** How long the picture has been where it is before the system hears of it. */
 private const val PICTURE_RESTS_MS = 100L
+private const val PICTURE_AT_REST_MS = 500L
 
 /**
  * The video, letterboxed to its own shape, with subtitles drawn over it.

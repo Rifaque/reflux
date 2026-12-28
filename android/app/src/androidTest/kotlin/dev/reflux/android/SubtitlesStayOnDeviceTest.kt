@@ -137,12 +137,15 @@ class SubtitlesStayOnDeviceTest {
         says('a', "and left alone", forMs = 25_000)
     }
 
+    private var sending: Thread? = null
+
     private fun touch(action: Int, downAt: Long, x: Float, y: Float) {
         val finger = arrayOf(android.view.MotionEvent.PointerProperties().apply { id = 0; toolType = android.view.MotionEvent.TOOL_TYPE_FINGER })
         val where = arrayOf(android.view.MotionEvent.PointerCoords().apply { this.x = x; this.y = y; pressure = 1f; size = 1f })
         val event = android.view.MotionEvent.obtain(downAt, android.os.SystemClock.uptimeMillis(), action, 1, finger, where, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0)
-        // Not waited for: a phone was seen to answer for each only after five seconds, long after it had arrived.
-        instrumentation.uiAutomation.injectInputEvent(event, false)
+        // On a thread of its own: a phone was seen to answer for each only after five seconds, long after it had arrived.
+        sending?.join()
+        sending = kotlin.concurrent.thread { instrumentation.uiAutomation.injectInputEvent(event, false) }
         event.recycle()
     }
 
@@ -182,6 +185,7 @@ class SubtitlesStayOnDeviceTest {
             val told = android.os.SystemClock.uptimeMillis() - down
             val fast = fastAfter(down, fast = true)
             Thread.sleep(700)
+            sending?.join()
             assertTrue(!session.controlsShown, "$where: the controls are away")
             val up = android.os.SystemClock.uptimeMillis()
             // The system takes the touch away (its own gesture, a call) as well as the finger leaving.
@@ -202,6 +206,7 @@ class SubtitlesStayOnDeviceTest {
         touch(android.view.MotionEvent.ACTION_DOWN, down, view.width * 0.5f, view.height * 0.3f)
         Log.i("RefluxVoices", "hold while paused: plays at twice the speed after ${fastAfter(down, fast = true)} ms")
         Thread.sleep(1_000)
+        sending?.join()
         touch(android.view.MotionEvent.ACTION_UP, down, view.width * 0.5f, view.height * 0.3f)
         until("paused again", 2_000) { session.state.value.status == PlayerStatus.PAUSED && session.state.value.speed == 1.0 }
         assertTrue(session.state.value.positionMs > before + 800, "it went on while held: $before to ${session.state.value.positionMs}")
