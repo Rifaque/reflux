@@ -110,7 +110,13 @@ class DownloadsCriteriaTest {
             await("two more copies to finish") { app.library.downloads().count { it.state == DownloadState.COMPLETED } == 3 }
             waitForIdle()
             assertEquals(at, focus()?.let(::said), "focus is where the viewer left it")
+            // The copy itself starts, which takes its line to another part of the page (B-337).
+            await("it to start") { app.library.downloads().any { it.itemId == downloads.episode(1, 3) && it.state == DownloadState.DOWNLOADING } }
+            waitForIdle()
+            assertEquals(at, focus()?.let(::said), "its button still has it")
             downloads.server.release()
+            await("it to finish") { app.library.downloads().count { it.state == DownloadState.COMPLETED } == 4 }
+            await("its line to have focus among those kept", { focus()?.let(::said) }) { focus()?.let(::said)?.let { "Half Loop" !in it && "In Perpetuity" in it } == true }
         }
     }
 

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -152,7 +155,7 @@ internal fun DownloadsScreen(app: AppState) {
     }
     var menuOf by remember { mutableStateOf<String?>(null) }
     val bar = remember { FocusRequester() }
-    val context = DownloadsContext(app, extras, LineFocus(first, focusing, removed, lineFocused), removing, { removing = it }, app.profilesShown, selection, { choose(setOf(it)) }, { menuOf = it }, bar)
+    val context = DownloadsContext(app, extras, LineFocus(first, focusing, removed, lineFocused, remember { HeldLine() }), removing, { removing = it }, app.profilesShown, selection, { choose(setOf(it)) }, { menuOf = it }, bar)
     val question = app.exportQuestion
     val anyRunning = model.active.any { it.state != DownloadState.PAUSED }
     val anyPaused = model.active.any { it.state == DownloadState.PAUSED }
@@ -261,7 +264,18 @@ private fun DownloadsUnavailable(message: String, retry: (() -> Unit)? = null) {
 }
 
 /** Where focus starts on the page, where it goes after a line is removed, and how a removal is told. */
-internal class LineFocus(val first: String?, val focusing: String?, val removed: (String) -> Unit, val focused: () -> Unit)
+internal class LineFocus(val first: String?, val focusing: String?, val removed: (String) -> Unit, val focused: () -> Unit, val held: HeldLine)
+
+/**
+ * The line that has focus now, and which of its buttons. A copy that starts or finishes goes to another part of the page, where its
+ * line is made anew: it takes focus along (B-337), and not to whatever happened to stand beside the old place.
+ */
+internal class HeldLine {
+    var id: String? = null
+    var button: Button? = null
+
+    enum class Button { STATE, GIVE_UP }
+}
 
 /** What every line of the page needs: the app, what the page knows, and which question is open. */
 internal class DownloadsContext(
@@ -458,6 +472,33 @@ private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: 
             focus.focused()
         }
     }
+    val held = focus.held
+    // Asked as the line is made, before the one it replaces is gone and focus with it.
+    // Where the viewer has not moved, the page goes on showing what is being made: a copy that finishes takes nothing down with it.
+    val here = LocalFocusEntry.current
+    val takes = remember { held.button.takeIf { held.id == item.id } to (held.id == item.id && (item.state != DownloadState.COMPLETED || here?.movedOn == true)) }
+    val stateButton = remember { FocusRequester() }
+    val giveUpButton = remember { FocusRequester() }
+    if (takes.second && layout.showsFocus) {
+        val entry = LocalFocusEntry.current
+        // Its new place can be out of sight: the list keeps the line until it has focus, which brings it there.
+        val list = LocalPinnableContainer.current
+        var kept by remember { mutableStateOf(true) }
+        if (kept) DisposableEffect(list) {
+            val pin = list?.pin()
+            onDispose { pin?.release() }
+        }
+        LaunchedEffect(Unit) {
+            // A finished copy has other buttons in the same places: the line itself, so that the next press does nothing unexpected.
+            entry.giveFocus(if (item.state == DownloadState.COMPLETED || context.guest) requester else when (takes.first) {
+                HeldLine.Button.STATE -> stateButton
+                HeldLine.Button.GIVE_UP -> if (item.kept) giveUpButton else requester
+                null -> requester
+            })
+            kept = false
+        }
+    }
+    fun Modifier.button(which: HeldLine.Button, requester: FocusRequester) = focusRequester(requester).onFocusChanged { if (it.hasFocus) held.button = which else if (held.id == item.id && held.button == which) held.button = null }
     val first = focus.first == item.id
     // Giving up a line that is not finished goes at once: focus moves on first.
     val gone: () -> Unit = { focus.removed(item.id); app.releaseDownload(item.id) }
@@ -465,7 +506,10 @@ private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: 
     val named = item.named(version)
     val finished = item.state == DownloadState.COMPLETED
     val menu: (() -> Unit)? = if (finished && !context.guest) ({ context.menu(item.id) }) else null
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(
+        Modifier.fillMaxWidth().onFocusChanged { if (it.hasFocus) held.id = item.id else if (held.id == item.id) held.id = null },
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (television) 24.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Pressable(
                 { back.leaving(); app.navigator.open(Destination.Details(item.itemId, item.scope)) },
@@ -502,14 +546,14 @@ private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: 
                     play()
                     IconButton(Icon.MORE, "Options for $named", { context.menu(item.id) }, tint = RefluxColors.contentSecondary)
                 }
-                if (primary != null) IconButton(primary.first, primary.second, primary.third, tint = RefluxColors.contentSecondary)
+                if (primary != null) IconButton(primary.first, primary.second, primary.third, Modifier.button(HeldLine.Button.STATE, stateButton), tint = RefluxColors.contentSecondary)
                 // A copy another profile keeps is not this profile's to remove: it keeps it too first.
                 if (item.kept) when (item.state) {
                     DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING, DownloadState.PAUSED ->
-                        IconButton(Icon.CLOSE, "Cancel the download of $name", gone, tint = RefluxColors.contentSecondary)
+                        IconButton(Icon.CLOSE, "Cancel the download of $name", gone, Modifier.button(HeldLine.Button.GIVE_UP, giveUpButton), tint = RefluxColors.contentSecondary)
                     // What a stopped download has is kept for trying again; giving it up is removing it.
                     DownloadState.FAILED, DownloadState.UNAVAILABLE ->
-                        IconButton(Icon.CLOSE, "Remove the download of $name", gone, tint = RefluxColors.contentSecondary)
+                        IconButton(Icon.CLOSE, "Remove the download of $name", gone, Modifier.button(HeldLine.Button.GIVE_UP, giveUpButton), tint = RefluxColors.contentSecondary)
                     // A finished copy is removed from its menu, and asked about there.
                     DownloadState.COMPLETED, DownloadState.CANCELLED -> Unit
                 }

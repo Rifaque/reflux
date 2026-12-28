@@ -57,9 +57,10 @@ class OneTapDownloadTest {
             downloads.server.failing += "ronin"
             runOnIdle { app.download(downloads.ronin) }
             await("the copy to fail", { app.library.downloads().map { it.state } }) { app.library.downloads().singleOrNull()?.state == DownloadState.FAILED }
-            downloads.server.failing.clear()
             runOnIdle { app.navigator.open(Destination.Details(downloads.ronin)) }
             await("the action to say it didn't finish") { has("Download didn't finish") }
+            // Only now: Reflux tries a source that was away again by itself, and the copy could be there before the page was.
+            downloads.server.failing.clear()
             onNodeWithContentDescription("Download didn't finish").performClick()
             await("the same copy to be kept", { app.library.downloads().map { it.state } }) { app.library.downloads().singleOrNull()?.state == DownloadState.COMPLETED }
             assertFalse(app.offlineOpen, "retrying asks nothing")

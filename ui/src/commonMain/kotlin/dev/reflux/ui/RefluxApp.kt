@@ -547,6 +547,7 @@ fun RefluxApp(
                 val back = action == SemanticAction.NAVIGATE_RIGHT && sideNavigation && entry.inChrome
                 // The page focus goes to is the one now chosen, even before it is composed (B-072): until the next frame
                 // the entry still named the page that was leaving, and its start was taken, and lost with it.
+                if (entry.hasFocus && !entry.inChrome && !entry.unchosen && !app.covered) entry.movedOn = true
                 entry.screen = app.navigator.current
                 if (entry.unchosen) {
                     entry.unchosen = false

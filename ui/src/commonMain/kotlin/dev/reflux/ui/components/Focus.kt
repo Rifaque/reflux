@@ -113,6 +113,16 @@ class FocusEntry {
      * arriving one offers counts: focus put on the page that is leaving is lost when it goes.
      */
     internal var screen: Any? = null
+        set(value) {
+            if (value != field) movedOn = false
+            field = value
+        }
+
+    /**
+     * Whether the viewer has moved focus on the page since it was opened or come back to. From then on nothing there is come back to:
+     * a line of Downloads that is made anew as its copy finishes took focus from wherever the viewer had gone (B-337).
+     */
+    internal var movedOn = false
 
     /**
      * The item the user last went into on each page (see [rememberFocusReturn]), so that coming back to any
@@ -420,7 +430,7 @@ fun rememberFocusReturn(key: String): FocusReturn {
         // Only on the page being come back to: the same item on the page being left has just been activated. Not while
         // focus is on the navigation (a destination chosen there): it stays there until the viewer comes back in.
         LaunchedEffect(Unit) {
-            if (cameBackTo && showsFocus && entry!!.screen == screen && (!entry.inChrome || entry.unchosen)) {
+            if (cameBackTo && showsFocus && entry!!.screen == screen && !entry.movedOn && (!entry.inChrome || entry.unchosen)) {
                 entry.choose { runCatching { requester.requestFocus() }.getOrDefault(false) }
             }
         }
