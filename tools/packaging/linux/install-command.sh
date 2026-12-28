@@ -100,6 +100,9 @@ for wait in 1.5 2.5; do
     for _ in $(seq 100); do pgrep -r D,R,S -f "$XDG_CACHE_HOME/reflux-install\." >/dev/null || break; sleep 0.1; done
     command install.sh --repair; check "stopped after $wait s, then repaired" whole
 done
+# A kill can also hit the command as it clears up. What that leaves is the kill's, and goes twelve hours later (install.sh); everything
+# after this has to clear up after itself.
+rm -rf "$XDG_CACHE_HOME"/reflux-install.*
 check "the library is as it was" library
 
 refuses "nothing is uninstalled without a yes" "Add --yes" install.sh --uninstall
