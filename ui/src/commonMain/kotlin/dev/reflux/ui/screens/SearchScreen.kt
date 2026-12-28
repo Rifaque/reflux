@@ -233,11 +233,11 @@ internal fun SearchScreen(app: AppState) {
         horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
         verticalArrangement = Arrangement.spacedBy(if (phone) 4.dp else 22.dp),
     ) {
-        if (television) fullWidth("field") { head() }
+        if (television) fullWidth("field", reflow) { head() }
         val current = model
         when {
             query.isBlank() -> discovery?.let { found ->
-                fullWidth("index") {
+                fullWidth("index", reflow) {
                     if (found.isEmpty) Starting()
                     else DiscoveryIndex(
                         found,
@@ -247,7 +247,7 @@ internal fun SearchScreen(app: AppState) {
                 }
             }
             current == null -> Unit
-            sections.isEmpty() || sections.all { it.cards.isEmpty() } -> fullWidth("none") {
+            sections.isEmpty() || sections.all { it.cards.isEmpty() } -> fullWidth("none", reflow) {
                 NoResults(
                     query, scope, discovery?.suggestions.orEmpty().take(3),
                     onClear = { ask("") },
@@ -261,7 +261,7 @@ internal fun SearchScreen(app: AppState) {
             }
             else -> for ((index, section) in sections.withIndex()) {
                 section.heading?.let { heading ->
-                    fullWidth("heading-$heading") {
+                    fullWidth("heading-$heading", reflow) {
                         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             // The count stands on the heading's baseline (TY-16).
                             Text(heading, Modifier.alignByBaseline().heading(), style = LocalTypography.current.title, maxLines = 1)
@@ -281,7 +281,7 @@ internal fun SearchScreen(app: AppState) {
                         when {
                             episode != null -> EpisodeResult(card, episode, phone, { open(card) }, at)
                             phone -> ResultRow(card, { open(card) }, at)
-                            else -> PosterCard(card, { open(card) }, at, fill = true)
+                            else -> PosterCard(card, { open(card) }, at, fill = true, words = reflow.words("${section.heading}-${card.id.value}"))
                         }
                     }
                 }

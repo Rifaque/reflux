@@ -357,16 +357,16 @@ fun TitlePlaceholder(title: String, caption: String?, modifier: Modifier = Modif
  * watched"), and the work's page says them in full.
  */
 @Composable
-private fun StateBadges(card: MediaCard, modifier: Modifier = Modifier) {
+private fun StateBadges(card: MediaCard, modifier: Modifier = Modifier, counts: Boolean = false) {
     Box(modifier.fillMaxSize()) {
         if (card.offline) {
             Box(Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = 0.55f)))
             StateMark(Icon.OFFLINE, Modifier.align(Alignment.TopStart))
         }
         if (card.watched) StateMark(Icon.WATCHED, Modifier.align(Alignment.TopEnd))
-        // A show in Latest: how many of its new episodes are still to see (B-210). A show with any is not watched, so the
-        // two never share the corner.
-        else card.entry.newEpisodes?.takeIf { it > 0 }?.let { CountMark(it, Modifier.align(Alignment.TopEnd)) }
+        // A show in Latest, how many of its new episodes are still to see (B-210), where the card has no line to say it on. A show
+        // with any is not watched, so the two never share the corner.
+        else if (counts) card.fresh?.let { NewMark(it, Modifier.align(Alignment.TopEnd)) }
         card.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp, vertical = 8.dp)) }
     }
 }
@@ -388,17 +388,32 @@ private fun StateMark(icon: Icon, modifier: Modifier) {
     }
 }
 
-/** A count over a card's corner, as high as a state mark and as wide as its figures need. */
+/** The new episodes of a show in Latest that are still to see; null for anything else, and where there are none. */
+private val MediaCard.fresh: Int? get() = entry.newEpisodes?.takeIf { it > 0 }
+
+/** What a card's line says of [count] new episodes: in full, or on a card too narrow for it ([brief]) as "4 new". */
+internal fun newEpisodes(count: Int, brief: Boolean): String {
+    val shown = if (count > 99) "99+" else count.toString()
+    return if (brief) "$shown new" else if (count == 1) "1 new episode" else "$shown new episodes"
+}
+
+/** Below this a card's line has no room for "12 new episodes" in full. */
+private const val BRIEF_BELOW_DP = 116f
+
+/** The new episodes over a card's corner, as high as a state mark, in words: a figure alone does not say what it counts. */
 @Composable
-private fun CountMark(count: Int, modifier: Modifier) {
+private fun NewMark(count: Int, modifier: Modifier) {
     Box(
-        modifier.padding(STATE_MARK_INSET).height(STATE_MARK_SIZE).widthIn(min = STATE_MARK_SIZE).clip(CircleShape)
-            .background(RefluxColors.background.copy(alpha = 0.78f)).padding(horizontal = 6.dp),
+        modifier.padding(STATE_MARK_INSET).height(STATE_MARK_SIZE).clip(CircleShape)
+            .background(RefluxColors.background.copy(alpha = 0.78f)).padding(horizontal = 8.dp).semantics { testTag = CARD_NEW },
         contentAlignment = Alignment.Center,
     ) {
-        Text(if (count > 99) "99+" else count.toString(), style = LocalTypography.current.caption, maxLines = 1)
+        Text(newEpisodes(count, brief = true), style = LocalTypography.current.caption, maxLines = 1)
     }
 }
+
+/** Tags what a card says of its new episodes, on its line or on its picture, for tests. */
+internal const val CARD_NEW = "card-new"
 
 /** A state mark's size, and how far it sits in from the card's corner. */
 internal val STATE_MARK_SIZE = 22.dp
@@ -413,7 +428,7 @@ internal fun describe(card: MediaCard): String = listOfNotNull(
     card.kindLabel?.takeUnless { card.caption?.startsWith(it) == true },
     card.caption,
     Formatting.remaining(card.entry.watchState),
-    card.entry.newEpisodes?.takeIf { it > 0 }?.let { if (it == 1) "1 new episode" else "$it new episodes" },
+    card.fresh?.let { newEpisodes(it, brief = false) },
     card.entry.episodes?.takeIf { card.entry.started }?.let { "${it.watched} of ${it.total} episodes watched" },
     "watched".takeIf { card.watched },
     "in your favorites".takeIf { card.entry.favorite },
@@ -427,15 +442,18 @@ val LocalLibraryLook = androidx.compose.runtime.compositionLocalOf { dev.reflux.
 
 /**
  * A portrait card: poster, then title and caption beneath, as many of its words as the profile asked for. Its width follows the
- * adaptive layout, or the space it is given when [fill] is set (grids). [wide]: its picture is 16:9 instead.
+ * adaptive layout, or the space it is given when [fill] is set (grids). [wide]: its picture is 16:9 instead. [words]: for what is
+ * written beneath it, where the card itself is drawn at another size for a while.
  */
 @Composable
-fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier, fill: Boolean = false, focusKey: String = card.id.value, wide: Boolean = false) {
+fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier, fill: Boolean = false, focusKey: String = card.id.value, wide: Boolean = false, words: Modifier = Modifier) {
     val focusReturn = rememberFocusReturn(focusKey)
     val layout = LocalLayout.current
     val width = (layout.posterWidthDp * if (wide) dev.reflux.ui.screens.WIDE_CARD else 1f).dp
     val aspect = if (wide) 16f / 9f else 2f / 3f
-    val words = LocalLibraryLook.current.captions
+    val captions = LocalLibraryLook.current.captions
+    // The count of new episodes takes the place of the year on the card's own line, and is on the picture only where there is none.
+    val saysNew = captions != dev.reflux.library.CaptionStyle.TITLE && captions != dev.reflux.library.CaptionStyle.NONE_ON_HOVER
     val shape = Shapes.medium
     // A work with only a backdrop shows its backdrop, cropped to its middle, rather than a generated card.
     val image = rememberArtwork(if (wide) ArtworkChoice.landscape(card.wide, card.poster, aspect) else ArtworkChoice.portrait(card.poster, card.wide), width)
@@ -483,9 +501,9 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
                 if (card.progress != null) {
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.78f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
                 }
-                StateBadges(card)
+                StateBadges(card, counts = !saysNew)
                 // Without words beneath it, the card says its name where the viewer is: under a pointer, or with focus.
-                if (words == dev.reflux.library.CaptionStyle.NONE_ON_HOVER && active && image != null && layout.modality != dev.reflux.core.input.InputModality.TOUCH) {
+                if (captions == dev.reflux.library.CaptionStyle.NONE_ON_HOVER && active && image != null && layout.modality != dev.reflux.core.input.InputModality.TOUCH) {
                     NameOnPicture(card.title)
                 }
                 // A hairline edge defines the poster against the black without framing it.
@@ -496,7 +514,7 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
         // no stop for focus, and kept while the pointer is on it.
         if (favorite != null && LocalLayout.current.hoverShows && hovered) {
             // Beneath the state mark where that corner has one, so that neither covers the other (B-272).
-            val taken = card.watched || (card.entry.newEpisodes ?: 0) > 0
+            val taken = card.watched || (!saysNew && card.fresh != null)
             MarkButton(
                 Mark.FAVORITE, card.entry.favorite, { favorite(card.entry) },
                 Modifier.align(Alignment.TopEnd).padding(top = if (taken) STATE_MARK_INSET + STATE_MARK_SIZE else 0.dp).padding(4.dp).focusProperties { canFocus = false }.hoverable(interaction),
@@ -507,13 +525,15 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
         // Two lines are always reserved so rows line up; a placeholder already says the title, so only the caption follows it.
         // The card has said all of this, as one stop. While the poster is lifted the words step down with it, clear
         // of its ring (B-009); nothing else in the row moves.
-        if (words != dev.reflux.library.CaptionStyle.NONE_ON_HOVER) Column(Modifier.offset { androidx.compose.ui.unit.IntOffset(0, lifted().roundToPx()) }.padding(horizontal = 2.dp).clearAndSetSemantics { testTag = CARD_CAPTION }) {
-            if (words == dev.reflux.library.CaptionStyle.TITLE) {
+        if (captions != dev.reflux.library.CaptionStyle.NONE_ON_HOVER) Column(words.offset { androidx.compose.ui.unit.IntOffset(0, lifted().roundToPx()) }.padding(horizontal = 2.dp).clearAndSetSemantics { testTag = CARD_CAPTION }) {
+            if (captions == dev.reflux.library.CaptionStyle.TITLE) {
                 // The line that goes takes its marks with it: they stand before the title.
                 Caption(card.title, card.downloaded, card.downloadedPartly, card.entry.favorite, strong = true)
             } else {
                 if (image != null) Text(card.title, style = LocalTypography.current.captionStrong, maxLines = 1)
-                Caption(card.caption, card.downloaded, card.downloadedPartly, card.entry.favorite)
+                val fresh = card.fresh
+                if (fresh == null) Caption(card.caption, card.downloaded, card.downloadedPartly, card.entry.favorite)
+                else Caption(newEpisodes(fresh, brief = width.value < BRIEF_BELOW_DP), card.downloaded, card.downloadedPartly, card.entry.favorite, fresh = true)
                 if (image == null) Text(" ", style = LocalTypography.current.captionStrong, maxLines = 1)
             }
         }
@@ -558,14 +578,15 @@ private fun liftedBy(interaction: MutableInteractionSource, posterHeight: () -> 
  * all of it is, the outline when some episodes of a show are.
  */
 @Composable
-private fun Caption(text: String?, downloaded: Boolean, partly: Boolean, favorite: Boolean = false, strong: Boolean = false) {
+private fun Caption(text: String?, downloaded: Boolean, partly: Boolean, favorite: Boolean = false, strong: Boolean = false, fresh: Boolean = false) {
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
         // A favorite carries its mark at rest as well (UX-03): small, in the words, so that the poster stays the poster.
         if (favorite) Icon(Icon.HEART_FILLED, size = 11.dp, tint = RefluxColors.contentSecondary)
         if (downloaded) Icon(Icon.DOWNLOADED, size = 12.dp, tint = RefluxColors.contentSecondary)
         else if (partly) Icon(Icon.DOWNLOAD, size = 12.dp, tint = RefluxColors.contentTertiary)
         if (strong) Text(text ?: " ", style = LocalTypography.current.captionStrong, maxLines = 1)
-        else Text(text ?: " ", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+        // News is a step brighter than a year, and no more than that: the title above it stays the first thing read.
+        else Text(text ?: " ", if (fresh) Modifier.semantics { testTag = CARD_NEW } else Modifier, style = LocalTypography.current.caption, color = if (fresh) RefluxColors.contentSecondary else RefluxColors.contentTertiary, maxLines = 1)
     }
 }
 

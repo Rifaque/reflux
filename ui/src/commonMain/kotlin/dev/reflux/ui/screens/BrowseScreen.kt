@@ -165,13 +165,13 @@ private fun PosterGridContent(
         horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
-        fullWidth("header") { header() }
+        fullWidth("header", reflow) { header() }
         itemsIndexed(cards, key = { _, card -> card.id.value }) { index, card ->
             PosterCard(
                 card,
                 { app.navigator.open(Destination.Details(card.detailsId, scope)) },
                 with(moves) { reflow.card(card.id.value).then(if (index == 0 && startsOnFirst) Modifier.initialFocus() else Modifier).inMoves(index) },
-                fill = true, wide = wide,
+                fill = true, wide = wide, words = reflow.words(card.id.value),
             )
         }
     }
@@ -185,7 +185,8 @@ private const val ROWS_AHEAD = 3
  * pixel make posters of different heights, and the captions under a row no longer line up.
  *
  * Counted for the width the page is going to have ([travel]: what it still has to lose or gain as the sidebar beside it moves, to a rest
- * at [beside]) and as wide as there is room now: a page that narrows never goes through a number of columns it does not end with.
+ * at [beside]): a page that narrows never goes through a number of columns it does not end with. Where they are [counted] they are as wide
+ * as they are going to be, too, and [dev.reflux.ui.components.GridReflow] draws them on the way there.
  */
 internal data class EqualColumns(
     val minimum: Dp, private val counted: ColumnCount? = null, private val usual: Dp = minimum, private val size: dev.reflux.library.PosterSize = dev.reflux.library.PosterSize.MEDIUM,
@@ -198,9 +199,11 @@ internal data class EqualColumns(
     }
 
     override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
-        val count = count(availableSize - travel(), spacing)
+        // A grid that goes along has the wider of its two widths already.
+        val settled = availableSize - if (counted != null) maxOf(travel(), 0) else travel()
+        val count = count(settled, spacing)
         counted?.value = count
-        return List(count) { (availableSize - spacing * (count - 1)) / count }
+        return List(count) { ((if (counted != null) settled else availableSize) - spacing * (count - 1)) / count }
     }
 }
 
@@ -232,8 +235,9 @@ internal fun columnsFor(size: dev.reflux.library.PosterSize, usual: Int, fit: In
     dev.reflux.library.PosterSize.LARGE -> minOf(fit, usual - 1).coerceAtLeast(1)
 }
 
-internal fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit) =
-    item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
+/** One thing from edge to edge, in a grid that goes along with the sidebar by its [reflow]. */
+internal fun LazyGridScope.fullWidth(key: String, reflow: dev.reflux.ui.components.GridReflow? = null, content: @Composable () -> Unit) =
+    item(key = key, span = { GridItemSpan(maxLineSpan) }) { if (reflow == null) content() else Box(reflow.line(key), propagateMinConstraints = true) { content() } }
 
 /** Every film or every show of the library, in the order and as narrow as the viewer left it (LIB-03 to LIB-07). */
 @Composable

@@ -111,7 +111,7 @@ internal fun CollectionsScreen(app: AppState) {
                 CollectionCard(summary, if (summary.collection.id == first) Modifier.initialFocus() else Modifier) { app.navigator.open(Destination.Collection(summary.collection.id)) }
             }
         }
-        fullWidth("header") {
+        fullWidth("header", reflow) {
             LibraryHeader(
                 app, page, nothing,
                 below = {
@@ -127,7 +127,7 @@ internal fun CollectionsScreen(app: AppState) {
             }
         }
         if (model.listed.isEmpty()) {
-            fullWidth("none") {
+            fullWidth("none", reflow) {
                 EmptyState("No collections yet", noCollections(model)) {
                     val focus = if (first == null && !nothing) Modifier.initialFocus() else Modifier
                     Button("Movies", { app.go(Destination.Movies) }, focus, icon = Icon.MOVIES)
@@ -137,7 +137,7 @@ internal fun CollectionsScreen(app: AppState) {
         }
         items(listed, key = { it.collection.id }) { card(it)() }
         if (earlier.isNotEmpty()) {
-            fullWidth("earlier") { Text("Made in an earlier version", Modifier.heading(), style = LocalTypography.current.title) }
+            fullWidth("earlier", reflow) { Text("Made in an earlier version", Modifier.heading(), style = LocalTypography.current.title) }
             items(earlier, key = { it.collection.id }) { card(it)() }
         }
     }

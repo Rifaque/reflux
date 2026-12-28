@@ -120,6 +120,34 @@ class SidebarTransitionTest {
         }
     }
 
+    /**
+     * B-368: a card's place, width and height go by the same share of the same way as the sidebar's edge, to less than a pixel. Cards of
+     * whole pixels stood still for some frames and then stepped, the last of a row by as many pixels as the row has cards: a tremble.
+     */
+    @Test
+    fun aCardsPlaceAndSizeGoWithTheSidebarsEdge() {
+        for ((page, width) in listOf(Destination.Movies to 1280, Destination.Movies to 1366, Destination.Movies to 1440, Destination.Movies to 1920, Destination.Movies to 2560)) screen(library(), width = width) { app ->
+            open(app, "a pointer", page)
+            repeat(2) { turn ->
+                val seen = follow(app) { bounds(NAVIGATION_COLUMN)!!.right to cards() }
+                val (from, first) = seen.first()
+                val (to, last) = seen.last()
+                var off = listOf(0f, 0f, 0f, 0f)
+                for ((edge, now) in seen) {
+                    val share = (edge - to) / (from - to)
+                    for ((name, card) in now) {
+                        val was = first[name] ?: continue
+                        val will = last[name] ?: continue
+                        if (abs(was.top - will.top) > 100f || listOf(card, was, will).any { it.right >= width - 1f || it.bottom >= 899f || it.top <= 1f }) continue
+                        fun way(of: (Rect) -> Float) = abs(of(card) - (of(will) + (of(was) - of(will)) * share))
+                        off = listOf(maxOf(off[0], way { it.left }), maxOf(off[1], way { it.top }), maxOf(off[2], way { it.width }), maxOf(off[3], abs(card.height / card.width - 1.5f) * card.width))
+                    }
+                }
+                assertTrue(off.all { it < 1.5f }, "$width, turn $turn: off the way by (left, top, width, shape) $off")
+            }
+        }
+    }
+
     @Test
     fun turnedRoundHalfWayACardGoesBackFromWhereItIs() {
         for (hand in hands) screen(library()) { app ->
@@ -220,7 +248,6 @@ class SidebarTransitionTest {
             }
             mainClock.autoAdvance = true
             waitForIdle()
-            println("GAPS $at rest $rest: $gaps")
             assertTrue(rest < 100 && gaps.all { it < 300 }, "at $at: empty for $gaps px, $rest at rest")
         }
     }

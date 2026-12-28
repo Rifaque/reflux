@@ -13,6 +13,8 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.core.input.InputModality
@@ -23,6 +25,7 @@ import dev.reflux.ui.components.STATE_MARK_INSET
 import dev.reflux.ui.components.STATE_MARK_SIZE
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.cards
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -181,6 +184,38 @@ class CardLayoutTest {
                     lines.forEach { line -> line.sortedBy { it.left }.zipWithNext().forEach { (a, b) -> assertTrue(b.left - a.right > FocusRingReach.value, "$width: tiles $a and $b are apart") } }
                     lines.zipWithNext().forEach { (a, b) -> assertTrue(b.minOf { it.top } - a.maxOf { it.bottom } > FocusRingReach.value, "$width: rows are apart") }
                     press(app, GamepadButton.DPAD_RIGHT)
+                }
+            }
+        }
+    }
+
+    /**
+     * B-369: a show's new episodes are said on its own line, where another card has its year, in words and with nothing over the artwork;
+     * a profile that wants no such line has them on the picture, in words too, clear of its corner and its edges.
+     */
+    @Test
+    fun newEpisodesAreSaidInWordsAndNotOverTheArtwork() {
+        val world = populated()
+        val cards = kotlinx.coroutines.runBlocking { world.library.shows() }.first().let { show -> listOf(0, 1, 12, 240).map { world.library.cards(listOf(show.copy(newEpisodes = it))).single() } }
+        for (size in listOf(ReviewSize.PHONE, ReviewSize.SMALL_TABLET, ReviewSize.DESKTOP, ReviewSize.TELEVISION)) {
+            for (captions in listOf(dev.reflux.library.CaptionStyle.TITLE_AND_YEAR, dev.reflux.library.CaptionStyle.NONE_ON_HOVER)) {
+                component(FakePlatform(television = size.television), size.width, size.height, size.density, content = {
+                    androidx.compose.runtime.CompositionLocalProvider(dev.reflux.ui.components.LocalLibraryLook provides dev.reflux.library.LibraryPresentation(captions = captions)) {
+                        androidx.compose.foundation.layout.FlowRow(androidx.compose.ui.Modifier.padding(24.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) {
+                            cards.forEachIndexed { index, card -> dev.reflux.ui.components.PosterCard(card, {}, focusKey = "$index") }
+                        }
+                    }
+                }) {
+                    val name = size.name.lowercase()
+                    waitForIdle()
+                    save("card-new-$name-${captions.name.lowercase()}")
+                    val said = onAllNodesWithTag(dev.reflux.ui.components.CARD_NEW, useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
+                    assertTrue(said.size == 3, "$name $captions: said for those that have any: $said")
+                    val posters = onAllNodes(SemanticsMatcher("a card") { it.config.getOrNull(SemanticsProperties.Role) == Role.Button }).fetchSemanticsNodes().map { it.boundsInRoot }.drop(1)
+                    for ((poster, words) in posters.zip(said)) {
+                        if (captions == dev.reflux.library.CaptionStyle.NONE_ON_HOVER) assertTrue(words.left > poster.left + 4f && words.right <= poster.right && words.height < poster.height / 4, "$name: $words within $poster")
+                        else assertTrue(words.top >= poster.bottom && words.right <= poster.right + 1f, "$name: $words beneath $poster")
+                    }
                 }
             }
         }
