@@ -15,3 +15,10 @@ export const beta4Out = releasedIn(release.published, BETA4)
 /** Beta 5, in the same way. */
 export const BETA5 = '0.9.0-beta.5'
 export const beta5Out = releasedIn(release.published, BETA5)
+
+/** Beta 6, in the same way. */
+export const BETA6 = '0.9.0-beta.6'
+export const beta6Out = releasedIn(release.published, BETA6)
+
+/** Where the application's version stands. Beta 6 calls the page "About"; before it, "About Reflux". */
+export const ABOUT = beta6Out ? 'Settings → About' : 'Settings → About Reflux'

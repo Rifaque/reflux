@@ -1,3 +1,4 @@
+import { ABOUT } from '../released.js'
 import { Link } from 'react-router-dom'
 import { Out, PageHead, Row } from '../components.jsx'
 
@@ -12,7 +13,7 @@ export default function Support() {
       </Row>
       <Row id="problem" title="Report a problem or send feedback">
         <p className="support-mail"><a href="mailto:support@rsxdevelops.dev">support@rsxdevelops.dev</a></p>
-        <p>It is the one place every report is read, it needs no account, and store listings name the same address. Say what you were doing and on which device, and attach a support report: in Reflux, <strong>Settings → About Reflux → Save a support report</strong>. It has passwords, addresses, file paths, and titles taken out, and Reflux never sends it by itself. Beta testers: <Link to="/testing#report">what to include</Link>. If you prefer GitHub, an <Out href="https://github.com/Rifaque/reflux/issues">issue</Out> works too, but it is public.</p>
+        <p>It is the one place every report is read, it needs no account, and store listings name the same address. Say what you were doing and on which device, and attach a support report: in Reflux, <strong>{ABOUT} → Save a support report</strong>. It has passwords, addresses, file paths, and titles taken out, and Reflux never sends it by itself. Beta testers: <Link to="/testing#report">what to include</Link>. If you prefer GitHub, an <Out href="https://github.com/Rifaque/reflux/issues">issue</Out> works too, but it is public.</p>
       </Row>
       <Row id="security" title="Security problems">
         <p>Please report them privately, never in a public issue: through GitHub’s private vulnerability reporting, as <Link to="/security">Security</Link> explains.</p>

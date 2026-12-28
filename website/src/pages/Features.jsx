@@ -4,7 +4,7 @@ import { Beta4, ScreensNote, Shot } from '../show/Shot.jsx'
 import { Choice } from '../show/Choice.jsx'
 import { TopicIndex } from './Topic.jsx'
 import { actionsFor } from '../inputs.jsx'
-import { beta4Out, beta5Out } from '../released.js'
+import { beta4Out, beta5Out, beta6Out } from '../released.js'
 
 const HALF = '(max-width: 62rem) 92vw, 48rem'
 const WIDE = '(max-width: 48rem) 92vw, (max-width: 90rem) 78vw, 68rem'
@@ -70,6 +70,13 @@ const beta5 = [
   ['Take your downloads along', 'Export several copies to a folder of your choice, or share them with another app on Android. The copies in Reflux stay.'],
   ['Volume and speed by finger', 'On a phone or a tablet, draw a finger up or down the right half of the picture for the volume, or hold it for double speed.'],
   ['One Setup', 'On Windows and Linux, Reflux Setup installs, updates, repairs and removes Reflux, in a window or with one command.'],
+]
+
+/** And Beta 6. */
+const beta6 = [
+  ['Double speed while you hold', 'Hold the picture, Space, a controller’s right trigger or a remote’s OK. Let go, and the film is as it was.'],
+  ['Home in your order', 'Drag its rows, and the genres under them, or pick them up with a remote. Any row can be removed and put back.'],
+  ['Collections, a page', 'Sorted, filtered and searched like Movies and Shows, wherever in the navigation you want it.'],
 ]
 
 const contents = [['library', 'One library'], ['versions', 'Versions'], ['find', 'Finding things'], ['home', 'Home'], ['player', 'The player'], ['remote', 'In your hand'], ['offline', 'Offline'], ['profiles', 'Profiles']]
@@ -169,6 +176,7 @@ export default function Features() {
         <h2 id="also-title" data-reveal>And also.</h2>
         <dl className="highlights" data-reveal>
           {beta5Out && beta5.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+          {beta6Out && beta6.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
           {beta4Out && beta4.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
           <div><dt>Private</dt><dd>No Reflux account, no analytics, no ads. To recognise titles Reflux can ask Trakt with the title alone, and you can turn that off. <Link to="/privacy">Privacy</Link>.</dd></div>
           <div><dt>Everywhere</dt><dd>Android phones and tablets, Android TV and Google TV, Fire TV, Windows, and Linux, laid out for each. <Link to="/platforms">Platforms</Link>.</dd></div>

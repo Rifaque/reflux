@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { desktopFile, installCommand, installerFile, linuxSetupFile, packageFile } from '../availability.js'
 import { Code, Note, Tabs } from './blocks.jsx'
-import { beta3Out, beta4Out, beta5Out } from '../released.js'
+import { ABOUT, beta3Out, beta4Out, beta5Out } from '../released.js'
 
 const latest = release.latest
 const version = latest?.version ?? release.version
@@ -141,7 +141,7 @@ export const DOC_BODIES = {
       <h2>If something is wrong</h2>
       <ul className="plain">
         {!beta4Out && <li><strong>Two “Reflux” entries in Task Manager</strong> while Reflux runs are expected: a small launcher and Reflux itself. Both end within a second of closing the window. If one stays after closing, please tell <Link to="/support">Support</Link> whether something was playing.</li>}
-        <li><strong>Problems are written to</strong> <code>%LOCALAPPDATA%\Reflux\reflux.log</code>; a support report (Settings → About Reflux) gathers what is useful, with your private details removed.</li>
+        <li><strong>Problems are written to</strong> <code>%LOCALAPPDATA%\Reflux\reflux.log</code>; a support report ({ABOUT}) gathers what is useful, with your private details removed.</li>
       </ul>
     </>
   ),
@@ -272,7 +272,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <h2>If something is wrong</h2>
       <ul className="plain">
         <li><strong>“Playback needs libmpv”</strong>: install the package for your distribution above, then restart Reflux.</li>
-        <li><strong>Problems are written to</strong> <code>~/.local/share/reflux/reflux.log</code>; a support report (Settings → About Reflux) gathers what is useful, with your private details removed.</li>
+        <li><strong>Problems are written to</strong> <code>~/.local/share/reflux/reflux.log</code>; a support report ({ABOUT}) gathers what is useful, with your private details removed.</li>
       </ul>
     </>
   ),
@@ -432,7 +432,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <h2>Installing</h2>
       <p>Windows' security warning, Linux's playback engine, and joining the Android and Fire TV betas each have their own page under <strong>Installation</strong>: <Link to="/docs/install/windows">Windows</Link>, <Link to="/docs/install/linux">Linux</Link>, <Link to="/docs/install/android">Android</Link>, <Link to="/docs/install/android-tv">Android TV</Link>, <Link to="/docs/install/fire-tv">Fire TV</Link>.</p>
       <h2>Sending a support report</h2>
-      <p>In Reflux, open <strong>Settings → About Reflux → Save a support report</strong>. It lists your version, device, what it plays, your sources' kinds, how the last playback went, and recent problems, with passwords, addresses, file paths, and titles removed. On a computer it lands in Downloads; on a phone or tablet you choose where to share it; on a TV it is saved in the TV's Download folder, under Reflux. Reflux never sends it itself. Attach it when you contact <Link to="/support">Support</Link>.</p>
+      <p>In Reflux, open <strong>{ABOUT} → Save a support report</strong>. It lists your version, device, what it plays, your sources' kinds, how the last playback went, and recent problems, with passwords, addresses, file paths, and titles removed. On a computer it lands in Downloads; on a phone or tablet you choose where to share it; on a TV it is saved in the TV's Download folder, under Reflux. Reflux never sends it itself. Attach it when you contact <Link to="/support">Support</Link>.</p>
     </>
   ),
 }

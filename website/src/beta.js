@@ -3,7 +3,7 @@
 // data (scripts/release-data.mjs), never from here.
 
 import release from './generated/release.json'
-import { beta3Out, beta4Out, beta5Out } from './released.js'
+import { ABOUT, beta3Out, beta4Out, beta5Out, beta6Out } from './released.js'
 
 export const SUPPORT = 'support@rsxdevelops.dev'
 
@@ -15,27 +15,28 @@ export const TIMELINE = [
   beta4Out
     ? [beta5Out ? 'Done' : 'Now', 'Beta 4', 'Pinned places, sorting and filters, new pages, and profiles for a household.', true]
     : ['In progress', 'Beta 4', 'Being built and tested. It is not out yet.'],
-  ...(beta5Out ? [['Now', 'Beta 5', 'Steadier films on Fire TV, clearer player controls, downloads to take along, and one Setup for Linux.', true]] : []),
+  ...(beta5Out ? [[beta6Out ? 'Done' : 'Now', 'Beta 5', 'Steadier films on Fire TV, clearer player controls, downloads to take along, and one Setup for Linux.', true]] : []),
+  ...(beta6Out ? [['Now', 'Beta 6', 'A smoother Fire TV, double speed by holding, a Home you arrange by dragging, and downloads that carry on.', true]] : []),
   ['Planned', 'The release candidate', 'No new features: everything tested again, and only faults fixed.'],
   ['Planned', 'Reflux 1.0', 'Published once it works well on every platform and Google and Amazon have approved it.'],
 ]
 
 export const V1_WINDOW =
-  `Reflux 1.0 comes after ${beta5Out ? 'Beta 5' : 'Beta 4'} and a release candidate, when everything it does works well on every platform and both stores have approved it. ` +
+  `Reflux 1.0 comes after ${beta6Out ? 'Beta 6' : beta5Out ? 'Beta 5' : 'Beta 4'} and a release candidate, when everything it does works well on every platform and both stores have approved it. ` +
   'No date is promised: it depends on what testers find and on each platform’s checks. The roadmap says what comes after.'
 
 /** A bug report's skeleton, for the e-mail link and the page alike. */
 export const REPORT_FIELDS = [
   ['Platform and device', 'For example: Fire TV Stick 4K, a Windows laptop, Pixel 8.'],
   ['System version', 'For example: Android 17, Fire OS 8, Windows 11, Ubuntu 26.04.'],
-  ['Reflux version', `Settings → About Reflux.${release.latest ? ` Today it is ${release.latest.version}.` : ''}`],
+  ['Reflux version', `${ABOUT}.${release.latest ? ` Today it is ${release.latest.version}.` : ''}`],
   ['Media source', 'Folder, Jellyfin, Plex, SMB share, or WebDAV, and roughly what the file was (for example, a 4K HEVC film with DTS sound).'],
   ['Area', 'Setup, library, search, playback, subtitles, downloads, profiles, navigation, or something else.'],
   ['Steps to reproduce', 'What you did, one step at a time.'],
   ['What you expected', 'What should have happened.'],
   ['What happened', 'What happened instead, with any message Reflux showed.'],
   ['How often', 'Every time, sometimes, or once.'],
-  ['Screenshot or support report', 'If you can: a photo or screenshot, and the support report from Settings → About Reflux → Save a support report.'],
+  ['Screenshot or support report', `If you can: a photo or screenshot, and the support report from ${ABOUT} → Save a support report.`],
 ]
 
 const body = REPORT_FIELDS.map(([name]) => `${name}:\n`).join('\n')

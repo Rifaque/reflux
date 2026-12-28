@@ -1,0 +1,150 @@
+{
+  "slug": "beta-6",
+  "name": "Reflux Beta 6",
+  "version": "0.9.0-beta.6",
+  "versionCode": 90039,
+  "releaseDate": null,
+  "summary": "A Fire TV that keeps up with the remote, double speed by holding a button, a Home you arrange by dragging, and downloads that carry on.",
+  "overview": [
+    "Beta 6 is about everyday use: moving through the library, keeping films for later, and a player that stays out of the way.",
+    "It is much smoother on Fire TV, and a large library is read faster on a computer."
+  ],
+  "highlights": [
+    "Fire TV: rows, Movies and Shows move much more smoothly, and Reflux starts sooner.",
+    "Hold the picture, Space, a controller's right trigger or a remote's OK for double speed. Let go, and the film is as it was.",
+    "Drag Home's rows into the order you want, and remove any of them.",
+    "Downloads carry on after a break, and say about how long is left.",
+    "With a remote, a controller or the keyboard, one clear outline shows what is selected."
+  ],
+  "added": [
+    {
+      "title": "Playback",
+      "items": [
+        "Double speed while you hold: a finger or the mouse on the picture, Space, a controller's right trigger, or a remote's OK. It works on a paused film too.",
+        "\"Play the next episode\" in Settings, Playback. Turned off, the next episode is offered and waits for you."
+      ]
+    },
+    {
+      "title": "Home and navigation",
+      "items": [
+        "Arrange Home by dragging its rows, and put genres in the order you want. With a remote or a controller, pick a row up, move it and put it down.",
+        "\"Show each title once\" leaves a film or show out of a row when a row above it has it. It is off unless you want it.",
+        "Collections has a page that can be sorted, filtered and searched. It can stand among your pinned places, or be hidden.",
+        "After an update a notice offers what is new, and the notes open over the page."
+      ]
+    },
+    {
+      "title": "Downloads",
+      "items": [
+        "A download says about how long it will still take.",
+        "A title's page shows whether it is not downloaded, downloading, paused, stopped or on this device, and offers what you can do."
+      ]
+    }
+  ],
+  "changed": [
+    {
+      "title": "Player",
+      "items": [
+        "The controls stay and work while the player waits for data.",
+        "With the controls hidden, a seek shows only the timeline and how far it went.",
+        "The picture moves evenly to the mini-player and back on phones, tablets and Windows.",
+        "On a computer, a change of the volume with the controls hidden shows an upright bar at the right."
+      ]
+    },
+    {
+      "title": "Controllers, remotes and keyboards",
+      "items": [
+        "What is selected has one outline that follows its shape, instead of an outline, a light and a glow together.",
+        "The sidebar and the buttons are smaller with a controller, and the page moves with the sidebar as it opens.",
+        "While something plays, Up and Down on a controller change the volume. Y and Menu open the player's options, and X skips an intro, a recap or credits.",
+        "In Settings, Left and Right change a value such as Interface size."
+      ]
+    },
+    {
+      "title": "Home and Downloads",
+      "items": [
+        "On a computer the first row of Home is whole under the picture, and more posters fit beside each other.",
+        "Choosing several downloads keeps the posters, and the head of the page is tidier on every screen."
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "title": "Downloads",
+      "items": [
+        "Android: a download goes on when the system stops its background work while Reflux is open. One that stopped while Reflux was closed goes on when it is opened again.",
+        "A long download over a connection that keeps breaking is no longer given up while it still gets further.",
+        "Removing a download on a title's page no longer deletes it for other profiles that keep it."
+      ]
+    },
+    {
+      "title": "Playback",
+      "items": [
+        "On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture."
+      ]
+    },
+    {
+      "title": "Movement and focus",
+      "items": [
+        "Posters stay in place when you come back to a page, instead of loading again.",
+        "Back from a title you found in Search returns to it in the results.",
+        "The sounds of the menus no longer go on after you stop moving.",
+        "Phones and tablets: the first tap after opening Reflux no longer makes the buttons grow under the finger."
+      ]
+    },
+    {
+      "title": "Windows",
+      "items": [
+        "Small text is smooth, without jagged edges.",
+        "Reflux goes on when the graphics driver restarts or the graphics card is switched, where it could close before."
+      ]
+    }
+  ],
+  "removed": [
+    "The Collections button over Movies and Shows. Collections is a page of its own."
+  ],
+  "platformChanges": [
+    {
+      "platform": "Android phones and tablets",
+      "items": [
+        "Android 17: Reflux asks for permission to reach your home network, and says why first.",
+        "Search opens faster on a phone."
+      ]
+    },
+    {
+      "platform": "Fire TV",
+      "items": [
+        "Movement is much smoother, and more of the sidebar fits on the screen."
+      ]
+    },
+    {
+      "platform": "Windows and Linux",
+      "items": [
+        "A large library is read at least twice as fast for Home, Movies, Shows and search."
+      ]
+    }
+  ],
+  "knownIssues": [
+    { "text": "Fire TV: the first way down through Home after a start, the sidebar's opening and a change of page can still lag a little.", "kind": "release" },
+    { "text": "Android and Fire TV: after a jump into the middle of a subtitle line, that line is missing. The next one is shown.", "kind": "release" },
+    { "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts. Jellyfin and Plex convert the sound when streaming.", "kind": "release" },
+    { "text": "Fire TV: with some stereo Dolby Digital Plus sound, jumping into the last few seconds of a film can end it.", "kind": "release" },
+    { "text": "Linux: Reflux crashed twice in testing as it was closing.", "kind": "release" },
+    { "text": "Linux: a tester reported playback slowing and sound running ahead during a film. One cause, a computer too slow for the film, is fixed. We do not know whether it was that tester's.", "kind": "release" },
+    { "text": "Linux: the picture jumps to the mini-player and back in one step.", "kind": "platform" },
+    { "text": "On Linux under niri, a new window takes keys only after the first click in it.", "kind": "platform" },
+    { "text": "Windows: above 100% display scaling, the window can be dragged smaller than intended. Pages scroll.", "kind": "release" },
+    { "text": "Windows: the installer and zip are not publisher-signed, so Windows may warn you.", "kind": "platform" },
+    { "text": "On Windows, Narrator cannot read Reflux; NVDA and JAWS are given every control. On Linux, Orca cannot read it.", "kind": "unsupported" },
+    { "text": "Sound passthrough and HDR output have not been tested with a receiver or an HDR display.", "kind": "release" },
+    { "text": "Linux: which video formats play depends on your distribution. Some, including Fedora, leave out HEVC and other formats.", "kind": "platform" },
+    { "text": "PlayStation DualSense controllers have not been tested on real hardware.", "kind": "platform" },
+    { "text": "Fire TV has no folder picker, so Export is not offered there.", "kind": "unsupported" },
+    { "text": "Subtitle timing cannot be adjusted on Android or Fire TV.", "kind": "unsupported" }
+  ],
+  "compatibility": [
+    "Updating from Beta 5 keeps your library, settings and downloads.",
+    "Android 8.0 or later.",
+    "Builds from Google Play and the Amazon Appstore are updated by their store."
+  ]
+}
