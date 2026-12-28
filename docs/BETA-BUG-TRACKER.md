@@ -51,7 +51,7 @@
 
 ## Current status
 
-As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; nothing was tested again for it. An entry says more than its line here, and wins where the two differ.
+As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
 **The next free ID is B-340.** This is the only place that names it; whoever takes it changes it here.
 
@@ -60,7 +60,8 @@ As of 2026-12-27, when Beta 6 was opened ([its scope and state](roadmap/releases
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
-| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333). Fixed: [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
+| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333), [B-338](#b-338). Fixed: [B-107](#b-107) (a test), [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
+| Beta 6, Phase 2 (Downloads) | Implemented: [B-319](#b-319) to [B-321](#b-321), [B-323](#b-323). Fixed: [B-318](#b-318), [B-322](#b-322) |
 | Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |

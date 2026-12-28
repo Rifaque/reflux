@@ -78,7 +78,7 @@ Built on 2026-12-28.
 
 Counted on 2026-12-27 before Phase 3: of the 49 items, 14 were built, one was closed by decision (34), one is testing that goes on throughout (44) and one was research (25). That left 32 items to build, and beside them three open issues that belong to none of them (B-300, B-306, B-271).
 
-Phase 3 built 18 items and fixed B-306. The stabilisation of 2026-12-28 built items 3 to 7, 10 to 12, 33, 41 to 43 and 47. **Two items and one issue are left:** 8 (blurry text) and 9 (slow movement on a phone), which both need a physical device, and B-300, which has not been reproduced. B-200, B-206 and B-221 are part of item 9; what was done for them so far is in their entries.
+Phase 3 built 18 items and fixed B-306. The stabilisation of 2026-12-28 built items 3 to 7, 10 to 12, 33, 41 to 43 and 47. By the table above that is 45 of the 49 built; 25 is research, done, and 44 goes on throughout. **Two items and one issue are left:** 8 (blurry text) and 9 (slow movement on a phone), which both need a physical device, and B-300, which has not been reproduced. B-200, B-206 and B-221 are part of item 9; what was done for them so far is in their entries.
 
 ### Sizes at a desk and on a television
 

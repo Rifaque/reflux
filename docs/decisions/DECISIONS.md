@@ -2463,6 +2463,9 @@ Made during the stabilisation of Beta 6 under the developer's standing instructi
 - **A download's line takes focus along when it moves on the page (B-337)**, but only a viewer who has moved is taken to a finished copy; otherwise a remote left lying would let the page run down.
 - **The sizes for another kind of input wait for its first press to end (B-297).** *Not chosen:* the same sizes for every input, which would make a desk's controls as large as a finger's.
 - **A stream that lies on another server goes through Reflux (B-326)**, so that the sign-in stays behind. *Not chosen:* giving the player the last address, which can expire during a pause; forbidding redirects, which would leave such films unplayable; sending every stream through Reflux, which would put work between a server and the player for everybody.
+- **A desk gets a smaller hero, title and poster, and nothing else.** *Why:* at 1080p Home's first row was cut off, while text and controls are already small on a 27-inch screen at 2560 × 1440. *Not chosen:* one smaller scale for the whole desktop; a television's standard size is left as it is until it was seen from a seat ([sizes](../roadmap/releases/BETA-6.md#sizes-at-a-desk-and-on-a-television)).
+- **Android packages carry a profile of Reflux's own start and pages (B-200).** *Uncertain:* how much a store's installation gains; on the Fire TV it was 7 and 14 % in two rounds. It has to be recorded again now and then ([how](../release/RELEASE.md#the-start-profile)).
+- **Pictures kept in memory are let go when Android asks for memory.** They are read again from the device when they are needed.
 
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

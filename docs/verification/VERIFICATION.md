@@ -3168,3 +3168,4 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 - **The full check with all of this** (`./gradlew --continue check`, Windows 11, physical): passed in 7 min 44 s.
 - **Hosted CI on the third push** (`64f7666e3`): CI 52198494562 passed in 12 min, Packaging 52198494560 in 17 min.
 - **Hosted CI on the fourth push** (`8fc86db6b`): CI 52213337313 failed in one test of the desktop window tests, [B-107](../BETA-BUG-TRACKER.md#b-107), every other job passed; Packaging 52213337225 passed. The test's fault was reproduced on purpose on Windows 11 (physical), 3 of 3, and is gone, 3 of 3.
+- **Hosted CI on the fifth push** (`1d1445010`): CI 52217129287 passed in 8 min, Packaging 52217129281 passed.
