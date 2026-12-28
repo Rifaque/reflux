@@ -1,0 +1,100 @@
+# Beta 6 in development: checks on physical devices, and five days of use
+
+What tests, emulators and virtual machines cannot show, listed by device. It is written for the pause of five days that follows the stabilisation of 2026-12-28. The pause is use, not qualification: [the stability count](../roadmap/releases/BETA-6.md#stability) starts only on the developer's word.
+
+## Which Reflux is which
+
+| | Beta 5 (released) | Beta 6 in development |
+| --- | --- | --- |
+| Android and Fire TV | "Reflux", from the store | "Reflux (debug)", beside it, with a library, settings and downloads of its own |
+| Windows and Linux | Installed; opens the everyday library | A folder that is started with `REFLUX_HOME` set ([how](RELEASE.md#a-development-build-beside-the-everyday-reflux)) |
+| Settings, About | `0.9.0-beta.5` and the commit `641bd198` | `0.9.0-beta.5` too, since the version has not changed, and **another commit** in brackets. "modified" means it was built from uncommitted work |
+
+Never open the everyday library with Beta 6: it may change the library's form, and Beta 5 then refuses it. A debug build is slower than a released one, most of all in its first minutes, so its speed is not to be judged against Beta 5's.
+
+What both reach is shared: media folders, and the watch state on a server when both are signed in to the same account.
+
+## When something goes wrong
+
+1. Note the time, the device and what was pressed last. A photo or a screenshot of the whole screen helps.
+2. In that Reflux: Settings, About, **Save a support report**, soon after and before it is restarted. It holds the version with its commit, the device, how the last playback went and recent problems; no passwords, addresses, paths or titles.
+   - A phone or tablet offers to share it. A television puts it in Download/Reflux on the device.
+3. For a crash, a hang or a download that stops, connect the device within a few hours, since its own log is overwritten soon: `adb -s <device> logcat -d > reflux-log.txt`. The log can hold titles and addresses: look through it before it goes anywhere.
+4. Copy this:
+
+```
+Date and time:
+Device and system version:
+Build (Settings, About):
+What I did:
+What happened:
+What I expected:
+Happens again? (always / sometimes / once)
+Beta 5 too? (yes / no / not tried)
+Report or picture:
+```
+
+Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next free ID. A wish or a preference is written down apart from the bugs.
+
+## Tablet
+
+| Check | How | It is right when | Issue |
+| --- | --- | --- | --- |
+| The update keeps everything | Install over the debug build that is there; do not remove it | Library, settings and the downloaded film are there | — |
+| Downloads after the update | Open Downloads; play the kept film with the network off | It plays, and the page says how much is kept | [B-310](../BETA-BUG-TRACKER.md#b-310) |
+| A download moves on the page | Start one and stay on the page with a keyboard or a controller | Focus goes with the line when the copy is finished | [B-337](../BETA-BUG-TRACKER.md#b-337) |
+| Finger, then keyboard, then finger | Tap a button in Settings right after using the keyboard | The button does not move from under the finger | [B-297](../BETA-BUG-TRACKER.md#b-297) |
+| Search and back | Open a title far down the results, then Back | The results stand where they stood, and no keyboard comes up | [B-339](../BETA-BUG-TRACKER.md#b-339) |
+| Upright and on its side | Home, Movies, a title, Settings in both | Nothing cut off or on top of something else | — |
+| Mark a film unwatched | Leave, come back, refresh, restart | It stays unwatched | [B-202](../BETA-BUG-TRACKER.md#b-202) |
+
+## Phone
+
+| Check | How | It is right when | Issue |
+| --- | --- | --- | --- |
+| The home network on Android 17 | Open the new debug build, add or open a server or share at home | Reflux says why it asks, Android asks once, and the server answers. "Not now" is respected | [B-290](../BETA-BUG-TRACKER.md#b-290) |
+| The same after a refusal | Refuse, then use the button Reflux shows | It opens Android's settings, and it works after "Allow" | [B-290](../BETA-BUG-TRACKER.md#b-290) |
+| Movement | Scroll Home and Movies, open and close titles, for a few minutes | Smooth. If not: which page, and whether it is better after a day, when Android has compiled the build | [B-206](../BETA-BUG-TRACKER.md#b-206), [B-221](../BETA-BUG-TRACKER.md#b-221) |
+| Sharp text | Look at headings and small text on every page | Sharp. If not, a screenshot at full size and the page's name | item 8 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
+| A long download, screen off | Start a large one, lock the phone | It goes on, or says why it waits | [B-310](../BETA-BUG-TRACKER.md#b-310) |
+| Volume and brightness by finger | In the player, at both edges | As in Beta 5 | [B-316](../BETA-BUG-TRACKER.md#b-316) |
+
+## Television stick
+
+| Check | How | It is right when | Issue |
+| --- | --- | --- | --- |
+| Movement by remote | Hold a direction along a row and down Movies | Even, without stops. The sidebar's opening and a change of page are known to be a little behind | [B-200](../BETA-BUG-TRACKER.md#b-200) |
+| Focus | Every page of the navigation, in and Back | There is always one highlight, and Back goes to where it was | [B-337](../BETA-BUG-TRACKER.md#b-337), [B-339](../BETA-BUG-TRACKER.md#b-339) |
+| Playback | A film of an hour or more; options, subtitles, sound, pause, Back, Resume | It plays through, and Resume begins at the right place | — |
+| After sleep | Let the stick sleep with Reflux open, wake it | Reflux is where it was, or at Home, and answers | — |
+| Size | From the usual seat, at Interface size 100 % and at the one in use | Which of the two is right for the room: this decides whether the standard size changes | [sizes](../roadmap/releases/BETA-6.md#sizes-at-a-desk-and-on-a-television) |
+
+## Computer
+
+| Check | How | It is right when | Issue |
+| --- | --- | --- | --- |
+| Sizes on a 27-inch screen | Home, Movies, a title, Settings | Home's first row is whole; the text is large enough | [sizes](../roadmap/releases/BETA-6.md#sizes-at-a-desk-and-on-a-television) |
+| Volume over the picture | Wheel, keys and a controller | The upright bar at the right, as on Android | [B-317](../BETA-BUG-TRACKER.md#b-317) |
+| A controller in the player | Left stick and D-pad: Left and Right, Up and Down; Y and Menu; X during an intro | Seek; volume; options; skip | [B-316](../BETA-BUG-TRACKER.md#b-316) |
+| A long film | Two hours, windowed and fullscreen, with a change of screen or a sleep between | Picture and sound stay together, and Reflux stays open | [B-139](../BETA-BUG-TRACKER.md#b-139), [B-061](../BETA-BUG-TRACKER.md#b-061) |
+
+## The five days
+
+Reflux is used for what would be watched anyway. Nothing is built or installed in between unless a bug makes it unusable, so that all five days are about one build.
+
+| Day | Beside everyday use |
+| --- | --- |
+| 1 | Install; the table of each device once; note the commit |
+| 2 | A whole film on the television and on the computer |
+| 3 | Downloads: a season on the tablet or the phone, watched away from home |
+| 4 | Sources: a server switched off and on, another network, a refresh. "Show each title once" and removed rows on Home |
+| 5 | What was odd on days 1 to 4, once more; then the notes are gone through together and each is given an ID, a wish or nothing |
+
+Written down each day: the devices used, roughly how long, and what was found, "nothing" included.
+
+## Known, and not to be reported again
+
+- On the television stick the sidebar's opening and a change of page are a little behind ([B-200](../BETA-BUG-TRACKER.md#b-200)).
+- A start is slower until Android has compiled the build, which it does overnight.
+- Linux: a crash in the graphics library as Reflux ends, rarely ([B-300](../BETA-BUG-TRACKER.md#b-300)); under niri a new window has to be clicked first ([B-298](../BETA-BUG-TRACKER.md#b-298)).
+- Everything in the [Beta 5 guide's known problems](BETA-5-TESTER-GUIDE.md#known-problems) that the [changelog](../../CHANGELOG.md) does not name as put right.

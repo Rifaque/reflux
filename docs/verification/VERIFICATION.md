@@ -3160,3 +3160,10 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 - **The library's connections ([B-335](../BETA-BUG-TRACKER.md#b-335)) and the tests' temporary folder ([B-336](../BETA-BUG-TRACKER.md#b-336)):** `:library:jvmTest` and `:desktop:engine:test` (with a real Jellyfin server): passed; the measurements are in the entries.
 - **Downloads' focus, Home without repeats, sizes under a press ([B-337](../BETA-BUG-TRACKER.md#b-337), [B-338](../BETA-BUG-TRACKER.md#b-338), B-297):** the whole UI suite 1,353 tests, 0 failed, 15 skipped; `:library`, `:design` and `:desktop:app` tests and detekt passed.
 - **The sidebar's opening ([B-200](../BETA-BUG-TRACKER.md#b-200)):** Fire TV Stick 4K (**physical**), a build compiled as a release, three rounds by remote keys; the figures are in the entry.
+- **The start profile (B-200), the same device and kind of build:** cold start, median of seven, two rounds each, installed, started once and compiled: 811 and 917 ms without the profile, 756 and 785 ms with it. Installed and not yet compiled: about 1,200 ms either way.
+- **Memory on the same device:** in front after a start 129 MB, in the background after the system asked for memory 81 MB. Forty rounds of opening and leaving a page and the player: the native heap stood at 210 MB after the first ten and at about 160 MB after each ten that followed, so it does not go on growing. These rounds played a film in short pieces, which was not intended: the script had lost its place.
+- **Back to Search (B-339), the same device:** the poster that was opened, in the same place.
+- **Sizes at a desk:** 40 renders before and 40 after, compared by eye; the design, interface and Android tests, lint and detekt in the full check below.
+- **Blurry text (item 8):** letters measured at 1 to 1.08 times their size and at 100, 125, 150 and 200 %: no loss. A render on a computer, not a device's screen.
+- **The full check with all of this** (`./gradlew --continue check`, Windows 11, physical): passed in 7 min 44 s.
+- **Hosted CI on the third push** (`64f7666e3`): CI 52198494562 passed in 12 min, Packaging 52198494560 in 17 min.

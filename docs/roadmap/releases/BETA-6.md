@@ -190,7 +190,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 
 None of this is solved by opening Beta 6.
 
-- **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-139 (sound ahead of the picture, not reproduced) and B-061 (an accepted known issue).
+- **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-139 (sound ahead of the picture: fixed for a decoder that is too slow; the tester's own case is not known).
 - **[B-300](../../BETA-BUG-TRACKER.md#b-300)**, a crash in Skia on Linux around the moment Reflux is told to quit, is open. The packaging check met it again on 2026-12-27; it passes all the same and keeps the report.
 - **What Beta 5 was released without** ([its state](BETA-5.md#state), [its gates](BETA-5.md#gates)): the update through Google Play seen on a device; B-290 on a phone with Android 17; Linux on a physical computer; a 5 GB copy with the screen off; exports looked at by hand; headphones pulled out; and the rest of its [list for a phone and a tablet](BETA-5.md#what-a-phone-and-a-tablet-still-have-to-show).
 - **Criteria without full evidence:** [CRITERIA.md](../../product/CRITERIA.md), criterion by criterion.
@@ -232,13 +232,13 @@ For each day write the date, the devices and systems used, roughly what was done
 
 ## State
 
-As of 2026-12-27.
+As of 2026-12-28.
 
-**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built,** in local commits on `beta-6`, with the checks named there still owed.
+**Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28 with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
 
 **Next:**
 
-1. The next workstream is chosen from [what is left](#what-is-left).
+1. Five days of everyday use, with the [device checks](../../release/BETA-6-DEVICE-CHECKS.md#the-five-days). They are not the stability count.
 2. Before the first Beta 6 build, on the developer's word: the website says "Settings → About" where it says "Settings → About Reflux", the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
 3. Whether `beta-3` is retired is a separate decision; it has not been taken.
 

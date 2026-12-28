@@ -5040,6 +5040,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not shown:** a server that sets `played` again after the new viewing (Jellyfin, Plex); the phone or tablet by hand.
 - **Status:** Fixed (JVM) · **Last updated:** 2026-12-15
 
+<a id="b-202"></a>
 ### B-202: Marking a film unwatched did not hold on the tablet once
 
 - **Kind:** Reported, not reproduced · **Platforms:** Seen on the Xiaomi Pad 7 (physical); worked in another try
@@ -5085,6 +5086,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not checked:** the case reported, earlier seasons watched in another Jellyfin client. It depends on the server's play state reaching Reflux's watch state, and is a device check with the developer's server.
 - **Status:** Fixed (automated); device check owed · **Last updated:** 2026-12-17
 
+<a id="b-206"></a>
 ### B-206: Home takes seconds to appear at start, and in Beta 3 also on every return
 
 - **Kind:** Confirmed on a device · **Platforms:** Android seen; all expected
@@ -6084,6 +6086,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `DetailsPhoneCriteriaTest.theEpisodesStayWhereTheyAreWhicheverReadComesFirst`: without the fix the first episode goes from 439 to 489.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-25
 
+<a id="b-297"></a>
 ### B-297: The first press after another kind of input can move the page under it
 
 - **Kind:** Investigation, input · **Platforms:** all with touch · **Priority:** Low
@@ -6095,6 +6098,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `PressKeepsThePageTest` (4), `PullToRefreshTest`, `ChoiceSheetTest`.
 - **Status:** Fixed (automated); not yet seen on a phone · **Last updated:** 2026-12-28
 
+<a id="b-298"></a>
 ### B-298: Linux: under niri, a window that opens does not get the keyboard until it is clicked
 
 - **Kind:** Bug, focus · **Platforms:** Linux with niri, through xwayland-satellite · **Priority:** Medium
@@ -6103,7 +6107,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not Reflux's own code:** a plain Swing window does the same, with `_JAVA_AWT_WM_NONREPARENTING` set or not. Reflux's window comes from the same toolkit, so it is expected there too; that has **not** been tried.
 - **Cause:** not found. The window asks for focus by message (`WM_TAKE_FOCUS`, input hint false), and X11's focus is on the window itself, not on the toolkit's focus window.
 - **Not known:** whether it is so with niri on a physical computer. KWin and Mutter, headless, give the keyboard at once.
-- **Status:** Open · **Last updated:** 2026-12-25
+- **2026-12-28:** not tried again. niri and xwayland-satellite are on none of the environments for testing, and nothing in Reflux is known to change that a plain Swing window would not need too.
+- **Status:** Open; cause outside Reflux as far as is known, not tried with Reflux itself · **Last updated:** 2026-12-28
 
 ### B-299: Linux: Reflux Setup's page was cut at the bottom under KDE, and stayed small on a scaled desktop
 
