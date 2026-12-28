@@ -3234,20 +3234,20 @@ The film in which it was seen was not played. The build it was seen on is shrunk
 | Low on the right | 831 and 649 ms | 237 and 33 ms |
 | Paused | 264 ms | 282 ms |
 
-One run each; 200 ms of the first number tell a hold from a tap. The phone hands on simulated touches only after about five seconds, so the times there are not known; that the hold works there was seen on its screen.
+One run each; 200 ms of the first number tell a hold from a tap. On the phone (physical), after: 488, 343 and 315 ms, paused 313 ms, and 69, 55 and 51 ms after letting go.
 
 **Mini-player (B-370)**
 
 | Where | Before | After |
 | --- | --- | --- |
-| Phone (physical), three times each way | 637 to 1,034 ms to the dock in 11 to 16 frames, standing still for 300 to 660 ms on the way (debug build) | 275 to 286 ms in 24 to 34 frames, the longest usually 10 to 17 ms, once 31 |
+| Phone (physical), three times each way | 637 to 1,034 ms to the dock in 11 to 16 frames, standing still for 300 to 660 ms on the way (debug build) | 275 to 286 ms in 24 to 34 frames, the longest usually 10 to 17 ms, once 31. Later the same day 6 frames, 50 ms apart, once the display had taken the film's pace, and single stops of 450 to 515 ms ([B-374](../BETA-BUG-TRACKER.md#b-374)). With both put right 24 to 34 frames in 14 trips, also after the player had been left alone, the longest 33 ms |
 | Windows 11 (physical), real windows and libmpv, on a desktop that is not displayed | One step | About 20 steps each way in one direction; the surface is in its place before the still goes; also on a second display at another scale and in fullscreen |
 
 - **Tablet (physical):** `MiniPlayerTravelOnDeviceTest`, `PlayerByTouchOnDeviceTest`, `VideoGeometryOnDeviceTest` and `SurfaceHandoverOnDeviceTest`: 14 tests, 0 failed.
-- **Phone:** the last run of `PlayerByTouchOnDeviceTest` and of the hold's times failed, for the late touches named above. They are to be run again.
+- **Phone:** `PlayerByTouchOnDeviceTest`, `SubtitlesStayOnDeviceTest` and `MiniPlayerTravelOnDeviceTest`: 6 tests, 0 failed. Earlier runs failed because the phone answers for a simulated touch only after about five seconds and the test waited for that.
 - **Posters (B-368):** at most 0.0003 px off their way in a test, 10.3 px before.
 - **The full check** (`./gradlew --continue check`, Windows 11, physical) passed in 7 min 27 s: 1,419 interface tests, 0 failed, 15 skipped. The first run is not counted: a second build was started beside it and replaced its classes. It and the run after it did find two breaches of the rules for movement, put right since.
 - **Linux (VM, WSL2):** the tests of the player, its controls, the sidebar, cards, Downloads, the hero, grids and Collections passed.
-- **Hosted CI on `b36750091`:** CI 52300610627 passed. Packaging 52300610636 made every package and failed in one question of the check of Reflux Setup on Linux, which its own kill had caused ([B-373](../BETA-BUG-TRACKER.md#b-373)).
+- **Hosted CI on `b36750091`:** CI 52300610627 passed. Packaging 52300610636 made every package and failed in one question of the check of Reflux Setup on Linux, which its own kill had caused ([B-373](../BETA-BUG-TRACKER.md#b-373)). On `1173c29b3` both passed: CI 52304034991, Packaging 52304034942.
 - **Installed and started,** each with its library as it was: `b36750091` over the build before it on the tablet and the Fire TV Stick (physical).
 - **Not checked:** the movement on Windows on a visible display, HDR and turned films in it; the mini-player on a Linux desktop, which is unchanged; the hold's times with a mouse.

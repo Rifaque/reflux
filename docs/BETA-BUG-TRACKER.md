@@ -53,7 +53,7 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-374.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-375.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
@@ -61,7 +61,7 @@ As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358). Open: [B-359](#b-359) |
-| Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370). Implemented: [B-367](#b-367), [B-369](#b-369). Closed, not a Reflux fault: [B-363](#b-363). Open: [B-371](#b-371), [B-372](#b-372). A check put right: [B-373](#b-373) |
+| Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369). Closed, not a Reflux fault: [B-363](#b-363). Open: [B-371](#b-371), [B-372](#b-372). A check put right: [B-373](#b-373) |
 | Beta 6, Phase 6 (the sidebar's movement) | Fixed: [B-360](#b-360), [B-361](#b-361), [B-362](#b-362) |
 | Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352), [B-355](#b-355) |
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
@@ -6889,8 +6889,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Measured** on the tablet (physical), from the touch to the film running at the new speed: 800 to 919 ms before, 228 to 311 ms after; from letting go, 649 to 771 ms before, 19 to 33 ms after.
 - **A controller and a remote** have no held button for it, on purpose: their confirm button acts as it is pressed, and waiting to see whether it is held would make every pause late. Speed is in the lists.
 - **Tests:** `PlayerFeedbackTest` (five of them), `SubtitlesStayOnDeviceTest.aHoldIsTwiceTheSpeedAndEndsWithTheFingerOrTheSystem`.
-- **Open:** the times on a phone, which hands on simulated touches about five seconds late; at a desk with a mouse they were not measured.
-- **Status:** Verified on a tablet (physical); by automated tests with a mouse · **Last updated:** 2026-12-28
+- **On a phone** (physical): 315 to 488 ms, and 51 to 69 ms after letting go.
+- **Open:** the times at a desk with a mouse.
+- **Status:** Verified on a tablet and a phone (physical); by automated tests with a mouse · **Last updated:** 2026-12-28
 
 <a id="b-366"></a>
 ### B-366: A seek key brings up all the controls
@@ -6936,6 +6937,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug · **Platforms:** All with a mini-player · **Priority:** High
 - **Reported:** 2026-12-28, the developer: it stops half-way everywhere; at a desk the way back has no movement at all.
 - **Cause:** the movement began again each time the dock was laid out, and on a phone the returning system bars laid it out several times on the way: the picture stood still for 300 to 660 ms. Besides, the video's surface was laid out anew in each frame. On Windows the picture is a window of the system's, which cannot be resized evenly (DECISIONS.md, 2026-11-12), and was put in its place in one step.
+- **A second cause, on Android:** the engine asks the display for the film's frame rate, and a phone then held all of Reflux to it, or to a small multiple. With a test film of five frames a second everything moved 20 times a second. Reflux now asks only while the full player is at rest without its controls, so the film still gets the pace that suits it.
 - **Fix:** a dock that is laid out again no longer restarts it. On Android the surface is laid out once and only moved and scaled, and the page no longer changes its edges with the system bars. On Windows a still of the picture crosses the page and the surface takes its place beneath it; the film and its sound go on.
 - **Seen:** [frames and times](verification/VERIFICATION.md#beta-6-phase-7-player-downloads-and-home-2026-12-28) on a phone (physical) and with real windows on Windows 11.
 - **Limits:** on Windows the picture stands still for those 300 ms. On Linux it is put there in one step as before: its integrated renderer could move it, which has not been tried on a Linux desktop. HDR films and turned ones were not looked at.
@@ -6965,5 +6967,15 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the check stops an installation with a kill, as a loss of power would. The pattern it kills by also fits the command's own clearing up; hit there, the folder stays, and the command removes such folders only after twelve hours. That a killed clearing up leaves the folder was shown apart (WSL2); that this is what happened on the runner is the likely reading, not seen.
 - **Fix:** the check removes what its kills left before it goes on, so that its last question is about the commands that ran undisturbed.
 - **Status:** Fixed in source · **Last updated:** 2026-12-28
+
+<a id="b-374"></a>
+### B-374: Reading the colours of a large picture holds Reflux up for half a second
+
+- **Kind:** Bug · **Platforms:** Android · **Priority:** Medium
+- **Found:** 2026-12-28, in the measurements of [B-370](#b-370): one trip in sixteen stood still for 450 to 515 ms. The stack of the main thread named the place.
+- **Cause:** the glass over Home takes a tint from the large picture. Its pixels were read in 24 rows, on the interface's own thread, and Android copies the whole picture back from the graphics chip for each read.
+- **Fix:** one read, away from that thread; until it is there the last picture's tint stays.
+- **Tests:** `VisualSystemTest` (each picture is read once); `MiniPlayerTravelOnDeviceTest` on a phone (physical): the longest frame of 14 trips is 33 ms. With Home left alone for 45 s no difference was measured.
+- **Status:** Verified on a phone (physical) · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).
