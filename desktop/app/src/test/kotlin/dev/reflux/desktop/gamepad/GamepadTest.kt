@@ -31,6 +31,49 @@ class GamepadTest {
         translator.update(pad(), -1_000)
     }
 
+    /** B-375: the right trigger says when it is pulled and when that is over, however it ends. */
+    @Test
+    fun theRightTriggerSaysWhenItIsLetGo() {
+        val told = mutableListOf<Pair<String, Boolean>>()
+        val one = GamepadTranslator(trigger = { id, down -> told += id to down }) { _, _ -> }
+        fun said() = told.toList().also { told.clear() }
+        one.update(pad() + pad(id = "other"), 0)
+        one.update(pad(GamepadButton.TRIGGER_RIGHT) + pad(id = "other"), 1_000)
+        one.update(pad(GamepadButton.TRIGGER_RIGHT) + pad(id = "other"), 1_500)
+        assertEquals(listOf("pad" to true), said())
+        one.update(pad() + pad(id = "other"), 1_600)
+        assertEquals(listOf("pad" to false), said())
+        one.update(pad() + pad(GamepadButton.TRIGGER_RIGHT, id = "other"), 3_000)
+        one.update(pad(), 3_100)
+        assertEquals(listOf("other" to true, "other" to false), said(), "unplugged while it was held")
+        one.update(pad(GamepadButton.TRIGGER_RIGHT), 5_000, active = false)
+        one.update(pad(GamepadButton.TRIGGER_RIGHT), 5_100)
+        assertEquals(emptyList(), said(), "pulled in another program, it is not Reflux's")
+    }
+
+    /** B-375: a finger that trembles where a trigger begins or ends is one pull. */
+    @Test
+    fun aTremblingTriggerIsOnePull() {
+        fun pulls(travels: List<Int>, read: (Int) -> Set<GamepadButton>) = travels.map { GamepadButton.TRIGGER_RIGHT in read(it) }
+        var before = emptySet<GamepadButton>()
+        assertEquals(
+            listOf(false, false, false, true, true, true, true, true, false, false, false, false),
+            pulls(listOf(0, 60, 98, 110, 98, 104, 255, 70, 60, 66, 98, 0)) { travel -> XInput.decode(0, 0, 0, travel.toByte(), 0, 0, before = before).buttons.also { before = it } },
+            "Windows",
+        )
+        // Hat and triggers as an Xbox controller's driver gives them; an axis that has not reported stands in the middle, which is no pull.
+        val pad = JoystickState("js", JoystickLayout(ControllerFamily.XBOX, listOf(0x130, 0x131, 0x133, 0x134, 0x13D, 0x13E), listOf(0, 1, 2, 3, 4, 5)))
+        assertFalse(GamepadButton.TRIGGER_RIGHT in pad.snapshot().buttons)
+        assertEquals(
+            listOf(false, false, true, true, true, true, false, false, false),
+            pulls(listOf(0, 100, 140, 120, 90, 70, 60, 100, 0)) { travel ->
+                pad.apply((travel * 257 - 32768).toShort(), JoystickLayout.EVENT_AXIS, 5)
+                pad.snapshot().buttons
+            },
+            "Linux",
+        )
+    }
+
     @Test
     fun aButtonIsPressedOnceHoweverLongItIsHeld() {
         translator.update(pad(GamepadButton.FACE_SOUTH), 0)

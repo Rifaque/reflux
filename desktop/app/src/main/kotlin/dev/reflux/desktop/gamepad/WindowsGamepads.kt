@@ -7,6 +7,7 @@ import com.sun.jna.Pointer
 import com.sun.jna.ptr.IntByReference
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
+import dev.reflux.core.input.TriggerPull
 
 /**
  * Controllers on Windows, through the two APIs that together cover every pad:
@@ -67,14 +68,19 @@ internal class WindowsGamepads : GamepadReader {
         return pads + connectedJoysticks.mapNotNull(::readJoystick)
     }
 
+    /** What each pad had down when it was last read, for its triggers ([dev.reflux.core.input.TriggerPull]). */
+    private val padButtons = Array(XInput.SLOTS) { emptySet<GamepadButton>() }
+
     private fun readPad(slot: Int, now: Long): GamepadState? {
         val api = xinput ?: return null
         if (now < padProbeAt[slot]) return null
         if (api.XInputGetState(slot, state) != 0) {
             padProbeAt[slot] = now + RESCAN_MS
+            padButtons[slot] = emptySet()
             return null
         }
-        return XInput.decode(slot, state.getShort(4).toInt() and 0xFFFF, state.getByte(6), state.getByte(7), state.getShort(8), state.getShort(10), state.getShort(12))
+        return XInput.decode(slot, state.getShort(4).toInt() and 0xFFFF, state.getByte(6), state.getByte(7), state.getShort(8), state.getShort(10), state.getShort(12), padButtons[slot])
+            .also { padButtons[slot] = it.buttons }
     }
 
     private fun scanJoysticks(): List<Joystick> {
@@ -209,7 +215,6 @@ internal interface XInput : Library {
     companion object {
         const val SLOTS = 4
         const val STATE_SIZE = 16L
-        private const val TRIGGER_PRESSED = 96 // of 255: clearly pulled, not resting
         const val XINPUT_ID_PREFIX = "xinput:"
 
         fun load(): XInput? = listOf("xinput1_4", "xinput1_3", "xinput9_1_0").firstNotNullOfOrNull { name ->
@@ -224,10 +229,11 @@ internal interface XInput : Library {
         )
 
         /** `XINPUT_GAMEPAD` as a [GamepadState]. XInput's Y axis points up; Reflux's points down. */
-        fun decode(slot: Int, buttons: Int, leftTrigger: Byte, rightTrigger: Byte, thumbX: Short, thumbY: Short, rightThumbX: Short = 0): GamepadState {
+        fun decode(slot: Int, buttons: Int, leftTrigger: Byte, rightTrigger: Byte, thumbX: Short, thumbY: Short, rightThumbX: Short = 0, before: Set<GamepadButton> = emptySet()): GamepadState {
+            fun pulled(travel: Byte, trigger: GamepadButton) = TriggerPull.pulled((travel.toInt() and 0xFF) / 255f, trigger in before)
             val pressed = bits.filter { buttons and it.first != 0 }.mapTo(mutableSetOf()) { it.second }
-            if ((leftTrigger.toInt() and 0xFF) >= TRIGGER_PRESSED) pressed += GamepadButton.TRIGGER_LEFT
-            if ((rightTrigger.toInt() and 0xFF) >= TRIGGER_PRESSED) pressed += GamepadButton.TRIGGER_RIGHT
+            if (pulled(leftTrigger, GamepadButton.TRIGGER_LEFT)) pressed += GamepadButton.TRIGGER_LEFT
+            if (pulled(rightTrigger, GamepadButton.TRIGGER_RIGHT)) pressed += GamepadButton.TRIGGER_RIGHT
             return GamepadState("$XINPUT_ID_PREFIX$slot", ControllerFamily.XBOX, pressed, thumbX / 32767f, -(thumbY / 32767f), (rightThumbX / 32767f).coerceIn(-1f, 1f))
         }
     }

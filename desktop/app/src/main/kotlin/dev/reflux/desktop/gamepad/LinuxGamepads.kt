@@ -2,6 +2,7 @@ package dev.reflux.desktop.gamepad
 
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
+import dev.reflux.core.input.TriggerPull
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -118,6 +119,9 @@ internal class JoystickState(private val id: String, private val layout: Joystic
     private val tapped = HashSet<GamepadButton>()
     private val axes = FloatArray(JoystickLayout.ABS_COUNT)
 
+    /** What its axes had down at the last snapshot, for its triggers ([dev.reflux.core.input.TriggerPull]). */
+    private var axisDown = emptySet<GamepadButton>()
+
     /** Where each stick stood when the device was opened, until it is moved. */
     private val found = HashMap<Int, Float>()
 
@@ -157,7 +161,9 @@ internal class JoystickState(private val id: String, private val layout: Joystic
     /** What is held now, plus anything pressed and released again since the last snapshot. */
     @Synchronized
     fun snapshot(): GamepadState {
-        val buttons = down + tapped + layout.axisButtons(axes)
+        val fromAxes = layout.axisButtons(axes, axisDown)
+        axisDown = fromAxes
+        val buttons = down + tapped + fromAxes
         tapped.clear()
         return GamepadState(id, layout.family, buttons, axes[JoystickLayout.ABS_X], axes[JoystickLayout.ABS_Y], layout.rightStickX(axes))
     }
@@ -226,17 +232,23 @@ internal class JoystickLayout(
     fun axis(number: Int): Int? = absolutes.getOrNull(number)?.takeIf { it < ABS_COUNT }
 
     /** Buttons that this controller reports as axes: the D-pad as a hat, and analog triggers. */
-    fun axisButtons(axes: FloatArray): Set<GamepadButton> = buildSet {
+    fun axisButtons(axes: FloatArray, before: Set<GamepadButton> = emptySet()): Set<GamepadButton> = buildSet {
+        // A trigger rests at one end of its axis, -1, and is pulled toward the other. Before it reports it stands at 0 here, the
+        // middle, which is no pull: only what is past it is. One the device does not have stands there for good.
+        fun trigger(axis: Int, trigger: GamepadButton) {
+            if (axis in absolutes && TriggerPull.pulled((axes[axis] + 1f) / 2f, trigger in before) && (trigger in before || axes[axis] > 0f)) add(trigger)
+        }
         if (axes[ABS_HAT0X] < -0.5f) add(GamepadButton.DPAD_LEFT)
         if (axes[ABS_HAT0X] > 0.5f) add(GamepadButton.DPAD_RIGHT)
         if (axes[ABS_HAT0Y] < -0.5f) add(GamepadButton.DPAD_UP)
         if (axes[ABS_HAT0Y] > 0.5f) add(GamepadButton.DPAD_DOWN)
-        // A trigger rests at one end of its axis and is clearly pulled past the middle.
-        if (analogTriggers && axes[ABS_Z] > 0f) add(GamepadButton.TRIGGER_LEFT)
-        if (analogTriggers && axes[ABS_RZ] > 0f) add(GamepadButton.TRIGGER_RIGHT)
+        if (analogTriggers) {
+            trigger(ABS_Z, GamepadButton.TRIGGER_LEFT)
+            trigger(ABS_RZ, GamepadButton.TRIGGER_RIGHT)
+        }
         // An Xbox controller over Bluetooth calls its triggers the brake and the gas, and its right stick Z and RZ.
-        if (axes[ABS_BRAKE] > 0f) add(GamepadButton.TRIGGER_LEFT)
-        if (axes[ABS_GAS] > 0f) add(GamepadButton.TRIGGER_RIGHT)
+        trigger(ABS_BRAKE, GamepadButton.TRIGGER_LEFT)
+        trigger(ABS_GAS, GamepadButton.TRIGGER_RIGHT)
     }
 
     /** Whether Z and RZ are triggers. On pads without stick-click and trigger buttons they are the right stick. */

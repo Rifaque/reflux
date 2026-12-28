@@ -58,7 +58,7 @@ internal fun Modifier.pictureGestures(session: PlaybackSession, changesVolume: (
                     whileDown(down.id) { }
                 } finally {
                     // However it ends: let go, taken by the system, or the player gone from under it.
-                    session.endBoost()
+                    session.endBoost(PlaybackSession.POINTER)
                     onHeld(false)
                 }
             }

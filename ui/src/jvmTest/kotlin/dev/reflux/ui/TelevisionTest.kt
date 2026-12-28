@@ -65,6 +65,7 @@ internal fun DesktopComposeUiTest.remote(app: AppState, key: Key, times: Int = 1
                     app.dispatch(SemanticAction.BACK)
                 }
                 !app.onKey(key) && key == Key.DPAD_CENTER -> app.dispatch(SemanticAction.SELECT)
+                else -> app.onKeyReleased(key)
             }
         }
         waitForIdle()

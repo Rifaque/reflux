@@ -764,8 +764,24 @@ class PlaybackSession internal constructor(
         // the player keeps them for as long as it keeps for any change of the volume.
         // Nor does a seek key where they are away: the timeline alone answers it (docs/product/INPUT_MODEL.md, "Player").
         if (changesVolume(action) || seeksWithControlsAway(action)) stillWatching() else touch()
-        // Another command while the picture is held is no longer the hold.
-        if (!changesVolume(action)) endBoost()
+        // Another command while the picture is held is no longer the hold, and is about what there was before it. Asked of the
+        // session, not of the engine, which may still report the hold.
+        if (boosted && !changesVolume(action)) {
+            val paused = pausedBeforeBoost
+            when (action) {
+                SemanticAction.PLAY_PAUSE -> {
+                    restore(pause = !paused)
+                    return true
+                }
+                SemanticAction.SPEED_UP, SemanticAction.SPEED_DOWN -> {
+                    val speed = PlaybackController.nextSpeed(speedBeforeBoost, up = action == SemanticAction.SPEED_UP)
+                    endBoost()
+                    applySpeed(speed)
+                    return true
+                }
+                else -> endBoost()
+            }
+        }
         // The right stick's scene navigation takes the buttons while it is under way (B-029): A commits, B cancels,
         // left and right fine-tune by one scene; nothing else acts until it ends.
         if (sceneScrub != null) {
@@ -1354,6 +1370,8 @@ class PlaybackSession internal constructor(
     /** Puts what belongs to the title back for the next one: its speed, its subtitle delay, and the file's own picture controls. */
     private fun startTitleAfresh() {
         boosted = false
+        holders.clear()
+        boostEndedMs = Long.MIN_VALUE
         player.setSpeed(1.0)
         speedNow = 1.0
         refusedSaid = false
@@ -1404,6 +1422,8 @@ class PlaybackSession internal constructor(
      */
     internal fun rightStick(value: Float) {
         if (closed || menu != null || error != null || presentation != PlayerPresentation.FULL) return
+        // At rest it reports too; pushed, it is another command.
+        if (kotlin.math.abs(value) > 0.5f) endBoost()
         stickValue = value
         // The push itself steps at once, so a flick released before the next look is still one scene; holding is timed below.
         val pushedAt = UiClock.nowMs()
@@ -1517,28 +1537,42 @@ class PlaybackSession internal constructor(
         volumeNudge++
     }
 
+    /** Plays at [speed] from now on. Chosen during a hold it ends the hold, and it is the chosen speed that stays. */
     fun setSpeed(speed: Double) {
         touch()
         endBoost()
+        boostEndedMs = Long.MIN_VALUE
         applySpeed(speed)
     }
 
-    /** The picture is held, by a finger or a mouse button, and it plays at [BOOST_SPEED] for as long (PLAY-22). */
+    /** The picture, a key, a remote's OK or a controller's trigger is held, and it plays at [BOOST_SPEED] for as long (PLAY-22, B-375). */
     var boosted by mutableStateOf(false)
         private set
+
+    /** What holds it now. The first of them begins the double speed, and it lasts until the last has let go. */
+    private val holders = HashSet<Any>()
+    private var boostEndedMs = Long.MIN_VALUE
     private var speedBeforeBoost = 1.0
     private var pausedBeforeBoost = false
 
+    /** Whether holding means double speed now: there is a picture with nothing over it. */
+    internal val canBoost: Boolean
+        get() = !closed && player.state.value.status in BOOSTABLE && presentation == PlayerPresentation.FULL && menu == null && error == null &&
+            upNext == null && sceneScrub == null
+
     /**
-     * Plays at [BOOST_SPEED] until [endBoost], a paused film too. False, and nothing happens, unless there is a picture with
-     * nothing over it.
+     * [by] holds the picture, which plays at [BOOST_SPEED] until everything that holds it has let go ([endBoost]), a paused film
+     * too. False, and nothing happens, unless there is a picture with nothing over it.
      */
-    fun startBoost(): Boolean {
-        val state = player.state.value
-        if (closed || boosted || state.status !in BOOSTABLE || presentation != PlayerPresentation.FULL || menu != null || error != null || upNext != null) return false
+    fun startBoost(by: Any = POINTER): Boolean {
+        if (!canBoost) return false
         stillWatching()
+        holders += by
+        if (boosted) return true
+        val state = player.state.value
         cancelSeekHold()
-        speedBeforeBoost = state.speed
+        // Right after another hold the engine may still say its speed; what there was is known.
+        if (boostEndedMs == Long.MIN_VALUE || UiClock.nowMs() - boostEndedMs > ENGINE_SETTLES_MS) speedBeforeBoost = state.speed
         pausedBeforeBoost = state.status == PlayerStatus.PAUSED
         boosted = true
         applySpeed(BOOST_SPEED)
@@ -1546,12 +1580,21 @@ class PlaybackSession internal constructor(
         return true
     }
 
-    /** Let go of, or the player is left or stops by itself: what there was, the speed whichever it was, and the pause. */
-    fun endBoost() {
+    /** [by] has let go. With nothing else holding it, what there was is back. */
+    fun endBoost(by: Any) {
+        if (holders.remove(by) && holders.isEmpty()) endBoost()
+    }
+
+    /** The hold is over, whatever still holds: the player is left, it stops by itself, or something else was asked of it. */
+    fun endBoost() = restore(pause = pausedBeforeBoost)
+
+    private fun restore(pause: Boolean) {
+        holders.clear()
         if (!boosted) return
         boosted = false
+        boostEndedMs = UiClock.nowMs()
         // The pause first, so that nothing of what follows is heard at the other speed.
-        if (pausedBeforeBoost && player.state.value.status in BOOSTABLE) player.pause()
+        if (pause && player.state.value.status in BOOSTABLE) player.pause()
         applySpeed(speedBeforeBoost)
     }
 
@@ -1844,6 +1887,12 @@ class PlaybackSession internal constructor(
 
         /** The speed while a finger is held on the picture. */
         const val BOOST_SPEED = 2.0
+
+        /** The finger or the mouse button on the picture, among what can hold it. */
+        const val POINTER = "pointer"
+
+        /** By when an engine has reported the speed it was given. */
+        private const val ENGINE_SETTLES_MS = 500L
 
         /** One scene where a version has no previews: the right stick still moves, by this much a step. */
         const val FALLBACK_SCENE_MS = 10_000L

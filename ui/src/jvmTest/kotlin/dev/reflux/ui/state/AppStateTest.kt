@@ -274,6 +274,7 @@ class AppStateTest {
         val player = platform.players.single()
 
         assertTrue(app.onKey(Key.SPACE))
+        assertTrue(app.onKeyReleased(Key.SPACE))
         assertEquals(PlayerStatus.PAUSED, player.state.value.status)
         assertTrue(app.onKey(Key.ARROW_RIGHT))
         assertEquals(10_000L, player.state.value.positionMs)

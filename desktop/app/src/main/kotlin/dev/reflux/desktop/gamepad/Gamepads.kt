@@ -135,6 +135,8 @@ internal class GamepadTranslator(
     private val holdMs: Long = 700L,
     /** A button began waiting for its release (true), or stopped waiting: let go, or held long enough (false). */
     private val holding: (GamepadButton, ControllerFamily, Boolean) -> Unit = { _, _, _ -> },
+    /** The right trigger of a controller, by its id, was pulled (true), and later let go or gone with its controller (false). */
+    private val trigger: (String, Boolean) -> Unit = { _, _ -> },
     private val press: (GamepadButton, ControllerFamily) -> Unit,
 ) {
     /** The controller whose buttons were pressed last: the one in the viewer's hands, whose motors rumble. */
@@ -150,6 +152,9 @@ internal class GamepadTranslator(
     )
 
     private val held = mutableMapOf<String, Held>()
+
+    /** The controllers whose right trigger is pulled, as [trigger] was told. */
+    private val pulled = mutableSetOf<String>()
 
     /** The last press taken of each meaning ([meaning]). */
     private val taken = mutableMapOf<GamepadButton, Taken>()
@@ -172,6 +177,10 @@ internal class GamepadTranslator(
      */
     fun update(states: List<GamepadState>, nowMs: Long, active: Boolean = true) {
         held.keys.retainAll(states.mapTo(mutableSetOf()) { it.id })
+        for (id in pulled.filter { id -> states.none { it.id == id && GamepadButton.TRIGGER_RIGHT in it.buttons } }) {
+            pulled -= id
+            trigger(id, false)
+        }
         if (lastUsed != null && states.none { it.id == lastUsed }) lastUsed = null
         for (state in states) {
             val previous = held[state.id] ?: Held().also { known ->
@@ -197,6 +206,7 @@ internal class GamepadTranslator(
                             } else {
                                 press(button, state.family)
                             }
+                            if (button == GamepadButton.TRIGGER_RIGHT && pulled.add(state.id)) trigger(state.id, true)
                         }
                         if (button in DIRECTIONS || repeats(button, state.family)) previous.repeatAt[button] = nowMs + REPEAT_DELAY_MS
                     }
@@ -267,6 +277,7 @@ internal class GamepadInput(
     waitsForRelease: (GamepadButton, ControllerFamily) -> Boolean = { _, _ -> false },
     hold: (GamepadButton, ControllerFamily) -> Unit = { _, _ -> },
     holding: (GamepadButton, ControllerFamily, Boolean) -> Unit = { _, _, _ -> },
+    trigger: (String, Boolean) -> Unit = { _, _ -> },
     /**
      * The right stick of the controller in use (B-029), on the polling thread: its horizontal axis whenever it moves or
      * is held off centre, and null once when that controller is gone (or Reflux is no longer the application in use).
@@ -274,7 +285,7 @@ internal class GamepadInput(
     private val rightStick: (Float?, ControllerFamily) -> Unit = { _, _ -> },
     press: (GamepadButton, ControllerFamily) -> Unit,
 ) : AutoCloseable, dev.reflux.ui.state.ControllerRumble {
-    private val translator = GamepadTranslator(repeats, waitsForRelease, hold, dev.reflux.ui.state.BACK_HOLD_MS, holding, press)
+    private val translator = GamepadTranslator(repeats, waitsForRelease, hold, dev.reflux.ui.state.BACK_HOLD_MS, holding, trigger, press)
 
     @Volatile private var running = true
 

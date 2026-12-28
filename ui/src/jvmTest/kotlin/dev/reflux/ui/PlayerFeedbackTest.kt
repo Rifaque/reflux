@@ -285,6 +285,30 @@ class PlayerFeedbackTest {
         picture().performMouseInput { release(MouseButton.Secondary) }
     }
 
+    /** B-375: held by a key or a trigger the picture looks as it does under a finger, with one sign however many hold it. */
+    @Test
+    fun aKeyAndATriggerLookAsAFingerDoes() = playing(FakePlatform(), 1280, 800) { playing ->
+        runOnIdle { playing.session.touch() }
+        waitForIdle()
+        assertTrue(named("Pause"))
+        runOnIdle { playing.app.onKey(Key.SPACE); playing.app.onTriggerHold("pad", true) }
+        mainClock.advanceTimeBy(300)
+        await("double speed") { playing.session.boosted }
+        waitForIdle()
+        assertEquals(1, onAllNodesWithTag(BOOST_SIGN).fetchSemanticsNodes().size)
+        assertTrue(named("Timeline"))
+        assertFalse(named("Pause") || named("Minimize player"), "the controls are out of the way")
+        save("player-hold-space")
+        runOnIdle { playing.app.onKeyReleased(Key.SPACE) }
+        waitForIdle()
+        assertTrue(there(BOOST_SIGN), "the trigger still holds")
+        runOnIdle { playing.app.onTriggerHold("pad", false) }
+        waitForIdle()
+        assertFalse(there(BOOST_SIGN))
+        assertEquals(1.0, playing.state.speed)
+        assertEquals(PlayerStatus.PLAYING, playing.state.status)
+    }
+
     /** B-365 (a gesture the system takes back is checked on a device: the desktop's test input does not deliver one): whatever takes the hold away takes the speed with it, and the finger that is still there starts nothing. */
     @Test
     fun everyWayOutOfAHoldGivesBackWhatThereWas() = playing(FakePlatform(docksVideo = true, systemVolume = true, masterVolume = FakeSystemVolume(MasterVolume(40, false)), fullscreenMode = FullscreenMode.LANDSCAPE)) { playing ->

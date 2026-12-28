@@ -1958,6 +1958,8 @@ class AppState(
      */
     fun onKey(key: Key, repeat: Boolean = false): Boolean {
         onSignal(InputSignal.KeyPress(key))
+        // Held in the player, its repeats are nobody else's, wherever the viewer has got to meanwhile.
+        if (repeat && speedHold.has(key)) return true
         // The Reflux keyboard first (B-025's priority: the active text editor): its arrows, OK, and Back. Every other
         // key is the field's, which still has focus beneath it: a physical keyboard types straight into it.
         keyboard?.let { session ->
@@ -2006,15 +2008,47 @@ class AppState(
         if (repeat && !browsing && (action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD) && profileGate == null) {
             watching?.let { session -> if (session.menu == null && session.error == null) return run { session.seekKey(action, repeat = true); true } }
         }
-        // A held F is one toggle, not a flicker in and out of fullscreen.
-        if (repeat && !browsing && action == SemanticAction.FULLSCREEN && profileGate == null) return true
+        // A held F is one toggle, not a flicker in and out of fullscreen; nor is a held play key a flicker of the pause.
+        if (repeat && !browsing && (action == SemanticAction.FULLSCREEN || action == SemanticAction.PLAY_PAUSE) && profileGate == null) return true
+        // Space and a remote's OK: a press is play and pause, made when it is let go, and held it is double speed (B-375).
+        if (action == SemanticAction.PLAY_PAUSE && holdsForSpeed(key) && profileGate == null && watching?.let { speedHold.down(key, it, action) } == true) return true
         return dispatch(action)
     }
 
-    /** A key was let go: the held seek's one seek is made. */
-    fun onKeyReleased(key: Key) {
+    /** Double speed for as long as a key or a controller's trigger is held (B-375). */
+    private val speedHold = SpeedHold(scope) { watching }
+
+    /** A keyboard's Space and a remote's OK, which some remotes send as Enter. */
+    private fun holdsForSpeed(key: Key): Boolean = key == Key.SPACE || key == Key.DPAD_CENTER || key == Key.ENTER && platform.television
+
+    /**
+     * A controller's right trigger was pulled or let go, on the controller [by]: held in the full player it is double speed
+     * (B-375). It has no other meaning there; closing the mini-player is its press ([onGamepadButton]).
+     */
+    fun onTriggerHold(by: String, down: Boolean) {
+        val trigger = "trigger:$by"
+        if (!down) return run { speedHold.up(trigger) }
+        if (keyboard == null && profileGate == null) watching?.let { speedHold.down(trigger, it, tap = null) }
+    }
+
+    /** [key] will not be let go here any more, and was no press: the system took it, or its device is gone. */
+    fun onKeyLost(key: Key) = speedHold.lost(key)
+
+    /** Another window has the input: nothing held is held any longer, and nothing held was a press. */
+    fun forgetHolds() {
+        speedHold.forget()
+        playback?.endBoost()
+    }
+
+    /** A key was let go: the held seek's one seek is made, and a held Space or OK ends. True when it was the player's own. */
+    fun onKeyReleased(key: Key): Boolean {
+        if (speedHold.has(key)) {
+            speedHold.up(key)?.let(::dispatch)
+            return true
+        }
         val action = InputMapping.map(key, context)
         if (action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD) watching?.seekKeyReleased()
+        return false
     }
 
     /**

@@ -318,7 +318,7 @@ internal fun runReflux(
                         val timer = javax.swing.Timer(delay.toInt()) { action() }.apply { isRepeats = false; start() }
                         timer::stop
                     },
-                    onReleased = app::onKeyReleased,
+                    onReleased = { app.onKeyReleased(it) },
                 )
                 val trace = KeyTrace.asked(environment.diagnostics::record)
                 val echo = dev.reflux.desktop.gamepad.PressEcho()
@@ -343,9 +343,10 @@ internal fun runReflux(
                 val away = java.beans.PropertyChangeListener { change ->
                     trace?.window(isReflux(change.newValue as? java.awt.Window))
                     if (!isReflux(change.newValue as? java.awt.Window)) {
+                        // Before the keys are taken as let go, which for Space would be a press. A mouse button let go over
+                        // another window may never be heard of here either.
+                        app.forgetHolds()
                         repeats.forget()
-                        // A mouse button let go over another window may never be heard of here.
-                        app.playback?.endBoost()
                     }
                 }
                 focus.addPropertyChangeListener("activeWindow", away)
@@ -363,6 +364,7 @@ internal fun runReflux(
                         waitsForRelease = { button, family -> button == dev.reflux.core.input.InputMapping.cancelButton(family) && app.backWaitsForRelease },
                         hold = { button, family -> SwingUtilities.invokeLater { app.onGamepadHold(button, family) } },
                         holding = { _, _, down -> SwingUtilities.invokeLater { app.backHold(down) } },
+                        trigger = { id, down -> SwingUtilities.invokeLater { app.onTriggerHold(id, down) } },
                         // The right stick (B-029): reported many times a second while held, handed to the UI thread at most
                         // once per pass of its queue, with the latest value.
                         rightStick = { value, family ->

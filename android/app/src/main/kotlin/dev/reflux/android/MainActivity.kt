@@ -519,6 +519,8 @@ class MainActivity : ComponentActivity() {
         val button = Input.gamepadButton(event)
         if (button != null) platform.rumble?.used(event.deviceId)
         if (heldBack(event, button)) return true
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) keyDevices[event.keyCode] = event.deviceId
+        if (button == GamepadButton.TRIGGER_RIGHT && event.repeatCount == 0) app.onTriggerHold(event.deviceId.toString(), down = event.action == KeyEvent.ACTION_DOWN)
         if (event.action == KeyEvent.ACTION_DOWN) {
             val handled = when {
                 button != null -> app.onGamepadButton(button, Input.family(event.device))
@@ -533,11 +535,30 @@ class MainActivity : ComponentActivity() {
                 return true
             }
         } else if (event.action == KeyEvent.ACTION_UP && button == null) {
-            Input.key(event)?.let(app::onKeyReleased)
+            keyDevices.remove(event.keyCode)
+            val key = Input.key(event)
+            // Taken back by the system, it was neither pressed nor let go.
+            if (key != null && event.isCanceled) app.onKeyLost(key)
+            if (key != null && app.onKeyReleased(key)) return true
         }
         // A controller's buttons are Reflux's; the system's fallbacks for them (B as Back) would act twice.
         if (button != null && (event.isFromSource(InputDevice.SOURCE_GAMEPAD) || event.keyCode in KeyEvent.KEYCODE_BUTTON_A..KeyEvent.KEYCODE_BUTTON_MODE)) return true
         return super.dispatchKeyEvent(event)
+    }
+
+    /** Which device each key that is down is on: one that goes away does not say that they were let go. */
+    private val keyDevices = HashMap<Int, Int>()
+
+    /** The controllers whose right trigger is pulled, where it is an axis: some have no button for it at all. */
+    private val pulledTriggers = HashSet<Int>()
+
+    private fun rightTrigger(event: MotionEvent) {
+        val travel = maxOf(event.getAxisValue(MotionEvent.AXIS_RTRIGGER), event.getAxisValue(MotionEvent.AXIS_GAS))
+        val before = event.deviceId in pulledTriggers
+        val pulled = dev.reflux.core.input.TriggerPull.pulled(travel, before)
+        if (pulled == before) return
+        if (pulled) pulledTriggers += event.deviceId else pulledTriggers -= event.deviceId
+        app.onTriggerHold(event.deviceId.toString(), pulled)
     }
 
     /** A Back (a controller's cancel button, or a remote's Back) waiting for its release while the mini-player is up (B-052). */
@@ -601,6 +622,14 @@ class MainActivity : ComponentActivity() {
                 directionsDevice = null
                 stopDirections()
             }
+            pulledTriggers -= deviceId
+            if (begun) {
+                app.onTriggerHold(deviceId.toString(), down = false)
+                keyDevices.filterValues { it == deviceId }.keys.forEach { code ->
+                    keyDevices.remove(code)
+                    Input.key(KeyEvent(KeyEvent.ACTION_UP, code))?.let(app::onKeyLost)
+                }
+            }
             if (deviceId != stickDevice || !begun) return
             stickDevice = null
             app.onRightStick(null, dev.reflux.core.input.ControllerFamily.GENERIC)
@@ -621,6 +650,7 @@ class MainActivity : ComponentActivity() {
                 if (value != 0f || stickDevice == event.deviceId) app.onRightStick(value, Input.family(event.device))
                 stickDevice = if (value != 0f) event.deviceId else null
             }
+            rightTrigger(event)
             val presses = sticks.presses(event, SystemClock.uptimeMillis())
             if (presses.isNotEmpty()) {
                 platform.rumble?.used(event.deviceId)
@@ -660,7 +690,8 @@ class MainActivity : ComponentActivity() {
         // A stick held while a system window took the input never reports its release here.
         if (!hasFocus) {
             stopDirections()
-            if (begun) app.playback?.endBoost()
+            keyDevices.clear()
+            if (begun) app.forgetHolds()
         }
     }
 
