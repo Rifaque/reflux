@@ -196,7 +196,7 @@ d="$HOME/.local/share/reflux-dev"
 REFLUX_HOME="$d" XDG_DATA_HOME="$d/xdg-data" XDG_CONFIG_HOME="$d/xdg-config" ./bin/Reflux
 ```
 
-The commands follow from the code (`AppDirectories.data`, `SingleInstance`, `KeychainSeal`, `LinuxDesktopEntry`, `SystemdUserTimer`); they were written on 2026-12-27 and have not been tried as they stand here.
+The commands follow from the code (`AppDirectories.data`, `SingleInstance`, `KeychainSeal`, `LinuxDesktopEntry`, `SystemdUserTimer`); they were written on 2026-12-27. The Windows ones were used on 2026-12-28 beside a running everyday Reflux: the new folder appeared and Reflux opened as on a first run. The Linux ones have not been tried.
 
 - **Set it for that one start**, as above: never with `setx`, in the system's settings or in a shell profile, where the everyday Reflux would find it too. Give a full path that is not empty.
 - **Before the first use, check** that the new folder has appeared and that Reflux opens as on a first run. If it shows the everyday library, close it: the variable did not reach it.
