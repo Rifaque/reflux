@@ -496,7 +496,7 @@ class AppState(
     }
 
     /**
-     * The interface's size on this device (RC 1 Part 2, O), in percent: one of [UI_SCALES], 100 by default. It scales everything
+     * The interface's size on this device (RC 1 Part 2, O), in percent: one of [uiScales], 100 by default. It scales everything
      * Reflux draws, as the system's own display scaling does, on top of it and of the system's text size; the picture and the
      * subtitles mpv draws are the engine's own and are not scaled.
      */
@@ -504,8 +504,26 @@ class AppState(
         private set
 
     fun setUiScale(percent: Int): Job {
-        uiScale = UI_SCALES.minBy { kotlin.math.abs(it - percent) }
-        return attempt("That couldn't be saved. Try again.") { read { setSetting(UI_SCALE, if (uiScale == 100) null else uiScale.toString()) } }
+        uiScale = uiScales.minBy { kotlin.math.abs(it - percent) }
+        return attempt("That couldn't be saved. Try again.") { read {
+            // A television keeps its choice under a name of its own, 100 too: what was chosen on the old scale is not read again.
+            if (platform.television) setSetting(TV_SCALE, uiScale.toString()) else setSetting(UI_SCALE, if (uiScale == 100) null else uiScale.toString())
+        } }
+    }
+
+    /** The sizes this device offers. */
+    val uiScales: List<Int> get() = if (platform.television) TV_SCALES else UI_SCALES
+
+    /** What the device's density is multiplied by: a television's 100 % is nine tenths of what it draws elsewhere (B-342). */
+    val interfaceZoom: Float get() = uiScale / 100f * if (platform.television) TV_ZOOM else 1f
+
+    /** Whether the next episode begins by itself when one ends: the open profile's choice, on until it is turned off. */
+    var playsNextEpisode by mutableStateOf(true)
+        private set
+
+    fun setPlaysNextEpisode(on: Boolean): Job {
+        playsNextEpisode = on
+        return attempt("That couldn't be saved. Try again.") { read { setProfileSetting(NEXT_EPISODE, if (on) null else "off") } }
     }
 
     fun setMediaAtmosphere(on: Boolean): Job {
@@ -806,7 +824,13 @@ class AppState(
     var navigation: dev.reflux.library.NavigationChoices by mutableStateOf(dev.reflux.library.NavigationChoices(false, dev.reflux.library.BarChoice.None, false))
         private set
 
-    /** The phone bar's fifth destination (D-83): one pinned place, Collections, or none. */
+    /**
+     * A phone's bar, in its order. The place the profile chose for it is a part of the library, so it stands with Movies and Shows;
+     * Search looks through all of them and ends the bar (B-343).
+     */
+    val barDestinations: List<Destination.Section> get() = PrimaryDestinations - Destination.Search + listOfNotNull(barDestination) + Destination.Search
+
+    /** The place in a phone's bar that the profile chooses (D-83): one pinned place, Collections, or none. */
     val barDestination: Destination.Section? get() = when (val bar = navigation.bar) {
         dev.reflux.library.BarChoice.None -> null
         dev.reflux.library.BarChoice.Collections -> Destination.Collections
@@ -2466,6 +2490,7 @@ class AppState(
             profileMoreContrast = contrast
             profileLessMotion = motion
             mediaAtmosphere = atmosphere
+            playsNextEpisode = loaded.third.nextEpisode
         }
         if (before != null && before != activeProfile?.id) {
             keptPages.clear()
@@ -2489,6 +2514,7 @@ class AppState(
         loadProfiles()
         if (continuedFromOutside) return
         val active = activeProfile ?: return
+        openFirstPage()
         // Every device opens the profile it had (B-016; DECISIONS.md, 2026-11-20): a television no longer asks at every
         // start. A profile with a PIN still opens locked, and "Who's watching?" is a press away (B-017).
         profileGate = when {
@@ -2496,6 +2522,17 @@ class AppState(
             active.hasPin -> ProfileGate.Unlock(active, required = true)
             else -> null
         }
+    }
+
+    /** The page the open profile chose to begin on (PERS-01), while nothing else was gone to yet. Back from it leads Home, as from any. */
+    private suspend fun openFirstPage() {
+        val page = when (presentationNow().opensOn) {
+            dev.reflux.library.OpeningPage.HOME -> return
+            dev.reflux.library.OpeningPage.MOVIES -> Destination.Movies
+            dev.reflux.library.OpeningPage.SHOWS -> Destination.Shows
+            dev.reflux.library.OpeningPage.DOWNLOADS -> Destination.Downloads
+        }
+        if (page in destinations && navigator.path == listOf(Destination.Home)) navigator.show(page)
     }
 
     /** Opens the question of who is watching, from the profile entry. */
@@ -2703,6 +2740,7 @@ class AppState(
      * viewer's, from Home.
      */
     private suspend fun changeViewer(returnTo: Destination.Section? = null, change: Library.() -> Unit) {
+        val arriving = profileGate.let { (it as? ProfileGate.Choose)?.required ?: (it as? ProfileGate.Unlock)?.required ?: false }
         finishPlayback()
         closePanels()
         closeKeyboard()
@@ -2715,6 +2753,8 @@ class AppState(
         loadProfiles()
         profileGate = null
         navigator.show(returnTo?.takeIf { it in destinations } ?: Destination.Home)
+        // Nobody was watching before: this is where the profile's visit begins.
+        if (arriving) openFirstPage()
         invalidate()
         watchSources()
     }
@@ -2988,7 +3028,7 @@ class AppState(
     private fun Library.profilePreferences(): ProfilePreferences {
         val atmosphere = (profileSetting(MEDIA_ATMOSPHERE) ?: setting(MEDIA_ATMOSPHERE)) == "on"
         val recent = setting(RECENT_PROFILES).orEmpty().split(',').filter { it.isNotBlank() }.map(::ProfileId)
-        return ProfilePreferences(ProfilePlayback.decode(profileSetting(ProfilePlayback.KEY)), atmosphere, profileSetting(PROFILE_CONTRAST) == "on", profileSetting(PROFILE_MOTION) == "on", recent, setting(ASK_AT_START) == "on")
+        return ProfilePreferences(ProfilePlayback.decode(profileSetting(ProfilePlayback.KEY)), atmosphere, profileSetting(PROFILE_CONTRAST) == "on", profileSetting(PROFILE_MOTION) == "on", recent, setting(ASK_AT_START) == "on", profileSetting(NEXT_EPISODE) != "off")
     }
 
     /** Why the PIN given to delete a profile was not accepted, for the question that asked for it; null when none was refused. */
@@ -3082,7 +3122,10 @@ class AppState(
     val concealsContent: Boolean get() = activeProfile?.hasPin == true || profileGate != null
 
     init {
-        scope.launch { runCatching { read { setting(UI_SCALE) } }.getOrNull()?.toIntOrNull()?.let { stored -> uiScale = UI_SCALES.minBy { kotlin.math.abs(it - stored) } } }
+        scope.launch {
+            runCatching { read { if (platform.television) setting(TV_SCALE) ?: setting(UI_SCALE)?.toIntOrNull()?.let { tvScaleOf(it).toString() } else setting(UI_SCALE) } }
+                .getOrNull()?.toIntOrNull()?.let { stored -> uiScale = uiScales.minBy { kotlin.math.abs(it - stored) } }
+        }
         scope.launch {
             // Both are off until turned on (F-001, F-006). A rumble choice never made, or made before F-006 as "on" (which was kept as
             // nothing at all), is off: nothing tells the two apart.
@@ -3229,6 +3272,7 @@ fun <T> AppState.offlineState(vararg keys: Any?, block: Library.() -> T): State<
 
 /** Where the Media Atmosphere choice is kept ([Library.setting]). */
 internal const val MEDIA_ATMOSPHERE = "appearance.mediaAtmosphere"
+internal const val NEXT_EPISODE = "playback.nextEpisode"
 
 /** A profile asks for more contrast, or less motion, than the device does (PROF-05). */
 /** Which profiles were open, last first, and whether Reflux asks who is watching at every start: of the device (PROF-06, PROF-10). */
@@ -3241,13 +3285,28 @@ internal const val HDR_OUTPUT = "playback.hdrOutput"
 internal const val PROFILE_CONTRAST = "appearance.moreContrast"
 internal const val PROFILE_MOTION = "appearance.lessMotion"
 
-private data class ProfilePreferences(val languages: ProfilePlayback, val atmosphere: Boolean, val contrast: Boolean, val motion: Boolean, val recent: List<ProfileId>, val askAtStart: Boolean)
+private data class ProfilePreferences(val languages: ProfilePlayback, val atmosphere: Boolean, val contrast: Boolean, val motion: Boolean, val recent: List<ProfileId>, val askAtStart: Boolean, val nextEpisode: Boolean)
 
 /** The interface's size, a device setting (RC 1 Part 2, O). */
 internal const val UI_SCALE = "appearance.uiScale"
 
 /** The sizes offered, in percent: a step smaller, the usual, and larger ones. */
 val UI_SCALES = listOf(90, 100, 110, 125, 150)
+
+/** A television's size, on its own scale (B-342). [UI_SCALE] is read where this was never written, and left as it was. */
+internal const val TV_SCALE = "appearance.tvScale"
+
+/**
+ * A television's sizes. Its 100 is what 90 was until Beta 6, which left more of the library in sight; three steps smaller, and
+ * larger ones up to what the largest was.
+ */
+val TV_SCALES = listOf(70, 80, 90, 100, 110, 125, 140, 165)
+
+/** What a television's 100 % is of the system's density. */
+internal const val TV_ZOOM = 0.9f
+
+/** The size on a television's scale that draws as [old] did before it: 90 is the new 100, and who chose larger keeps what they had. */
+internal fun tvScaleOf(old: Int): Int = if (old == 100) 100 else TV_SCALES.minBy { kotlin.math.abs(it * TV_ZOOM - old) }
 
 /** Where people get help and send feedback: the website's support page. */
 const val SUPPORT_URL = "https://reflux.rsxdevelops.dev/support"

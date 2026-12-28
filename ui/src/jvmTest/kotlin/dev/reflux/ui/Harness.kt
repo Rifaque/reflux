@@ -120,6 +120,9 @@ internal enum class ReviewSize(val width: Int, val height: Int, val form: dev.re
     TELEVISION(960, 540, dev.reflux.design.FormFactor.TV, density = 2f);
 
     val television: Boolean get() = this == TELEVISION
+
+    /** Pixels to one of Reflux's own dp at 100 %. */
+    val dp: Float get() = if (television) TV_DP else density
 }
 
 /** Renders [content] by itself in Reflux's theme, as [platform] and the size would have it: one component, not a page. */

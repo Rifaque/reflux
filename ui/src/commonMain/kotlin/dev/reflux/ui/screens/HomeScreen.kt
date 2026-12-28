@@ -86,6 +86,7 @@ import dev.reflux.ui.ReportPageScroll
 import dev.reflux.ui.activityLabel
 import dev.reflux.ui.components.ArtworkImage
 import dev.reflux.ui.components.rememberArtwork
+import dev.reflux.ui.components.PreparesArtwork
 import dev.reflux.ui.components.rememberPageTone
 import dev.reflux.ui.components.ReportMaterialBackdrop
 import androidx.compose.ui.layout.layout
@@ -201,6 +202,17 @@ internal fun HomeScreen(app: AppState) {
         val focusEntry = dev.reflux.ui.components.LocalFocusEntry.current
         val focusScreen = dev.reflux.ui.components.LocalFocusScreen.current
         KeepsPlaceAsCardsChange(list) { focusEntry?.left?.get(focusScreen)?.let { on -> home.rows.firstOrNull { on.startsWith("${it.id}/") }?.id } }
+        // The first cards of the rows that come next are decoded before their row is in view (B-340).
+        val profile = LocalLayout.current
+        val above = 1
+        PreparesArtwork(
+            count = home.rows.size * CARDS_IN_VIEW, ahead = 2 * CARDS_IN_VIEW, behind = CARDS_IN_VIEW, key = home.rows,
+            view = { list.layoutInfo.visibleItemsInfo.let { seen ->
+                if (seen.isEmpty()) IntRange.EMPTY
+                else ((seen.first().index - above).coerceAtLeast(0) * CARDS_IN_VIEW)..((seen.last().index - above + 1).coerceAtLeast(0) * CARDS_IN_VIEW - 1)
+            } },
+            picture = { index -> home.rows[index / CARDS_IN_VIEW].pictureOf(index % CARDS_IN_VIEW, profile) },
+        )
         val heroPx = with(LocalDensity.current) { heroHeight.toPx() }
         ReportMaterialBackdrop(heroImage ?: heroPoster) { list.artworkPresence(heroPx) }
         // Where the artwork runs under the navigation, the page's own content starts after it.
@@ -936,6 +948,20 @@ private fun ButtonsAndDots(
 /** How long a row that is come back to keeps its place: a third of a second, by when the page has its focus. */
 private const val RETURN_FRAMES = 20
 
+/** How many cards of a row are made ready past its edge, and how many of a row that is not in view yet. */
+private const val CARDS_AHEAD = 4
+private const val CARDS_IN_VIEW = 9
+
+/** What the card at [index] shows, and how wide: as [PosterCard], [WideCard] and [dev.reflux.ui.components.EpisodeWideCard] ask for it. */
+private fun HomeRowModel.pictureOf(index: Int, layout: dev.reflux.design.LayoutProfile): Pair<List<dev.reflux.core.model.ArtworkLocator>, Dp>? {
+    val card = cards.getOrNull(index) ?: return null
+    return when {
+        wide && id == "episodes" -> null
+        wide -> ArtworkChoice.landscape(card.wide, card.poster, 16f / 9f) to (layout.posterWidthDp * 1.9f).dp
+        else -> ArtworkChoice.portrait(card.poster, card.wide) to layout.posterWidthDp.dp
+    }
+}
+
 @Composable
 private fun RowSection(app: AppState, row: HomeRowModel) {
     val layout = LocalLayout.current
@@ -988,6 +1014,11 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
         } else androidx.compose.runtime.withFrameNanos { }
         if (state.layoutInfo.visibleItemsInfo.none { it.key == wanted && it.offset + it.size > 0 && it.offset < state.layoutInfo.viewportEndOffset }) state.scrollToItem(index)
     }
+    PreparesArtwork(
+        count = row.cards.size, ahead = CARDS_AHEAD, behind = 1, key = row.cards,
+        view = { state.layoutInfo.visibleItemsInfo.let { seen -> if (seen.isEmpty()) IntRange.EMPTY else seen.first().index..seen.last().index } },
+        picture = { index -> row.pictureOf(index, layout) },
+    )
     KeepsPlaceAsCardsChange(state) { entry?.left?.get(screen)?.takeIf { it.startsWith("${row.id}/") }?.removePrefix("${row.id}/") }
     Column {
         SectionHeader(

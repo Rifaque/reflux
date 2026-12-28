@@ -68,7 +68,7 @@ class PlayerChromeLayoutTest {
         measured(1280, 720, television = true) { _, m -> small = m.timelineHeight }
         measured(3840, 2160, television = true) { _, m -> big = m.timelineHeight }
         assertEquals(small, big, "a television is sized by distance, not by pixels")
-        assertEquals(28f, small, 1f)
+        assertEquals(28f, small / dev.reflux.ui.state.TV_ZOOM, 1f)
     }
 
     /**

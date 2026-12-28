@@ -152,7 +152,7 @@ class SidebarPolishTest {
             mainClock.advanceTimeBy(1_500)
             val column = onNodeWithTag(NAVIGATION_COLUMN, useUnmergedTree = true).bounds()
             fun name() = onAllNodes(isRoot())[0].captureToImage().toPixelMap().let { p ->
-                val foot = (NAME_FOOT * TV_DENSITY).toInt()
+                val foot = (NAME_FOOT * TV_DP).toInt()
                 (0 until foot).flatMap { y -> (0 until column.right.toInt()).map { x -> p[x, y] } }
             }
             val before = name()
@@ -164,14 +164,14 @@ class SidebarPolishTest {
             assertTrue(list.config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value() > 0f, "scrolled")
             assertTrue(before == name(), "Reflux's name as it was")
             val pixels = onAllNodes(isRoot())[0].captureToImage().toPixelMap()
-            val under = (NAME_ENDS * TV_DENSITY).toInt()..((NAME_ENDS + 7) * TV_DENSITY).toInt()
+            val under = (NAME_ENDS * TV_DP).toInt()..((NAME_ENDS + 7) * TV_DP).toInt()
             assertEquals(1, under.flatMap { y -> (4 until column.right.toInt() - 4).map { x -> pixels[x, y] } }.distinct().size, "nothing in the room under it")
         }
     }
 
     private companion object {
         /** Where a television's name ends: its margin and its height. */
-        const val NAME_ENDS = 28 + 20
+        const val NAME_ENDS = 30 + 20
 
         /** Down to here nothing of the first destination's focus light reaches, while it is at its place. */
         const val NAME_FOOT = NAME_ENDS - 3

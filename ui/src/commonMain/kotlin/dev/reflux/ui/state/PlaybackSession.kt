@@ -91,7 +91,10 @@ data class VolumeReading(val level: Int, val muted: Boolean, val system: Boolean
     val shown: Int get() = if (muted) 0 else level
 }
 
-data class UpNext(val entry: LibraryEntry, val totalMs: Long, val remainingMs: Long, val asks: Boolean)
+data class UpNext(val entry: LibraryEntry, val totalMs: Long, val remainingMs: Long, val asks: Boolean, /** It asks because the viewer turned off going on by itself. */ val offered: Boolean = false) {
+    /** What is asked, in a few words; null while it goes on by itself. */
+    val question: String? get() = if (!asks) null else if (offered) "Up next" else "Still watching?"
+}
 
 /**
  * The player's lists, one level below the transport controls (docs/product/PLAYBACK.md, "The player's lists"). [EPISODES]
@@ -1769,6 +1772,10 @@ class PlaybackSession internal constructor(
     private fun onEnded() {
         menu = null
         val following = next
+        if (following != null && !app.playsNextEpisode) {
+            upNext = UpNext(following, 0, 0, asks = true, offered = true)
+            return
+        }
         when (val decision = autoplay.onEnded(hasNext = following != null)) {
             is AutoplayPolicy.Decision.Countdown -> {
                 upNext = UpNext(following!!, decision.countdownMs, decision.countdownMs, asks = false)

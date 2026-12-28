@@ -326,7 +326,7 @@ internal val PageBarHeight = 64.dp
 /** How far below the top bar its scrim fades out, once a page has scrolled. */
 internal val TopBarScrimFade = 24.dp
 
-private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompts: Boolean, bars: SystemBars, artworkPage: Boolean, dock: MiniPlayerDock? = null, navigationWidth: Float = navigation.widthDp, topPrompts: Boolean = false, typing: Boolean = false): ChromeInsets {
+private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompts: Boolean, bars: SystemBars, artworkPage: Boolean, dock: MiniPlayerDock? = null, navigationWidth: Float = navigation.widthDp, topPrompts: Boolean = false, typing: Boolean = false, overscan: Float = 0f): ChromeInsets {
     val insets = when (navigation) {
         // A page reached from somewhere has a way back in its top corner; with a controller in hand, its
         // button prompts sit above the sections, and the page ends clear of them too.
@@ -334,7 +334,9 @@ private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompt
         // A remote has its own Back: a television's pages start close to the top of its safe area (a page that opens on artwork reaches the window's top).
         // With a controller's prompts across its top, a page that starts with a control (Search's field) starts beneath them,
         // where focus already stops (B2-017): the field cannot scroll any lower than where the page starts (H2 to H4, B-144).
-        NavigationStyle.TV_RAIL -> ChromeInsets(top = if (topPrompts && !artworkPage) PageBarHeight else 36.dp, bottom = 32.dp, start = navigationWidth.dp)
+        NavigationStyle.TV_RAIL -> ChromeInsets(top = if (topPrompts && !artworkPage) PageBarHeight else maxOf(36.dp, overscan.dp + 6.dp), bottom = maxOf(32.dp, overscan.dp), start = navigationWidth.dp)
+        // A phone on its side is low, and its sections have nothing in that bar: they start at the top (B-344).
+        NavigationStyle.COMPACT_RAIL -> ChromeInsets(top = if (onSection && !prompts) 14.dp else PageBarHeight, bottom = 32.dp, start = navigationWidth.dp)
         else -> ChromeInsets(top = PageBarHeight, bottom = 32.dp, start = navigationWidth.dp)
     }
     // Edge to edge: the page is drawn under the system's bars, and its content starts clear of them.
@@ -369,7 +371,7 @@ fun RefluxTheme(app: AppState, modifier: Modifier = Modifier, content: @Composab
     // The interface's size (O): the device's density times the viewer's choice, before anything is measured, so the layout
     // follows (a larger interface on a narrow window is laid out as the narrower window it now is), as a browser's zoom does.
     val system = LocalDensity.current
-    val scaled = remember(system, app.uiScale) { Density(system.density * app.uiScale / 100f, system.fontScale) }
+    val scaled = remember(system, app.interfaceZoom) { Density(system.density * app.interfaceZoom, system.fontScale) }
     CompositionLocalProvider(LocalDensity provides scaled) { ScaledTheme(app, modifier, content) }
 }
 
@@ -386,7 +388,10 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
         // Another kind of input has other sizes. They come when its press is over: the control pressed stays where it is (B-297).
         val sized = remember { arrayOf(app.input.modality) }
         if (!app.pressing) sized[0] = app.input.modality
-        val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, sized[0], app.navigationCollapsed, railName)
+        // From the pixels and the scale in force now: maxWidth goes by the scale of the last measure, so that after a change of
+        // Interface size the columns and the margins stayed those of the size before until the next start (B-342).
+        val (wide, high) = with(LocalDensity.current) { constraints.maxWidth.toDp().value to constraints.maxHeight.toDp().value }
+        val target = AdaptiveLayout.profile(wide, high, app.platform.television, sized[0], app.navigationCollapsed, railName)
             .presented(presentation)
             // What the page does, and whether it shows focus, goes by the input there is now.
             .let { layout ->
@@ -425,6 +430,7 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
         val layout = target.copy(posterWidthDp = posterWidth, focusScale = focusScale, minTargetDp = minTarget)
         CompositionLocalProvider(
             LocalLayout provides layout,
+            dev.reflux.ui.components.LocalLibraryLook provides presentation,
             LocalAccessibility provides accessibility,
             LocalMovingSigns provides remember { dev.reflux.ui.components.MovingSigns() },
             LocalDensity provides remember(density, accessibility.textScale) { Density(density.density, density.fontScale * accessibility.textScale) },
@@ -686,7 +692,7 @@ fun RefluxApp(
         val typing = app.typingOnPhone
         val dock = layout.dock?.takeIf { app.docked != null && !app.dockGivesWay }
         val topPrompts = app.namesButtons && !app.hintsHidden && app.keyboard == null
-        val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, layout.navigationWidthDp, topPrompts, typing)
+        val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, layout.navigationWidthDp, topPrompts, typing, layout.overscanDp)
         // A television is only ever operated through focus, so something always has it: when a screen
         // appears, or what had focus goes away, it lands where the user left off or on the main action.
         if (layout.formFactor == FormFactor.TV) {
@@ -787,7 +793,7 @@ fun RefluxApp(
                         val deeper = remember { BooleanArray(1) }
                         // Where each page keeps its own place while it leaves: beside the navigation column, or, on a phone's rail, under it.
                         fun insetsOf(destination: Destination, depth: Int) =
-                            chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, layout.navigationWidthDp, topPrompts, typing)
+                            chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, layout.navigationWidthDp, topPrompts, typing, layout.overscanDp)
                         // A page that scales scales about its own middle, not the window's (B-228): beside the column it would otherwise travel.
                         val pagesWidth = remember { IntArray(1) }
                         fun middleOf(at: PageAt): androidx.compose.ui.graphics.TransformOrigin {
@@ -803,7 +809,12 @@ fun RefluxApp(
                             transitionSpec = {
                                 // What the arriving page is to the one it replaces is what its motion says (F-008). The page that
                                 // leaves is not clipped: one that opens on artwork reaches under the navigation.
-                                val between = relation(initialState, targetState, app.pins.map { it.destination })
+                                val between = relation(
+                                    initialState, targetState,
+                                    // As the navigation in sight has them: a phone's bar ends with Search, and what is not in it comes after.
+                                    if (layout.formFactor == FormFactor.PHONE) (app.barDestinations + app.pins.map { it.destination } + Destination.Collections).distinct()
+                                    else PrimaryDestinations + app.pins.map { it.destination } + Destination.Collections,
+                                )
                                 deeper[0] = between == dev.reflux.design.PageRelation.DEEPER
                                 pageTransition(
                                     between, motion, sideways = !sideNavigation, travel = with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() },
@@ -856,11 +867,12 @@ fun RefluxApp(
                     }
                     // What has scrolled up under the top bar is faded out rather than left showing through it: on a
                     // television, where pages move a row at a time; and beside a navigation down the side (tablet,
-                    // desktop) on a page with its way back floating in that bar, where rows otherwise passed behind
+                    // desktop) or on a phone's page of rows, with its way back floating in that bar, where rows otherwise passed behind
                     // and beside the Back button (a show's season tabs on a tablet). The band is the chrome's own top
-                    // inset, status bar included. A phone's corner Back is left as it was.
+                    // inset, status bar included.
+                    // Back as it was where a page opens on artwork; a page of rows went on under it in plain sight (B-344).
                     val scrimsTopBar = layout.formFactor == FormFactor.TV ||
-                        (layout.navigation.vertical && app.navigator.stacked)
+                        (app.navigator.stacked && (layout.navigation.vertical || !opensOnArtwork(app.navigator.current)))
                     if (scrimsTopBar) {
                         val fade by animateFloatAsState(if (page.scrolled) 1f else 0f, Motion.navigation.tween())
                         val background = RefluxColors.background
@@ -897,14 +909,14 @@ fun RefluxApp(
 internal data class PageAt(val destination: Destination, val depth: Int, val section: Destination = destination, val finished: Boolean = false)
 
 /** Where a page is in the navigation's order, and in which part of it; null for one that is in none. */
-private fun place(page: Destination, pins: List<Destination>): Pair<Int, Boolean>? =
-    (PrimaryDestinations + pins + Destination.Collections).indexOf(page).takeIf { it >= 0 }?.let { it to true }
+private fun place(page: Destination, library: List<Destination>): Pair<Int, Boolean>? =
+    library.indexOf(page).takeIf { it >= 0 }?.let { it to true }
         ?: dev.reflux.ui.state.UtilityDestinations.indexOf(page).takeIf { it >= 0 }?.let { it to false }
 
-internal fun relation(from: PageAt, to: PageAt, pins: List<Destination> = emptyList()): dev.reflux.design.PageRelation {
+internal fun relation(from: PageAt, to: PageAt, library: List<Destination> = PrimaryDestinations + Destination.Collections): dev.reflux.design.PageRelation {
     // Another section chosen from inside this one is along the navigation, from the section; its own page is the way back.
-    val a = place(from.destination, pins) ?: place(from.section, pins).takeIf { place(to.destination, pins) != null && from.section != to.section }
-    val b = place(to.destination, pins)
+    val a = place(from.destination, library) ?: place(from.section, library).takeIf { place(to.destination, library) != null && from.section != to.section }
+    val b = place(to.destination, library)
     return dev.reflux.design.PageRelation.of(
         from.depth, to.depth, a?.first, b?.first, sameArea = a?.second == b?.second, flow = to.finished && !from.finished,
     )
@@ -1378,7 +1390,7 @@ private fun BoxScope.CompactNavigation(app: AppState) {
             }
             // The bar is as wide as its destinations and no wider: a compact capsule that floats over the page. Four, and a fifth
             // where the profile chose one of its places for it (D-83): a pinned source or library, or Collections.
-            val barDestinations = PrimaryDestinations + listOfNotNull(app.barDestination)
+            val barDestinations = app.barDestinations
             val five = barDestinations.size > PrimaryDestinations.size
             val track = remember { SelectionTrack() }
             // Where focus is shown (a controller, a keyboard), each destination is drawn smaller than the bar, with room
@@ -1548,7 +1560,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                 .focusProperties { onEnter = { focus.focusCurrent() } }
                 .focusGroup()
                 .selectableGroup()
-                .padding(top = if (television) 28.dp else if (compact) 12.dp else 22.dp, bottom = (if (television) 28.dp else if (compact) 12.dp else 22.dp) - RailRingRoom)
+                .padding(top = if (television) maxOf(28.dp, layout.overscanDp.dp) else if (compact) 12.dp else 22.dp, bottom = (if (television) maxOf(28.dp, layout.overscanDp.dp) else if (compact) 12.dp else 22.dp) - RailRingRoom)
                 .padding(horizontal = if (television) 10.dp else if (sidebar) SIDEBAR_INSET else if (compact) 6.dp else RAIL_INSET),
             horizontalAlignment = if (sidebar || wide) Alignment.Start else Alignment.CenterHorizontally,
         ) {
@@ -1598,7 +1610,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
             // A phone's rail, on its side, has the height for what its bar holds upright, and one more: its utility area is the
             // one profile entry (docs/product/NAVIGATION.md, section 3). Elsewhere: the library, the places the profile put
             // beside it (its pins and, where shown, Collections, D-83), then the utility area.
-            val shownDestinations = if (compact) PrimaryDestinations + listOfNotNull(app.barDestination) + Destination.Profiles else app.navigationDestinations
+            val shownDestinations = if (compact) app.barDestinations + Destination.Profiles else app.navigationDestinations
             // With six pinned places a short window, or a television, has more destinations than height: the list scrolls under
             // Reflux's name, and what has focus is brought into sight (AC-SRC-01-3). Where there is room the utility area keeps the foot.
             // The ring's room at its head is taken from the space under the name, so the destinations keep their places.

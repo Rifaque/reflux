@@ -129,6 +129,8 @@ data class LayoutProfile(
     val dock: MiniPlayerDock? = null,
     /** How much of the window's width the navigation keeps now, in dp: less than [NavigationStyle.widthDp] while collapsed (F-P1). */
     val navigationWidthDp: Float = navigation.widthDp,
+    /** What a television's screen may cut off at its top and at its foot, in dp: nothing to read or to choose stands in it. 0 elsewhere. */
+    val overscanDp: Float = 0f,
 ) {
     /** Whether the sidebar is shrunk to its icons (F-P1). */
     val navigationCollapsed: Boolean get() = navigationWidthDp < navigation.widthDp
@@ -231,6 +233,7 @@ object AdaptiveLayout {
             navigation = navigation,
             dock = dock(navigation, widthDp, navigationWidth),
             navigationWidthDp = navigationWidth,
+            overscanDp = if (formFactor == FormFactor.TV) heightDp * 0.05f else 0f,
         )
     }
 

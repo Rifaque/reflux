@@ -1148,12 +1148,15 @@ private fun UpNextCard(session: PlaybackSession, prompt: UpNext, modifier: Modif
     val next = listOfNotNull(caption, title).joinToString(" · ")
     Notice(
         modifier,
-        if (prompt.asks) "Still watching?" else "Up next in ${ceil(prompt.remainingMs / 1000.0).toInt()}",
+        prompt.question ?: "Up next in ${ceil(prompt.remainingMs / 1000.0).toInt()}",
         next,
         // The countdown changes every second; what is said is said once.
-        said = if (prompt.asks) "Still watching?" else "Up next: $next",
+        said = if (prompt.asks && !prompt.offered) "Still watching?" else "Up next: $next",
     ) {
-        if (prompt.asks) {
+        if (prompt.offered) {
+            Button("Play", { session.continueWatching() }, icon = Icon.PLAY, style = ButtonStyle.PRIMARY)
+            Button("Close", { session.close() })
+        } else if (prompt.asks) {
             Button("Keep watching", { session.continueWatching() }, icon = Icon.PLAY, style = ButtonStyle.PRIMARY)
             Button("Stop", { session.close() })
         } else {

@@ -128,7 +128,7 @@ class SourcesStyleTest {
     @Test
     fun everyActionIsReachedByTheDirections() {
         val world = world()
-        val arranged = listOf("Icon of Films", "Move Kids up", "Move Films down", "Hide Kids from the navigation", "Unpin Breaking Bad", "Sources, where places are pinned", "Show Collections", "Open Collections")
+        val arranged = listOf("Icon of Films", "Move Kids up", "Move Films down", "Hide Kids from the navigation", "Unpin Breaking Bad", "Sources, where places are pinned", "Collections page")
         val pinned = listOf("Add media", "Arrange navigation", "Films, library of Living Room", "Move Kids up", "Move Films down", "Unpin Breaking Bad")
         for (television in listOf(false, true)) for ((destination, wanted) in listOf(Destination.NavigationLayout to arranged, Destination.Sources to pinned)) {
             page(world, destination, if (television) 960 else 1280, if (television) 540 else 800, television) { app ->

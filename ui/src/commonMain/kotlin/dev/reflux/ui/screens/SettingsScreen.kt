@@ -69,6 +69,7 @@ internal fun SettingsScreen(app: AppState) {
     val all = settings(app)
     val field = remember { FocusRequester() }
     if (query.isNotEmpty()) ClosesOnBack(app) { query = "" }
+    val sideways = LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.COMPACT_RAIL
     Page {
         // One with its heading: come back up to, the page is at its start, not with the field under the edge.
         item(key = "heading") {
@@ -105,15 +106,23 @@ internal fun SettingsScreen(app: AppState) {
             }
             return@Page
         }
-        SettingsCategory.entries.filter { category -> all.any { it.category == category && it.onPage } || category == SettingsCategory.ABOUT }.forEachIndexed { at, category ->
-            item(key = "category/$category") {
-                val back = rememberFocusReturn("settings/$category")
-                Option(category.icon, category.title, category.summary(all), (if (at == 0) Modifier.initialFocus() else Modifier).then(back.modifier), plate = false) {
-                    back.leaving()
-                    app.navigator.open(Destination.SettingsPage(category))
-                }
+        val categories = SettingsCategory.entries.filter { category -> all.any { it.category == category && it.onPage } || category == SettingsCategory.ABOUT }
+        val option: @Composable (SettingsCategory, Modifier) -> Unit = { category, modifier ->
+            val back = rememberFocusReturn("settings/$category")
+            Option(category.icon, category.title, category.summary(all), modifier.then(if (category == categories.first()) Modifier.initialFocus() else Modifier).then(back.modifier), plate = false) {
+                back.leaving()
+                app.navigator.open(Destination.SettingsPage(category))
             }
         }
+        // A phone on its side is wide and low: two beside each other, so that all of them are in sight sooner (B-344).
+        if (sideways) categories.chunked(2).forEach { pair ->
+            item(key = "category/${pair.first()}") {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    pair.forEach { category -> Box(Modifier.weight(1f)) { option(category, Modifier) } }
+                    if (pair.size == 1) Box(Modifier.weight(1f))
+                }
+            }
+        } else categories.forEach { category -> item(key = "category/$category") { option(category, Modifier) } }
     }
 }
 
@@ -136,7 +145,7 @@ private fun SettingsCategory.summary(all: List<Setting>): String {
     fun part(key: String, words: String) = words.takeIf { key in keys }
     val parts = when (this) {
         SettingsCategory.APPEARANCE -> listOfNotNull("Home", "navigation", "posters", part("ui-scale", "interface size"), part("controller-rumble", "controllers"))
-        SettingsCategory.PLAYBACK -> listOf("HDR output")
+        SettingsCategory.PLAYBACK -> listOfNotNull("The next episode", part("hdr-output", "HDR output"))
         SettingsCategory.AUDIO -> listOfNotNull("Languages", part("menu-sounds", "menu sounds"), "sound for a receiver".takeIf { keys.any { it.startsWith("passthrough/") } })
         SettingsCategory.SUBTITLES -> listOf("Languages", "when they show", "how they look")
         SettingsCategory.DOWNLOADS -> listOfNotNull("What is kept ready", "watched copies", "storage", part("downloads-folder", "folder"))
@@ -320,7 +329,9 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
             Option(icon, title, body, modifier.then(back.modifier)) { back.leaving(); open() }
         })
     led("home-layout", Icon.HOME, "Home", "Choose which rows Home shows, and their order", "rows order continue watching recently added layout hide repeat repeated twice duplicate titles once", SettingsCategory.APPEARANCE, group = "places") { app.navigator.open(Destination.HomeLayout) }
-    led("navigation", Icon.PIN, "Navigation", "Choose which pinned sources and libraries the navigation shows, their icons and order, and Collections' place", "pins pinned sidebar bar tabs icons collections order hide", SettingsCategory.APPEARANCE, group = "places") { app.navigator.open(Destination.NavigationLayout) }
+    led("navigation", Icon.PIN, "Navigation", "Pinned places, their icons and order, and the Collections page", "pins pinned sidebar bar tabs icons collections order hide", SettingsCategory.APPEARANCE, group = "places") { app.navigator.open(Destination.NavigationLayout) }
+    // Its home is the Navigation page (B-343); looked for by name, the switch itself is found.
+    add(Setting("collections-page", "Collections page", "navigation sidebar bar show hide film series", SettingsCategory.APPEARANCE, SettingScope.PROFILE, onPage = false) { modifier -> CollectionsSwitch(app, modifier) })
     addAll(lookSettings(app))
     addAll(languageSettings(app))
     // Notifications of new media, where the platform can run while Reflux is closed (NOTIF-06): its own file.
@@ -362,8 +373,8 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
             "Everything Reflux shows, larger or smaller, on top of your system's own settings. The picture and subtitles keep their size.",
             "${app.uiScale}%",
             order = app.uiScale,
-            previous = dev.reflux.ui.state.UI_SCALES.lastOrNull { it < app.uiScale }?.let { { app.setUiScale(it) } },
-            next = dev.reflux.ui.state.UI_SCALES.firstOrNull { it > app.uiScale }?.let { { app.setUiScale(it) } },
+            previous = app.uiScales.lastOrNull { it < app.uiScale }?.let { { app.setUiScale(it) } },
+            next = app.uiScales.firstOrNull { it > app.uiScale }?.let { { app.setUiScale(it) } },
             modifier = modifier,
         )
     })
@@ -430,6 +441,13 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
             })
         }
     }
+    add(Setting("next-episode", "Play the next episode", "autoplay auto play countdown binge up next continue", SettingsCategory.PLAYBACK, SettingScope.PROFILE) { modifier ->
+        SwitchRow(
+            "Play the next episode",
+            if (app.playsNextEpisode) "When an episode ends, the next begins after ten seconds." else "When an episode ends, Reflux offers the next and waits.",
+            app.playsNextEpisode, modifier,
+        ) { app.setPlaysNextEpisode(!app.playsNextEpisode) }
+    })
     if (app.platform.offersHdrChoice) {
         add(Setting("hdr-output", "HDR output", "picture hdr10 hlg dolby vision colour tone mapping sdr display tv", SettingsCategory.PLAYBACK, SettingScope.DEVICE) { modifier ->
             SwitchRow(

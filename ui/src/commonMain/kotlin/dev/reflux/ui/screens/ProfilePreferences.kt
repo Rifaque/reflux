@@ -122,7 +122,7 @@ internal fun sharedDeviceSettings(app: AppState): List<Setting> = buildList {
     add(Setting("source-guests", "Sources guests see", "$shared hide show source", SettingsCategory.PRIVACY, SettingScope.DEVICE, group = "sight", groupTitle = "Who sees which source") { modifier ->
         Several("Sources guests see", null) {
             app.sharedList.forEachIndexed { at, source ->
-                SwitchRow(source.displayName, "Shown to a guest.", source.forGuests, if (at == 0) modifier else Modifier) { app.setSourceSeenByGuests(source.id, !source.forGuests) }
+                SwitchRow(source.displayName, if (source.forGuests) "Shown to a guest." else "Hidden from a guest.", source.forGuests, if (at == 0) modifier else Modifier) { app.setSourceSeenByGuests(source.id, !source.forGuests) }
             }
         }
     })

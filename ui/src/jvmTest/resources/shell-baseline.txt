@@ -8,4 +8,4 @@ tablet, split in two (640x800): RAIL, dock BAR 328x70 | Home x12 w64; Movies x12
 desktop, smallest window (1200x600): SIDEBAR, dock CARD 336x256 | Home x14 w188; Movies x14 w188; Shows x14 w188; Search x14 w188; Sources x14 w188; Settings x14 w188; Profiles x14 w188 | first top 74
 desktop (1440x900): SIDEBAR, dock CARD 336x256 | Home x14 w188; Movies x14 w188; Shows x14 w188; Search x14 w188; Sources x14 w188; Settings x14 w188; Profiles x14 w188 | first top 74
 desktop, large (1920x1080): SIDEBAR, dock CARD 336x256 | Home x14 w188; Movies x14 w188; Shows x14 w188; Search x14 w188; Sources x14 w188; Settings x14 w188; Profiles x14 w188 | first top 74
-television (960x540): TV_RAIL, dock none | Home 10,66 44x38; Movies 10,108 44x38; Shows 10,150 44x38; Search 10,192 44x38; Sources 10,390 44x38; Settings 10,432 44x38; Profiles 10,474 44x38
+television (960x540): TV_RAIL, dock none | Home 9,61 40x34; Movies 9,99 40x34; Shows 9,136 40x34; Search 9,174 40x34; Sources 9,404 40x34; Settings 9,442 40x34; Profiles 9,479 40x34

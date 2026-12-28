@@ -5,7 +5,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import dev.reflux.ui.state.AppState
-import dev.reflux.ui.state.UI_SCALES
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -14,13 +13,13 @@ import kotlin.test.assertTrue
 class HeroControlsFitTest {
     private fun DesktopComposeUiTest.everySize(app: AppState, name: String) {
         awaitText("Recently Added")
-        for (scale in UI_SCALES) {
+        for (scale in app.uiScales) {
             runOnIdle { app.setUiScale(scale) }
             mainClock.advanceTimeBy(1_000)
             waitForIdle()
-            if (onAllNodes(hasContentDescription("Previous suggestion")).fetchSemanticsNodes().isEmpty()) continue
+            // The strip has two forms, and only the one that fits is placed: the other may still be there from the size before.
+            val arrow = onAllNodes(hasContentDescription("Previous suggestion")).fetchSemanticsNodes().singleOrNull { node -> generateSequence(node.layoutInfo) { it.parentInfo }.all { it.isPlaced } }?.boundsInRoot ?: continue
             val button = onAllNodes(hasText("Details"))[0].fetchSemanticsNode().boundsInRoot
-            val arrow = onNode(hasContentDescription("Previous suggestion")).fetchSemanticsNode().boundsInRoot
             save("hero-$name-$scale")
             assertTrue(button.right <= arrow.left || button.bottom <= arrow.top, "$name at $scale: $button and $arrow")
         }

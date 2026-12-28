@@ -39,6 +39,9 @@ internal const val TV_WIDTH = 960
 internal const val TV_HEIGHT = 540
 internal const val TV_DENSITY = 2f
 
+/** What Reflux's dp are there at 100 %: a television's interface is drawn a tenth smaller than its system's (B-342). */
+internal const val TV_DP = TV_DENSITY * dev.reflux.ui.state.TV_ZOOM
+
 @OptIn(ExperimentalTestApi::class)
 internal fun television(
     world: TestWorld = populated(),
@@ -201,10 +204,10 @@ class TelevisionTest {
         await("the navigation") { inRail() }
         runOnIdle { app.navigator.show(Destination.Movies) }
         awaitText("10 titles")
-        // Five titles across beside the rail, and the grid starts on its first.
+        // Six titles across beside the rail, and the grid starts on its first.
         awaitFocusOn("Alien", hasContentDescription("Alien", substring = true))
         val posters = onAllNodesWithContentDescription("", substring = true).fetchSemanticsNodes().map { it.boundsInRoot.onCanvas() }.filter { it.height > it.width * 1.2f }
-        assertEquals(5, posters.count { it.top < posters.minOf { poster -> poster.top } + 12f })
+        assertEquals(6, posters.count { it.top < posters.minOf { poster -> poster.top } + 12f })
         save("tv-movies")
 
         // Search starts in its field; what was typed is understood and shown, and down reaches the results.

@@ -162,6 +162,10 @@ internal fun ProfilesScreen(app: AppState) {
         // so that it is in sight, and Back comes back here (docs/product/NAVIGATION.md, section 2).
         if (phone) {
             item(key = "utility") { Section("More") }
+            // The page the bar has no room for is one press away here, as the pinned places are.
+            if (app.navigation.collectionsShown && app.barDestination != Destination.Collections) {
+                item(key = "collections") { UtilityLink(app, Destination.Collections, Icon.LIBRARY, "Collections", "Film series, and the collections of your servers.") }
+            }
             if (Destination.Downloads in app.utilityDestinations) {
                 item(key = "downloads") { UtilityLink(app, Destination.Downloads, Icon.DOWNLOAD, "Downloads", "Everything kept on this device for watching offline.") }
             }

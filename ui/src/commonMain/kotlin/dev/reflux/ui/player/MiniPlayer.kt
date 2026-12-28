@@ -84,7 +84,7 @@ internal fun miniStatus(session: PlaybackSession, state: PlayerState): String? {
     val prompt = session.upNext
     return when {
         session.error != null -> "Playback stopped"
-        prompt?.asks == true -> "Still watching?"
+        prompt?.asks == true && !prompt.offered -> "Still watching?"
         prompt != null -> "Up next: ${prompt.entry.item.title}"
         state.status == PlayerStatus.LOADING || state.status == PlayerStatus.BUFFERING -> "Loading"
         state.status == PlayerStatus.PAUSED -> "Paused"
@@ -97,7 +97,7 @@ internal fun miniAction(session: PlaybackSession, state: PlayerState): Pair<Icon
     val prompt = session.upNext
     return when {
         session.error != null -> (Icon.PLAY to "Try again").takeIf { session.error?.canRetry == true }
-        prompt?.asks == true -> Icon.PLAY to "Keep watching"
+        prompt?.asks == true && !prompt.offered -> Icon.PLAY to "Keep watching"
         prompt != null -> Icon.PLAY to "Play next now"
         state.status == PlayerStatus.PLAYING || state.status == PlayerStatus.BUFFERING -> Icon.PAUSE to "Pause"
         else -> Icon.PLAY to "Play"

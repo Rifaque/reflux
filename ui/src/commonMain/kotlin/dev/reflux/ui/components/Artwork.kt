@@ -57,6 +57,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import dev.reflux.core.model.ArtworkLocator
 import androidx.compose.runtime.DisposableEffect
 import dev.reflux.design.Argb
@@ -85,24 +91,68 @@ val LocalArtworkLoader = staticCompositionLocalOf<ArtworkLoader> { error("No art
 /** Decoded sizes are bucketed so that layout animations (the controller morph) do not reload images. */
 private const val SIZE_BUCKET_PX = 160
 
+/** The width in pixels a picture shown at about [width] is decoded at. */
+internal fun Density.artworkPx(width: Dp): Int = ceil(width.toPx() / SIZE_BUCKET_PX).toInt().coerceAtLeast(1) * SIZE_BUCKET_PX
+
 /** Loads [locator] at about [width]; null while loading, when there is no artwork, or when it is unavailable. */
 @Composable
 fun rememberArtwork(locator: ArtworkLocator?, width: Dp): ImageBitmap? = rememberArtwork(listOfNotNull(locator), width)
 
 /**
  * The first of [choices] (best first, from [ArtworkChoice]) that can be had, loaded at about [width]: one that
- * cannot be read now (offline and not cached, or out of the platform's reach) gives way to the next.
+ * cannot be read now (offline and not cached, or out of the platform's reach) gives way to the next. One that is there at
+ * another size stands in until its own is ready, so what was shown before is never a blank.
  */
 @Composable
 fun rememberArtwork(choices: List<ArtworkLocator>, width: Dp): ImageBitmap? {
     val loader = LocalArtworkLoader.current
-    val pixels = with(LocalDensity.current) { width.toPx() }
-    val bucket = (ceil(pixels / SIZE_BUCKET_PX).toInt().coerceAtLeast(1)) * SIZE_BUCKET_PX
-    var image by remember(choices, bucket) { mutableStateOf(choices.firstOrNull()?.let { loader.cached(it, bucket) }) }
-    LaunchedEffect(choices, bucket) {
-        if (image == null) image = choices.firstNotNullOfOrNull { loader.cached(it, bucket) ?: loader.load(it, bucket) }
+    val bucket = with(LocalDensity.current) { artworkPx(width) }
+    val ready = remember(choices, bucket) { loader.first(choices) { loader.cached(it, bucket) } }
+    var image by remember(choices, bucket) { mutableStateOf(ready ?: loader.first(choices) { loader.nearest(it, bucket) }) }
+    if (ready == null) LaunchedEffect(choices, bucket) {
+        choices.firstNotNullOfOrNull { loader.cached(it, bucket) ?: loader.load(it, bucket) }?.let { image = it }
     }
     return image
+}
+
+/** What [found] gives for the best of [choices] that may still come: one below it is only taken once those above it were refused. */
+private inline fun ArtworkLoader.first(choices: List<ArtworkLocator>, found: (ArtworkLocator) -> ImageBitmap?): ImageBitmap? {
+    for (choice in choices) {
+        found(choice)?.let { return it }
+        if (!unavailable(choice)) return null
+    }
+    return null
+}
+
+/**
+ * Gets the pictures ready that a list is about to show (B-340): [ahead] of them in the direction it last moved and [behind] on the
+ * other side of what is in [view], the nearest first. [picture] says what the item at an index shows and how wide; what is on
+ * the screen goes before all of it, and a list that has moved on asks anew.
+ */
+@Composable
+internal fun PreparesArtwork(count: Int, ahead: Int, behind: Int, key: Any?, view: () -> IntRange, picture: (Int) -> Pair<List<ArtworkLocator>, Dp>?) {
+    val loader = LocalArtworkLoader.current
+    val density = LocalDensity.current
+    val pictureNow = androidx.compose.runtime.rememberUpdatedState(picture)
+    LaunchedEffect(loader, density, count, ahead, behind, key) {
+        var first = 0
+        var forward = true
+        snapshotFlow { view() }.distinctUntilChanged().collectLatest { seen ->
+            if (seen.isEmpty()) return@collectLatest
+            if (seen.first != first) forward = seen.first > first
+            first = seen.first
+            val after = (seen.last + 1..seen.last + if (forward) ahead else behind)
+            val before = (seen.first - 1 downTo seen.first - if (forward) behind else ahead)
+            coroutineScope {
+                for (index in if (forward) after + before else before + after) {
+                    val (choices, width) = (if (index in 0 until count) pictureNow.value(index) else null) ?: continue
+                    val best = choices.firstOrNull { !loader.unavailable(it) } ?: continue
+                    val px = with(density) { artworkPx(width) }
+                    if (loader.cached(best, px) == null) launch { loader.prepare(best, px) }
+                }
+            }
+        }
+    }
 }
 
 /** Artwork that fades in over [fallback], so a slow or missing image never leaves a hole. */
@@ -354,6 +404,9 @@ private fun CountMark(count: Int, modifier: Modifier) {
 internal val STATE_MARK_SIZE = 22.dp
 internal val STATE_MARK_INSET = 8.dp
 
+/** The name a card without words beneath it says on its picture, for tests. */
+internal const val CARD_NAME = "card-name"
+
 internal fun describe(card: MediaCard): String = listOfNotNull(
     card.title,
     // A series' line already says so.
@@ -369,21 +422,26 @@ internal fun describe(card: MediaCard): String = listOfNotNull(
     "some episodes on this device".takeIf { card.downloadedPartly },
 ).joinToString(", ")
 
+/** How the open profile chose to have its library drawn (PERS-01): what is written with a card, and a page's cards. */
+val LocalLibraryLook = androidx.compose.runtime.compositionLocalOf { dev.reflux.library.LibraryPresentation() }
+
 /**
- * A portrait card: poster, then title and caption beneath. Its width follows the adaptive layout, or the
- * space it is given when [fill] is set (grids).
+ * A portrait card: poster, then title and caption beneath, as many of its words as the profile asked for. Its width follows the
+ * adaptive layout, or the space it is given when [fill] is set (grids). [wide]: its picture is 16:9 instead.
  */
 @Composable
-fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier, fill: Boolean = false, focusKey: String = card.id.value) {
+fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier, fill: Boolean = false, focusKey: String = card.id.value, wide: Boolean = false) {
     val focusReturn = rememberFocusReturn(focusKey)
     val layout = LocalLayout.current
-    val width = layout.posterWidthDp.dp
+    val width = (layout.posterWidthDp * if (wide) dev.reflux.ui.screens.WIDE_CARD else 1f).dp
+    val aspect = if (wide) 16f / 9f else 2f / 3f
+    val words = LocalLibraryLook.current.captions
     val shape = Shapes.medium
     // A work with only a backdrop shows its backdrop, cropped to its middle, rather than a generated card.
-    val image = rememberArtwork(ArtworkChoice.portrait(card.poster, card.wide), width)
+    val image = rememberArtwork(if (wide) ArtworkChoice.landscape(card.wide, card.poster, aspect) else ArtworkChoice.portrait(card.poster, card.wide), width)
     val interaction = remember { MutableInteractionSource() }
     val density = LocalDensity.current
-    var posterHeight by remember { mutableStateOf(width * 1.5f) }
+    var posterHeight by remember(aspect) { mutableStateOf(width / aspect) }
     val connection = LocalArtworkConnection.current
     val at = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
     val lifted = liftedBy(interaction, posterHeight)
@@ -416,7 +474,7 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
             onContext = quickView(card),
         ) { active ->
             // The card says all of it; words on the artwork would be said a second time.
-            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clearAndSetSemantics { }) {
+            Box(Modifier.fillMaxWidth().aspectRatio(aspect).clearAndSetSemantics { }) {
                 ArtworkImage(image, Modifier.fillMaxSize()) { TitlePlaceholder(card.title, null) }
                 if (active) Box(Modifier.fillMaxSize().background(States.layer(0.06f)))
                 // Progress sits on a short shadow, so it reads on the brightest poster.
@@ -424,6 +482,11 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.78f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
                 }
                 StateBadges(card)
+                // Without words beneath it, the card says its name where the viewer is: under a pointer, or with focus.
+                if (words == dev.reflux.library.CaptionStyle.NONE_ON_HOVER && active && image != null && layout.modality != dev.reflux.core.input.InputModality.TOUCH) {
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))))
+                    Text(card.title, Modifier.align(Alignment.BottomStart).padding(10.dp).semantics { testTag = CARD_NAME }, style = LocalTypography.current.captionStrong, maxLines = 2)
+                }
                 // A hairline edge defines the poster against the black without framing it.
                 Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), shape))
             }
@@ -443,10 +506,15 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
         // Two lines are always reserved so rows line up; a placeholder already says the title, so only the caption follows it.
         // The card has said all of this, as one stop. While the poster is lifted the words step down with it, clear
         // of its ring (B-009); nothing else in the row moves.
-        Column(Modifier.offset { androidx.compose.ui.unit.IntOffset(0, lifted().roundToPx()) }.padding(horizontal = 2.dp).clearAndSetSemantics { testTag = CARD_CAPTION }) {
-            if (image != null) Text(card.title, style = LocalTypography.current.captionStrong, maxLines = 1)
-            Caption(card.caption, card.downloaded, card.downloadedPartly, card.entry.favorite)
-            if (image == null) Text(" ", style = LocalTypography.current.captionStrong, maxLines = 1)
+        if (words != dev.reflux.library.CaptionStyle.NONE_ON_HOVER) Column(Modifier.offset { androidx.compose.ui.unit.IntOffset(0, lifted().roundToPx()) }.padding(horizontal = 2.dp).clearAndSetSemantics { testTag = CARD_CAPTION }) {
+            if (words == dev.reflux.library.CaptionStyle.TITLE) {
+                // The line that goes takes its marks with it: they stand before the title.
+                Caption(card.title, card.downloaded, card.downloadedPartly, card.entry.favorite, strong = true)
+            } else {
+                if (image != null) Text(card.title, style = LocalTypography.current.captionStrong, maxLines = 1)
+                Caption(card.caption, card.downloaded, card.downloadedPartly, card.entry.favorite)
+                if (image == null) Text(" ", style = LocalTypography.current.captionStrong, maxLines = 1)
+            }
         }
     }
 }
@@ -483,13 +551,14 @@ private fun liftedBy(interaction: MutableInteractionSource, posterHeight: Dp): (
  * all of it is, the outline when some episodes of a show are.
  */
 @Composable
-private fun Caption(text: String?, downloaded: Boolean, partly: Boolean, favorite: Boolean = false) {
+private fun Caption(text: String?, downloaded: Boolean, partly: Boolean, favorite: Boolean = false, strong: Boolean = false) {
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
         // A favorite carries its mark at rest as well (UX-03): small, in the words, so that the poster stays the poster.
         if (favorite) Icon(Icon.HEART_FILLED, size = 11.dp, tint = RefluxColors.contentSecondary)
         if (downloaded) Icon(Icon.DOWNLOADED, size = 12.dp, tint = RefluxColors.contentSecondary)
         else if (partly) Icon(Icon.DOWNLOAD, size = 12.dp, tint = RefluxColors.contentTertiary)
-        Text(text ?: " ", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+        if (strong) Text(text ?: " ", style = LocalTypography.current.captionStrong, maxLines = 1)
+        else Text(text ?: " ", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
     }
 }
 

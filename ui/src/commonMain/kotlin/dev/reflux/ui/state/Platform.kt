@@ -18,6 +18,15 @@ interface ArtworkLoader {
 
     /** Loads and decodes [locator] at roughly [widthPx] wide, or returns null when it cannot be obtained now. */
     suspend fun load(locator: ArtworkLocator, widthPx: Int): ImageBitmap?
+
+    /** The same picture at another size, to stand in until its own is there. Must not block. */
+    fun nearest(locator: ArtworkLocator, widthPx: Int): ImageBitmap? = null
+
+    /** Whether [locator] was asked for a moment ago and could not be had. Must not block. */
+    fun unavailable(locator: ArtworkLocator): Boolean = false
+
+    /** Gets [locator] ready before it is shown. What is on the screen goes before it. */
+    suspend fun prepare(locator: ArtworkLocator, widthPx: Int) = Unit
 }
 
 /**

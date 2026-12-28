@@ -44,11 +44,18 @@ class ProfileBoundaryTest {
     fun theNavigationFitsEveryWindowItIsPlacedIn() {
         // The rail holds eight destinations since M8: on a television's 960 x 540 canvas and on a phone on its side.
         val names = listOf("Home", "Movies", "Shows", "Search", "Downloads", "Sources", "Settings", "Profiles")
-        val tv = OfflineWorld()
-        television(tv.world, FakePlatform(television = true, offline = tv.offline)) { _ ->
-            awaitText("Recently Added")
-            val bottoms = names.map { onNode(destination(it)).fetchSemanticsNode().boundsInRoot.bottom / 2 }
-            assertTrue(bottoms.all { it <= TV_HEIGHT * 0.95f }, "every destination inside the television's safe area: $bottoms")
+        // At its usual size and at each smaller one (B-342): the safe area is the screen's, whatever the size of what is in it.
+        for (scale in listOf(100, 90, 80, 70)) {
+            val tv = OfflineWorld()
+            television(tv.world, FakePlatform(television = true, offline = tv.offline)) { app ->
+                awaitText("Recently Added")
+                runOnIdle { app.setUiScale(scale) }
+                await("$scale %") { app.uiScale == scale }
+                mainClock.advanceTimeBy(1_000)
+                waitForIdle()
+                val bottoms = names.map { onNode(destination(it)).fetchSemanticsNode().boundsInRoot.bottom / TV_DENSITY }
+                assertTrue(bottoms.all { it <= TV_HEIGHT * 0.95f + 0.5f }, "$scale %: every destination inside the television's safe area: $bottoms")
+            }
         }
         for ((width, height) in listOf(915 to 412, 740 to 360)) {
             val phone = OfflineWorld()

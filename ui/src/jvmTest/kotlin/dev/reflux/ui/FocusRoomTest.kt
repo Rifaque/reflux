@@ -66,7 +66,7 @@ class FocusRoomTest {
             for (button in listOf(GamepadButton.DPAD_DOWN) + steps) {
                 press(app, button)
                 val node = runCatching { onNode(isFocused()).fetchSemanticsNode() }.getOrNull() ?: continue
-                val room = FocusRoom.value * size.density
+                val room = FocusRoom.value * size.dp
                 val window = Rect(0f, 0f, size.width * size.density, size.height * size.density)
                 var parent = node.parent
                 while (parent != null) {
@@ -128,8 +128,8 @@ class FocusRoomTest {
             awaitText("Recently Added")
             press(app, GamepadButton.DPAD_DOWN)
             repeat(6) { press(app, GamepadButton.DPAD_LEFT) }
-            val ring = FocusRingReach.value * size.density
-            val hairline = 1f * size.density
+            val ring = FocusRingReach.value * size.dp
+            val hairline = 1f * size.dp
             val names = mutableSetOf<String>()
             for (button in List(12) { GamepadButton.DPAD_UP } + List(14) { GamepadButton.DPAD_DOWN }) {
                 press(app, button)
@@ -146,7 +146,7 @@ class FocusRoomTest {
                 while (parent != null && parent.id != column.id) {
                     if (scrollOf(parent).let { it.first != null || it.second != null }) {
                         val window = Rect(0f, 0f, size.width * size.density, size.height * size.density)
-                        for (fault in shortfalls(focus, parent, FocusRoom.value * size.density, window)) problems += "${size.name} $name: in the list, $fault"
+                        for (fault in shortfalls(focus, parent, FocusRoom.value * size.dp, window)) problems += "${size.name} $name: in the list, $fault"
                     }
                     parent = parent.parent
                 }

@@ -36,7 +36,7 @@ fun SystemWindowOverlay(app: AppState, session: PlaybackSession, modifier: Modif
         val state by session.state.collectAsState()
         val said = when {
             session.error != null -> "Playback stopped"
-            session.upNext?.asks == true -> "Still watching?"
+            session.upNext?.asks == true -> session.upNext?.question
             else -> null
         }
         val waiting = said == null && (state.status == PlayerStatus.LOADING || state.status == PlayerStatus.BUFFERING)

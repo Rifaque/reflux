@@ -91,7 +91,6 @@ internal fun CollectionsScreen(app: AppState) {
         }
         fullWidth("header") {
             Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PinsRow(app)
                 Column(Modifier.pane("Collections"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Collections", Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
                     Text(
@@ -202,7 +201,6 @@ internal fun CollectionScreen(app: AppState, id: String) {
             }
         },
     ) {
-        PinsRow(app)
         Column(Modifier.pane(collection.name), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(collection.name, Modifier.heading(), style = LocalTypography.current.headline, maxLines = 2)
             val count = if (collection is MediaCollection.Manual) page.count() else titlesCount(page.listing?.works?.size ?: 0)

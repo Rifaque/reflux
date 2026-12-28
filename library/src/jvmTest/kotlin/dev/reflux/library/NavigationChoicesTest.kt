@@ -69,6 +69,16 @@ class NavigationChoicesTest {
         assertEquals(BarChoice.None, library.navigationChoices().bar)
         library.setBarChoice(BarChoice.Collections)
         assertEquals(BarChoice.Collections, library.navigationChoices().bar)
+        assertTrue(library.navigationChoices().collectionsShown, "in the bar, it is in the navigation")
+        library.setCollectionsShown(false)
+        assertEquals(BarChoice.None, library.navigationChoices().bar, "turned off, it is in the bar no more")
+        library.setCollectionsShown(true)
+        assertEquals(BarChoice.Collections, library.navigationChoices().bar)
+        // Never chosen: the first place pinned, and with none pinned Collections.
+        library.setBarChoice(null)
+        assertEquals(BarChoice.Collections, library.navigationChoices().bar)
+        library.setPinList(library.pinList().changed(films) { it.copy(hidden = false) })
+        assertEquals(BarChoice.Place(films), library.navigationChoices().bar)
     }
 
     @Test

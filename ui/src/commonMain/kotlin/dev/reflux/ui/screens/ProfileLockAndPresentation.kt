@@ -63,15 +63,16 @@ internal fun LibraryPresentationChoices(app: AppState, modifier: Modifier = Modi
     run {
         val chosen by app.libraryState { libraryPresentation() }
         val now = chosen ?: LibraryPresentation()
+        val layout = dev.reflux.ui.theme.LocalLayout.current
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Library", style = LocalTypography.current.bodyStrong)
-            PicturedChoice("Poster size", PosterSizes, now.size, modifier) { app.choosePresentation(now.copy(size = it)) }
-            PicturedChoice("Cards", CardShapes, now.shape) { app.choosePresentation(now.copy(shape = it)) }
+            PicturedChoice("Poster size", posterSizes(layout), now.size, modifier) { app.choosePresentation(now.copy(size = it)) }
+            PicturedChoice("Cards", cardShapes(layout), now.shape) { app.choosePresentation(now.copy(shape = it)) }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                PicturedChoice("Captions", CaptionStyles, now.captions) { app.choosePresentation(now.copy(captions = it)) }
-                Text("Without a caption a work's name is still read aloud, and cards keep their size to touch.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                PicturedChoice("Captions", captionStyles(layout), now.captions) { app.choosePresentation(now.copy(captions = it)) }
+                Text("Cards and captions are for your library's pages and Home's posters. A card without a caption still has its name read aloud.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
             }
-            Group("Open on", OpeningPage.entries, now.opensOn, { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { app.choosePresentation(now.copy(opensOn = it)) }
+            Group("Open on", OpeningPage.entries.filter { it != OpeningPage.DOWNLOADS || dev.reflux.ui.state.Destination.Downloads in app.destinations }, now.opensOn, { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { app.choosePresentation(now.copy(opensOn = it)) }
         }
     }
 }

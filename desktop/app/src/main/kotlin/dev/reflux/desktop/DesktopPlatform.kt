@@ -60,7 +60,7 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
 
     override fun keyboardLayout(): dev.reflux.ui.state.SystemKeymap? = SystemKeyboardLayout.read()
 
-    override val artwork: ArtworkLoader = DesktopArtworkLoader(environment.artwork, environment.registry::resolve)
+    override val artwork: ArtworkLoader = desktopArtwork(environment.artwork, environment.registry::resolve)
 
     /** As observed now: the display the window is on, and what the engine was seen to decode ([DisplayWatcher]). */
     override val device: DeviceCapabilities get() = environment.deviceCapabilities()

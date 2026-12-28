@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -33,7 +34,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.offline.FinishedPolicy
+import dev.reflux.core.input.InputModality
+import dev.reflux.design.LayoutProfile
 import dev.reflux.design.MaterialRole
+import dev.reflux.design.NavigationStyle
+import kotlin.math.roundToInt
+import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.library.CaptionStyle
 import dev.reflux.library.CardShape
 import dev.reflux.library.PosterSize
@@ -73,6 +79,8 @@ internal class Pictured<T>(val value: T, val label: String, val picture: DrawSco
  */
 @Composable
 internal fun <T> PicturedChoice(title: String, options: List<Pictured<T>>, chosen: T, modifier: Modifier = Modifier, choose: (T) -> Unit) {
+    // An upright phone has three of them a thumb's width each: as tall as they need to be to tell apart.
+    val upright = LocalLayout.current.navigation == NavigationStyle.BOTTOM_BAR
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -89,17 +97,20 @@ internal fun <T> PicturedChoice(title: String, options: List<Pictured<T>>, chose
                     ) {
                         val ink = RefluxColors.contentPrimary.copy(alpha = if (on) 0.85f else 0.45f)
                         val faint = RefluxColors.contentPrimary.copy(alpha = if (on) 0.4f else 0.22f)
-                        Canvas(
-                            Modifier.fillMaxWidth().aspectRatio(1.7f).clip(Shapes.small).background(Color.Black.copy(alpha = 0.28f))
-                                .border(if (on) 2.dp else 1.dp, if (on) RefluxColors.contentPrimary else States.layer(0.08f), Shapes.small),
-                        ) { option.picture(this, ink, faint) }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (on) Icon(Icon.CHECK, size = 14.dp)
-                            Text(
-                                option.label, Modifier.weight(1f, fill = false), style = LocalTypography.current.captionStrong,
-                                color = if (on) RefluxColors.contentPrimary else RefluxColors.contentSecondary, align = TextAlign.Center,
-                            )
+                        Box {
+                            Canvas(
+                                Modifier.fillMaxWidth().aspectRatio(if (upright) 1.25f else 1.7f).clip(Shapes.small).background(Color.Black.copy(alpha = 0.28f))
+                                    .border(if (on) 2.dp else 1.dp, if (on) RefluxColors.contentPrimary else States.layer(0.08f), Shapes.small),
+                            ) { option.picture(this, ink, faint) }
+                            // On the picture's corner, so that a name stands in the middle whether it is chosen or not.
+                            if (on) Box(Modifier.align(Alignment.BottomEnd).padding(5.dp).size(20.dp).background(RefluxColors.contentPrimary, CircleShape), contentAlignment = Alignment.Center) {
+                                Icon(Icon.CHECK, size = 13.dp, tint = Color.Black)
+                            }
                         }
+                        Text(
+                            option.label, style = LocalTypography.current.captionStrong,
+                            color = if (on) RefluxColors.contentPrimary else RefluxColors.contentSecondary, align = TextAlign.Center,
+                        )
                     }
                 }
             }
@@ -124,19 +135,26 @@ private fun DrawScope.shelf(across: Int, tall: Float, color: Color) {
     }
 }
 
-internal val PosterSizes = listOf(
-    Pictured(PosterSize.SMALL, "Small") { ink, _ -> shelf(6, 1.5f, ink) },
-    Pictured(PosterSize.MEDIUM, "Medium") { ink, _ -> shelf(5, 1.5f, ink) },
-    Pictured(PosterSize.LARGE, "Large") { ink, _ -> shelf(4, 1.5f, ink) },
-)
+/**
+ * The poster sizes as they come out on this device: as many posters a row as its library page has of each. Past seven a drawing this
+ * small is only dots, and says larger and smaller with fewer.
+ */
+internal fun posterSizes(layout: LayoutProfile): List<Pictured<PosterSize>> {
+    val usual = layout.columns.coerceAtMost(6)
+    fun of(size: PosterSize) = columnsFor(size, usual, (usual / size.scale).toInt())
+    return listOf(PosterSize.SMALL to "Small", PosterSize.MEDIUM to "Medium", PosterSize.LARGE to "Large").map { (size, name) -> Pictured(size, name) { ink, _ -> shelf(of(size), 1.5f, ink) } }
+}
 
-internal val CardShapes = listOf(
-    Pictured(CardShape.POSTER, "Posters") { ink, _ -> shelf(5, 1.5f, ink) },
-    Pictured(CardShape.WIDE, "Wide") { ink, _ -> shelf(3, 0.5625f, ink) },
-)
+internal fun cardShapes(layout: LayoutProfile): List<Pictured<CardShape>> {
+    val usual = layout.columns.coerceAtMost(6)
+    return listOf(
+        Pictured(CardShape.POSTER, "Posters") { ink, _ -> shelf(usual, 1.5f, ink) },
+        Pictured(CardShape.WIDE, "Wide") { ink, _ -> shelf((usual / WIDE_CARD).roundToInt().coerceIn(2, usual - 1), 0.5625f, ink) },
+    )
+}
 
-/** Three posters with what is written beneath them; [lit] is the one the pointer is on, the only one with words. */
-private fun DrawScope.captioned(lines: Int, ink: Color, faint: Color, lit: Int? = null) {
+/** Three posters with what is written beneath them; [lit] is the one the viewer is on, the only one that says its name, on its picture. */
+private fun DrawScope.captioned(lines: Int, ink: Color, faint: Color, lit: Int? = null, pointer: Boolean = false) {
     val width = size.width * 0.2f
     val gap = size.width * 0.08f
     val left = (size.width - 3 * width - 2 * gap) / 2
@@ -145,10 +163,11 @@ private fun DrawScope.captioned(lines: Int, ink: Color, faint: Color, lit: Int? 
     repeat(3) { at ->
         val x = left + at * (width + gap)
         card(Offset(x, top), Size(width, tall), if (lit == null || lit == at) ink else faint)
-        if (lit == null || lit == at) repeat(lines) { line ->
+        if (lit == at) words(Offset(x + width * 0.15f, top + tall * 0.85f), width * 0.6f, Color.Black)
+        if (lit == null) repeat(lines) { line ->
             words(Offset(x + width * 0.05f, top + tall + size.height * (0.1f + 0.12f * line)), width * (if (line == 0) 0.9f else 0.5f), if (line == 0) ink else faint)
         }
-        if (lit == at) {
+        if (lit == at && pointer) {
             // The pointer.
             val tip = Offset(x + width * 0.62f, top + tall * 0.55f)
             val reach = size.height * 0.2f
@@ -160,10 +179,15 @@ private fun DrawScope.captioned(lines: Int, ink: Color, faint: Color, lit: Int? 
     }
 }
 
-internal val CaptionStyles = listOf(
+/** Without words beneath, a name shows on the card the viewer is on: with a pointer, or with focus. A finger is on none. */
+internal fun captionStyles(layout: LayoutProfile) = listOf(
     Pictured(CaptionStyle.TITLE_AND_YEAR, "Title and year") { ink, faint -> captioned(2, ink, faint) },
     Pictured(CaptionStyle.TITLE, "Title") { ink, faint -> captioned(1, ink, faint) },
-    Pictured(CaptionStyle.NONE_ON_HOVER, "None, shown when pointed at") { ink, faint -> captioned(1, ink, faint, lit = 1) },
+    when (layout.modality) {
+        InputModality.TOUCH -> Pictured(CaptionStyle.NONE_ON_HOVER, "None") { ink, faint -> captioned(0, ink, faint) }
+        InputModality.POINTER -> Pictured(CaptionStyle.NONE_ON_HOVER, "When pointed at") { ink, faint -> captioned(0, ink, faint, lit = 1, pointer = true) }
+        else -> Pictured(CaptionStyle.NONE_ON_HOVER, "When selected") { ink, faint -> captioned(0, ink, faint, lit = 1) }
+    },
 )
 
 /** What becomes of a watched copy: the one that was watched, and beside it what is there afterwards. */

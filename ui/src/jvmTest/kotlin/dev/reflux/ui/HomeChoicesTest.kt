@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -206,6 +207,54 @@ class HomeChoicesTest {
         screen(world) { app ->
             await("kept for the next start", state = { app.uiScale }) { app.uiScale == 150 }
             app.setUiScale(100)
+        }
+    }
+
+    /** B-342: a television's 100 % is what its 90 % was; what was chosen before is carried over once, and drawn as it was. */
+    /** B-342: the page is laid out for the size chosen at once, not from the next start. */
+    @Test
+    fun anotherInterfaceSizeIsAnotherNumberOfColumnsAtOnce() {
+        for (television in listOf(false, true)) screen(populated(), FakePlatform(television = television), 1440, 810) { app ->
+            await("the profile") { app.activeProfile != null }
+            runOnIdle { app.go(Destination.Movies) }
+            fun width() = onAllNodesWithTag(dev.reflux.ui.components.CARD_CAPTION).fetchSemanticsNodes().firstOrNull()?.size?.width ?: 0
+            await("films") { width() > 0 }
+            fun columns(): Int { val all = onAllNodesWithTag(dev.reflux.ui.components.CARD_CAPTION).fetchSemanticsNodes(); val top = all.minOf { it.boundsInRoot.top }; return all.count { it.boundsInRoot.top < top + 5 } }
+            val usual = columns()
+            runOnIdle { app.setUiScale(if (television) 80 else app.uiScales.first()) }
+            mainClock.advanceTimeBy(1_500)
+            waitForIdle()
+            assertTrue(columns() > usual, "television $television: $usual, then ${columns()}")
+        }
+    }
+
+    @Test
+    fun aTelevisionsHundredIsWhatNinetyWasAndOldChoicesAreCarriedOver() {
+        fun start(old: String?, now: Int, zoom: Float, own: String? = null, then: androidx.compose.ui.test.DesktopComposeUiTest.(dev.reflux.ui.state.AppState, dev.reflux.library.Library) -> Unit = { _, _ -> }) {
+            val world = populated()
+            world.library.setSetting(dev.reflux.ui.state.UI_SCALE, old)
+            world.library.setSetting(dev.reflux.ui.state.TV_SCALE, own)
+            television(world, FakePlatform(television = true)) { app ->
+                // Something has focus: the start is over and the size was read long since.
+                await("Home") { onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes().isNotEmpty() }
+                await("$old and $own", state = { app.uiScale }) { app.uiScale == now }
+                assertEquals(zoom, app.interfaceZoom, 0.03f)
+                assertEquals(old, world.library.setting(dev.reflux.ui.state.UI_SCALE), "what was stored is as it was")
+                then(app, world.library)
+            }
+        }
+        start(old = null, now = 100, zoom = 0.9f)
+        start(old = "90", now = 100, zoom = 0.9f)
+        // Who chose larger keeps what they had.
+        start(old = "110", now = 125, zoom = 1.1f)
+        start(old = "125", now = 140, zoom = 1.25f)
+        start(old = "150", now = 165, zoom = 1.5f)
+        // 100 chosen on the new scale is not taken for a choice never made.
+        start(old = "150", now = 100, zoom = 0.9f, own = "100") { app, library ->
+            val saved = app.setUiScale(70)
+            await("saved") { saved.isCompleted }
+            assertEquals("70", library.setting(dev.reflux.ui.state.TV_SCALE))
+            assertEquals(0.63f, app.interfaceZoom, 0.001f)
         }
     }
 

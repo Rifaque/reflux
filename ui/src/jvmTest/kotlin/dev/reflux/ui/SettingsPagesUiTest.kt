@@ -53,7 +53,7 @@ class SettingsPagesUiTest {
             onNodeWithText("Wide").performScrollTo().performClick()
             await("wide") { now().shape == CardShape.WIDE && chosen("Wide") }
             // All the ways a caption can be stay offered.
-            for ((words, style) in listOf("Title" to CaptionStyle.TITLE, "None, shown when pointed at" to CaptionStyle.NONE_ON_HOVER, "Title and year" to CaptionStyle.TITLE_AND_YEAR)) {
+            for ((words, style) in listOf("Title" to CaptionStyle.TITLE, "When pointed at" to CaptionStyle.NONE_ON_HOVER, "Title and year" to CaptionStyle.TITLE_AND_YEAR)) {
                 onNodeWithText(words).performScrollTo().performClick()
                 await(words) { now().captions == style && chosen(words) }
             }

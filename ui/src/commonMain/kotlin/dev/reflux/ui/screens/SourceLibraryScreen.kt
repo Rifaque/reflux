@@ -110,7 +110,6 @@ internal fun SourceLibraryScreen(app: AppState, opened: LibraryScope.OfSource, p
             if (model.folders.isNotEmpty()) Folders(app, model.folders, scope)
         },
     ) {
-        if (pinned) PinsRow(app)
         Column(Modifier.pane(title), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, Modifier.heading(), style = LocalTypography.current.headline, maxLines = 2)
             val state = when {

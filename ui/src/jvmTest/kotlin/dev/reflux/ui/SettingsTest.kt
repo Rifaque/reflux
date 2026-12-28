@@ -52,7 +52,7 @@ class SettingsTest {
         val all = runOnIdle { settings(app) }
         assertEquals(
             setOf(
-                "name", "pin", "home-layout", "navigation", "clear", "subtitles", "look-presentation", "look-contrast", "look-motion",
+                "name", "pin", "home-layout", "navigation", "collections-page", "next-episode", "clear", "subtitles", "look-presentation", "look-contrast", "look-motion",
                 "lang-audio-1", "lang-subs-1", "lang-when", "lang-captions", "sources", "guests", "ask-at-start", "source-guests",
                 "online", "ui-scale", "atmosphere", "hints", "menu-sounds", "menu-sounds-volume", "controller-rumble", "steam", "about",
             ),
@@ -65,7 +65,7 @@ class SettingsTest {
         assertTrue(all.found("zzqx").isEmpty())
         // Whose each is: what is kept for the profile is the profile's, wherever it stands.
         assertEquals(
-            setOf("name", "pin", "home-layout", "navigation", "clear", "subtitles", "atmosphere", "look-presentation", "look-contrast", "look-motion", "lang-audio-1", "lang-subs-1", "lang-when", "lang-captions"),
+            setOf("name", "pin", "home-layout", "navigation", "collections-page", "next-episode", "clear", "subtitles", "atmosphere", "look-presentation", "look-contrast", "look-motion", "lang-audio-1", "lang-subs-1", "lang-when", "lang-captions"),
             all.filter { it.scope == SettingScope.PROFILE }.map { it.key }.toSet(),
         )
     }
@@ -76,7 +76,7 @@ class SettingsTest {
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Settings) }
         awaitText("Appearance")
-        assertTrue(!saysAnywhere("Playback") && !saysAnywhere("Notifications"), "a category with nothing for this device is not shown")
+        assertTrue(!saysAnywhere("Notifications"), "a category with nothing for this device is not shown")
         val offered = runOnIdle { settings(app) }.filter { it.onPage || it.key == "about" }.map { it.category }.distinct().sorted()
         for (category in offered) {
             fun on() = onAllNodes(isFocused() and hasText(category.title)).fetchSemanticsNodes().isNotEmpty()

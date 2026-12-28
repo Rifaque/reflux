@@ -32,22 +32,24 @@ object NavigationKeys {
 
 /** The active profile's navigation choices, resolved against what it has now. */
 fun Library.navigationChoices(): NavigationChoices {
+    val stored = profileSetting(NavigationKeys.BAR)
     val collections = when (profileSetting(NavigationKeys.COLLECTIONS)) {
         "on" -> true
         "off" -> false
-        else -> userCollections().isNotEmpty() || hasServerCollections()
+        // Put in the bar and never turned off: the profile wants it.
+        else -> stored == "collections" || userCollections().isNotEmpty() || hasServerCollections()
     }
     val shown = pinList().shown
-    val stored = profileSetting(NavigationKeys.BAR)
     val chosen = when {
         stored == null -> null
         stored == "none" -> BarChoice.None
-        stored == "collections" -> BarChoice.Collections
+        stored == "collections" -> BarChoice.Collections.takeIf { collections }
         stored.startsWith("place:") -> scopeOf(stored.removePrefix("place:"))?.takeIf { scope -> shown.any { it.scope == scope } }?.let(BarChoice::Place)
         else -> null
     }
-    // Unset, or a place since unpinned or hidden: the first place the profile shows, which is where a pin made on a phone goes.
-    val bar = chosen ?: shown.firstOrNull()?.let { BarChoice.Place(it.scope) } ?: BarChoice.None
+    // Unset, or a place since unpinned, hidden or turned off: the first place the profile shows, which is where a pin made on a
+    // phone goes; with nothing pinned, Collections where it is shown.
+    val bar = chosen ?: shown.firstOrNull()?.let { BarChoice.Place(it.scope) } ?: if (collections) BarChoice.Collections else BarChoice.None
     return NavigationChoices(collections, bar, barChosen = chosen != null)
 }
 

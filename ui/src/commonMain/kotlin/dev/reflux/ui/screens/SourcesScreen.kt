@@ -150,7 +150,11 @@ internal fun Page(goTo: String? = null, onThere: () -> Unit = {}, content: andro
         LazyColumn(
             state = list,
             modifier = Modifier.fillMaxSize().testTag(PAGE_LIST),
-            contentPadding = PaddingValues(start = side, end = side, top = insets.top + 8.dp, bottom = insets.bottom + 16.dp),
+            // A phone on its side has no height to give away: where the way back stands beside the column, the page starts at the top (B-344).
+            contentPadding = PaddingValues(
+                start = side, end = side, bottom = insets.bottom + 16.dp,
+                top = if (layout.navigation == dev.reflux.design.NavigationStyle.COMPACT_RAIL && side >= 72.dp && insets.top >= dev.reflux.ui.PageBarHeight) insets.top - 44.dp else insets.top + 8.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             content = content,
         )

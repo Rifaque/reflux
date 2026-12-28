@@ -561,6 +561,29 @@ class PlaybackSessionTest {
     }
 
     @Test
+    fun withTheNextEpisodeTurnedOffItIsOfferedAndWaits() = runTest {
+        val playing = playing("Breaking Bad", 0)
+        playing.app.setPlaysNextEpisode(false)
+        runCurrent()
+        playing.player.end()
+        runCurrent()
+        val prompt = assertNotNull(playing.session.upNext)
+        assertEquals("Up next", prompt.question)
+        advanceTimeBy(120_000)
+        runCurrent()
+        assertEquals(1, playing.player.requests.size, "nothing begins by itself")
+        playing.session.handle(SemanticAction.PLAY_PAUSE)
+        runCurrent()
+        assertEquals(2, playing.player.requests.size, "Play begins it")
+        playing.app.setPlaysNextEpisode(true)
+        playing.player.end()
+        runCurrent()
+        advanceTimeBy(10_100)
+        runCurrent()
+        assertEquals(3, playing.player.requests.size, "turned on again, it goes on by itself")
+    }
+
+    @Test
     fun aSleepingViewerIsAskedBeforeTheWholeSeasonPlays() = runTest {
         val playing = playing("Breaking Bad", 0)
         repeat(3) {

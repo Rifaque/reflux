@@ -34,77 +34,52 @@ import dev.reflux.ui.state.Platform
 import dev.reflux.ui.state.SupportReportOutlet
 import dev.reflux.core.diagnostics.SupportReport
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
+import dev.reflux.ui.state.ArtworkMemory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
 import java.nio.file.Path
 
 /**
- * Decodes artwork from the disk cache with the platform decoder, sampled down to the size it is shown at,
- * and keeps recently used images in memory so that scrolling back does not decode again.
+ * Artwork from the disk cache through the platform's decoder, sampled down to the size it is shown at, and kept in an
+ * [ArtworkMemory]. From Android 10 a picture is handed to the graphics memory where it is decoded: there is one copy of it
+ * and not two, and the frame that first shows it does not have to upload it.
  */
-internal class AndroidArtworkLoader(
-    private val cache: ArtworkCache,
-    private val sources: (SourceId) -> MediaSource?,
-    private val memoryBudgetBytes: Long = (Runtime.getRuntime().maxMemory() / 4).coerceIn(24L * 1024 * 1024, 160L * 1024 * 1024),
-) : ArtworkLoader {
-    private data class Key(val locator: ArtworkLocator, val widthPx: Int)
+internal fun androidArtwork(cache: ArtworkCache, sources: (SourceId) -> MediaSource?, context: android.content.Context): ArtworkMemory<Path> =
+    ArtworkMemory(
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        budgetBytes = artworkBudget(android.app.ActivityManager.MemoryInfo().also { context.getSystemService(android.app.ActivityManager::class.java)?.getMemoryInfo(it) }.totalMem, GRAPHICS_BITMAPS),
+        atOnce = 4,
+        kept = cache::cached,
+        fetch = { cache.get(it, sources) },
+        decode = ::decodeArtwork,
+    )
 
-    private val memory = LinkedHashMap<Key, ImageBitmap>(64, 0.75f, true)
-    private var memoryBytes = 0L
+/**
+ * How much of a device's memory the pictures may take: a fourteenth, which is about 200 posters on a television stick with
+ * 1.7 GB and never more than 320 of them. Half of it where each has a second copy in the graphics memory.
+ */
+internal fun artworkBudget(totalBytes: Long, oneCopy: Boolean): Long =
+    (totalBytes / 14).coerceIn(48L * 1024 * 1024, 192L * 1024 * 1024).let { if (oneCopy) it else it / 2 }
 
-    /** Bounds simultaneous downloads and decodes when a whole grid appears at once. */
-    private val permits = Semaphore(4)
+private val GRAPHICS_BITMAPS = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
-    override fun cached(locator: ArtworkLocator, widthPx: Int): ImageBitmap? = synchronized(memory) { memory[Key(locator, widthPx)] }
-
-    override suspend fun load(locator: ArtworkLocator, widthPx: Int): ImageBitmap? {
-        cached(locator, widthPx)?.let { return it }
-        val image = permits.withPermit {
-            val file = cache.get(locator, sources) ?: return null
-            withContext(Dispatchers.IO) { decode(file, widthPx) }
-        } ?: return null
-        remember(Key(locator, widthPx), image)
-        return image
-    }
-
-    /**
-     * The system is short of memory: what was used longest ago is let go of, down to an eighth of the budget. What is on the
-     * screen is held by the page itself, and the rest is read from the disk again when it is next shown.
-     */
-    fun giveUpMemory() = synchronized(memory) { shrinkTo(memoryBudgetBytes / 8, keep = null) }
-
-    private fun remember(key: Key, image: ImageBitmap) = synchronized(memory) {
-        memory.put(key, image)?.let { memoryBytes -= bytesOf(it) }
-        memoryBytes += bytesOf(image)
-        shrinkTo(memoryBudgetBytes, keep = key)
-    }
-
-    private fun shrinkTo(bytes: Long, keep: Key?) {
-        val eldest = memory.entries.iterator()
-        while (memoryBytes > bytes && eldest.hasNext()) {
-            val entry = eldest.next()
-            if (entry.key == keep) continue
-            memoryBytes -= bytesOf(entry.value)
-            eldest.remove()
-        }
-    }
-
-    private fun bytesOf(image: ImageBitmap): Long = image.width.toLong() * image.height * 4
-
-    private fun decode(file: Path, widthPx: Int): ImageBitmap? = runCatching {
-        val path = file.toString()
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(path, bounds)
-        if (bounds.outWidth <= 0) return@runCatching null
-        // The decoder halves; the rest of the way down is a filtered scale.
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= widthPx) sample *= 2
-        val decoded = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return@runCatching null
-        if (decoded.width <= widthPx) return@runCatching decoded.asImageBitmap()
+private fun decodeArtwork(file: Path, widthPx: Int): ImageBitmap? {
+    val path = file.toString()
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, bounds)
+    if (bounds.outWidth <= 0) return null // a corrupt or unsupported image shows the placeholder
+    // The decoder halves; the rest of the way down is a filtered scale.
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= widthPx) sample *= 2
+    val decoded = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+    val sized = if (decoded.width <= widthPx) decoded else {
         val height = (decoded.height.toLong() * widthPx / decoded.width).toInt().coerceAtLeast(1)
-        Bitmap.createScaledBitmap(decoded, widthPx, height, true).also { if (it !== decoded) decoded.recycle() }.asImageBitmap()
-    }.getOrNull() // a corrupt or unsupported image shows the placeholder
+        Bitmap.createScaledBitmap(decoded, widthPx, height, true).also { if (it !== decoded) decoded.recycle() }
+    }
+    // Where the graphics memory has no room the picture is kept as it is.
+    val shown = if (GRAPHICS_BITMAPS) sized.copy(Bitmap.Config.HARDWARE, false)?.also { sized.recycle() } ?: sized else sized
+    return shown.asImageBitmap()
 }
 
 /**
@@ -207,11 +182,11 @@ internal class AndroidPlatform(private val environment: AndroidEnvironment, over
     var player: Media3Player? by mutableStateOf(null)
         private set
 
-    private val decoded = AndroidArtworkLoader(environment.artwork, environment.registry::resolve)
+    private val decoded = androidArtwork(environment.artwork, environment.registry::resolve, environment.context)
     override val artwork: ArtworkLoader get() = decoded
 
     /** What the system's call for memory ([android.content.ComponentCallbacks2.onTrimMemory]) is answered with. */
-    fun giveUpMemory() = decoded.giveUpMemory()
+    fun giveUpMemory() = decoded.giveUp()
 
     override val device: DeviceCapabilities get() = environment.capabilities
 

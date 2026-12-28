@@ -18,7 +18,6 @@ import dev.reflux.ui.screens.PAGE_LIST
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.SettingsCategory
-import dev.reflux.ui.state.UI_SCALES
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -38,20 +37,20 @@ class StepControlsTest {
         onNode(row).performSemanticsAction(SemanticsActions.RequestFocus)
         waitForIdle()
         fun press(what: (AppState) -> Unit) { runOnIdle { what(app) }; waitForIdle(); mainClock.advanceTimeBy(200); waitForIdle() }
-        val at = UI_SCALES.indexOf(app.uiScale)
+        val at = app.uiScales.indexOf(app.uiScale)
         press(left)
-        assertEquals(UI_SCALES[at - 1], app.uiScale, "Left is a step down")
-        assertEquals("${UI_SCALES[at - 1]}%", value(), "and focus is still on it")
+        assertEquals(app.uiScales[at - 1], app.uiScale, "Left is a step down")
+        assertEquals("${app.uiScales[at - 1]}%", value(), "and focus is still on it")
         press(right)
-        assertEquals(UI_SCALES[at], app.uiScale, "Right is a step up")
-        repeat(UI_SCALES.size + 2) { press(left) }
-        assertEquals(UI_SCALES.first(), app.uiScale)
-        assertEquals("${UI_SCALES.first()}%", value(), "a Left held past the last step does not leave for the navigation")
-        repeat(UI_SCALES.size + 2) { press(right) }
-        assertEquals("${UI_SCALES.last()}%", value())
+        assertEquals(app.uiScales[at], app.uiScale, "Right is a step up")
+        repeat(app.uiScales.size + 2) { press(left) }
+        assertEquals(app.uiScales.first(), app.uiScale)
+        assertEquals("${app.uiScales.first()}%", value(), "a Left held past the last step does not leave for the navigation")
+        repeat(app.uiScales.size + 2) { press(right) }
+        assertEquals("${app.uiScales.last()}%", value())
         press(up)
-        assertEquals(UI_SCALES.last(), app.uiScale, "Up is a move, as from any control")
-        assertEquals(false, value() == "${UI_SCALES.last()}%", "and it left the row")
+        assertEquals(app.uiScales.last(), app.uiScale, "Up is a move, as from any control")
+        assertEquals(false, value() == "${app.uiScales.last()}%", "and it left the row")
     }
 
     @Test

@@ -53,6 +53,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -141,11 +142,20 @@ private fun PosterGridContent(
     val layout = LocalLayout.current
     ReportPageScroll(remember { derivedStateOf { grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > 0 } }.value)
     val columns = remember { ColumnCount() }
+    val cells = libraryCells(columns)
+    val wide = libraryCardsAreWide
     val current = rememberUpdatedState(cards)
     val moves = rememberGridMoves(grid, columns) { current.value.size }
     KeepsTheChosenCardInView(grid, columns, { current.value }, layout.showsFocus)
+    // The next rows' posters are decoded before they come into view, and those just passed stay ready (B-340).
+    val across = columns.value.coerceAtLeast(1)
+    dev.reflux.ui.components.PreparesArtwork(
+        count = cards.size, ahead = across * ROWS_AHEAD, behind = across, key = cards,
+        view = { grid.layoutInfo.visibleItemsInfo.let { seen -> if (seen.isEmpty()) IntRange.EMPTY else (seen.first().index - 1).coerceAtLeast(0)..(seen.last().index - 1) } },
+        picture = { index -> cards[index].let { (if (wide) dev.reflux.ui.state.ArtworkChoice.landscape(it.wide, it.poster, 16f / 9f) else dev.reflux.ui.state.ArtworkChoice.portrait(it.poster, it.wide)) to cells.minimum } },
+    )
     LazyVerticalGrid(
-        columns = EqualColumns(layout.posterWidthDp.dp, columns),
+        columns = cells,
         modifier = Modifier.fillMaxSize(),
         state = grid,
         contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
@@ -158,22 +168,56 @@ private fun PosterGridContent(
                 card,
                 { app.navigator.open(Destination.Details(card.detailsId, scope)) },
                 with(moves) { (if (index == 0 && startsOnFirst) Modifier.initialFocus() else Modifier).inMoves(index) },
-                fill = true,
+                fill = true, wide = wide,
             )
         }
     }
 }
 
+/** How many rows of posters are made ready before they come into view. */
+private const val ROWS_AHEAD = 3
+
 /**
  * As many columns of at least [minimum] as fit, every one exactly the same width. Columns that differ by a
  * pixel make posters of different heights, and the captions under a row no longer line up.
  */
-internal data class EqualColumns(private val minimum: Dp, private val counted: ColumnCount? = null) : GridCells {
+internal data class EqualColumns(
+    val minimum: Dp, private val counted: ColumnCount? = null, private val usual: Dp = minimum, private val size: dev.reflux.library.PosterSize = dev.reflux.library.PosterSize.MEDIUM,
+) : GridCells {
     override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
-        val count = ((availableSize + spacing) / (minimum.roundToPx() + spacing)).coerceAtLeast(1)
+        fun fits(width: Dp) = ((availableSize + spacing) / (width.roundToPx() + spacing)).coerceAtLeast(1)
+        val count = columnsFor(size, fits(usual), fits(minimum))
         counted?.value = count
         return List(count) { (availableSize - spacing * (count - 1)) / count }
     }
+}
+
+/** Whether the open profile has its library's pages in wide cards (PERS-01). */
+internal val libraryCardsAreWide: Boolean
+    @Composable get() = dev.reflux.ui.components.LocalLibraryLook.current.shape == dev.reflux.library.CardShape.WIDE
+
+/**
+ * A library page's columns, as the profile chose its cards (PERS-01). Wide cards are fewer and larger; and the size chosen always
+ * shows, on a phone too, where a column more or less is all there is.
+ */
+@Composable
+internal fun libraryCells(counted: ColumnCount? = null): EqualColumns {
+    val size = dev.reflux.ui.components.LocalLibraryLook.current.size
+    val chosen = LocalLayout.current.posterWidthDp * if (libraryCardsAreWide) WIDE_CARD else 1f
+    return EqualColumns(chosen.dp, counted, (chosen / size.scale).dp, size)
+}
+
+/** A wide card's width, in posters. */
+internal const val WIDE_CARD = 1.6f
+
+/**
+ * The columns a page has for a chosen [size]: as many as [fit], but always more than the [usual] for small and fewer for large. On a
+ * narrow page a card a fifth larger still fits as often, and the choice changed nothing.
+ */
+internal fun columnsFor(size: dev.reflux.library.PosterSize, usual: Int, fit: Int): Int = when (size) {
+    dev.reflux.library.PosterSize.SMALL -> maxOf(fit, usual + 1)
+    dev.reflux.library.PosterSize.MEDIUM -> fit
+    dev.reflux.library.PosterSize.LARGE -> minOf(fit, usual - 1).coerceAtLeast(1)
 }
 
 internal fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit) =
@@ -184,7 +228,6 @@ internal fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Uni
 internal fun LibraryScreen(app: AppState, shows: Boolean) {
     val page = app.libraryPage(if (shows) "shows" else "movies", LibraryScope.Unified, if (shows) MediaKind.SHOW else MediaKind.MOVIE)
     LibraryGrid(app, page, LibraryScope.Unified, pullToRefresh = true, below = { if (page.model?.works?.isEmpty() == true) NoneOfAKind(app, shows) }) {
-        PinsRow(app)
         // The page's own name: Movies and TV Shows are destinations of their own (D-83 removed B-214's selector, B-218).
         Text(if (shows) "TV Shows" else "Movies", Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
         Text(page.count(), color = RefluxColors.contentTertiary)
@@ -228,11 +271,14 @@ internal fun LibraryGrid(
     }
     PosterGrid(app, cards, startsOnFirst = cards.isNotEmpty(), scope = scope, pullToRefresh = pullToRefresh, grid = grid) {
         Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (model.mixed || LocalLayout.current.formFactor == dev.reflux.design.FormFactor.PHONE) {
+            if (model.mixed || LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR) {
                 // A page of films and shows has its tabs on the controls' line, and a phone has no room for the heading and the
                 // controls side by side: the controls under the heading, as wide as they need.
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
-                LibraryControls(app, page, if (nothing) Modifier.initialFocus() else Modifier, leading)
+                // Their first icon stands under the heading's first letter, and the works follow closely: a finger's room round an
+                // icon is not to be seen as an indent and an empty band (B-344).
+                val tucked = !model.mixed && !nothing && page.active().isEmpty()
+                Box(if (tucked) Modifier.tuckedIn(start = 12.dp, bottom = 16.dp) else Modifier) { LibraryControls(app, page, if (nothing) Modifier.initialFocus() else Modifier, leading) }
             } else {
                 // The heading and its count at the start, how the page is sorted and narrowed at the end of the same line (B-213).
                 // Up from the works comes to Sort and filter, as it did when it stood above them (AC-UX-26-3): the tabs are beside it.
@@ -256,6 +302,12 @@ internal fun LibraryGrid(
     }
 }
 
+/** Drawn [start] further out and taking [bottom] less room than it is tall. */
+private fun Modifier.tuckedIn(start: Dp, bottom: Dp) = layout { measurable, constraints ->
+    val placed = measurable.measure(constraints)
+    layout(placed.width, (placed.height - bottom.roundToPx()).coerceAtLeast(0)) { placed.placeRelative(-start.roundToPx(), 0) }
+}
+
 /**
  * What a library page shows while its first read is under way (UX-19): the heading it was given, and places the shape of the posters
  * that will fill them, drawn only once the wait is no longer a blink. They are one thing to a screen reader, "Loading", and take no focus.
@@ -263,12 +315,13 @@ internal fun LibraryGrid(
 @Composable
 internal fun LoadingPosters(header: @Composable () -> Unit) {
     val layout = LocalLayout.current
+    val aspect = if (libraryCardsAreWide) 16f / 9f else 2f / 3f
     var late by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(dev.reflux.ui.components.LOADER_DELAY_MS); late = true }
     // One soft band passes along all the places together; with motion reduced, and on a television, they are still.
     dev.reflux.ui.components.ShimmerHost {
         LazyVerticalGrid(
-            columns = EqualColumns(layout.posterWidthDp.dp),
+            columns = libraryCells(),
             modifier = Modifier.fillMaxSize(),
             userScrollEnabled = false,
             contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
@@ -282,7 +335,7 @@ internal fun LoadingPosters(header: @Composable () -> Unit) {
                     Modifier.fillMaxWidth().then(if (index == 0) Modifier.semantics { contentDescription = "Loading" } else Modifier.clearAndSetSemantics { }),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    dev.reflux.ui.components.Skeleton(Shapes.medium, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+                    dev.reflux.ui.components.Skeleton(Shapes.medium, Modifier.fillMaxWidth().aspectRatio(aspect))
                     dev.reflux.ui.components.Skeleton(CircleShape, Modifier.fillMaxWidth(0.6f).height(10.dp))
                 }
             }
@@ -292,51 +345,6 @@ internal fun LoadingPosters(header: @Composable () -> Unit) {
 
 /** Enough places to fill a screen of posters; a grid that is read in is longer, and replaces them. */
 private const val PLACEHOLDER_POSTERS = 24
-
-/**
- * On a phone, the places the profile put in its navigation that its bar has no room for (D-22, D-83): the bar holds one of them
- * beside the four destinations; the rest are a row across the top of Movies, Shows, Collections and each pinned page. Nothing
- * when the bar holds them all. Everywhere else they are in the navigation itself.
- */
-@Composable
-internal fun PinsRow(app: AppState) {
-    val layout = LocalLayout.current
-    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE) return
-    val others = app.navigationPlaces - setOfNotNull(app.barDestination)
-    if (others.isEmpty()) return
-    val here = app.navigator.current
-    androidx.compose.foundation.layout.Row(
-        // Upright, the profile button floats at the end of this line: the row ends before it.
-        Modifier.padding(bottom = 6.dp, end = if (layout.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR) 56.dp else 0.dp)
-            .focusRoom(horizontal = FocusRoom).horizontalScroll(rememberScrollState()).padding(horizontal = FocusRoom).selectableGroup().testTag("pins"),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        others.forEach { destination ->
-            val place = app.pins.firstOrNull { it.destination == destination }
-            if (place != null) {
-                PinTab(app.pins.shownName(place), place.spokenName(), { PinGlyph(app, place, 16.dp, it) }, place.destination == here) { app.go(place.destination) }
-            } else if (destination == Destination.Collections) {
-                PinTab("Collections", "Collections", { Icon(Icon.LIBRARY, size = 16.dp, tint = it) }, here == Destination.Collections || here is Destination.Collection) { app.go(Destination.Collections) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PinTab(label: String, spoken: String, icon: @Composable (androidx.compose.ui.graphics.Color) -> Unit, selected: Boolean, onClick: () -> Unit) {
-    Pressable(onClick, Modifier.semantics { contentDescription = spoken; this.selected = selected }, CircleShape, lift = 0f, role = androidx.compose.ui.semantics.Role.Tab) { active ->
-        androidx.compose.foundation.layout.Row(
-            Modifier.background(States.layer((if (selected) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))
-                .heightIn(min = maxOf(40f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val tint = if (selected || active) RefluxColors.contentPrimary else RefluxColors.contentSecondary
-            icon(tint)
-            Text(label, Modifier.widthIn(max = 180.dp).clearAndSetSemantics { }, style = LocalTypography.current.captionStrong, color = tint, maxLines = 1)
-        }
-    }
-}
 
 /** The complete contents of a Home row, under its title ([query] is its smart search). */
 @Composable

@@ -27,7 +27,7 @@ class SidebarLayoutTest {
     private fun DesktopComposeUiTest.page(size: ReviewSize): Rect =
         onAllNodes(hasTestTag(NAVIGATION_PAGE)).fetchSemanticsNodes().single().boundsInRoot.inDp(size)
 
-    private fun Rect.inDp(size: ReviewSize) = Rect(left / size.density, top / size.density, right / size.density, bottom / size.density)
+    private fun Rect.inDp(size: ReviewSize) = Rect(left / size.dp, top / size.dp, right / size.dp, bottom / size.dp)
 
     private fun DesktopComposeUiTest.homeUp(app: AppState, size: ReviewSize) {
         waitUntil(timeoutMillis = 60_000) { onAllNodesWithText("Details").fetchSemanticsNodes().isNotEmpty() }
@@ -53,11 +53,11 @@ class SidebarLayoutTest {
         val column = column(size)
         assertEquals(0f, column.left, 0.5f, "$what: no margin at the window's left")
         assertEquals(0f, column.top, 0.5f, "$what: no margin at the top")
-        assertEquals(size.height.toFloat(), column.bottom, 0.5f, "$what: it runs to the bottom")
+        assertEquals(size.height * size.density / size.dp, column.bottom, 0.5f, "$what: it runs to the bottom")
         assertEquals(width, column.width, 0.5f, "$what: its width")
         val page = page(size)
         assertEquals(column.right, page.left, 0.5f, "$what: the page, and its artwork, begin at the column's right edge")
-        assertEquals(size.width.toFloat(), page.right, 0.5f, "$what: and run to the window's right")
+        assertEquals(size.width * size.density / size.dp, page.right, 0.5f, "$what: and run to the window's right")
     }
 
     @Test

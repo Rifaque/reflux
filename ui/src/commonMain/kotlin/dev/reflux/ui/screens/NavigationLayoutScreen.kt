@@ -79,6 +79,13 @@ internal fun NavigationLayoutScreen(app: AppState) {
         item(key = "heading") {
             QuietHeading("Navigation", if (phone) "What this profile's bar and Profile show beside Home, Movies, Shows and Search." else "What this profile's navigation shows beside Home, Movies, Shows and Search.")
         }
+        item(key = "collections") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                GroupTitle("Collections")
+                CollectionsSwitch(app)
+                if (app.navigation.collectionsShown) Button("Open Collections", { app.go(Destination.Collections) }, icon = Icon.LIBRARY, style = ButtonStyle.QUIET)
+            }
+        }
         if (phone) barChoices(app)
         item(key = "pins-heading") {
             GroupTitle(
@@ -106,18 +113,24 @@ internal fun NavigationLayoutScreen(app: AppState) {
         item(key = "add") {
             Button("Sources", { app.go(Destination.Sources) }, if (app.pins.isEmpty()) Modifier.initialFocus() else Modifier, icon = Icon.SOURCES, style = ButtonStyle.QUIET, name = "Sources, where places are pinned")
         }
-        item(key = "collections") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                GroupTitle("Collections")
-                SwitchRow(
-                    "Show Collections in the navigation",
-                    "Off, they are still on Home and on each film's page.",
-                    app.navigation.collectionsShown,
-                ) { app.setCollectionsShown(!app.navigation.collectionsShown) }
-                Button("Open Collections", { app.go(Destination.Collections) }, icon = Icon.LIBRARY, style = ButtonStyle.QUIET)
-            }
-        }
     }
+}
+
+/** Whether the open profile's navigation has the Collections page. Its collections are untouched either way. */
+@Composable
+internal fun CollectionsSwitch(app: AppState, modifier: Modifier = Modifier) {
+    val phone = LocalLayout.current.navigation.let { it == NavigationStyle.BOTTOM_BAR || it == NavigationStyle.COMPACT_RAIL }
+    val on = app.navigation.collectionsShown
+    val where = when {
+        !phone -> "In the navigation, after your pinned places."
+        app.barDestination == Destination.Collections -> "In your bar."
+        else -> "In Profile. It can be in your bar instead."
+    }
+    SwitchRow(
+        "Collections page",
+        if (on) where else "Left out of the navigation. Your collections are kept, and are still on Home and on each film's page.",
+        on, modifier,
+    ) { app.setCollectionsShown(!on) }
 }
 
 /** A page's heading whose words about it are set as a description, so the page keeps to its four styles. */
@@ -194,13 +207,13 @@ internal fun PinWords(name: String, from: String, dimmed: Boolean = false, modif
 /** Where a pinned place is from: "Library of Living Room". */
 internal fun PinnedPlace.from(): String = spokenName().removePrefix("$name, ").replaceFirstChar { it.uppercase() }
 
-/** A phone's bar: the four destinations alone, or with one of the profile's places as its fifth. */
+/** A phone's bar: the four destinations alone, or with one of the profile's places between Shows and Search. */
 private fun androidx.compose.foundation.lazy.LazyListScope.barChoices(app: AppState) {
     item(key = "bar") {
         val current = app.navigation.bar
         val places = app.pins.filter { !it.pin.hidden }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            GroupTitle("The bar's fifth place", description = if (places.isEmpty()) "Pin a source or a library in Sources to put it in your bar." else "Your other pinned places are in Movies, Shows and Profile.")
+            GroupTitle("Between Shows and Search", description = if (places.isEmpty()) "Pin a source or a library in Sources to put it in your bar." else "What isn't in the bar is in Profile.")
             GroupSurface(Modifier.selectableGroup().testTag(NAVIGATION_LAYOUT_BAR)) {
                 BarOption(Icon.CLOSE, "None", "Home, Movies, Shows and Search only", current == BarChoice.None) { app.setBarChoice(BarChoice.None) }
                 places.forEach { place ->
@@ -208,7 +221,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.barChoices(app: AppSt
                         app.setBarChoice(BarChoice.Place(place.pin.scope))
                     }
                 }
-                BarOption(Icon.LIBRARY, "Collections", "Film series and collections", current == BarChoice.Collections) { app.setBarChoice(BarChoice.Collections) }
+                if (app.navigation.collectionsShown) {
+                    BarOption(Icon.LIBRARY, "Collections", "Film series and collections", current == BarChoice.Collections) { app.setBarChoice(BarChoice.Collections) }
+                }
             }
         }
     }

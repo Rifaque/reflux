@@ -23,10 +23,16 @@ import dev.reflux.library.LibraryScope
 import dev.reflux.library.Pin
 import dev.reflux.library.PinnedPlace
 import dev.reflux.library.SourceConnections
+import dev.reflux.library.createCollection
 import dev.reflux.library.createProfile
 import dev.reflux.library.pinList
 import dev.reflux.library.pinnedPlaces
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import dev.reflux.library.setPinList
+import dev.reflux.library.userCollections
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.shownName
@@ -219,14 +225,14 @@ class PinsUiTest {
                     remote(app, Key.ARROW_DOWN)
                 }
                 val at = onNode(isFocused()).fetchSemanticsNode().boundsInRoot
-                assertTrue(at.top >= 0f && at.bottom <= (TV_HEIGHT - 28) * TV_DENSITY && at.height >= 36 * TV_DENSITY, "$name is in sight: $at")
+                assertTrue(at.top >= 0f && at.bottom <= TV_HEIGHT * 0.95f * TV_DENSITY + 1 && at.height >= 32 * TV_DENSITY, "$name is in sight: $at")
             }
             save("pins-TV-end")
         }
     }
 
     @Test
-    fun aShortWindowScrollsToEveryPinAndAPhoneHasThemAcrossTheTop() {
+    fun aShortWindowScrollsToEveryPinAndAPhoneHasThemInProfile() {
         val world = world().also { it.six() }
         for ((width, height) in listOf(1440 to 600, 1164 to 600)) screen(world, platform(world), width = width, height = height) { app ->
             await("the pins") { has("Dune (2021), folder of Media") }
@@ -239,12 +245,15 @@ class PinsUiTest {
         }
         for ((width, height) in listOf(412 to 915, 360 to 640, 915 to 412)) screen(world, platform(world), width = width, height = height) { app ->
             await("the pins") { app.pins.size == 6 }
-            runOnIdle { app.go(Destination.Movies) }
-            await("the row") { has("Dune (2021), folder of Media") }
+            runOnIdle { app.go(Destination.Profiles) }
+            await("the page") { app.navigator.current == Destination.Profiles && onAllNodes(hasTestTag(dev.reflux.ui.screens.PAGE_LIST)).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag(dev.reflux.ui.screens.PAGE_LIST).performScrollToNode(hasContentDescription("Dune (2021), folder of Media"))
             save("pins-$width")
-            onNodeWithContentDescription("Dune (2021), folder of Media").performScrollTo().performClick()
+            onNodeWithContentDescription("Dune (2021), folder of Media").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             await("its page") { app.navigator.current is Destination.Pinned }
-            await("and the row on it") { has("Films, library of Living Room") }
+            // Its own name first, and no row of places above it (B-343).
+            waitForIdle()
+            assertFalse(has("Films, library of Living Room") && app.barDestination != Destination.Pinned(films))
         }
     }
 
@@ -298,7 +307,7 @@ class PinsUiTest {
             await("both in the sidebar") { has(kidsName) }
             runOnIdle { app.navigator.open(Destination.NavigationLayout) }
             await("the page") { saysAnywhere("Pinned places") }
-            assertFalse(has("The bar's fifth place"), "no bar on a desktop, so no bar to arrange")
+            assertFalse(has("Between Shows and Search"), "no bar on a desktop, so no bar to arrange")
             // A mark of its own.
             onNodeWithContentDescription("Icon of Films: choose another").performClick()
             await("the marks") { has("Star") }
@@ -312,7 +321,7 @@ class PinsUiTest {
             assertTrue(Destination.Pinned(kids) !in app.navigationDestinations && Destination.Pinned(kids) in app.destinations, "still reachable from Sources")
             // Collections, which this profile has none of, joins the sidebar when shown.
             assertFalse(Destination.Collections in app.navigationDestinations)
-            onNode(hasText("Show Collections in the navigation")).performScrollTo().performClick()
+            onNode(hasText("Collections page")).performScrollTo().performClick()
             await("Collections in the sidebar") { onAllNodes(destination("Collections")).fetchSemanticsNodes().isNotEmpty() }
             save("navigation-layout-desktop")
         }
@@ -367,10 +376,54 @@ class PinsUiTest {
             await("the four alone") { app.barDestination == null }
             runOnIdle { app.go(Destination.Home) }
             await("no fifth tab") { onAllNodes(destination("Kids")).fetchSemanticsNodes().isEmpty() && onAllNodes(destination("Films")).fetchSemanticsNodes().isEmpty() }
-            // Both pins are still on the phone: at the top of Movies.
+            // Movies begins with its own name (B-343); both pins are one press away in Profile.
             runOnIdle { app.go(Destination.Movies) }
-            await("the row") { has("Films, library of Living Room") && has("Kids, library of Living Room") }
+            await("Movies") { app.navigator.current == Destination.Movies && saysAnywhere("Movies") }
+            assertFalse(has("Films, library of Living Room") || has("Kids, library of Living Room"), "nothing above the page's name")
             save("navigation-phone-bar-four")
+            runOnIdle { app.go(Destination.Profiles) }
+            await("the places in Profile") { has("Films, library of Living Room") && has("Kids, library of Living Room") }
+        }
+    }
+
+    /** B-343: Collections is a page a profile turns on and off; on a phone it is in the bar, or in Profile, and never above Movies' name. */
+    @Test
+    fun onAPhoneTheCollectionsPageIsInTheBarOrInProfileAndTurnedOffKeepsEverything() {
+        val world = world()
+        val kept = world.library.createCollection("Weekend")
+        screen(world, platform(world), width = 412, height = 915) { app ->
+            awaitText("Recently Added")
+            await("nothing pinned: Collections has the bar's own place") { app.barDestination == Destination.Collections }
+            // B-343: with the rest of the library; Search ends the bar.
+            fun left(name: String) = onAllNodes(destination(name)).fetchSemanticsNodes().maxBy { it.boundsInRoot.top }.boundsInRoot.left
+            await("the bar's order", { "${app.barDestinations}" }) { runCatching { listOf("Home", "Movies", "Shows", "Collections", "Search").map(::left).zipWithNext().all { (a, b) -> a < b } }.getOrDefault(false) }
+            for (page in listOf(Destination.Movies, Destination.Shows)) {
+                runOnIdle { app.go(page) }
+                waitForIdle()
+                assertEquals(1, onAllNodes(hasContentDescription("Collections") or hasText("Collections")).fetchSemanticsNodes().size, "$page: the bar's and no other")
+            }
+            // The four alone: Collections is in Profile.
+            runOnIdle { app.setBarChoice(dev.reflux.library.BarChoice.None) }
+            await("the four alone") { app.barDestination == null }
+            runOnIdle { app.go(Destination.Profiles) }
+            await("in Profile") { onAllNodes(hasText("Collections")).fetchSemanticsNodes().isNotEmpty() }
+            runOnIdle { app.setBarChoice(dev.reflux.library.BarChoice.Collections) }
+            await("in the bar") { app.barDestination == Destination.Collections }
+            runOnIdle { app.navigator.open(Destination.NavigationLayout) }
+            await("the switch") { onAllNodes(hasText("Collections page")).fetchSemanticsNodes().isNotEmpty() }
+            save("navigation-page-phone")
+            onNode(hasText("Collections page")).performScrollTo().performClick()
+            await("gone from the bar") { app.barDestination == null && !app.navigation.collectionsShown }
+            runOnIdle { app.go(Destination.Profiles) }
+            await("and from Profile") { app.navigator.current == Destination.Profiles && onAllNodes(hasText("Collections")).fetchSemanticsNodes().isEmpty() }
+            assertEquals(listOf(kept.id), world.library.userCollections().map { it.id }, "nothing was deleted")
+        }
+        // Kept for the next start.
+        screen(world, platform(world), width = 412, height = 915) { app ->
+            awaitText("Recently Added")
+            assertEquals(null, app.barDestination)
+            runOnIdle { app.setCollectionsShown(true) }
+            await("back where it was") { app.barDestination == Destination.Collections }
         }
     }
 

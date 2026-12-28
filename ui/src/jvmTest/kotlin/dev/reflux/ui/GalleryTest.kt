@@ -319,7 +319,7 @@ class GalleryTest {
             hasEvery(all)
             assertEquals(emptyList(), cutShort(), "nothing is cut short on a television")
             // The stepper's arrows too: a remote steps the row itself and they take no focus, but they are as large as any control there.
-            for ((name, w, h) in targets(TV_DENSITY)) assertTrue(h >= 45.5f, "$name is $w × $h dp")
+            for ((name, w, h) in targets(TV_DP)) assertTrue(h >= 45.5f, "$name is $w × $h dp")
             save("gallery-television")
         }
     }
