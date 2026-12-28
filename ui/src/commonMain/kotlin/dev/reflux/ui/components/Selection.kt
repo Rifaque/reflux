@@ -96,7 +96,8 @@ internal fun Modifier.selectionMark(track: SelectionTrack, selected: Any?, radiu
     val line = RefluxColors.contentPrimary
     return drawBehind {
         val shown = presence.value
-        val place = bounds.value
+        // At rest it is where its destination is at this frame: told by an effect, it was a frame behind a sidebar's edge and lay over the page (B-360).
+        val place = track.places[selected].takeIf { on == selected && !bounds.isRunning } ?: bounds.value
         if (shown <= 0f || place.isEmpty) return@drawBehind
         val corner = radius?.toPx() ?: (place.height / 2)
         drawRoundRect(fill.copy(alpha = fill.alpha * shown), place.topLeft, place.size, CornerRadius(corner))

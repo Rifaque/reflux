@@ -1,16 +1,19 @@
 package dev.reflux.ui
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
@@ -192,6 +195,52 @@ class SidebarTransitionTest {
     }
 
     /** The hero's words and buttons keep beside the sidebar's edge, and its dots at the window's, at every frame. */
+    /** Far down a grid whole halves of a row change to another one: the page stays full of cards on the way, turned round or not. */
+    @Test
+    fun aScrolledGridIsNeverHalfEmpty() = screen(library()) { app ->
+        open(app, "a pointer", Destination.Movies)
+        for (at in listOf(24, 40, 61)) {
+            onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(at)
+            waitForIdle()
+            val y = 450
+            fun gap(): Int {
+                val picture = onRoot().captureToImage().toPixelMap()
+                val page = bounds(NAVIGATION_PAGE)!!
+                val empty = picture[page.left.toInt() + 8, y]
+                fun far(x: Int) = picture[x, y].let { abs(it.red - empty.red) + abs(it.green - empty.green) + abs(it.blue - empty.blue) }
+                var (longest, run) = 0 to 0
+                for (x in page.left.toInt() + 4 until 1436) { run = if (far(x) < 0.03f) run + 1 else 0; longest = maxOf(longest, run) }
+                return longest
+            }
+            val rest = gap()
+            mainClock.autoAdvance = false
+            val gaps = listOf(24, 6, 9, 5, 24).flatMap { frames ->
+                runOnUiThread { app.toggleNavigationCollapsed() }
+                List(frames) { mainClock.advanceTimeByFrame(); gap() }
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            println("GAPS $at rest $rest: $gaps")
+            assertTrue(rest < 100 && gaps.all { it < 300 }, "at $at: empty for $gaps px, $rest at rest")
+        }
+    }
+
+    /** The light behind where the viewer is ends inside the sidebar: a frame late, it lay over the page's edge as the sidebar closed. */
+    @Test
+    fun theLitDestinationStaysInsideTheSidebar() = screen(library()) { app ->
+        open(app, "a pointer", Destination.Settings)
+        val middle = onAllNodes(SemanticsMatcher("Settings' entry") { it.config.getOrNull(SemanticsProperties.Selected) == true && it.boundsInRoot.left < 60f }).fetchSemanticsNodes().first().boundsInRoot.center.y.toInt()
+        repeat(2) { turn ->
+            val seen = follow(app) {
+                val picture = captureToImage().toPixelMap()
+                val edge = bounds(NAVIGATION_COLUMN)!!.right.toInt()
+                // Above the entries nothing is lit: what the sidebar's margin and the page beside it look like.
+                (-6..6).filter { x -> x !in -2..1 && picture[edge + x, middle] != picture[edge + x, 4] }
+            }
+            for ((frame, lit) in seen.withIndex()) assertTrue(lit.isEmpty(), "turn $turn, frame $frame: lit $lit px from the edge")
+        }
+    }
+
     @Test
     fun theHeroGoesWithThePage() {
         for (hand in hands) screen(library()) { app ->

@@ -93,8 +93,9 @@ internal fun SettledRoom(modifier: Modifier = Modifier, content: @Composable (wi
  * Only drawing: focus, moves and scrolling have the grid as it is.
  */
 internal class GridReflow(private val grid: LazyGridState, private val columns: ColumnCount) {
-    /** Where a card is drawn: across as shares of the width the cards have together, down in pixels. */
-    private class Place(val index: Int, val left: Float, val top: Float, val width: Float, val alpha: Float = 1f)
+    /** Where a card is drawn: across as shares of the width the cards have together, down in pixels. [along]: the row it is leaving, by that
+     * row's first card; turned round there, it goes straight back. */
+    private class Place(val index: Int, val left: Float, val top: Float, val width: Float, val alpha: Float = 1f, val along: Int? = null)
 
     /** A row of cards by its first one; a line that is one thing from edge to edge is not one. */
     private class Row(val first: Int, val top: Float)
@@ -174,20 +175,23 @@ internal class GridReflow(private val grid: LazyGridState, private val columns: 
         if (!item.isCard()) return if (was == null) Place(now.index, now.left, now.top, now.width, 1f - share) else Place(now.index, now.left, lerp(now.top, was.top, share), now.width)
         val ownRow = (item.index - (item.offset.x / (step * width)).roundToInt())
         val fromRow = was?.let { rows.lastOrNull { row -> row.first <= it.index } }
-        if (was != null && (fromRow == null || became[fromRow.first] == ownRow)) {
+        if (was != null && (fromRow == null || was.along == ownRow || became[fromRow.first] == ownRow)) {
             return Place(now.index, lerp(now.left, was.left, share), lerp(now.top, was.top, share), lerp(now.width, was.width, share), lerp(1f, was.alpha, share))
         }
         val wide = lerp(now.width, was?.width ?: now.width, share)
-        // The first half of the way it goes on where its own row does, past its end; the second it comes with the row it is in now.
-        if (was != null && fromRow != null && share > 0.5f) {
-            val alpha = was.alpha * (2f * share - 1f)
-            val row = became[fromRow.first] ?: return Place(now.index, was.left, was.top, was.width, alpha)
+        // It goes on where its own row does, past its end, and comes with the row it is in now, as on a belt: the one place is a row's
+        // width from the other, so it is seen where more of it is on the page, and is nowhere as it changes from one to the other.
+        fun onPage(left: Float) = ((minOf(left + wide, 1f) - maxOf(left, 0f)) / wide).coerceIn(0f, 1f)
+        val leaving = if (was == null || fromRow == null) null else became[fromRow.first]?.let { row ->
             val top = grid.layoutInfo.visibleItemsInfo.firstOrNull { it.index == row }?.offset?.y?.toFloat() ?: was.top
-            return Place(now.index, lerp((item.index - row) * step, was.left, share), lerp(top, was.top, share), wide, alpha)
+            Place(now.index, lerp((item.index - row) * step, was.left, share), lerp(top, was.top, share), wide, along = fromRow.first)
         }
-        val alpha = if (was == null) 1f - share else 1f - 2f * share
-        val row = camefrom[ownRow]?.let { first -> rows.first { it.first == first } } ?: return Place(now.index, now.left, now.top, now.width, alpha)
-        return Place(now.index, lerp(now.left, (item.index - row.first) * pitch, share), lerp(now.top, row.top, share), wide, alpha)
+        val arriving = camefrom[ownRow]?.let { first -> rows.first { it.first == first } }?.let { row ->
+            Place(now.index, lerp(now.left, (item.index - row.first) * pitch, share), lerp(now.top, row.top, share), wide)
+        }
+        if (leaving == null && arriving == null) return Place(now.index, now.left, now.top, now.width, 1f - share)
+        val at = listOfNotNull(leaving, arriving).maxBy { onPage(it.left) }
+        return Place(at.index, at.left, at.top, at.width, 2f * onPage(at.left) - 1f, at.along)
     }
 
     private fun lerp(to: Float, from: Float, share: Float) = to + (from - to) * share
