@@ -260,7 +260,7 @@ class CredentialStorageTest {
             }
         }
         // As if this library was never cleaned.
-        java.sql.DriverManager.getConnection("jdbc:sqlite:${data.resolve("library.db")}").use { db -> db.createStatement().use { it.execute("DELETE FROM setting WHERE key LIKE 'traces.%'") } }
+        java.sql.DriverManager.getConnection("jdbc:sqlite:${data.resolve("library.db")}").use { db -> db.createStatement().use { it.execute("DELETE FROM setting WHERE key LIKE 'traces.%'"); it.execute("PRAGMA wal_checkpoint(TRUNCATE)") } }
         assertEquals(listOf("library.db"), holding(old), "the fault: deleted, and still in the file")
         return old
     }
