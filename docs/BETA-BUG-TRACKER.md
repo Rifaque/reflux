@@ -53,13 +53,14 @@
 
 As of 2026-12-29, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-382.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-383.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), [B-200](#b-200) (fixed in part, a limitation remains), B-229, B-230, B-237, B-280, B-281, B-298 |
-| Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
+| Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103, B-174, B-303 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
+| Beta 6, found while verifying on 2026-12-29 | Open, a fix proposed and not made: [B-382](#b-382) |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358) |
 | Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). A check put right: [B-373](#b-373) |
@@ -74,7 +75,7 @@ As of 2026-12-29, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
 | Open or watched, not reproduced | B-231, B-240, B-252, B-202, B-215, B-283, [B-015](#b-015), [B-081](#b-081), [B-094](#b-094), [B-096](#b-096), [B-101](#b-101), [B-130](#b-130), [B-135](#b-135), [B-148](#b-148), [B-149](#b-149), [B-161](#b-161), [B-164](#b-164), [B-165](#b-165) |
 | Blocked: no device that shows it | [B-088](#b-088) |
-| Fixed, a check still owed (named in the entry or in Beta 5's state) | On a device: B-183, B-185, B-203, B-205, B-207, B-208, B-219, B-220, B-223 (sideways), B-225, B-251 (a receiver), B-285, B-293, B-295 (sideways). In the Ubuntu VM: B-174 (Beta 6's build), B-303. On a physical Linux computer: [B-084](#b-084) (Hyprland), [B-142](#b-142) (an 8BitDo). Others: B-044, B-089, B-181 (fixed in part), F-002 |
+| Fixed, a check still owed (named in the entry or in Beta 5's state) | On a device: B-183, B-185, B-203, B-205, B-207, B-208, B-219, B-220, B-225, B-251 (a receiver), B-285 (a share), B-293. On a physical Linux computer: [B-084](#b-084) (Hyprland), [B-142](#b-142) (an 8BitDo). Others: B-044, B-089, B-181 (fixed in part), F-002 |
 | Deferred, or a feature not started | [B-056](#b-056), [F-003](#f-003); [F-005](#f-005); [F-004](#f-004) (in progress by design: nothing is sent) |
 | Outside Reflux | [B-121](#b-121), [B-122](#b-122) |
 
@@ -4727,8 +4728,8 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Workaround:** start Reflux again after unlocking, or log in with a password.
 - **Fix:** not made. One direction: open such sources again in the background, with the time a store is given.
 - **Correction, 2026-12-29:** this entry still said that nothing was made. `845e0f6c7` (2026-12-19) and `a0d1f479f` (2026-12-22) made it: `DesktopEnvironment.startKeyringWatch` asks a locked keyring once after the window is up, then looks again for about an hour, and connects what could not be read. `KeyringWatchTest`; in the Ubuntu VM on 2026-12-22 and 23 the share came back without a restart ([record](verification/VERIFICATION.md#a-locked-keyring-with-the-packages-of-2679a001-ubuntu-vm-2026-12-23)).
-- **Outstanding:** the same once with a Beta 6 build; KWallet has not been looked at.
-- **Status:** Fixed; Verified (Linux VM, Beta 4's builds); Beta 6's build outstanding · **Last updated:** 2026-12-29
+- **With a Beta 6 build, 2026-12-29** (Ubuntu 26.04, GNOME, **VM**): started with the keyring locked, Home came with the share marked as not connected and GNOME asked once. Answered 28 s after the start, the share was connected about 3 s later, without a restart ([record](verification/VERIFICATION.md#sign-ins-and-the-keyring-with-a-beta-6-build-ubuntu-vm-2026-12-29)).
+- **Status:** Fixed; Verified (Linux VM); KWallet has not been looked at · **Last updated:** 2026-12-29
 
 ## Beta 4 planning findings (2026-12-13)
 
@@ -5312,7 +5313,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** Cause: a remote's centre key (`Key.DPAD_CENTER`, which `adb shell input keyevent 23` sends, and Back) is read as a controller's on anything but a television (`InputModalityTracker.keyPressed`), so the layout goes from keyboard to directional on the press that opens Details, and a phone's posters grow by 15 % (`AdaptiveLayout.profile`): three columns become two. The change is made while Details is in front; the grid that comes back has its saved scroll position (the same first item) but a row now holds fewer cards, so the card that was chosen lies below what is composed. `rememberFocusReturn` can only give focus back to a card that composes, and nothing did; the toolkit's own fallback took the first. A tablet's wider window holds the same number of columns either way, which is why the Xiaomi Pad 7 passed. The change of columns by that key is the layout's design (a controller's larger targets) and is left as it is. Fix (`dd447e51`): `KeepsTheChosenCardInView` (`GridFocus.kt`): as the grid first appears, and again whenever its columns change for focus that is shown, the card in `FocusEntry.left` is scrolled into the window if it is not in it (a third of the way down), so it composes and takes focus back.
 - **Tests:** `GridFocusKeptTest.backFromAFilmsPageOnAPhoneComesBackToTheCardThatWasChosen` (412 by 915 dp, touch, then arrows, the centre key, Back): failed before the fix (no card had focus after Back), passes after; `backFromAFilmsPageWithAControllerComesBackToTheSameGrid` (a controller throughout: the same columns, the same card in the same place) passes before and after, as a guard.
 - **2026-12-29:** the walk passed on the phone upright on 2026-12-25 (**physical**, `4fb55edf`; B-295).
-- **Status:** Fixed; Verified on the phone upright (physical); on its side outstanding · **Last updated:** 2026-12-29
+- **On its side, 2026-12-29** (phone, **physical**, simulated keys, debug build of `024f1f9a3`): Back from Details came back to the chosen card on Home, Movies and Shows ([record](verification/VERIFICATION.md#a-phone-held-on-its-side-physical-2026-12-29)).
+- **Status:** Fixed; Verified on the phone, both ways round (physical) · **Last updated:** 2026-12-29
 
 ### B-224: Recently Added holds works older than seven days, and works without a usable date
 
@@ -5970,7 +5972,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix (`b12e6fc0`):** a file that was read to its end and is shorter than it says is called incomplete. One that is gone is still called gone.
 - **Second fix (2026-12-26):** a real cut film was still called gone when its own index lies past the cut: the engine then reports a reading position out of range, and a server answers 416, not an early end. Both are now incomplete. Found by playing a cut film on the phone emulator; the first fix had been tested only with a made-up error.
 - **Tests:** `Media3FailureTest`; `PlaybackOnDeviceTest.aFileCutShortIsSaidToBeIncomplete` (an MKV and an MP4, each cut to a third) and `aMissingFileIsSaidToBeUnreachable`, on the phone emulator (Android 16) and the Fire TV Stick (physical).
-- **Status:** Fixed; shown on the Fire TV Stick (physical) and the phone emulator, a physical phone and a cut film on a share outstanding · **Last updated:** 2026-12-26
+- **On a physical phone, 2026-12-29:** an MKV and an MP4 cut to a third are called incomplete ([record](verification/VERIFICATION.md#a-phone-held-on-its-side-physical-2026-12-29)).
+- **Status:** Fixed; Verified (phone and Fire TV Stick, physical; phone emulator); a cut film on a share outstanding · **Last updated:** 2026-12-29
 
 ### B-286: On a phone, why a version cannot be played is cut off
 
@@ -6119,7 +6122,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** a list keeps the item the viewer is on where it is when its cards change size, asked for before the list is measured again (`KeepsPlaceAsCardsChange`), for Home's rows and Home's page.
 - **Tests:** `GridFocusKeptTest.quickViewClosedOnAPhoneOnItsSideFocusIsOnItsCard` (918 × 412, four places along a row) failed on the sixth card without the fix and passes with it; `onAPhoneOnItsSideEveryReturnIsToTheCardThatWasChosen` covers the way back from a film's page.
 - **On the phone (physical, 2026-12-25, debug build of `4fb55edf`):** the walk passes with the phone upright. **Left:** the phone on its side, where it was seen; that way it is checked by the automated test only.
-- **Status:** Fixed (automated) · **Last updated:** 2026-12-25
+- **On its side, 2026-12-29** (phone, **physical**, simulated keys, debug build of `024f1f9a3`): the walk that found it passes ([record](verification/VERIFICATION.md#a-phone-held-on-its-side-physical-2026-12-29)).
+- **Status:** Fixed; Verified on the phone, both ways round (physical) · **Last updated:** 2026-12-29
 
 ### B-296: On a narrow phone, a show's episodes can move down while they are being read
 
@@ -6218,7 +6222,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** Sources says which sign-ins are unprotected and offers a keyring, with the steps, or forgetting them. They work until the person chooses, also after one of the server's addresses is removed, which used to make such a sign-in last only until Reflux closed. Forgetting keeps the source and everything read from it, and asks the server to end the session; where it does not confirm that, or for a share, Reflux says what is left to do there. The notice also says that earlier backups can still hold them.
 - **Decision:** [2026-12-26](decisions/DECISIONS.md), which replaces one clause of 2026-12-04.
 - **Tests:** `CredentialStorageTest`, `SourcesUiTest`. **Owed:** the notice, and the move into a real keyring, in a GNOME and a KDE desktop.
-- **Status:** Fixed (automated) · **Last updated:** 2026-12-26
+- **In a GNOME desktop, 2026-12-29** (Ubuntu 26.04, **VM**, a Beta 6 build): the notice came, the old sign-in went on working, the steps could be opened and followed, and after the restart it was in the new keyring, the notice was gone, and no file of the library held the password ([record](verification/VERIFICATION.md#sign-ins-and-the-keyring-with-a-beta-6-build-ubuntu-vm-2026-12-29)). Forgetting was not tried there; its tests are automated.
+- **Status:** Fixed; Verified (Linux VM, GNOME); KDE not looked at · **Last updated:** 2026-12-29
 
 ### B-304: Settings, Downloads opened with a remote now and then leaves focus in the navigation
 
@@ -7108,5 +7113,15 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** a read that fails or is given up changes nothing (`AppState.readPresentation`).
 - **Tests:** the same test failed without the fix on a build held to two workers, as in CI, and passed 3 of 3 with it. It now also gives a read up on purpose.
 - **Status:** Fixed, verified by automated tests · **Last updated:** 2026-12-28
+
+<a id="b-382"></a>
+### B-382: Linux: the first start with a keyring can wait for its question before Reflux's window comes
+
+- **Kind:** Bug · **Platforms:** Linux, a library with a sign-in that Beta 1 to 3 left unprotected ([B-303](#b-303-linux-without-a-keyring-an-old-unprotected-sign-in-was-kept-without-a-word)), once `secret-tool` is there and the keyring is new or locked · **Priority:** proposed Low
+- **Found:** 2026-12-29, in the Ubuntu VM (GNOME), while B-303 was verified: the desktop asked for the new keyring's password, and about 15 s after the start Reflux had no window. It came once the question was answered. How long it stays away without an answer was not measured.
+- **Cause (from the code):** the start moves such sign-ins into the keyring before the window is made (`DesktopEnvironment`'s `sealStored`), and a move may wait two minutes for the person (`STORE_DEADLINE_MS`), for each sign-in.
+- **What it does not do:** nothing is lost. A move that fails, or is not answered, leaves the sign-in as it was, working, and is tried again at the next start. After one answered start it does not come back.
+- **Proposed, not made:** move them after the window is up, as [B-174](#b-174-linux-a-keyring-unlocked-after-reflux-has-started-is-read-only-at-the-next-start)'s question already is, and take the traces out of the file after that. It changes how stored sign-ins are moved, so it waits for the developer's word.
+- **Status:** Open · **Last updated:** 2026-12-29
 
 The next free ID is in the [current status](#current-status).

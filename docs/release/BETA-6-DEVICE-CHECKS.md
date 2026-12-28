@@ -1,6 +1,6 @@
-# Beta 6 in development: checks on physical devices, and use until 1 January
+# Beta 6 in development: checks on physical devices, and everyday use
 
-What tests, emulators and virtual machines cannot show, listed by device. It is for the use of Beta 6 until 1 January 2027 and for 2 January, when it is qualified ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)).
+What tests, emulators and virtual machines cannot show, listed by device. It is for the everyday use of Beta 6, which has to show [two days in a row without a new bug](../roadmap/releases/BETA-6.md#stability) before a release is prepared, and for the day it is qualified.
 
 ## Which Reflux is which
 
@@ -98,12 +98,12 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | The next episode | Settings, Playback, "Play the next episode" off; watch an episode to its end | The next one is offered and waits | item 25 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
 | A long film | Two hours, windowed and fullscreen, with a change of screen or a sleep between | Picture and sound stay together, and Reflux stays open | [B-139](../BETA-BUG-TRACKER.md#b-139), [B-061](../BETA-BUG-TRACKER.md#b-061) |
 
-## Until 1 January
+## Everyday use
 
 Reflux is used for what would be watched anyway. A new build is installed only when a fix is worth having; the commit in Settings, About says which it is.
 
 - Worth doing once: a whole film on the television and on the computer; a season kept on the tablet or the phone and watched away from home; a server switched off and on, another network, a refresh.
-- For each thing that is wrong: the device, the page, what was done, what happened, and a picture where one helps. It is entered in the [tracker](../BETA-BUG-TRACKER.md#current-status), put right at once if it is small and safe, or kept for 2 January.
+- For each thing that is wrong: the device, the page, what was done, what happened, and a picture where one helps. It is entered in the [tracker](../BETA-BUG-TRACKER.md#current-status), put right at once if it is small and safe, or kept for the last fixes before the freeze.
 
 ## Known, and not to be reported again
 

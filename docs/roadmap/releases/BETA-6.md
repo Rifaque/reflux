@@ -238,8 +238,8 @@ As of 2026-12-29.
 
 **Next:**
 
-1. Use until 1 January, with the [device checks](../../release/BETA-6-DEVICE-CHECKS.md) where they fit. What is reported goes into the tracker.
-2. Before the first Beta 6 build, on the developer's word: the website says "Settings → About" where it says "Settings → About Reflux", the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
+1. Everyday use, two days in a row without a new bug, with the [device checks](../../release/BETA-6-DEVICE-CHECKS.md) where they fit. What is reported goes into the tracker.
+2. Before the first Beta 6 build, on the developer's word: the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
 3. Whether `beta-3` is retired is a separate decision; it has not been taken.
 
 ## The plan to the release

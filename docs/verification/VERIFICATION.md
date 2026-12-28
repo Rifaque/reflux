@@ -3348,4 +3348,31 @@ Android counted more frames on the first way down (259 to 666) than on the other
 
 With the display gone, `exit` was called by libX11 from `AWT-XAWT` or `AWT-EventQueue-0`; told to quit, by the Java machine.
 
-**Not run:** the Ubuntu VM for B-174 and B-303: 7.3 GB of memory were free where a VM asks for 8.
+### Sign-ins and the keyring with a Beta 6 build (Ubuntu VM, 2026-12-29)
+
+Ubuntu 26.04.1, GNOME, a **VM**; the `.deb` of `569ec5988`; a library of its own; a WebDAV share with an invented sign-in on the VM itself. The old, unprotected sign-in was written into the library as Beta 1 to 3 stored it, not by one of those versions.
+
+| Step | Result |
+| --- | --- |
+| No `secret-tool`, an old sign-in in the library (B-303) | "A saved sign-in isn't protected", with its two ways out; the share still opens (4 films) |
+| "Set up a keyring" | The steps are shown, whole |
+| The steps followed: `secret-tool` there, a new keyring, Reflux started again | GNOME asks for the new keyring's password; then the sign-in is in the keyring, the notice is gone, the share opens, and no file in Reflux's folder holds the password |
+| Started with the keyring locked (B-174) | Reflux's window comes, the films are marked as not connected, one question by GNOME |
+| Answered 28 s after the start | "1 source(s) connected without a restart" about 3 s later |
+
+**Found:** GNOME's question for a new keyring holds Reflux's window back ([B-382](../BETA-BUG-TRACKER.md#b-382)). **Not tried:** forgetting the sign-in by hand, KDE. The VM stood still once for 56 s; no step above was taken from that time.
+
+### A phone held on its side (physical, 2026-12-29)
+
+An Android phone, **physical**, 2412 × 1080, the debug build of `024f1f9a3` not shrunk; **simulated keys**, not a remote or a controller in the hand. Four tests, one run each, all passed:
+
+| Test | Issue |
+| --- | --- |
+| `RunTwoFindingsWalkOnDeviceTest.menuOpensQuickViewOnACardAndDoesNothingOnTheNavigation` | [B-295](../BETA-BUG-TRACKER.md#b-295-on-a-phone-closing-quick-view-can-leave-focus-on-another-control-than-its-card) |
+| `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` | [B-223](../BETA-BUG-TRACKER.md#b-223-back-from-details-to-the-movies-or-shows-grid-on-a-phone-comes-back-with-fewer-columns-and-focus-on-another-card) |
+| `RunTwoFindingsWalkOnDeviceTest.backFromFarAlongARowReturnsToTheCard` (three rows, fifteen cards along) | [B-288](../BETA-BUG-TRACKER.md#b-288-on-the-fire-tv-back-from-a-title-far-along-a-row-on-home-comes-back-to-another-card) |
+| `PlaybackOnDeviceTest.aFileCutShortIsSaidToBeIncomplete` (an MKV and an MP4) | [B-285](../BETA-BUG-TRACKER.md#b-285-a-file-that-is-cut-short-is-said-to-have-been-moved-or-deleted) |
+
+### CI and Packaging of `024f1f9a3`
+
+Packaging (run 52368021474) passed; the Setup check's new "it quits when it is told to" passed in all four of its runs, and no crash file was left. CI: run 52368021619, passed.

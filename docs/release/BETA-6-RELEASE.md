@@ -21,7 +21,7 @@ What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January
 
 **Asked** marks a step that waits for the developer's word, each by itself.
 
-1. [ ] Reports up to 1 January are in the tracker; the last fixes are in, each with its test.
+1. [ ] Every report from the days of use is in the tracker; the last fixes are in, each with its test.
 2. [ ] The day's freeze: the commit is entered in [the record](../roadmap/releases/BETA-6.md#record).
 3. [ ] The full check, CI and Packaging pass on it.
 4. [ ] Device checks: [the lists](BETA-6-DEVICE-CHECKS.md), an update over Beta 5 on the desktop (in a virtual machine), start, library, playback, resume, a download.
