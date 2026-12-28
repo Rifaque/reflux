@@ -8,9 +8,10 @@ import app.cash.sqldelight.driver.jdbc.JdbcDriver
 import java.sql.Connection
 import java.sql.DriverManager
 import java.util.Properties
-import java.util.concurrent.CompletableFuture
+import java.util.Timer
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.schedule
 
 /**
  * The library's driver on desktop JVMs: SQLDelight's own (a connection per thread, held only while it is used), but a
@@ -78,10 +79,10 @@ internal class LibraryDriver(private val url: String, private val properties: Pr
     }
 
     private fun closeLater(inMs: Long) {
-        CompletableFuture.delayedExecutor(inMs, TimeUnit.MILLISECONDS).execute {
+        clock.schedule(inMs) {
             val unused = synchronized(idle) {
                 val left = idleMs - (System.nanoTime() - lastUsedNs) / 1_000_000
-                if (left > 0 && !closed) { closeLater(left); return@execute }
+                if (left > 0 && !closed) { closeLater(left); return@schedule }
                 closing = false
                 idle.toList().also { idle.clear() }
             }
@@ -158,6 +159,8 @@ internal class LibraryDriver(private val url: String, private val properties: Pr
     }
 
     private companion object {
+        /** One thread for every library, which nothing waits for as Reflux ends. */
+        val clock by lazy { Timer("library connections", true) }
         const val IDLE_MS = 250L
         const val QUEUE_MS = 15_000L
         const val MOST_IDLE = 4
