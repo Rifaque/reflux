@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +53,10 @@ import dev.reflux.ui.state.shownName
 import dev.reflux.ui.state.spokenName
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
+import dev.reflux.ui.components.ArrangeState
+import dev.reflux.ui.components.Arranged
+import dev.reflux.ui.components.Grip
+import dev.reflux.ui.components.says
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Shapes
 import dev.reflux.ui.theme.States
@@ -75,7 +80,18 @@ internal fun NavigationLayoutScreen(app: AppState) {
     // The bar's choice is offered where there is a bar: a phone, upright or on its side (whose rail holds what the bar does).
     val phone = navigation == NavigationStyle.BOTTOM_BAR || navigation == NavigationStyle.COMPACT_RAIL
     var marking by rememberSaveable { mutableStateOf<String?>(null) }
-    Page {
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    val keyOf = { scope: dev.reflux.library.LibraryScope.OfSource? -> scope?.toString() ?: COLLECTIONS_ROW }
+    val arrange = dev.reflux.ui.components.rememberArrange(app, list, onHeld = { marking = null }) { order -> app.arrangePlaces(order.map { key -> app.places.firstOrNull { keyOf(it) == key } }) }
+    // Collections has its place among them where the navigation has it.
+    val rows = app.places.filter { it != null || app.navigation.collectionsShown }
+    val order = arrange.order(rows.map(keyOf))
+    // What the row of Collections offers without dragging.
+    var menu by remember { mutableStateOf(false) }
+    if (menu) CollectionsMenu(app) { menu = false }
+    var menuOf by remember { mutableStateOf<String?>(null) }
+    app.pins.firstOrNull { it.pin.scope.toString() == menuOf }?.let { place -> PinMenu(app, place) { menuOf = null } }
+    Page(list = list) {
         item(key = "heading") {
             QuietHeading("Navigation", if (phone) "What this profile's bar and Profile show beside Home, Movies, Shows and Search." else "What this profile's navigation shows beside Home, Movies, Shows and Search.")
         }
@@ -100,12 +116,14 @@ internal fun NavigationLayoutScreen(app: AppState) {
                     Text("Pin a source, or one of its libraries or folders, in Sources.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
                 }
             }
-        } else {
-            item(key = "pins") {
-                GroupSurface {
-                    app.pins.forEachIndexed { index, place ->
-                        val at = place.pin.scope.toString()
-                        key(at) { PinArrangement(app, place, index, marking == at) { marking = if (marking == at) null else at } }
+        }
+        if (app.pins.isNotEmpty()) order.forEach { at ->
+            item(key = at) {
+                val place = app.pins.firstOrNull { it.pin.scope.toString() == at }
+                Arranged(arrange, at) {
+                    Box(Modifier.fillMaxWidth().background(States.layer(0.03f), Shapes.medium)) {
+                        if (place != null) PinArrangement(app, place, arrange, order, marking == at, { menuOf = at }) { marking = if (marking == at) null else at }
+                        else CollectionsArrangement(app, arrange, order) { menu = true }
                     }
                 }
             }
@@ -116,13 +134,16 @@ internal fun NavigationLayoutScreen(app: AppState) {
     }
 }
 
+/** The key of the row Collections has among the pinned places. */
+private const val COLLECTIONS_ROW = "place:collections"
+
 /** Whether the open profile's navigation has the Collections page. Its collections are untouched either way. */
 @Composable
 internal fun CollectionsSwitch(app: AppState, modifier: Modifier = Modifier) {
     val phone = LocalLayout.current.navigation.let { it == NavigationStyle.BOTTOM_BAR || it == NavigationStyle.COMPACT_RAIL }
     val on = app.navigation.collectionsShown
     val where = when {
-        !phone -> "In the navigation, after your pinned places."
+        !phone -> "In the navigation, among your pinned places."
         app.barDestination == Destination.Collections -> "In your bar."
         else -> "In Profile. It can be in your bar instead."
     }
@@ -248,14 +269,34 @@ private fun BarOption(icon: Icon, title: String, body: String, chosen: Boolean, 
     }
 }
 
-/** One pinned place: its mark (pressed, the marks to choose from), its name, its order, whether it is shown, and unpinning. */
+/** Collections among the pinned places: its place, and taking it out of the navigation. */
 @Composable
-private fun PinArrangement(app: AppState, place: PinnedPlace, index: Int, marking: Boolean, onMarking: () -> Unit) {
+private fun CollectionsArrangement(app: AppState, arrange: ArrangeState, order: List<String>, onMenu: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
+        PinLine(
+            2,
+            main = { modifier ->
+                Row(modifier.semantics(mergeDescendants = true) { }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(PIN_CONTROL), contentAlignment = Alignment.Center) { Icon(Icon.LIBRARY, size = 20.dp) }
+                    PinWords("Collections", arrange.says(COLLECTIONS_ROW, order.size) ?: "Film series and collections", modifier = Modifier.weight(1f))
+                }
+            },
+        ) {
+            IconButton(Icon.EYE, "Hide Collections from the navigation", { app.setCollectionsShown(false) }, size = PIN_CONTROL, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
+            Grip(arrange, COLLECTIONS_ROW, "Collections", order, size = PIN_CONTROL, onTap = onMenu)
+        }
+    }
+}
+
+/** One pinned place: its mark (pressed, the marks to choose from), its name, whether it is shown, unpinning, and the grip it is moved by. */
+@Composable
+private fun PinArrangement(app: AppState, place: PinnedPlace, arrange: ArrangeState, order: List<String>, marking: Boolean, onMenu: () -> Unit, onMarking: () -> Unit) {
+    val key = place.pin.scope.toString()
     val scope = place.pin.scope
     val hidden = place.pin.hidden
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         PinLine(
-            4,
+            3,
             main = { modifier ->
                 Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Pressable(onMarking, Modifier.semantics { contentDescription = "Icon of ${place.name}: choose another" }, CircleShape, lift = 0f) { active ->
@@ -263,14 +304,13 @@ private fun PinArrangement(app: AppState, place: PinnedPlace, index: Int, markin
                             PinGlyph(app, place, 20.dp, if (hidden) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
                         }
                     }
-                    PinWords(app.pins.shownName(place), listOfNotNull(place.from(), "hidden".takeIf { hidden }).joinToString(", "), hidden, Modifier.weight(1f).semantics(mergeDescendants = true) { })
+                    PinWords(app.pins.shownName(place), arrange.says(key, order.size) ?: listOfNotNull(place.from(), "hidden".takeIf { hidden }).joinToString(", "), hidden, Modifier.weight(1f).semantics(mergeDescendants = true) { })
                 }
             },
         ) {
-            IconButton(Icon.CHEVRON_UP, "Move ${place.name} up", { app.movePin(scope, -1) }, size = PIN_CONTROL, iconSize = 18.dp, enabled = index > 0, tint = RefluxColors.contentSecondary)
-            IconButton(Icon.CHEVRON_DOWN, "Move ${place.name} down", { app.movePin(scope, 1) }, size = PIN_CONTROL, iconSize = 18.dp, enabled = index < app.pins.lastIndex, tint = RefluxColors.contentSecondary)
             IconButton(if (hidden) Icon.EYE_OFF else Icon.EYE, if (hidden) "Show ${place.name} in the navigation" else "Hide ${place.name} from the navigation", { app.setPinHidden(scope, !hidden) }, size = PIN_CONTROL, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
             IconButton(Icon.PIN_FILLED, "Unpin ${place.name}", { app.setPinned(scope, false, vanishes = true) }, size = PIN_CONTROL, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
+            Grip(arrange, key, place.name, order, size = PIN_CONTROL, onTap = onMenu)
         }
         if (marking) {
             PinMarkChoices(app, place, onChosen = onMarking)

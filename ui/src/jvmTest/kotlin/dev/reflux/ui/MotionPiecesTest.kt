@@ -231,7 +231,7 @@ class MotionPiecesTest {
         assertEquals(400, unfoldedWidth(1f, 56, 400))
         assertEquals(400, unfoldedWidth(3f, 56, 400))
         assertEquals(0f, unfoldedContent(0f))
-        assertEquals(0f, unfoldedContent(0.3f), "nothing inside while it is no wider than its icon")
+        assertEquals(0f, unfoldedContent(0.15f), "nothing inside while it is no wider than its icon")
         assertEquals(1f, unfoldedContent(1f))
         assertTrue(unfoldedContent(0.7f) in 0.01f..0.99f)
     }

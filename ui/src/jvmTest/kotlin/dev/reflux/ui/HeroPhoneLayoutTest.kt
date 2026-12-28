@@ -1,6 +1,19 @@
 package dev.reflux.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.dp
+import dev.reflux.ui.components.Button
+import dev.reflux.ui.screens.HeroLine
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
@@ -115,41 +128,67 @@ class HeroPhoneLayoutTest {
         assertTrue(all.none { overlaps(it, play) }, "nothing over the buttons")
     }
 
-    /**
-     * A larger text size (130%) still keeps the place on the buttons' line where the platform's font leaves room for the count
-     * beside them, and gives it a line above only where the words are too wide for that (`ButtonsAndDots`).
-     */
+    /** A larger text size (130%) still keeps the place on the buttons' line: "Details" gives way to its icon before that (B-351). */
     @Test
     fun aLargerTextKeepsThePlaceOnTheButtonsLine() = phone(fontScale = 1.3f) { _ ->
         val play = textBounds("Play")!!
         val pause = assertNotNullBounds("Stop moving through suggestions")
         val strip = dots() + pause
-        val details = textBounds("Details")!!
-        // The page's margin, the least gap after the buttons, and the count (72) with the pause (48), as the hero counts them.
-        val fits = 412f - 16f - details.right - 16f >= 72f + 48f
+        val details = textBounds("Details") ?: bounds("Details")!!
         for (it in strip) {
             assertTrue(it.right <= 412f, "inside the window: $it")
-            if (fits) {
-                assertTrue(it.center.y in play.top..play.bottom && it.left >= details.right, "on the buttons' line, after them: $it against $details")
-            } else {
-                assertTrue(it.bottom <= play.top, "above the buttons, not over them: $it against $play")
-            }
+            assertTrue(it.center.y in play.top..play.bottom && it.left >= details.right, "on the buttons' line, after them: $it against $details")
         }
-        if (System.getProperty("os.name").startsWith("Windows")) assertTrue(fits, "Windows' own font leaves the room: $details")
         save("hero-phone-text-130")
     }
 
-    /** At 200% on a 360 dp phone Play and Details fill the line: the place and the pause go above them, never over them. */
+    /** At 200% on a 360 dp phone "Details" is its icon and the count stands over the pause: still one line, and nothing over anything (B-351). */
     @Test
-    fun largeTextGivesTheDotsALineOfTheirOwnAboveTheButtons() = phone(width = 360, height = 780, fontScale = 2f) { _ ->
+    fun theLargestTextOnANarrowPhoneKeepsOneLine() = phone(width = 360, height = 780, fontScale = 2f) { _ ->
         val play = textBounds("Play")!!
-        val dots = dots()
-        val pause = assertNotNullBounds("Stop moving through suggestions")
-        for (dot in dots + pause) {
-            assertTrue(dot.bottom <= play.top, "above the buttons, not beside them: $dot against $play")
-            assertTrue(dot.right <= 360f, "inside the window: $dot")
+        val details = bounds("Details")!!
+        val strip = dots() + assertNotNullBounds("Stop moving through suggestions")
+        assertTrue(details.left >= play.right, "after Play: $details against $play")
+        for (one in strip) {
+            assertTrue(one.left >= details.right && one.right <= 360f, "after the buttons, inside the window: $one against $details")
+            assertTrue(one.top >= play.top - 1f && one.bottom <= play.bottom + 1f, "on their line: $one against $play")
         }
+        assertTrue(!overlaps(strip[0], strip[1]), "the count over the pause, not on it")
         save("hero-phone-large-text")
+    }
+
+    /** Whatever the main button says, in every language and with an episode in it, the line is one line on every width it is drawn at (B-351). */
+    @Test
+    fun theLineIsOneLineWhateverTheMainButtonSays() {
+        for (width in listOf(320, 360, 412, 480)) for (scale in listOf(1f, 1.15f)) for (label in listOf("Play", "Resume", "Resume S1 E1", "Resume S12 E104", "Weiter ansehen")) {
+            var above = false
+            var chosen: dev.reflux.ui.screens.HeroStrip? = null
+            component(width = width, height = 200, fontScale = scale, content = {
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    HeroLine(label, null, 10, 48.dp, shortens = true, strip = { form ->
+                        chosen = form
+                        Box(Modifier.size(if (form == dev.reflux.ui.screens.HeroStrip.STACKED) 48.dp else 104.dp, 48.dp).testTag("strip"))
+                    }) { fit ->
+                        above = fit.above
+                        Row(Modifier.testTag("buttons"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Button(label, {}, Modifier.widthIn(max = fit.main).testTag("main"), icon = dev.reflux.ui.components.Icon.PLAY, snug = fit.snug)
+                            if (fit.brief) dev.reflux.ui.components.IconButton(dev.reflux.ui.components.Icon.INFO, "Details", {}, glass = true) else Button("Details", {})
+                        }
+                    }
+                }
+            }) {
+                fun at(tag: String) = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+                val words = "$label at $width, text $scale ($chosen): ${at("main")}, ${at("buttons")}, ${at("strip")}"
+                // The one line above: the longest of these in larger text on the narrowest phone, where the words alone fill it.
+                if (width == 320 && scale > 1f && label.length >= 13 && above) return@component
+                assertEquals(at("buttons").center.y, at("strip").center.y, 1f, words)
+                assertTrue(at("strip").left >= at("buttons").right && at("strip").right <= width - 15f, words)
+                val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                onAllNodesWithText(label, useUnmergedTree = true)[0].fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
+                val drawn = layouts.single()
+                assertTrue(drawn.lineCount == 1 && !drawn.isLineEllipsized(0) && drawn.getLineRight(0) <= drawn.size.width + 1f, "whole: $words")
+            }
+        }
     }
 
     @Test

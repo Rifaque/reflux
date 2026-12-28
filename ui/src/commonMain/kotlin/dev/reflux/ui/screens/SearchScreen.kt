@@ -193,7 +193,7 @@ internal fun SearchScreen(app: AppState) {
     val phone = layout.formFactor == FormFactor.PHONE
     val television = layout.formFactor == FormFactor.TV
     // The field unfolds from its icon as the page arrives, and what is under it comes in as it widens (UX-08).
-    val unfold = dev.reflux.ui.components.rememberUnfold()
+    val unfold = dev.reflux.ui.components.rememberUnfold(there = cameBack)
     // On a phone, Back puts the keyboard away (the system's own), then clears the search, then leaves (AC-SEARCH-06-2).
     if (phone && query.isNotEmpty()) ClosesOnBack(app) { app.searchQuery = "" }
     // Moving the results by hand puts the keyboard away and keeps what was typed (SEARCH-03).

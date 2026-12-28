@@ -54,7 +54,6 @@ class HomeRowsChosenUiTest {
             runOnIdle { app.navigator.open(Destination.HomeLayout) }
             await("the page") { has("Add a collection") }
             assertTrue(has("Reset Home"), "the reset says what it is")
-            assertTrue(has("takes off the rows and genres you added"), "and what it changes")
             press("Add a collection")
             await("the choice") { has("Add Friday picks to Home") }
             save("home-layout-add")
@@ -74,7 +73,7 @@ class HomeRowsChosenUiTest {
             assertTrue(presses > 0 && first(), "the row moved to the first place by the up button")
             await("first") { world.library.homeChoices().arrangement(HomeLayout.decode(world.library.profileSetting(HomeLayout.KEY))).first().key.startsWith("collection:") }
             // Home shows it, first, and its wide cards when asked.
-            onNodeWithContentDescription("Wide cards for Friday picks").performClick()
+            inSheet("Wide cards for Friday picks")
             await("wide") { world.library.homeChoices().cardsOf("collection:" + world.library.homeChoices().rows.single().ref) == true }
             save("home-layout-chosen")
             // Leaving as a viewer does: the sheet first (its scrim is over the navigation), then the page.
@@ -89,11 +88,11 @@ class HomeRowsChosenUiTest {
             await("removed") { world.library.homeChoices().rows.isEmpty() }
             // Reset: everything back, and nothing kept.
             await("the sheet closed") { onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isEmpty() }
-            sheetOf("recent")
-            inSheet("Wide cards for Recently Added")
-            closeSheet(app)
+            onAllNodes(hasTestTag("wide:recent"))[0].performClick()
             await("a card style") { !world.library.homeChoices().isDefault }
-            press("Reset Home to its default")
+            press("Reset Home")
+            await("what it changes") { has("Your collections and pinned libraries are not touched") }
+            onAllNodes(hasTestTag("reset-all"))[0].performClick()
             await("reset") { world.library.homeChoices() == HomeChoices.NONE && world.library.profileSetting(HomeLayout.KEY) == null }
             assertEquals(null, world.library.profileSetting(HomeChoices.KEY))
         }
@@ -127,16 +126,15 @@ class HomeRowsChosenUiTest {
             assertEquals(at - 2, order().indexOfFirst { it.startsWith("collection:") }, "both presses counted, and nothing more")
             closeSheet(app)
 
-            val genre = world.library.homeGenres().first()
-            val before = world.library.homeChoices().showsGenre(genre.name, genre.automatic)
-            val switch = onNode(androidx.compose.ui.test.hasTestTag("genre:${genre.name}"))
             // Each change is kept in the background and then said (the revision): both are waited for, so a press that was lost is
             // a wait that never ends, and the state is never read between the two.
+            val before = world.library.homeChoices().noRepeats
+            val switch = onNode(hasTestTag("no-repeats"))
             val said = app.revision
             switch.performClick()
             switch.performClick()
             await("both presses to be kept", { "${app.revision - said} of 2" }) { app.revision >= said + 2 }
-            assertEquals(before, world.library.homeChoices().showsGenre(genre.name, genre.automatic), "switched twice is as it was")
+            assertEquals(before, world.library.homeChoices().noRepeats, "switched twice is as it was")
         }
     }
 
@@ -145,10 +143,18 @@ class HomeRowsChosenUiTest {
         val world = world()
         screen(world, width = 1440, height = 3200) { app ->
             runOnIdle { app.navigator.open(Destination.HomeLayout) }
-            await("genres") { has("Switch single genres") }
+            await("the row") { onAllNodes(hasTestTag("row:genre")).fetchSemanticsNodes().isNotEmpty() }
+            onAllNodes(hasTestTag("row:genre"))[0].performClick()
             val genre = world.library.homeGenres().first()
-            onAllNodes(androidx.compose.ui.test.hasTestTag("genre:${genre.name}"))[0].performClick()
-            await("switched") { world.library.homeChoices().showsGenre(genre.name, genre.automatic) != genre.automatic }
+            await("the genres") { onAllNodes(hasTestTag("genre:${genre.name}")).fetchSemanticsNodes().isNotEmpty() }
+            fun shown() = world.library.homeChoices().showsGenre(genre.name, genre.automatic)
+            fun turn() = onAllNodes(hasTestTag(if (shown()) "remove:genre:${genre.name}" else "genre:${genre.name}"))[0].performClick()
+            turn()
+            await("switched") { shown() != genre.automatic }
+            waitForIdle()
+            await("offered the other way") { onAllNodes(hasTestTag(if (shown()) "remove:genre:${genre.name}" else "genre:${genre.name}")).fetchSemanticsNodes().isNotEmpty() }
+            turn()
+            await("and back") { shown() == genre.automatic }
         }
     }
 }

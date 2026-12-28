@@ -816,9 +816,18 @@ class AppState(
      */
     val navigationDestinations: List<Destination.Section> get() = PrimaryDestinations + navigationPlaces + utilityDestinations
 
-    /** The places the profile put in its navigation: its pins that are not hidden, in its order, then Collections where shown. */
-    val navigationPlaces: List<Destination.Section> get() =
-        pins.filter { !it.pin.hidden }.map { it.destination } + listOfNotNull(Destination.Collections.takeIf { navigation.collectionsShown })
+    /** The places the profile put in its navigation, in its order: its pins that are not hidden, and Collections where it is shown. */
+    val navigationPlaces: List<Destination.Section> get() {
+        val shown = pins.filter { !it.pin.hidden }.associate { it.pin.scope to it.destination }
+        return places.mapNotNull { scope -> if (scope == null) Destination.Collections.takeIf { navigation.collectionsShown } else shown[scope] }
+    }
+
+    /** The profile's places in its one order, its hidden ones too; null is Collections, wherever it is shown or not (B-348). */
+    internal var places: List<dev.reflux.library.LibraryScope.OfSource?> by mutableStateOf(listOf(null))
+        private set
+
+    /** Every place in the order the navigation has them: what the motion between two of them follows. */
+    internal val orderedPlaces: List<Destination.Section> get() = places.map { scope -> if (scope == null) Destination.Collections else Destination.Pinned(scope) }
 
     /** How the open profile arranged its navigation beyond its pins (D-83). */
     var navigation: dev.reflux.library.NavigationChoices by mutableStateOf(dev.reflux.library.NavigationChoices(false, dev.reflux.library.BarChoice.None, false))
@@ -848,13 +857,14 @@ class AppState(
     internal suspend fun loadPins() {
         val connections = platform.connections
         val (viewer, places, kinds) = read { Triple(activeProfile(), pinnedPlaces(), userSources().associate { it.id to (it.type to connections?.describe(it)?.kind) }) }
-        val choices = read { navigationChoices() }
+        val (choices, order) = read { navigationChoices() to pinList().places }
         val drawn = places.filter { it.pin.art != null }
         val art = if (drawn.isEmpty()) emptyMap() else read {
             drawn.mapNotNull { place -> entry(place.pin.art!!)?.let { cards(listOf(it)).single().poster }?.let { place.pin.scope to it } }.toMap()
         }
         if (activeProfile.let { it == null || it.id == viewer }) {
             pins = places
+            this.places = order.filter { scope -> scope == null || places.any { it.pin.scope == scope } }
             pinArt = art
             sourceKinds = kinds
             navigation = choices
@@ -898,6 +908,27 @@ class AppState(
     }
 
     internal fun movePin(scope: dev.reflux.library.LibraryScope.OfSource, by: Int): Job = attempt("That couldn't be changed. Try again.") { changePins { it.moved(scope, by) } }
+
+    /** Puts the pinned places and Collections (null) in the order of [order] (B-348). */
+    internal fun arrangePlaces(order: List<dev.reflux.library.LibraryScope.OfSource?>): Job = attempt("That couldn't be changed. Try again.") { changePins { it.arranged(order) } }
+
+    /** One of the navigation's places moved past the next one that is shown, [by] −1 or +1. */
+    internal fun movePlace(scope: dev.reflux.library.LibraryScope.OfSource?, by: Int): Job {
+        val shown = navigationPlaces.map { (it as? Destination.Pinned)?.scope }
+        val past = shown.getOrNull(shown.indexOf(scope) + by)
+        if (scope !in shown || shown.indexOf(scope) + by !in shown.indices) return Job().apply { complete() }
+        val order = places.toMutableList().apply { remove(scope) }
+        order.add(order.indexOf(past) + (if (by > 0) 1 else 0), scope)
+        return arrangePlaces(order)
+    }
+
+    /** Takes Collections out of the navigation from its own menu: its place is kept, and Undo puts it back. */
+    internal fun unpinCollections() {
+        val leaves = navigator.current == Destination.Collections
+        setCollectionsShown(false)
+        if (leaves) go(Destination.Home)
+        notify("Collections is out of the navigation", NoticeAction("Undo", undoes = true, takesFocus = !leaves) { setCollectionsShown(true) })
+    }
 
     /** Gives the pin of [scope] the mark [icon] (null: its kind's own), D-83. */
     fun setPinIcon(scope: dev.reflux.library.LibraryScope.OfSource, icon: dev.reflux.library.PinIcon?): Job =
@@ -959,6 +990,9 @@ class AppState(
     internal fun closeViewPanel() {
         viewPanel = null
     }
+
+    /** What answers the directions, OK and Back while a row of the page is picked up to be moved; null while none is. */
+    internal var arranging: ((SemanticAction) -> Boolean)? = null
 
     /** The sheet the page has open over itself, if any: drawn over everything, navigation included. */
     internal var pageSheet: PageSheet? by mutableStateOf(null)
@@ -1961,6 +1995,11 @@ class AppState(
             dispatch(action)
             return true
         }
+        if (browsing && arranging != null && (action in MOVES || action == SemanticAction.SELECT)) {
+            // Held down, OK is the press that picked it up; it is put down by another.
+            if (!repeat || action in MOVES) dispatch(action)
+            return true
+        }
         // The toolkit activates the focused control for Enter and Space itself.
         if (browsing && action == SemanticAction.SELECT) return false
         // A held seek key is one seek, made when it is let go: repeats go to the session as repeats.
@@ -2250,6 +2289,8 @@ class AppState(
                 else -> true
             }
         }
+        // A row picked up to be moved has the directions, OK and Back until it is put down (B-349).
+        if (watching == null && arranging?.invoke(action) == true) return true
         // In the system's window there is no Reflux to act on: the window is the picture, and its controls are the system's.
         if (playback?.presentation == PlayerPresentation.SYSTEM) return false
         // LT's hints, the player's included, are the app's: one preference everywhere.

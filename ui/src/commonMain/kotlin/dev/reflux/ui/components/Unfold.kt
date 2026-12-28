@@ -21,10 +21,14 @@ import kotlin.math.roundToInt
  * magnifier staying at the leading edge, and what is in the field comes in as it widens.
  */
 
-/** How far a field has unfolded, 0 (the icon's width) to 1 (its own). Whole at once with motion reduced and on a television. */
+/**
+ * How far a field has unfolded, 0 (the icon's width) to 1 (its own). It is a phone's: there the field is opened from an icon in the bar.
+ * On a larger screen a field that grows across the page looks like the page being enlarged (B-353), so it is whole at once and the page
+ * arrives as every page does; so it is with motion reduced, and where [there] says that the page was only come back to.
+ */
 @Composable
-internal fun rememberUnfold(): Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
-    val still = MotionPolicy.reduced || LocalLayout.current.formFactor == FormFactor.TV
+internal fun rememberUnfold(there: Boolean = false): Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
+    val still = there || MotionPolicy.reduced || LocalLayout.current.formFactor != FormFactor.PHONE
     val unfold = remember { Animatable(if (still) 1f else 0f) }
     LaunchedEffect(Unit) { if (unfold.value < 1f) unfold.animateTo(1f, Motion.searchUnfold.tween()) }
     return unfold
@@ -36,7 +40,7 @@ internal fun unfoldedWidth(progress: Float, from: Int, full: Int): Int = from + 
 /** How much of what is in a field is shown, [progress] of the way: nothing while the field is no wider than its icon, all of it before it is whole. */
 internal fun unfoldedContent(progress: Float): Float = ((progress - CONTENT_AFTER) / (1f - CONTENT_AFTER)).coerceIn(0f, 1f)
 
-private const val CONTENT_AFTER = 0.35f
+private const val CONTENT_AFTER = 0.2f
 
 /** Laid out as wide as [progress] of the way from [from] to the room it is given; its content is drawn at its own place. */
 internal fun Modifier.unfolds(progress: () -> Float, from: Dp): Modifier = layout { measurable, constraints ->

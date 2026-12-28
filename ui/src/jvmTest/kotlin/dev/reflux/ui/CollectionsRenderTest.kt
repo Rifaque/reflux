@@ -35,7 +35,7 @@ class CollectionsRenderTest {
                 await("the smart page") { onAllNodesWithContentDescriptionText("Rules") }
                 save("review-collection-smart-$name")
                 runOnIdle { app.navigator.open(Destination.HomeLayout) }
-                await("the layout") { onAllNodesWithContentDescriptionText("Choose which rows") }
+                await("the layout") { onAllNodesWithContentDescriptionText("in their order") }
                 save("review-homelayout-$name")
             }
         }

@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -170,29 +171,31 @@ internal fun DownloadsScreen(app: AppState) {
         kept(context, model)
     } else Page {
         item(key = "heading") {
-            // A phone held upright has the profile's button in the corner and little room beside the name: the page's own go beneath it.
+            // A phone held upright has little room beside the name: what is there is its icon alone.
             val upright = LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR
             // What there is and what room is left are a line of their own, under the name: beside the buttons it broke.
             Column(Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val summary: @Composable () -> Unit = { if (!model.empty) Text(model.summary, color = RefluxColors.contentSecondary) }
                 val selects = !extras.guest && copies.isNotEmpty()
                 val keeps = !extras.guest && suggestion == true
-                // The settings alone are no line of their own: they stand at the end of the summary's.
-                val alone = !selects && !keeps
                 // The name is one line. Where the words beside it leave too little room (a larger interface, a wide font), what is
                 // beside it is its icon alone, as on a phone; asked again when the room or the size of the text changes,
                 // and not when only the input does: the button being pressed would be replaced under the pointer.
                 val room = LocalLayout.current
                 var tight by remember(room.columns, room.posterWidthDp, room.navigationWidthDp, LocalDensity.current, selects, keeps) { mutableStateOf(false) }
-                if (upright) { PageName(); if (!alone) summary() }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (!upright) Box(Modifier.weight(1f)) { PageName { if (it > 1) tight = true } }
-                    if (selects) Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads")
-                    if (upright) Box(Modifier.weight(1f)) { if (alone) summary() }
+                val select: @Composable () -> Unit = { if (selects) Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads") }
+                // Level with the profile's button in the corner, and ending before it.
+                Row((if (upright) Modifier.raised(16.dp).padding(end = 48.dp) else Modifier).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (upright) 0.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { PageName { if (it > 1) tight = true } }
+                    if (!upright) select()
                     if (keeps) KeepWatching(brief = upright || tight) { app.offlineOpen = true }
                     IconButton(Icon.SETTINGS, "Download settings", { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.DOWNLOADS)) }, tint = RefluxColors.contentSecondary)
                 }
-                if (!upright) summary()
+                // An upright phone has the page's own two on the name's line (B-354), and choosing among what is listed on the list's.
+                if (upright && selects) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { summary() }
+                    select()
+                } else summary()
             }
         }
         if (question != null) item(key = "export-question") { ExportAsks(app, question) }
@@ -234,6 +237,12 @@ internal fun DownloadsScreen(app: AppState) {
     }
     val menu = menuOf?.let { id -> copies.firstOrNull { it.id == id } }
     if (menu != null) CopyMenu(context, menu) { menuOf = null }
+}
+
+/** Drawn [by] higher than it would stand, and what follows moves up with it. */
+private fun Modifier.raised(by: androidx.compose.ui.unit.Dp) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, (placeable.height - by.roundToPx()).coerceAtLeast(0)) { placeable.place(0, -by.roundToPx()) }
 }
 
 /** The page's name, by itself: what is beside and beneath it is the page's own. */

@@ -155,14 +155,13 @@ class HomeChoicesTest {
         screen(world, height = 3200) { app ->
             awaitText("Recently Added")
             app.navigator.open(Destination.HomeLayout)
-            awaitText("Choose which rows Home shows for this profile, in what order, and with which cards. What is in each row of Reflux's own is still chosen for you.")
-            assertTrue(SemanticsProperties.Disabled in onNodeWithContentDescription("Reset Home to its default").fetchSemanticsNode().config, "nothing to reset yet")
+            awaitText("These are Home's rows, in their order. Drag one by its handle to move it.")
             val sheet = androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)
             fun inSheet(action: String) = onAllNodes(androidx.compose.ui.test.hasAnyAncestor(sheet) and androidx.compose.ui.test.hasContentDescription(action, substring = true))[0].performClick()
             onAllNodes(androidx.compose.ui.test.hasTestTag("row:recent"))[0].performClick()
             await("the sheet") { onAllNodes(sheet).fetchSemanticsNodes().isNotEmpty() }
             inSheet("Remove from Home")
-            await("Recently Added hidden", state = { saysAnywhere("Not on Home") }) { saysAnywhere("Not on Home") }
+            await("Recently Added hidden") { saysAnywhere("Add Recently Added to Home") }
             await("the sheet closed") { onAllNodes(sheet).fetchSemanticsNodes().isEmpty() }
             onAllNodes(androidx.compose.ui.test.hasTestTag("row:movies"))[0].performClick()
             await("the sheet") { onAllNodes(sheet).fetchSemanticsNodes().isNotEmpty() }
@@ -180,7 +179,9 @@ class HomeChoicesTest {
             app.navigator.open(Destination.HomeLayout)
             await("the reset") { saysAnywhere("Reset Home") }
             save("l-home-layout")
-            onNodeWithContentDescription("Reset Home to its default").performClick()
+            onNodeWithContentDescription("Reset Home").performClick()
+            await("the ways back") { onAllNodes(androidx.compose.ui.test.hasTestTag("reset-all")).fetchSemanticsNodes().isNotEmpty() }
+            onAllNodes(androidx.compose.ui.test.hasTestTag("reset-all"))[0].performClick()
             app.navigator.back()
             awaitText("Recently Added")
         }

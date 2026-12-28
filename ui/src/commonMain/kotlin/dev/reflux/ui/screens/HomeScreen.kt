@@ -1,5 +1,7 @@
 package dev.reflux.ui.screens
 
+import androidx.compose.ui.text.rememberTextMeasurer
+import dev.reflux.ui.components.rememberButtonWidth
 import kotlin.math.roundToInt
 import kotlin.math.ceil
 import androidx.compose.ui.unit.IntSize
@@ -746,16 +748,13 @@ private fun Hero(
                 }
             }
             val many = dotsWithButtons && carousel.count > 1
-            val dots: (@Composable () -> Unit)? = if (many) {
-                { HeroDots(carousel, titles, reduce, Modifier.arrivingFromBelowGoesTo(main), next, arrows) }
-            } else null
-            // Where the dots do not fit beside the buttons, a count ("3 / 10") does, on the same line: a tap on it moves on.
-            val counted: (@Composable () -> Unit)? = if (many) {
-                { HeroDots(carousel, titles, reduce, Modifier.arrivingFromBelowGoesTo(main), next, arrows, counter = true) }
-            } else null
-            val dotsLeast = DOT_LEAST * carousel.count + others
-            ButtonsAndDots(dots, dotsLeast, counted, COUNTER_LEAST + others, Modifier.padding(top = 8.dp)) {
-            Row(Modifier.onSizeChanged { buttonsWidth = it.width }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val playWords = if (inProgress) "Resume" else "Play"
+            HeroLine(
+                playWords.takeIf { !away }, "Sources".takeIf { away }, if (many) carousel.count else 0, others, shortens = compact,
+                strip = { form -> HeroDots(carousel, titles, reduce, Modifier.arrivingFromBelowGoesTo(main), next, arrows, counter = form != HeroStrip.DOTS, stacked = form == HeroStrip.STACKED) },
+                modifier = Modifier.padding(top = 8.dp),
+            ) { fit ->
+            Row(Modifier.onSizeChanged { buttonsWidth = it.width }, horizontalArrangement = Arrangement.spacedBy(HERO_GAP)) {
                 // Home starts on the hero's main action; where it cannot play now, on Details beside it (B-062): a disabled
                 // button cannot take focus, which left a television's focus in the navigation with nothing to its right.
                 val playable = !card.offline
@@ -764,12 +763,11 @@ private fun Hero(
                 val details = rememberFocusReturn("hero/details")
                 // With every work away there is nothing to press Play on: Details, and the way to what is wrong.
                 if (!away) {
-                    Button(if (inProgress) "Resume" else "Play", { app.play(card.id) }, (if (playable) Modifier.initialFocus().focusRequester(main) else Modifier).then(play.modifier), icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
+                    Button(playWords, { app.play(card.id) }, Modifier.widthIn(max = fit.main).then(if (playable) Modifier.initialFocus().focusRequester(main) else Modifier).then(play.modifier), icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable, snug = fit.snug)
                 }
-                Button(
-                    "Details", { app.navigator.open(Destination.Details(card.detailsId)) },
-                    (if (playable && !away) Modifier else Modifier.initialFocus().focusRequester(main)).then(details.modifier).then(if (away) Modifier else toNext),
-                )
+                val toDetails = { app.navigator.open(Destination.Details(card.detailsId)); Unit }
+                val asDetails = (if (playable && !away) Modifier else Modifier.initialFocus().focusRequester(main)).then(details.modifier).then(if (away) Modifier else toNext)
+                if (fit.brief) IconButton(Icon.INFO, "Details", toDetails, asDetails, glass = true, iconSize = 20.dp) else Button("Details", toDetails, asDetails)
                 if (away) {
                     val sources = rememberFocusReturn("hero/sources")
                     Button("Sources", { sources.leaving(); app.navigator.open(Destination.Sources) }, sources.modifier.then(toNext), style = ButtonStyle.QUIET)
@@ -820,7 +818,7 @@ private fun HeroWords(suggestion: HeroSuggestion, away: Boolean, compact: Boolea
  * that needs no gesture (WCAG 2.5.1, 2.5.7). [next] is the arrow a remote reaches from the buttons in one press (H13).
  */
 @Composable
-private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier, next: FocusRequester? = null, arrows: Boolean = true, counter: Boolean = false, /** A count in place of the dots where they do not fit. */ countsWhereNarrow: Boolean = false) {
+private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier, next: FocusRequester? = null, arrows: Boolean = true, counter: Boolean = false, /** The count over the pause, where a line has room for one control only. */ stacked: Boolean = false, /** A count in place of the dots where they do not fit. */ countsWhereNarrow: Boolean = false) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
     // Ten suggestions are wider than a small phone: the dots stand closer then, and the controls after them keep their room.
     val controls = (if (arrows) 2 else 0) + (if (reduce) 0 else 1)
@@ -832,7 +830,10 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
     val gap = if (room >= 28.dp) 2.dp else 0.dp
     val counted = counter || countsWhereNarrow && room < DOT_LEAST
     val slot = (room - gap * 2).coerceIn(DOT_LEAST, 26.dp)
-    Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+    if (stacked) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        HeroCounter(carousel, titles, STACKED_LEAST)
+        if (!reduce) HeroPause(carousel, STACKED_LEAST)
+    } else Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
         if (arrows) IconButton(Icon.BACK, "Previous suggestion", { carousel.step(-1) }, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
         if (counted) HeroCounter(carousel, titles, control)
         if (!counted) for (index in 0 until carousel.count) {
@@ -869,6 +870,18 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
 /** The narrowest a dot's target is drawn, when many suggestions share the width. */
 private val DOT_LEAST = 14.dp
 
+/** The pause no taller than half a line, for the count to stand over it: still what a target has to be at least (WCAG 2.5.8). */
+@Composable
+private fun HeroPause(carousel: HeroCarousel, height: Dp) {
+    val name = if (carousel.paused) "Move through suggestions" else "Stop moving through suggestions"
+    Pressable({ carousel.paused = !carousel.paused }, Modifier.size(width = STACKED_WIDTH, height = height).semantics { contentDescription = name }, CircleShape, lift = 0f) { _ ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { dev.reflux.ui.components.Icon(if (carousel.paused) Icon.PLAY else Icon.PAUSE, size = 12.dp, tint = RefluxColors.contentSecondary) }
+    }
+}
+
+private val STACKED_LEAST = 24.dp
+private val STACKED_WIDTH = 48.dp
+
 /** Room a count of the suggestions needs beside the buttons: "10 / 10" at the text sizes a phone allows the hero, with its padding. */
 private val COUNTER_LEAST = 72.dp
 
@@ -890,57 +903,70 @@ private fun HeroCounter(carousel: HeroCarousel, titles: List<String>, target: Dp
         lift = 0f,
         actionLabel = "Next suggestion",
     ) { _ ->
-        Box(Modifier.heightIn(min = target).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = target).padding(horizontal = if (target == STACKED_LEAST) 0.dp else COUNT_INSET), contentAlignment = Alignment.Center) {
+            // As wide on the first as on the last, so that nothing beside it moves as the suggestions do.
+            Text("${carousel.count} / ${carousel.count}", Modifier.clearAndSetSemantics { }.graphicsLayer { alpha = 0f }, style = LocalTypography.current.metadata, maxLines = 1, figures = true)
             Text("${at + 1} / ${carousel.count}", style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1, figures = true)
         }
     }
 }
 
+/** How the hero's place among its suggestions is shown beside its buttons, the roomiest first. */
+internal enum class HeroStrip { DOTS, COUNT, STACKED }
+
+/** What fits on the hero's one line: [strip] beside the buttons, "Details" as its icon where [brief]; or [above], where nothing does. */
+internal data class HeroFit(val strip: HeroStrip, val brief: Boolean = false, val above: Boolean = false, /** The most the main button may take, its words no smaller than any button's. */ val main: Dp = Dp.Unspecified) {
+    /** The main button closer to its words, for that room. */
+    val snug: Boolean get() = main != Dp.Unspecified
+}
+
 /**
- * The hero's buttons, and [dots] at the end of their line where the room left beside them is at least [dotsLeast]; where it is not
- * (a large text size, many suggestions, a narrow phone), the dots take a line of their own above the buttons, under the words. The
- * room is measured, not guessed from the window: the buttons' words decide it.
+ * What the hero's line holds in [room] (B-351). The buttons and the way through the suggestions stay on one line whatever the main
+ * button says: first the dots give way to a count, then "Details" to its icon where it may ([shortens]), then the count stands over
+ * its pause, and last the main button closes on its words, no smaller than any other button's. Only where that
+ * leaves no room either (large text and a long label on the narrowest phone) is there a line above. [least] is that smallest main button.
+ */
+internal fun heroFit(room: Dp, main: Dp, least: Dp, details: Dp, icon: Dp, dots: Dp, count: Dp, stacked: Dp, shortens: Boolean): HeroFit {
+    val words = room - main - details - HERO_APART
+    val brief = room - main - icon - HERO_APART
+    return when {
+        words >= dots -> HeroFit(HeroStrip.DOTS)
+        words >= count -> HeroFit(HeroStrip.COUNT)
+        shortens && brief >= count -> HeroFit(HeroStrip.COUNT, brief = true)
+        shortens && brief >= stacked -> HeroFit(HeroStrip.STACKED, brief = true)
+        shortens && room - least - icon - HERO_APART >= stacked -> HeroFit(HeroStrip.STACKED, brief = true, main = room - icon - HERO_APART - stacked - HERO_GAP)
+        else -> HeroFit(HeroStrip.COUNT, above = true)
+    }
+}
+
+/** Between the hero's buttons, and between them and what stands at the end of their line. */
+private val HERO_GAP = 12.dp
+private val HERO_APART = 8.dp
+private val COUNT_INSET = 10.dp
+
+/**
+ * The hero's buttons, and at the end of their line its place among [count] suggestions, in the form that fits ([heroFit]). The widths
+ * are those of the words themselves, known before anything is drawn, so one form is made and nothing jumps. [main] is what the main
+ * button says and [beyond] what a third one does, where there is one; [controls] is the room the arrows and the pause take.
  */
 @Composable
-private fun ButtonsAndDots(
-    dots: (@Composable () -> Unit)?,
-    dotsLeast: Dp,
-    counted: (@Composable () -> Unit)?,
-    countedLeast: Dp,
-    modifier: Modifier = Modifier,
-    buttons: @Composable () -> Unit,
-) {
-    androidx.compose.ui.layout.Layout(
-        content = {
-            Box { buttons() }
-            if (dots != null) Box { dots() }
-            if (counted != null) Box { counted() }
-        },
-        modifier = modifier,
-    ) { measurables, constraints ->
-        val free = constraints.copy(minWidth = 0, minHeight = 0)
-        val shown = measurables[0].measure(free)
-        if (measurables.size < 2) return@Layout layout(shown.width, shown.height) { shown.place(0, 0) }
-        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else shown.width
-        val room = width - shown.width - 16.dp.roundToPx()
-        // The dots where they fit beside the buttons; else the count, which fits beside them at every size but the largest
-        // text; else the count on a line of its own. Only the one chosen is drawn.
-        val dotsFit = room >= dotsLeast.roundToPx()
-        val beside = if (dotsFit || measurables.size < 3) measurables[1] else measurables[2]
-        if (dotsFit || room >= countedLeast.roundToPx()) {
-            val strip = beside.measure(free.copy(maxWidth = room))
-            val height = maxOf(shown.height, strip.height)
-            layout(width, height) {
-                shown.place(0, (height - shown.height) / 2)
-                strip.place(width - strip.width, (height - strip.height) / 2)
-            }
-        } else {
-            val strip = beside.measure(free.copy(maxWidth = width))
-            val between = 6.dp.roundToPx()
-            layout(width, strip.height + between + shown.height) {
-                strip.place(0, 0)
-                shown.place(0, strip.height + between)
-            }
+internal fun HeroLine(main: String?, beyond: String?, count: Int, controls: Dp, shortens: Boolean, strip: @Composable (HeroStrip) -> Unit, modifier: Modifier = Modifier, buttons: @Composable (HeroFit) -> Unit) {
+    if (count <= 1) return Box(modifier) { buttons(HeroFit(HeroStrip.COUNT)) }
+    val third = beyond?.let { rememberButtonWidth(it, icon = false, ButtonStyle.QUIET) + HERO_GAP } ?: 0.dp
+    val mainWidth = (main?.let { rememberButtonWidth(it, icon = true) + HERO_GAP } ?: 0.dp) + third
+    val mainLeast = (main?.let { rememberButtonWidth(it, icon = true, snug = true) + HERO_GAP } ?: 0.dp) + third
+    val details = rememberButtonWidth("Details", icon = false)
+    val measurer = rememberTextMeasurer()
+    val figures = LocalTypography.current.metadata.copy(fontFeatureSettings = dev.reflux.ui.theme.TABULAR_FIGURES)
+    val density = LocalDensity.current
+    val counted = remember(count, figures, density) { with(density) { measurer.measure("$count / $count", figures, maxLines = 1, softWrap = false, density = density).size.width.toDp() } }
+    BoxWithConstraints(modifier) {
+        val icon = maxOf(40f, minOf(LocalLayout.current.minTargetDp, 56f)).dp
+        val fit = heroFit(maxWidth, mainWidth, mainLeast, details, icon, DOT_LEAST * count + controls, maxOf(counted + COUNT_INSET * 2, 48.dp) + controls, maxOf(counted, STACKED_WIDTH), shortens)
+        if (fit.above) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { strip(fit.strip); buttons(fit) }
+        else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            buttons(fit)
+            Box(Modifier.weight(1f).padding(start = HERO_APART), contentAlignment = Alignment.CenterEnd) { strip(fit.strip) }
         }
     }
 }

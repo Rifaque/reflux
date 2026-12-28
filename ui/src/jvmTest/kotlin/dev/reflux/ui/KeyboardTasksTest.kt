@@ -216,8 +216,7 @@ class KeyboardTasksTest {
             key(app, Key.SPACE)
             await("26: a setting") { app.mediaAtmosphere != before }
             press(app, "Home Choose which rows")
-            press(app, "Hidden Gems")
-            press(app, "Remove from Home")
+            press(app, "Remove Hidden Gems from Home")
             await("27: a row put away") { world.library.profileSetting(dev.reflux.library.HomeLayout.KEY) != null }
         }
     }

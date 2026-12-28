@@ -104,7 +104,7 @@ object Motion {
     val originGrow = MotionSpec(200, emphasized)
 
     /** The search field unfolding from its icon: its width from the icon's to its own. */
-    val searchUnfold = MotionSpec(320, emphasized)
+    val searchUnfold = MotionSpec(280, emphasized)
 
     /** A choice or a completion confirmed: the circle closes in the first half, and the check draws itself in the second. */
     val confirm = MotionSpec(480, standard)

@@ -1,6 +1,8 @@
 package dev.reflux.ui
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
@@ -30,7 +32,7 @@ class SidebarLayoutTest {
     private fun Rect.inDp(size: ReviewSize) = Rect(left / size.dp, top / size.dp, right / size.dp, bottom / size.dp)
 
     private fun DesktopComposeUiTest.homeUp(app: AppState, size: ReviewSize) {
-        waitUntil(timeoutMillis = 60_000) { onAllNodesWithText("Details").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 60_000) { onAllNodes(hasText("Details") or hasContentDescription("Details")).fetchSemanticsNodes().isNotEmpty() }
         if (size.form != FormFactor.DESKTOP && !size.television) runOnIdle { app.onSignal(InputSignal.Touch) }
         waitForIdle()
         mainClock.advanceTimeBy(1_500)

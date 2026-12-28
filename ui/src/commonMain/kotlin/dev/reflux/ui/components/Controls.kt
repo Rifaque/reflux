@@ -48,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.rememberUpdatedState
@@ -430,6 +431,8 @@ fun Button(
     busy: Boolean = false,
     /** Why it cannot be pressed now, where that is not plain: shown beside it to a pointer and said to a screen reader (UX-05). */
     disabledReason: String? = null,
+    /** Closer to its words, which are no larger than on any other button: for a line that has no more room (B-351). */
+    snug: Boolean = false,
 ) {
     val layout = LocalLayout.current
     val shape = CircleShape
@@ -463,16 +466,14 @@ fun Button(
             val measurer = rememberTextMeasurer()
             val density = LocalDensity.current
             val base = LocalTypography.current.bodyStrong
-            val grows = LocalButtonTextGrows.current
-            val padding = if (style == ButtonStyle.QUIET || style == ButtonStyle.DESTRUCTIVE) 14.dp else 22.dp
-            val beside = if (busy || icon != null) 26.dp else 0.dp
+            val grows = LocalButtonTextGrows.current && !snug
+            val padding = buttonPadding(style, snug)
+            val beside = if (busy || icon != null) BUTTON_ICON else 0.dp
             val room = constraints.maxWidth - with(density) { (padding * 2 + beside).roundToPx() }
             val label = remember(text, base, height, room, density, grows) {
-                val sizes = if (grows) buttonTextSizes(height.value, base.fontSize.value) else emptyList()
-                val fits = sizes.lastOrNull { size ->
-                    room == Constraints.Infinity || measurer.measure(text, base.copy(fontSize = size.sp), maxLines = 1, softWrap = false, density = density).size.width <= room
+                buttonLabel(base, height.value, grows) { style ->
+                    room == Constraints.Infinity || measurer.measure(text, style, maxLines = 1, softWrap = false, density = density).size.width <= room
                 }
-                if (fits == null) base else base.copy(fontSize = fits.sp, lineHeight = base.lineHeight * (fits / base.fontSize.value))
             }
             Row(
                 // At least this tall, so a large text size grows the button rather than cutting its words or touching its edge (B-275).
@@ -484,6 +485,32 @@ fun Button(
                 Text(text, if (name != null) Modifier.clearAndSetSemantics { } else Modifier, style = label, color = color, maxLines = 1)
             }
         }
+    }
+}
+
+private fun buttonPadding(style: ButtonStyle, snug: Boolean) = if (snug || style == ButtonStyle.QUIET || style == ButtonStyle.DESTRUCTIVE) 14.dp else 22.dp
+
+/** An icon in a button and the space after it. */
+private val BUTTON_ICON = 26.dp
+
+/** A button's label in the largest size that [fits], or in [base] where none does. */
+private fun buttonLabel(base: TextStyle, heightDp: Float, grows: Boolean, fits: (TextStyle) -> Boolean): TextStyle {
+    val sizes = if (grows) buttonTextSizes(heightDp, base.fontSize.value) else emptyList()
+    val size = sizes.lastOrNull { fits(base.copy(fontSize = it.sp)) } ?: return base
+    return base.copy(fontSize = size.sp, lineHeight = base.lineHeight * (size / base.fontSize.value))
+}
+
+/** How wide a [Button] with [text] is where nothing holds it back: for a line that has to know what fits before it is drawn (B-351). */
+@Composable
+internal fun rememberButtonWidth(text: String, icon: Boolean, style: ButtonStyle = ButtonStyle.GLASS, /** The least it is drawn at ([Button]'s own). */ snug: Boolean = false): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val base = LocalTypography.current.bodyStrong
+    val grows = LocalButtonTextGrows.current && !snug
+    val height = maxOf(40f, LocalLayout.current.minTargetDp)
+    return remember(text, icon, style, snug, base, height, density, grows) {
+        val words = measurer.measure(text, buttonLabel(base, height, grows) { true }, maxLines = 1, softWrap = false, density = density).size.width
+        with(density) { words.toDp() } + buttonPadding(style, snug) * 2 + (if (icon) BUTTON_ICON else 0.dp) + 1.dp
     }
 }
 

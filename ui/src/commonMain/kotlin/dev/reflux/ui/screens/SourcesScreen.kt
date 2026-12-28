@@ -120,10 +120,14 @@ private val PageWidth = 640.dp
 
 /** A page that is one calm column in the middle of the screen, starting below the navigation. */
 @Composable
-internal fun Page(goTo: String? = null, onThere: () -> Unit = {}, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+internal fun Page(
+    goTo: String? = null,
+    onThere: () -> Unit = {},
+    list: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState(),
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
     val layout = LocalLayout.current
     val insets = LocalChromeInsets.current
-    val list = rememberLazyListState()
     // A row asked for by its key, from a search in Settings: the page goes on until it has it.
     LaunchedEffect(goTo) {
         if (goTo == null) return@LaunchedEffect

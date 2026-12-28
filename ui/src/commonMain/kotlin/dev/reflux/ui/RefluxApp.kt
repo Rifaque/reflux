@@ -812,12 +812,14 @@ fun RefluxApp(
                                 val between = relation(
                                     initialState, targetState,
                                     // As the navigation in sight has them: a phone's bar ends with Search, and what is not in it comes after.
-                                    if (layout.formFactor == FormFactor.PHONE) (app.barDestinations + app.pins.map { it.destination } + Destination.Collections).distinct()
-                                    else PrimaryDestinations + app.pins.map { it.destination } + Destination.Collections,
+                                    if (layout.formFactor == FormFactor.PHONE) (app.barDestinations + app.orderedPlaces).distinct()
+                                    else PrimaryDestinations + app.orderedPlaces,
                                 )
                                 deeper[0] = between == dev.reflux.design.PageRelation.DEEPER
+                                // A phone's Search opens by its field unfolding: the page under it stays in place, so that one thing moves (B-353).
+                                val unfolds = layout.formFactor == FormFactor.PHONE && (targetState.destination == Destination.Search || initialState.destination == Destination.Search)
                                 pageTransition(
-                                    between, motion, sideways = !sideNavigation, travel = with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() },
+                                    between, motion, sideways = !sideNavigation, travel = if (unfolds) 0 else with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() },
                                     arriving = middleOf(targetState), leaving = middleOf(initialState),
                                 ) using SizeTransform(clip = false)
                             },
@@ -1519,20 +1521,20 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
     val unfolded: () -> Float = remember(travel, layout.navigationWidthDp) {
         { ((layout.navigationWidthDp + travel() - NavigationStyle.COLLAPSED_SIDEBAR_DP) / (NavigationStyle.SIDEBAR.widthDp - NavigationStyle.COLLAPSED_SIDEBAR_DP)).coerceIn(0f, 1f) }
     }
-    // The pinned place whose menu is open over everything, asked for from its row.
-    var menuOf by remember { mutableStateOf<dev.reflux.library.LibraryScope.OfSource?>(null) }
+    // The place whose menu is open over everything, asked for from its row: a pinned one, or Collections.
+    var menuOf by remember { mutableStateOf<Destination?>(null) }
     // Closed by Back or by a choice that leaves its row there, focus comes to that row again, and not to where the viewer is.
-    var menuFrom by remember { mutableStateOf<dev.reflux.library.LibraryScope.OfSource?>(null) }
+    var menuFrom by remember { mutableStateOf<Destination?>(null) }
     val menuReturn = dev.reflux.ui.components.rememberPanelReturn()
-    app.pins.firstOrNull { it.pin.scope == menuOf }?.let { place ->
-        dev.reflux.ui.screens.PinMenu(app, place) { toRow ->
-            menuOf = null
-            if (toRow) {
-                focus.menuRow = menuReturn.requester
-                menuReturn.back()
-            }
+    val closeMenu: (Boolean) -> Unit = { toRow ->
+        menuOf = null
+        if (toRow) {
+            focus.menuRow = menuReturn.requester
+            menuReturn.back()
         }
     }
+    app.pins.firstOrNull { it.destination == menuOf }?.let { place -> dev.reflux.ui.screens.PinMenu(app, place, closeMenu) }
+    if (menuOf == Destination.Collections && Destination.Collections in app.navigationPlaces) dev.reflux.ui.screens.CollectionsMenu(app, closeMenu)
     Box(
         modifier.fillMaxHeight().width(width).semantics { testTag = NAVIGATION_COLUMN }
             .absorbsPointer()
@@ -1626,7 +1628,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
             for (destination in shownDestinations) androidx.compose.runtime.key(destination) {
                 // The utility area sits apart, at the foot (docs/product/NAVIGATION.md, section 1), beneath a hairline.
                 if (!compact && destination == shownDestinations.firstOrNull { it in app.navigationPlaces }) {
-                    PlacesHeading(if (destination is Destination.Pinned) "Pinned" else null, if (sidebar) unfolded else ({ openness.value }))
+                    PlacesHeading("Pinned", if (sidebar) unfolded else ({ openness.value }))
                 }
                 if (destination == shownDestinations.firstOrNull { it in app.utilityDestinations }) {
                     Spacer(Modifier.weight(1f))
@@ -1649,13 +1651,13 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                         shown,
                         busy,
                         (if (here) Modifier.focusRequester(focus.current) else Modifier)
-                            .then(if (pinned != null && pinned.pin.scope == menuFrom) Modifier.returnsFocus(menuReturn) else Modifier),
+                            .then(if (destination == menuFrom) Modifier.returnsFocus(menuReturn) else Modifier),
                         Modifier.selectionPlace(track, destination),
                         viewer,
                         unfolded = if (sidebar) unfolded else null,
                         spoken = pinned?.spokenName(),
                         drawn = pinned?.let { place -> { size, tint -> dev.reflux.ui.screens.PinGlyph(app, place, size, tint, marksAway = true) } },
-                        onContext = pinned?.let { place -> { if (!app.covered) { menuFrom = place.pin.scope; menuOf = place.pin.scope } } },
+                        onContext = if (pinned == null && destination != Destination.Collections) null else ({ if (!app.covered) { menuFrom = destination; menuOf = destination } }),
                     ) { app.go(destination) }
                 }
             }

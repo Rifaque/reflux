@@ -128,7 +128,7 @@ class SourcesStyleTest {
     @Test
     fun everyActionIsReachedByTheDirections() {
         val world = world()
-        val arranged = listOf("Icon of Films", "Move Kids up", "Move Films down", "Hide Kids from the navigation", "Unpin Breaking Bad", "Sources, where places are pinned", "Collections page")
+        val arranged = listOf("Icon of Films", "Move Kids", "Move Films", "Hide Kids from the navigation", "Unpin Breaking Bad", "Sources, where places are pinned", "Collections page")
         val pinned = listOf("Add media", "Arrange navigation", "Films, library of Living Room", "Move Kids up", "Move Films down", "Unpin Breaking Bad")
         for (television in listOf(false, true)) for ((destination, wanted) in listOf(Destination.NavigationLayout to arranged, Destination.Sources to pinned)) {
             page(world, destination, if (television) 960 else 1280, if (television) 540 else 800, television) { app ->
@@ -143,8 +143,12 @@ class SourcesStyleTest {
     fun focusStaysWithAPlaceThatIsMoved() {
         val world = world()
         page(world, Destination.NavigationLayout, 960, 540, television = true) { app ->
-            onNode(androidx.compose.ui.test.hasContentDescription("Move Films down")).performSemanticsAction(SemanticsActions.RequestFocus)
+            onNode(androidx.compose.ui.test.hasContentDescription("Move Films")).performSemanticsAction(SemanticsActions.RequestFocus)
             waitForIdle()
+            remote(app, Key.DPAD_CENTER)
+            await("picked up") { app.arranging != null }
+            remote(app, Key.ARROW_DOWN)
+            assertTrue(app.pins.first().name == "Films", "nothing is kept until it is put down")
             remote(app, Key.DPAD_CENTER)
             await("Kids first") { app.pins.first().name == "Kids" }
             await("focus with Films") { runCatching { onNode(isFocused()).fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { "Films" in it } }.getOrDefault(false) }

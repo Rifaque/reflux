@@ -84,7 +84,6 @@ internal fun PinGlyph(app: AppState, place: PinnedPlace, size: Dp, tint: Color, 
 internal fun PinMenu(app: AppState, place: PinnedPlace, /** Told whether its row is there for focus to go back to. */ onClose: (toRow: Boolean) -> Unit) {
     val scope = place.pin.scope
     var marking by remember { mutableStateOf(false) }
-    val index = app.pins.indexOfFirst { it.pin.scope == scope }
     DetailsSheet(app, if (marking) "Icon of ${place.name}" else place.name, { if (marking) marking = false else onClose(true) }, width = if (marking) 380.dp else 280.dp, header = if (marking) null else ({ PinMenuHead(app, place) })) {
         if (marking) {
             Column(Modifier.weight(1f, fill = false).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom)) {
@@ -94,14 +93,46 @@ internal fun PinMenu(app: AppState, place: PinnedPlace, /** Told whether its row
             // How it looks and where it stands, then where it is shown, then the one that takes it away: what is alike is together.
             Column(Modifier.weight(1f, fill = false).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom).testTag(PIN_MENU), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 MenuRow(Icon.MARK_STAR, "Change icon", Modifier.takesFocus()) { marking = true }
-                if (index > 0) MenuRow(Icon.CHEVRON_UP, "Move up") { app.movePin(scope, -1) }
-                if (index in 0 until app.pins.lastIndex) MenuRow(Icon.CHEVRON_DOWN, "Move down") { app.movePin(scope, 1) }
+                MovesInMenu(app, scope)
                 MenuRule()
                 MenuRow(Icon.EYE_OFF, "Hide from navigation") { onClose(false); app.setPinHidden(scope, true) }
                 MenuRow(Icon.SORT, "Arrange navigation") { onClose(false); app.navigator.open(Destination.NavigationLayout) }
                 MenuRule()
                 MenuRow(Icon.PIN_FILLED, "Unpin") { onClose(false); app.setPinned(scope, false, vanishes = true) }
             }
+        }
+    }
+}
+
+/** Up and down past the navigation's other places, where there is one to go past. */
+@Composable
+private fun MovesInMenu(app: AppState, scope: dev.reflux.library.LibraryScope.OfSource?) {
+    val shown = app.navigationPlaces.map { (it as? Destination.Pinned)?.scope }
+    val index = shown.indexOf(scope)
+    if (index > 0) MenuRow(Icon.CHEVRON_UP, "Move up") { app.movePlace(scope, -1) }
+    if (index in 0 until shown.lastIndex) MenuRow(Icon.CHEVRON_DOWN, "Move down") { app.movePlace(scope, 1) }
+}
+
+/**
+ * The menu of Collections in the navigation (B-348): what a pinned place's is, without what only a pinned place has. Its mark is
+ * Reflux's own, as those of Movies and Shows are; and unpinned it is hidden, with its place kept, so there is no second way to say so.
+ */
+@Composable
+internal fun CollectionsMenu(app: AppState, onClose: (toRow: Boolean) -> Unit) {
+    DetailsSheet(app, "Collections", { onClose(true) }, width = 280.dp, header = {
+        Row(Modifier.fillMaxWidth().padding(start = 11.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(11.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icon.LIBRARY, size = 20.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text("Collections", Modifier.heading(), style = LocalTypography.current.bodyStrong, maxLines = 1)
+                Text("Film series and collections", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+            }
+        }
+    }) {
+        Column(Modifier.weight(1f, fill = false).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom).testTag(PIN_MENU), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            MovesInMenu(app, null)
+            MenuRow(Icon.SORT, "Arrange navigation", Modifier.takesFocus()) { onClose(false); app.navigator.open(Destination.NavigationLayout) }
+            MenuRule()
+            MenuRow(Icon.PIN_FILLED, "Unpin") { onClose(false); app.unpinCollections() }
         }
     }
 }

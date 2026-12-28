@@ -28,7 +28,7 @@ enum class Icon {
     HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADING, DOWNLOADED, RESUME, EXPORT, SHARE, SERVER, NETWORK, DRIVE, CLOUD,
     VOLUME, VOLUME_LOW, VOLUME_MEDIUM, VOLUME_HIGH, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
     HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
-    SORT, FILTER, PIN, PIN_FILLED, LIBRARY, UNWATCHED, WATCHED, EYE, EYE_OFF,
+    SORT, FILTER, GRIP, PIN, PIN_FILLED, LIBRARY, UNWATCHED, WATCHED, EYE, EYE_OFF,
     // The marks a pinned place can be given (D-83), drawn in PinMarks.kt.
     MARK_FILM, MARK_TV, MARK_STAR, MARK_FAMILY, MARK_KIDS, MARK_MUSIC, MARK_ANIME, MARK_DOCUMENTARY, MARK_SPORT, MARK_ARCHIVE, MARK_TRAVEL,
 }
@@ -179,6 +179,10 @@ internal fun DrawScope.draw(icon: Icon, color: Color) {
         }
         Icon.FILTER -> stroke(color) {
             moveTo(4f, 7f); lineTo(20f, 7f); moveTo(7f, 12f); lineTo(17f, 12f); moveTo(10f, 17f); lineTo(14f, 17f)
+        }
+        // Three even lines: what is taken hold of to move a row.
+        Icon.GRIP -> stroke(color) {
+            moveTo(5f, 7.5f); lineTo(19f, 7.5f); moveTo(5f, 12f); lineTo(19f, 12f); moveTo(5f, 16.5f); lineTo(19f, 16.5f)
         }
         Icon.PIN -> stroke(color) { pin() }
         Icon.PIN_FILLED -> {

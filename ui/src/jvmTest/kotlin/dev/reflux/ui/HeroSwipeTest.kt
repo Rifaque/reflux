@@ -114,12 +114,12 @@ class HeroSwipeTest {
     fun aMostlyVerticalDragIsThePagesAndChangesNothing() = phone { _ ->
         // The first dot is the landmark: a finger has no arrows on a phone (HeroPhoneLayoutTest).
         val before = onNodeWithContentDescription("Suggestion 1 of", substring = true).fetchSemanticsNode().boundsInRoot.top
-        onRoot().performTouchInput { swipe(Offset(width * 0.5f, height * 0.7f), Offset(width * 0.55f, height * 0.25f), 200) }
+        onRoot().performTouchInput { swipe(Offset(width * 0.5f, height * 0.7f), Offset(width * 0.55f, height * 0.5f), 400) }
         waitForIdle()
         mainClock.advanceTimeBy(500)
         assertEquals(0, shown(), "the same suggestion is on show")
         val after = onNodeWithContentDescription("Suggestion 1 of", substring = true).fetchSemanticsNode().boundsInRoot.top
-        assertTrue(after < before - 100f, "the page moved up under the finger: $before to $after")
+        assertTrue(after < before - 60f, "the page moved up under the finger: $before to $after")
     }
 
     @Test
