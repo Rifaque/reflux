@@ -59,7 +59,8 @@ class DetailsArrivalFocusTest {
     fun upThroughADetailsPageComesBackToItsTop() {
         // A page taller than the window, or there is nothing to come back up through: a show's (its seasons and episodes) on both,
         // and on a television a film's as well. A phone's film page, with its picture above, fits 960 x 540 whole.
-        for ((television, place) in listOf(true to Destination.Movies, true to Destination.Shows, false to Destination.Shows)) screen(populated(), FakePlatform(television = television), width = 960, height = 540) { app ->
+        // A television draws a tenth smaller (B-342), so its window is a tenth smaller too: 960 x 540 of its own units.
+        for ((television, place) in listOf(true to Destination.Movies, true to Destination.Shows, false to Destination.Shows)) screen(populated(), FakePlatform(television = television), width = if (television) 864 else 960, height = if (television) 486 else 540) { app ->
             runOnIdle { app.go(place) }
             await("the grid") { app.navigator.current == place }
             awaitText(if (place == Destination.Movies) "Arrival" else "Breaking Bad")
