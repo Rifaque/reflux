@@ -15,6 +15,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - Removing a download on a title's page no longer deletes it for other profiles that keep it.
 - "Keep what you're watching" is beside the download settings. Choosing several downloads keeps the posters, with a box at the left of each.
 - On a phone the head of Downloads is one line.
+- Settings, Downloads: what is under "Where copies are kept" has the same space around it as the rest.
 - The ring round the Downloads icon is centred on it, and an arrow inside it shows that something is downloading.
 
 ### Playback & Media

@@ -88,10 +88,10 @@ internal fun keptExtras(app: AppState): DownloadsExtras? {
 }
 
 /** Where words begin in a card: under the names of its rows. */
-private val InCard = Modifier.padding(horizontal = 14.dp)
+internal val InCard = Modifier.padding(horizontal = 14.dp)
 
 @Composable
-private fun Titled(title: String, content: @Composable () -> Unit) {
+internal fun Titled(title: String, content: @Composable () -> Unit) {
     Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, Modifier.padding(horizontal = 14.dp).semantics { heading() }, style = LocalTypography.current.bodyStrong)
         content()

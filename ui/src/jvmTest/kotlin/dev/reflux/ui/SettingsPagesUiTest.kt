@@ -9,6 +9,12 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.toSize
+import dev.reflux.library.FolderSuggestion
+import kotlinx.coroutines.runBlocking
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -166,6 +172,36 @@ class SettingsPagesUiTest {
             onNodeWithText("Ask me").performScrollTo().performClick()
             await("chosen") { chosen("Ask me") }
             assertFalse(there("Room for what Reflux keeps"))
+        }
+    }
+
+    /** B-355: where copies are kept stood against the edge of its card. Everything in it is as far in as in the card after it, at every size. */
+    @Test
+    fun whereCopiesAreKeptIsInsetAsItsNeighbors() {
+        val sizes = ReviewSize.entries.filter { !it.television }.map { Triple(it.name.lowercase(), it.width, it.height) } + Triple("small_tablet_upright", 600, 960) + Triple("large_tablet_upright", 800, 1280)
+        for ((name, width, height) in sizes) {
+            val downloads = DownloadsWorld(folders = listOf(FolderSuggestion("D:", "D:"), FolderSuggestion("Media drive", "E:")))
+            screen(downloads.world, downloads.platform, width, height) { app ->
+                with(downloads) { begin(app) }
+                runBlocking { downloads.offline.enqueue(downloads.offline.planFor(listOf(downloads.ronin))) }
+                openSettings(app, SettingsCategory.DOWNLOADS)
+                fun DesktopComposeUiTest.at(words: String) = onAllNodesWithText(words, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.let { Rect(it.positionInRoot, it.size.toSize()) }
+                fun DesktopComposeUiTest.to(words: String) = await(words) { runCatching { onNodeWithTag(PAGE_LIST).performScrollToNode(hasAnyDescendant(hasText(words)) or hasText(words)) }.isSuccess && at(words) != null }
+                to("Where your copies are now")
+                mainClock.advanceTimeBy(1_000); waitForIdle()
+                save("downloads-folder-$name")
+                val heading = at("Where copies are kept")!!
+                val field = at("A folder on another drive")!!
+                val button = at("Use this folder")!!
+                val page = onNodeWithTag(PAGE_LIST).fetchSemanticsNode().boundsInRoot
+                for (words in listOf("New copies go to", "Another folder", "Where your copies are now", "On this device, where Reflux keeps them")) assertEquals(heading.left, at(words)!!.left, 1f, "$words at $name")
+                assertTrue(button.top >= field.bottom || button.left >= field.right, "apart at $name: $button and $field")
+                assertTrue(field.width >= 150f, "a path can be read at $name: $field")
+                assertTrue(button.right <= page.right - 14f, "inside at $name: $button in $page")
+                to("Offline")
+                assertEquals(heading.left, at("Offline")!!.left, 1f, "as its neighbor at $name")
+                save("downloads-folder-end-$name")
+            }
         }
     }
 

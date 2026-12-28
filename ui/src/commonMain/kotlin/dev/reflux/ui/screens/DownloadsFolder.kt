@@ -1,6 +1,8 @@
 package dev.reflux.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -24,7 +26,6 @@ import dev.reflux.ui.components.SectionHeader
 import dev.reflux.ui.components.Tab
 import dev.reflux.ui.components.TextInput
 import dev.reflux.ui.components.announces
-import dev.reflux.ui.components.heading
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.DEFAULT_PLACE
 import dev.reflux.ui.state.FolderLine
@@ -47,6 +48,9 @@ import kotlinx.coroutines.delay
 
 /** How often the page looks again for a drive that came or went, while one is in use. */
 private const val LOOK_AGAIN_MS = 4_000L
+
+/** The width from which the field for a folder and its button stand side by side. */
+private val FIELD_AND_BUTTON = 420.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -76,8 +80,7 @@ internal fun FolderChoice(app: AppState, places: StoragePlaces, modifier: Modifi
             }
         }
     }
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Where copies are kept", Modifier.heading(), style = LocalTypography.current.bodyStrong)
+    Titled("Where copies are kept") { Column(InCard.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             "New copies go to the folder you choose; copies you already have stay where they are until you move them. Reflux makes a folder of its own there and never removes anything else from it.",
             style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
@@ -98,15 +101,26 @@ internal fun FolderChoice(app: AppState, places: StoragePlaces, modifier: Modifi
             Tab("On this device", places.chosen == null, modifier) { if (places.chosen != null) use(null) }
             for (suggestion in places.suggestions) Tab(suggestion.label, places.chosen != null && folderName(places.chosen).startsWith(folderName(suggestion.path), ignoreCase = true)) { use(suggestion.path) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
-            TextInput(
-                typed, { typed = it; said = null }, "Another folder", Modifier.weight(1f), kind = InputKind.NAME, placeholder = "A folder on another drive",
-                last = true, enabled = !checking, onDone = { if (typed.isNotBlank()) use(typed) },
-            )
-            Button("Use this folder", { use(typed) }, icon = Icon.FOLDER, enabled = typed.isNotBlank() && !checking, busy = checking, style = ButtonStyle.QUIET)
+        Column {
+            BoxWithConstraints {
+                val field: @Composable (Modifier) -> Unit = { width ->
+                    TextInput(
+                        typed, { typed = it; said = null }, "Another folder", width, kind = InputKind.NAME, placeholder = "A folder on another drive",
+                        last = true, enabled = !checking, onDone = { if (typed.isNotBlank()) use(typed) },
+                    )
+                }
+                val useIt: @Composable () -> Unit = {
+                    Button("Use this folder", { use(typed) }, icon = Icon.FOLDER, enabled = typed.isNotBlank() && !checking, busy = checking, style = ButtonStyle.QUIET)
+                }
+                // Beside the button a path has too little room in a narrow window.
+                if (maxWidth < FIELD_AND_BUTTON) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { field(Modifier.fillMaxWidth()); useIt() }
+                else Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.Bottom) { field(Modifier.weight(1f)); useIt() }
+            }
+            // Said as it changes, to a screen reader as to the eye: what came of the folder, or of the move. No line is kept for it.
+            Box(Modifier.announces(said)) {
+                said?.let { Text(it, Modifier.padding(top = 10.dp), style = LocalTypography.current.caption, color = if (it.startsWith("New copies")) RefluxColors.contentSecondary else RefluxColors.unavailable) }
+            }
         }
-        // Said as it changes, to a screen reader as to the eye: what came of the folder, or of the move.
-        Text(said.orEmpty(), Modifier.announces(said), style = LocalTypography.current.caption, color = if (said?.startsWith("New copies") == true || said == null) RefluxColors.contentSecondary else RefluxColors.unavailable)
 
         if (places.lines.isNotEmpty()) {
             Text("Where your copies are now", Modifier.padding(top = 6.dp), style = LocalTypography.current.bodyStrong)
@@ -119,7 +133,7 @@ internal fun FolderChoice(app: AppState, places: StoragePlaces, modifier: Modifi
             }
             MoveCopies(app, places, destination, moving, { moving = it }) { said = Problems.moved(it) }
         }
-    }
+    } }
 }
 
 @Composable
@@ -129,7 +143,7 @@ private fun PlaceLine(line: FolderLine) {
         Formatting.size(line.bytes),
         "not connected".takeIf { line.away },
     ).joinToString("  ·  ")
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(line.folder?.let(::folderName) ?: DEFAULT_PLACE, Modifier.weight(1f), style = LocalTypography.current.body, color = RefluxColors.contentSecondary, shortenInMiddle = line.folder != null)
         Text(words, style = LocalTypography.current.body, color = if (line.away) RefluxColors.unavailable else RefluxColors.contentPrimary, figures = true)
     }

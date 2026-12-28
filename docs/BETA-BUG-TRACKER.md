@@ -53,14 +53,14 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-355.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-356.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
-| Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352) |
+| Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352), [B-355](#b-355) |
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
 | Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333), [B-338](#b-338). Fixed: [B-107](#b-107) (a test), [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on a phone: B-290 (Android 17 and the home network) |
 | Beta 6, Phase 2 (Downloads) | Implemented: [B-319](#b-319) to [B-321](#b-321), [B-323](#b-323). Fixed: [B-318](#b-318), [B-322](#b-322) |
@@ -6722,7 +6722,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported:** 2026-12-28, the developer.
 - **Cause:** beside the buttons the count needs 72 dp and the pause 48. "Play" left that much on a phone and "Resume", which is wider, did not, so both went above the buttons.
 - **Fix:** one line, whatever the button says. The words are measured before anything is drawn, and what is beside the main button gives way first: the dots become a count, "Details" becomes its icon, the count stands over the pause; last the main button closes on its words. Its words are never cut.
-- **Limit:** with a label of 13 letters or more, larger text and a phone 320 dp wide, the words alone fill the line, and the count goes above them. Reflux's own labels, "Play" and "Resume", never come to that.
+- **Limit:** with a label of 13 letters or more on a phone 320 dp wide, the words alone can fill the line, and the count goes above them, uncut. How many letters it takes depends on the font. Reflux's own labels, "Play" and "Resume", never come to that.
+- **Found by hosted CI on `9c79982ee`,** whose font is wider: at twice the text size the count over its pause was 2 dp taller than the button. Its line is now as tall as its figures.
 - **Tests:** `HeroPhoneLayoutTest.theLineIsOneLineWhateverTheMainButtonSays`: five labels, among them "Resume S1 E1" and "Resume S12 E104", at four widths and two text sizes; 130 and 200 % text. `HeroControlsFitTest` for tablets, desktops and televisions.
 - **Seen:** "Resume" with the count and the pause on one line on the phone; the tablet and the Fire TV stick as before (**physical**).
 - **Status:** Fixed; automated, and verified on the phone · **Last updated:** 2026-12-28
@@ -6761,5 +6762,16 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `DownloadStatesUiTest.keepingWhatIsWatchedIsBesideTheSettings`: one line, touching neither the name nor the profile's button, at 360 dp, on a tablet, a desktop and a television.
 - **Seen:** on the phone (**physical**). Opened from Profile there is a way back above it, and the line has the whole width.
 - **Status:** Implemented; automated, and verified on the phone · **Last updated:** 2026-12-28
+
+<a id="b-355"></a>
+### B-355: "Where copies are kept" stands against the edge of its card
+
+- **Kind:** Bug · **Platforms:** Computers, the only place a folder can be chosen · **Priority:** Low
+- **Reported:** 2026-12-28, the developer, with a screenshot of Settings, Downloads.
+- **Cause:** a card in Settings has a narrow edge of its own and each section adds the rest, so that rows that light up can reach further out than words. This section had neither the heading the others share nor their inset. A line kept free for messages made it too deep at the bottom.
+- **Fix:** it is built with the heading and the inset of its neighbors. The line for a message is there once there is a message. In a narrow window the button stands under the field, which was left with little room beside it.
+- **Tests:** `SettingsPagesUiTest.whereCopiesAreKeptIsInsetAsItsNeighbors`, at a desktop's size and at a phone's and two tablets', upright and on their side: the section had no test of its page before. On Android the section is not shown; those sizes stand for a window of that shape.
+- **Seen:** in renders at each of these sizes. Not yet in the desktop app by hand.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

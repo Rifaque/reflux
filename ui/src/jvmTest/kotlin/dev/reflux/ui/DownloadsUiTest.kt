@@ -131,13 +131,13 @@ internal class ShowServer(private val secondFilm: Boolean = false) : CatalogSour
 }
 
 /** The populated library, the server beside it, and Smart Offline over both. */
-internal class DownloadsWorld(twoFilmVersions: Boolean = false) {
+internal class DownloadsWorld(twoFilmVersions: Boolean = false, /** Folders to choose from, as on a computer; without them the choice is not offered. */ folders: List<dev.reflux.library.FolderSuggestion>? = null) {
     val world = populated()
     val server = ShowServer(twoFilmVersions)
     val directory: java.io.File = Files.createTempDirectory("reflux-ui-downloads").toFile().also { it.deleteOnExit() }
     val offline = Offline(
-        world.library, RoomyStore(FileDownloadStore(directory)), server.transport, world.registry::resolve, { testDevice }, listOf("en"),
-        world.registry::register, Dispatchers.Default,
+        world.library, RoomyStore(FileDownloadStore(directory, folders = folders != null)), server.transport, world.registry::resolve, { testDevice }, listOf("en"),
+        world.registry::register, Dispatchers.Default, suggestFolders = { folders.orEmpty() },
     )
     val platform = FakePlatform(offline = offline)
     fun tvPlatform() = FakePlatform(television = true, offline = offline)

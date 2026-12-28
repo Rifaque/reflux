@@ -257,6 +257,7 @@ Asked for by the developer on 2026-12-28, after Phase 3. Each part has its entry
 | [B-352](../../BETA-BUG-TRACKER.md#b-352) Jagged text | On Windows the text is hinted, and Windows then smooths small sizes across but not up and down | Drawn without hinting on Windows: smooth both ways at every size |
 | [B-353](../../BETA-BUG-TRACKER.md#b-353) Search and transitions | The field unfolds from its icon on every screen but a television; made for a phone, it looks like a page being enlarged at a desk | Unfolds on a phone only, sooner; elsewhere the page arrives whole, by the motion pages have |
 | [B-354](../../BETA-BUG-TRACKER.md#b-354) Downloads' head on a phone | The name has a line, its buttons another | Name, "Keep what you're watching" and the settings on one line |
+| [B-355](../../BETA-BUG-TRACKER.md#b-355) Settings, Downloads: where copies are kept | Against the edge of its card | The heading and the inset its neighbors have |
 
 **Order of work:** as listed; the arranging list of B-349 serves B-348 and B-350. **Risks:** the stored order must be read by Beta 5 without loss; a drag must not press what is under it; a text setting must not change widths. **Verification:** tests for each part (order kept after a restart, drag, keys, a remote; the hero's line at real labels and widths; the edges of drawn text), renders on each kind of screen, the full check, then the phone, the tablet, the Fire TV stick and the desktop where each is there. What was seen where is in the entries.
 
