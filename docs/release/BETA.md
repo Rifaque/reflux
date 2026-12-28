@@ -38,7 +38,7 @@ What the beta still has to prove for the [V1.0 criteria](../roadmap/releases/V1.
 
 **Exit:** no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report.
 
-This is the exit from the beta to 1.0, judged at the release candidate. It is not the gate of a single beta. Beta 6 has a rule of its own, [two days of use without a new bug](../roadmap/releases/BETA-6.md#stability), which does not replace the week asked for here. Beta 3 was qualified for beta distribution on the developer's decision ([BETA-3.md](../history/BETA-3.md#qualification-decision)).
+This is the exit from the beta to 1.0, judged at the release candidate. It is not the gate of a single beta. Beta 6 has a rule of its own, [its checks passed and no serious bug open](../roadmap/releases/BETA-6.md#stability), which does not replace the week asked for here. Beta 3 was qualified for beta distribution on the developer's decision ([BETA-3.md](../history/BETA-3.md#qualification-decision)).
 
 ## Beta operations
 

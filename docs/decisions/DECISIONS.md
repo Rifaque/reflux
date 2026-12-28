@@ -2481,9 +2481,22 @@ Made during the stabilisation of Beta 6 under the developer's standing instructi
 - **The page beside a moving sidebar is laid out at every frame (B-360).** This replaces UX-01's "laid out once and carried along", which left the window's edge bare. *Not chosen:* a layer the colour of the page over the strip.
 - **A grid that changes its columns moves in rows, like a belt (B-361).** Cards flying straight to their new places were built first and not kept: they crossed the others, and left gaps.
 - **A wait for data takes no control away (B-364).** This replaces "LOADING is exclusive" for everything after a film has opened: pausing, seeking and leaving all make sense during a wait.
-- **Double speed: 200 ms for a finger, 250 for a mouse (B-365)**, not the system's long press, and the device's own output changes the speed on Android. *Not chosen:* a held button on a controller or a remote, which would delay every pause.
+- **Double speed: 200 ms for a finger, 250 for a mouse (B-365)**, not the system's long press, and the device's own output changes the speed on Android. A held button on a controller or a remote was left out here, and added the same day (below).
+- **Every input holds for double speed, and it is one hold (B-375, the developer).** Space, a remote's OK and a controller's right trigger join the finger and the mouse. *The price:* Space and OK pause as they are let go, about a tenth of a second later than before; K and a controller's A do not wait. *Not chosen:* pausing at once and taking it back, which would be seen and heard at every hold; a controller's A as the held button, since the trigger is free; a hold for each input with a speed of its own.
 - **A still of the picture travels on Windows (B-370).** "A native surface does not travel" (2026-11-12) holds; its picture does, for 300 ms, and the surface takes its place beneath it. *Not chosen:* a fade over the jump.
 - **No timed choosing again of subtitles (B-363).** The film's file is at fault, not Reflux, and it would hide a real fault.
+
+## 2026-12-28 — Beta 6: a date instead of a count of days
+
+The developer's plan for the rest of Beta 6 ([in full](../roadmap/releases/BETA-6.md#the-plan-to-the-release)). It replaces the five days of use after the stabilisation, and the rule of two days in a row without a new bug (2026-12-26 and 2026-12-27).
+
+- **Until 1 January 2027** the developer uses the builds in development and reports what is wrong. Every report is entered in the tracker. Small, safe faults are put right as they come; the rest wait for 2 January.
+- **On 2 January** the last faults are put right, the code is frozen, and the full check, CI, Packaging and the device checks run on that commit. If all pass, Beta 6 is released the same day where Beta 5 was: Google Play, Amazon and the desktop, with the website.
+- **The gate is those checks and no serious bug open**, not a number of days. With one open, another date is proposed and nothing is released.
+- **Nothing in the release is approved by this.** The version, the Release workflow, the tag, the merge to `main`, each store and the website are asked for one by one on the day.
+- **After the release** the testers that Google Play asks for are looked for.
+
+*What is given up:* the two days showed that nothing new turned up in real use of the final code. A release on the day of the freeze has only the checks for the last fixes.
 
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

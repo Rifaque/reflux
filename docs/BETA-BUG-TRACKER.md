@@ -53,7 +53,7 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-375.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-377.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
@@ -61,7 +61,7 @@ As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358). Open: [B-359](#b-359) |
-| Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369). Closed, not a Reflux fault: [B-363](#b-363). Open: [B-371](#b-371), [B-372](#b-372). A check put right: [B-373](#b-373) |
+| Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). Open: [B-371](#b-371), [B-372](#b-372), [B-376](#b-376). A check put right: [B-373](#b-373) |
 | Beta 6, Phase 6 (the sidebar's movement) | Fixed: [B-360](#b-360), [B-361](#b-361), [B-362](#b-362) |
 | Beta 6, Phase 4 (navigation, Home's own page, text and motion) | Implemented: [B-348](#b-348) to [B-350](#b-350), [B-353](#b-353), [B-354](#b-354). Fixed: [B-351](#b-351), [B-352](#b-352), [B-355](#b-355) |
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
@@ -6977,5 +6977,27 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** one read, away from that thread; until it is there the last picture's tint stays.
 - **Tests:** `VisualSystemTest` (each picture is read once); `MiniPlayerTravelOnDeviceTest` on a phone (physical): the longest frame of 14 trips is 33 ms. With Home left alone for 45 s no difference was measured.
 - **Status:** Verified on a phone (physical) · **Last updated:** 2026-12-28
+
+<a id="b-375"></a>
+### B-375: Double speed is held by every input
+
+- **Kind:** Improvement · **Platforms:** All · **Priority:** High
+- **Reported:** 2026-12-28, the developer: Space, a controller's right trigger and a remote's OK are to do what a finger and a mouse button do since [B-365](#b-365).
+- **Conflicts looked for:** the right trigger had no meaning in the full player; closing the mini-player is its press there, and stays. Space and OK are play and pause, which until now was made as they went down. It is made as they are let go within 200 ms; held longer they are double speed. K, Enter at a desk and a controller's A pause as they are pressed, as before.
+- **What it became:** one hold, kept by the session, whatever holds it. `SpeedHold` tells a press from a hold for keys and the trigger; `PlaybackSession` keeps what holds, and gives back the speed and the pause when the last of them lets go.
+  - Another command, a speed chosen meanwhile, the mini-player, another window, a controller or a remote that is gone, and the end of the film end it at once. A chosen speed stays; a pause is of the film as it was before the hold.
+  - A press belongs to the film it was made in. Its repeats and its release do nothing to a page or to the next film.
+  - A trigger is pulled at 40 % of its way and let go at 25 %, on Windows, Linux and Android, so that a trembling finger is one hold. Android is also told of a trigger that is only an axis, as an Xbox controller's over Bluetooth is.
+- **Found on the way:** a held play key switched between play and pause with each repeat. It is one press now.
+- **Tests:** `SpeedHoldTest` (every input alone, every pair, every way out), `PlayerFeedbackTest.aKeyAndATriggerLookAsAFingerDoes`, `GamepadTest`; `HoldSpaceWindowTest` in a real window on Windows; `HoldForSpeedOnDeviceTest` on a tablet, a phone and a Fire TV Stick (physical): 4 tests on each, [results](verification/VERIFICATION.md#beta-6-phase-7-player-downloads-and-home-2026-12-28).
+- **Not checked:** a controller or a remote in the hand. The keys were the system's own simulated events, the controller one the kernel was made to believe in (tablet and phone; a Fire TV Stick has no tool for that). Google TV; Linux beyond the trigger's own tests. On Android a trigger that is only an axis does not yet close the mini-player: B held does.
+- **Status:** Implemented; verified on a tablet, a phone and a Fire TV Stick (physical) with simulated input · **Last updated:** 2026-12-28
+
+<a id="b-376"></a>
+### B-376: `CollectionsUiTest` fails now and then
+
+- **Kind:** Test · **Platforms:** Windows · **Priority:** Low
+- **Found:** 2026-12-28: `itLooksAsTheProfileChose` failed once in a full check, where it compares the height of a card's words with and without their second line; alone it then passed five times of five on the same code. The cause is not known.
+- **Status:** Open · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

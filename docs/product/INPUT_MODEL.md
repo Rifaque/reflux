@@ -83,7 +83,7 @@ Touch/pointer/keyboard interaction should still remain possible.
 - A remote's keys are named for what they do (OK, Back, Menu), so prompts are only shown for controllers.
 - Where loudness is the device's own (`Platform.systemVolume`: Android's volume keys, a television's remote), up and down in the player are not the volume: down opens the player's lists, and up takes what is offered on screen (skip intro, recap, credits). A controller is not a remote (B-316, Beta 6; before that B-132 gave it the remote's map): its D-pad and left stick, up and down, are the volume on every device, its lists are on Y and Menu, and X takes the offer. Where the volume cannot be changed from here (a stick on HDMI) its up and down do nothing. A desk keyboard's arrows are the volume. A desk keyboard has no key for the offer; it is a button for the pointer.
 - The volume by moving focus (PLAY-21): with a remote or a controller the lists have one named Volume (Louder, Quieter, Mute), which stays open for the next press. A device whose volume is fixed has none, and nor has a stick or a box on HDMI: there the television does the volume, by the keys of its own remote. With headphones on the stick the list is there.
-- A finger on the picture (PLAY-20, PLAY-22): drawn up or down on the right half it is the device's media volume; held still for 200 ms, or pressed with a mouse's first button for 250, it plays at 2× until it is let go, a paused film too, and the speed and the pause there were come back (B-365). A drag that begins within 32 dp of a side or 56 dp of the top or bottom is the system's; a hold may be anywhere. There is no brightness gesture.
+- A finger on the picture (PLAY-20, PLAY-22): drawn up or down on the right half it is the device's media volume; held still for 200 ms, or pressed with a mouse's first button for 250, it plays at 2× until it is let go, a paused film too, and the speed and the pause there were come back (B-365). [Every other input](#held-keys-m10) has the same hold. A drag that begins within 32 dp of a side or 56 dp of the top or bottom is the system's; a hold may be anywhere. There is no brightness gesture.
 - A jump (PLAY-23) is shown on the timeline where it lands, for every input: "+10", adding up while presses follow within a second, and never more than the position moved.
 - A television shows no Back arrow: the remote's Back is the way back, and an arrow for it would only be one more stop.
 
@@ -143,7 +143,7 @@ What each button means in each context. A button gets a meaning only where one i
 | Start / Options / Menu (≡) | A controller's Start: **the sidebar between its full width and its icons alone**, focus staying where it is (F-P1, the owner's CachyOS audit brief, 2026-11-24); where there is no sidebar (a tablet's rail, a television's, a phone) it opens Sources, as before. A **remote's or keyboard's** Menu: Undo while a notice offers it, otherwise Quick View on a focused film or show (F-P3), and nothing elsewhere: it never leaves the page (B-212) | The player's lists | Done | Closes Quick View |
 | View / Create / Select | Fullscreen | Fullscreen | Nothing | Nothing |
 | LB / RB | Previous / next destination | Previous / next item | Cursor back / forward | Nothing |
-| LT / RT | **LT hides or shows the hints** (B-055); **RT closes the mini-player** while it is up (B-052), else nothing | **LT hides or shows the hints** (B-067); RT nothing (speed is in Options) | LT: numbers and symbols; RT nothing | Nothing |
+| LT / RT | **LT hides or shows the hints** (B-055); **RT closes the mini-player** while it is up (B-052), else nothing | **LT hides or shows the hints** (B-067); **RT held is double speed** (B-375) | LT: numbers and symbols; RT nothing | Nothing |
 | D-pad, left stick | Move focus | Up/down: volume (a remote's: the offer to skip, and the lists); left/right: seek | Choose a key; **the left stick pressed is Shift** | Move focus |
 | Right stick | Nothing; **pressed** (RS / R3) with the mini-player up, the full player again, from wherever focus is (B-068) | **Scenes** (B-029): left/right past a dead zone moves through the version's previews, a picture a step (10 s a step where it has none), faster held and further pushed; **A goes there, B stays** (no hint spells it out: B-069); left/right then fine-tune; idle for 8 s or the controller lost, it ends without seeking | Nothing | Nothing |
 
@@ -220,7 +220,20 @@ Back is one semantic action with one derivation (`AppState.backRoute`; docs/prod
 
 A held seek key (a remote's, a keyboard's) is one seek: down is the ten-second seek at once; repeats move a shown target faster the longer the key is held (10, 30, then 60 media seconds per second); one seek is made on release. The shells say which presses are repeats and when a key is let go (`AppState.onKey(key, repeat)`, `onKeyReleased`); the semantic actions are unchanged. With the controls away a seek shows the timeline alone and what it moved (B-366).
 
-**Double speed has no held button** (2026-12-28). A controller's and a remote's confirm button plays and pauses as it is pressed; waiting to see whether it is held would make every pause late, and every other button already has a meaning. Speed is in the lists, three presses away.
+**Double speed is one hold** (B-375, 2026-12-28), whatever holds it:
+
+| Input | Held in the full player | Pressed |
+| --- | --- | --- |
+| Finger | The picture, 200 ms | Shows or hides the controls |
+| Mouse | The first button on the picture, 250 ms | Play and pause |
+| Keyboard | Space, 200 ms | Play and pause, as it is let go |
+| Controller | RT, 200 ms; pulled at 40 % of its way, let go at 25 % | Nothing |
+| Remote | OK, 200 ms | Play and pause, as it is let go |
+
+- The film plays at 2×, a paused one too. Only the timeline is on the picture, with one sign on it.
+- What there was comes back when the last of them lets go, or at once with another command, another window, the mini-player, a device that is gone, the end or a failure. A speed chosen during the hold ends it and stays; a pause then is of the film as it was before.
+- It begins only over a bare picture. In a list, over a failure, in the scenes and with Up Next on screen the same keys are what they always are, at once.
+- K, Enter at a desk and a controller's confirm button play and pause as they go down.
 
 ## Configuration
 

@@ -1,6 +1,6 @@
-# Beta 6 in development: checks on physical devices, and five days of use
+# Beta 6 in development: checks on physical devices, and use until 1 January
 
-What tests, emulators and virtual machines cannot show, listed by device. It is written for the pause of five days that follows the stabilisation of 2026-12-28. The pause is use, not qualification: [the stability count](../roadmap/releases/BETA-6.md#stability) starts only on the developer's word.
+What tests, emulators and virtual machines cannot show, listed by device. It is for the use of Beta 6 until 1 January 2027 and for 2 January, when it is qualified ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)).
 
 ## Which Reflux is which
 
@@ -64,6 +64,7 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Sharp text | Look at headings and small text on every page | Sharp. If not, a screenshot at full size and the page's name | item 8 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
 | A long download, screen off | Start a large one, lock the phone | It goes on, or says why it waits | [B-310](../BETA-BUG-TRACKER.md#b-310) |
 | Hold for double speed | Hold anywhere on the picture, playing and paused; let go | It starts and stops at once, only the timeline shows, and a paused film is paused again | [B-365](../BETA-BUG-TRACKER.md#b-365) |
+| Hold for double speed, other inputs | Hold Space, a controller's right trigger, a remote's OK, playing and paused; then press each shortly | As with a finger; a short Space or OK pauses, a short trigger does nothing | [B-375](../BETA-BUG-TRACKER.md#b-375) |
 | Volume and brightness by finger | In the player, at both edges | As in Beta 5 | [B-316](../BETA-BUG-TRACKER.md#b-316) |
 
 ## Television stick
@@ -97,19 +98,12 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | The next episode | Settings, Playback, "Play the next episode" off; watch an episode to its end | The next one is offered and waits | item 25 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
 | A long film | Two hours, windowed and fullscreen, with a change of screen or a sleep between | Picture and sound stay together, and Reflux stays open | [B-139](../BETA-BUG-TRACKER.md#b-139), [B-061](../BETA-BUG-TRACKER.md#b-061) |
 
-## The five days
+## Until 1 January
 
-Reflux is used for what would be watched anyway. Nothing is built or installed in between unless a bug makes it unusable, so that all five days are about one build.
+Reflux is used for what would be watched anyway. A new build is installed only when a fix is worth having; the commit in Settings, About says which it is.
 
-| Day | Beside everyday use |
-| --- | --- |
-| 1 | Install; the table of each device once; note the commit |
-| 2 | A whole film on the television and on the computer |
-| 3 | Downloads: a season on the tablet or the phone, watched away from home |
-| 4 | Sources: a server switched off and on, another network, a refresh. "Show each title once" and removed rows on Home |
-| 5 | What was odd on days 1 to 4, once more; then the notes are gone through together and each is given an ID, a wish or nothing |
-
-Written down each day: the devices used, roughly how long, and what was found, "nothing" included.
+- Worth doing once: a whole film on the television and on the computer; a season kept on the tablet or the phone and watched away from home; a server switched off and on, another network, a refresh.
+- For each thing that is wrong: the device, the page, what was done, what happened, and a picture where one helps. It is entered in the [tracker](../BETA-BUG-TRACKER.md#current-status), put right at once if it is small and safe, or kept for 2 January.
 
 ## Known, and not to be reported again
 

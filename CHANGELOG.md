@@ -22,7 +22,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 
 - On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture: frames that come too late are skipped.
 - On a computer, a change of the volume with the controls hidden shows an upright bar at the right, as on Android.
-- Holding the picture for double speed starts and stops almost at once, works with the mouse too, and on a paused film. Only the timeline stays on the picture, with "2×" on it.
+- Holding the picture for double speed starts and stops almost at once, and works on a paused film. Hold the picture with a finger or the mouse, Space on a keyboard, RT on a controller or OK on a remote. Only the timeline stays on the picture, with "2×" on it.
 - The player's controls stay and work while it waits for data.
 - With the controls hidden, a seek key shows only the timeline and how far it went.
 - The picture moves evenly to the mini-player and back, on Windows as well.

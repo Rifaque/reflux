@@ -7,7 +7,7 @@ This page holds Beta 6's scope, its state and its stability record. Issues are i
 ## Purpose
 
 - A long development phase after Beta 5: what testers and daily use show, what earlier betas still owe, and the features the developer adds to it.
-- It must be used for [two days in a row without a new bug](#stability) before it is qualified.
+- It is released on 2 January 2027 if [the day's checks pass and no serious bug is open](#the-plan-to-the-release).
 
 **Beta 5** (`0.9.0-beta.5`) is closed and with testers. Its [record](BETA-5.md), builds and tag are not changed by this work. **1.0.0** is reached through the release candidates, against [its own criteria](V1.0.md#criteria). Beta 6 may become the final beta, depending on its qualification and the developer's decision. Nothing here says that it is.
 
@@ -185,7 +185,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | --- | --- | --- | --- |
 | 1 Foundation (Phase 0) | The branch, the record of open issues, the safeguards, a check that packages without publishing | The branch is pushed, and CI and the packaging check pass on it | **Complete** 2026-12-27 ([record](#phase-0-the-foundation-complete)) |
 | 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | **Under way**: [Phase 1](#phase-1), [Phase 2](#phase-2-downloads), [Phase 3](#phase-3-sources-and-settings), [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion) |
-| 3 Qualification | The full checks, the owed ones the developer asks for, an update from Beta 5, then the [stability rule](#stability) on a named build or commit | The rule is met and the results are recorded | Not started |
+| 3 Qualification | The full checks, the owed ones the developer asks for, an update from Beta 5, on the frozen commit ([the rule](#stability)) | The rule is met and the results are recorded | Not started |
 | 4 Release decision | The developer decides whether it is released, and whether it is the last beta | Released, or sent back to development | Not started |
 
 ## Known issues and checks still owed
@@ -200,28 +200,17 @@ None of this is solved by opening Beta 6.
 
 ## Stability
 
-**The rule** ([decided for Beta 6](../../decisions/DECISIONS.md#2026-12-27--beta-6-is-opened)): two consecutive calendar days of genuine use of Reflux without a new bug being discovered.
+**The rule** ([decided on 2026-12-28](../../decisions/DECISIONS.md#2026-12-28--beta-6-a-date-instead-of-a-count-of-days)): Beta 6 is qualified when the full check, CI, Packaging and the device checks pass on the frozen commit and no serious bug is open. The rule before it, two days in a row without a new bug, was never started.
 
-- **It has not started.** It begins only when the developer starts qualification and names the build or the commit.
-- **A day counts** when Reflux was really used on it, and the use is written down. A day without use does not count.
-- **What starts the count again:** a newly discovered, reproducible bug or regression. The two days begin anew once its fix has been verified.
-- **What does not by itself:** another report of a known issue, a preference, a fault of the environment (the network, a server, the computer). The reason it does not count is written down.
-- **A change to the code does not start the count again by itself.** The new commit is recorded.
+- **Serious:** it loses or damages someone's data, shows one profile what is another's, stops Reflux from starting, updating or playing, or crashes in ordinary use. The developer decides in doubt.
+- **A change after the freeze** means the checks again on the new commit.
 - **No set of platforms is required.** What was used is recorded, so that the result claims no more than it shows.
 
 ### Record
 
-| Run | Build and commit | Started by the developer on | Day 1: use | Day 2: use | Result |
-| --- | --- | --- | --- | --- | --- |
-| — | — | Not started | — | — | — |
-
-What was found during a run, each with its tracker ID:
-
-| Run | Date | Found | Tracker | Starts the count again? | Why | Fix, and how it was verified |
+| Frozen commit | Full check | CI | Packaging | Device checks | Serious bugs open | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — | — |
-
-For each day write the date, the devices and systems used, roughly what was done and for how long.
+| Not frozen | | | | | | |
 
 ## Working on it
 
@@ -240,9 +229,22 @@ As of 2026-12-28.
 
 **Next:**
 
-1. Five days of everyday use, with the [device checks](../../release/BETA-6-DEVICE-CHECKS.md#the-five-days). They are not the stability count.
+1. Use until 1 January, with the [device checks](../../release/BETA-6-DEVICE-CHECKS.md) where they fit. What is reported goes into the tracker.
 2. Before the first Beta 6 build, on the developer's word: the website says "Settings → About" where it says "Settings → About Reflux", the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
 3. Whether `beta-3` is retired is a separate decision; it has not been taken.
+
+## The plan to the release
+
+The developer's, of 2026-12-28. It approves the plan and its preparation, and nothing that is published.
+
+| When | What |
+| --- | --- |
+| Until 1 January 2027 | The developer uses the builds in development and reports. Each report gets an entry in the tracker; small, safe faults are put right as they come, the rest wait. Beside it, without publishing: the release checklist, the release notes, the store texts and screenshots, the website's changes, a proposal of which open issues to put right and which to defer, and early word of whatever could stop a release on one day |
+| 2 January | The last faults, the freeze, then the full check, CI, Packaging and the device checks on the frozen commit |
+| The same day, once those pass | The release on Google Play, Amazon and the desktop, and the website |
+| Afterwards | The testers Google Play asks for: the text to find them, the steps to join, a short guide |
+
+**Asked for on the day, each by itself:** the version, switching on the Release workflow, the tag, the merge to `main`, each store, the website. **If a serious bug is open,** another date is proposed instead.
 
 ## Phase 4: navigation, Home's own page, text and motion
 
@@ -317,9 +319,9 @@ Asked for by the developer on 2026-12-28. The player's state, its gestures, its 
 | Double speed is late and in the way | The system's long press, then the sound already in the buffer | A shorter hold, the device's own speed change, the timeline alone | [B-365](../../BETA-BUG-TRACKER.md#b-365), [B-366](../../BETA-BUG-TRACKER.md#b-366) |
 | The mini-player's movement stalls or is missing | It began again with each layout of the dock; Windows cannot resize a video window evenly | One movement; on Windows a still of the picture | [B-370](../../BETA-BUG-TRACKER.md#b-370) |
 
-**A controller and a remote** were followed through every action of the player, while playing and while waiting: play and pause, seek, volume, every list, speed, fullscreen, the mini-player and back. All were reachable; `PlayerMenusTest.aControllerAloneDoesEverythingThePlayerDoes` keeps it so. Holding for double speed has no button there ([why](../../product/INPUT_MODEL.md#held-keys-m10)).
+**A controller and a remote** were followed through every action of the player, while playing and while waiting: play and pause, seek, volume, every list, speed, fullscreen, the mini-player and back. All were reachable; `PlayerMenusTest.aControllerAloneDoesEverythingThePlayerDoes` keeps it so. Holding for double speed was added for every input afterwards ([B-375](../../BETA-BUG-TRACKER.md#b-375)).
 
-**How the player is built** did not need changing at large. One session holds the state, one pure function says what is drawn, and the shells place the picture. Two things were in the wrong place and are not any more: a wait for data was a mode of the controls, and the picture's movement hung on the dock's layout. Speed, pause and their return belong to the session (`startBoost`, `endBoost`), so every way out of a hold is one call.
+**How the player is built** did not need changing at large. One session holds the state, one pure function says what is drawn, and the shells place the picture. Two things were in the wrong place and are not any more: a wait for data was a mode of the controls, and the picture's movement hung on the dock's layout. Speed, pause and their return belong to the session (`startBoost`, `endBoost`), so every way out of a hold is one call, and several holds are one.
 
 **Not chosen:** choosing the subtitle track again every so often, which would hide the fault; a fade between the full player and the mini-player, which would hide the jump; resizing the Windows video window in each frame, measured in 2026-11 as uneven.
 

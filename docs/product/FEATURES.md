@@ -120,7 +120,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [PLAY-19](../roadmap/releases/BETA-5.md#play-19-the-volume-can-be-seen) | The volume can be seen | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
 | [PLAY-20](../roadmap/releases/BETA-5.md#play-20-the-volume-by-finger-phone-and-tablet) | The volume by finger | Implemented, needs refinement | Approved for Beta 5 | P1 | M | Beta 5 |
 | [PLAY-21](../roadmap/releases/BETA-5.md#play-21-the-volume-by-remote-controller-and-keyboard) | The volume by remote, controller and keyboard | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
-| [PLAY-22](../roadmap/releases/BETA-5.md#play-22-hold-for-double-speed-phone-and-tablet) | Hold for double speed | Implemented, needs refinement | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-22](../roadmap/releases/BETA-5.md#play-22-hold-for-double-speed-phone-and-tablet) | Hold for double speed, by every input since Beta 6 | Implemented, needs refinement | Approved for Beta 5 | P1 | M | Beta 5 |
 | [PLAY-23](../roadmap/releases/BETA-5.md#play-23-a-jump-shows-what-it-did) | A jump shows what it did | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
 | [PLAY-24](../roadmap/releases/BETA-5.md#play-24-dividers-in-the-players-lists) | Dividers in the player's lists | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
 | [B-294](../roadmap/releases/BETA-5.md#b-294-a-click-on-the-player-makes-reflux-the-active-window-desktop) | A click on the player makes Reflux the active window (desktop) | Implemented and verified | Approved for Beta 5 | P1 | S | Beta 5 |

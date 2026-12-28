@@ -3251,3 +3251,22 @@ One run each; 200 ms of the first number tell a hold from a tap. On the phone (p
 - **Hosted CI on `b36750091`:** CI 52300610627 passed. Packaging 52300610636 made every package and failed in one question of the check of Reflux Setup on Linux, which its own kill had caused ([B-373](../BETA-BUG-TRACKER.md#b-373)). On `1173c29b3` both passed: CI 52304034991, Packaging 52304034942.
 - **Installed and started,** each with its library as it was: `b36750091` over the build before it on the tablet and the Fire TV Stick (physical).
 - **Not checked:** the movement on Windows on a visible display, HDR and turned films in it; the mini-player on a Linux desktop, which is unchanged; the hold's times with a mouse.
+
+### Double speed by every input (B-375)
+
+`HoldForSpeedOnDeviceTest` with a test film, not the library's: from 1× and 1.25×, playing and paused, 2.5 to 3.5 s each. The rate is the film's clock against the device's. "On" counts from the simulated press and includes the 200 ms that tell a hold from a press.
+
+| Device (all physical) | Input | On after | The film went on at | Back after |
+| --- | --- | --- | --- | --- |
+| Tablet, Android 16 | OK, Space, R2 as a button | 222 to 301 ms | 1.91 to 2.00 | 5 to 40 ms |
+| | RT as an axis | 213 to 234 ms | 1.94 to 2.00 | 16 to 27 ms |
+| Phone, Android 17 | OK, Space, R2 as a button | 224 to 326 ms | 1.99 to 2.07 | 12 to 38 ms |
+| | RT as an axis | 218 to 238 ms | 2.01 to 2.04 | 22 to 37 ms |
+| Fire TV Stick | OK, Space, R2 as a button | 211 to 273 ms, 914 ms for the first of all | 1.93 to 2.00 | 10 to 54 ms |
+
+- 4 tests on each device, 0 failed; on the stick the axis test is skipped, since it has no tool for a made-up controller. Earlier runs on the phone and the stick failed with rates of 1.4 to 1.6: the position is reported twice a second, and the test then measured between fixed moments. It measures from report to report now. The tablet's rates are from before that.
+- A short OK and Space pause and play. A trigger trembling about 40 % and 25 % of its way is one hold. The made-up controller unplugged while held: back after 5 to 7 ms. The notifications drawn over the player end a hold. OK held into the mini-player presses nothing on the page (tablet, phone).
+- The first hold after a cold start on the stick begins about 0.7 s late.
+- **What this is not:** a remote or a controller in the hand. The keys are the system's simulated events; the controller is a virtual device of the kernel.
+- **Windows (physical), a real window with the real engine on a hidden desktop:** `HoldSpaceWindowTest`, 1 test, 0 failed; the presses were simulated, repeated as Windows does and as X11 does.
+- **The full check** (Windows 11, physical): first run 2 of 1,431 interface tests failed: a television test whose simulated remote never let OK go, which was put right, and `CollectionsUiTest` ([B-376](../BETA-BUG-TRACKER.md#b-376)). Second run: passed.
