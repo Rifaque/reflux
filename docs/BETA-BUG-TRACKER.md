@@ -53,14 +53,15 @@
 
 As of 2026-12-28, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-340.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-347.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: reproduced and fixed for a decoder that is too slow; the tester's own case is not known) |
 | Open, the behaviour confirmed | [B-152](#b-152), B-174, [B-200](#b-200) (fixed in part, a limitation remains), B-206 (the start's time on devices not measured), B-216, B-229, B-230, B-237, B-280, B-281, B-298 |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
-| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333), [B-338](#b-338). Fixed: [B-107](#b-107) (a test), [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on emulator, a phone owed: B-290 (Android 17 and the home network) |
+| Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344), [B-346](#b-346). Fixed: [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
+| Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333), [B-338](#b-338). Fixed: [B-107](#b-107) (a test), [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on a phone: B-290 (Android 17 and the home network) |
 | Beta 6, Phase 2 (Downloads) | Implemented: [B-319](#b-319) to [B-321](#b-321), [B-323](#b-323). Fixed: [B-318](#b-318), [B-322](#b-322) |
 | Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
@@ -6023,8 +6024,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 
 - **Tests:** `HomeNetworkUiTest` (six: the card, the settings, a television's remote, nothing said elsewhere, the form, a refusal and a VPN), `LocalNetworkAccessTest`, `LocalNetworkManifestTest` (declared and asked for belong together).
 - **Found on the way:** on a television Home did not scroll to a card between the hero and the rows when it took focus; put right for this card and the one for updates.
-- **Still owed:** the phone with Android 17, updated by the store or with a debug build beside it.
-- **Status:** Fixed (verified on emulator); a physical phone with Android 17 is owed · **Last updated:** 2026-12-28
+- **On the phone with Android 17 (2026-12-28, physical, a debug build beside the store's):** Reflux showed its card, Android asked, and after "Allow" the Jellyfin server at its private address was read over Wi-Fi, without a VPN.
+- **Still owed:** the same through an update from the store.
+- **Status:** Fixed; verified on the phone with a debug build, and on emulator · **Last updated:** 2026-12-28
 
 ### B-291: Linux: under niri, Reflux keeps a size of its own and is drawn too large
 
@@ -6567,5 +6569,98 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `ReturnPlaceTest.searchIsComeBackToOnTheTitleThatWasOpened`, by a remote on a television and by keys at a desk.
 - **Seen on the device (2026-12-28, the same Fire TV, physical):** the third row of a search's results, a title opened, Back: focus on the same poster in the same place.
 - **Status:** Verified (Fire TV, physical; automated elsewhere) · **Last updated:** 2026-12-28
+
+<a id="b-340"></a>
+### B-340: Posters are read again each time a page is come back to
+
+- **Kind:** Bug, performance · **Platforms:** All, worst on a Fire TV · **Priority:** High
+- **Reported:** 2026-12-28, the developer: posters on Movies are blank and load again on coming back.
+- **Measured before** (Fire TV Stick 4K, **physical**, 189 films): one walk through Movies read 221 pictures, 114 of them a second time.
+- **Cause:** pictures kept in memory were few and counted, not weighed; the same picture was read once for each card that asked; and the work for cards already scrolled past stood before that for the cards in view.
+- **Fix:** one memory of pictures for every platform (`ArtworkMemory`). What was used longest ago goes first once a budget in bytes is full. A picture asked for twice is read once. What is on the screen comes before what is only expected, and what nobody waits for any more is not begun. A row makes its next four posters ready. Android keeps the pictures in graphics memory and lets go of them when the system is short of it.
+- **Tests:** `ArtworkMemoryTest`; `verifySharedSources`.
+- **Measured after,** same device, library and script, frames late:
+
+| Fire TV Stick 4K | Before (`fdb33a11b`) | After |
+| --- | --- | --- |
+| Movies, down for the first time | 48.3 % | 8.6 % |
+| Movies, down again | 25.6 % | 5.7 % |
+| Memory after Movies | 301 MB | 154 MB |
+| Memory after Home | 240 MB | 127 MB |
+
+  "After" also has [B-342](#b-342)'s smaller standard size, with more cards on the screen.
+
+- **Tried and not kept:** preparing whole rows ahead of the screen. It made Home worse (66 % late at first, from 28 %) and Movies no better for certain.
+- **Limit:** a burst of twelve presses in half a second still loses most frames on the stick (90 % late before; 48 and 93 % in two runs since).
+- **Status:** Fixed, measured on the Fire TV; phone and tablet scroll with 0 to 0.1 % late frames (**physical**) · **Last updated:** 2026-12-28
+
+<a id="b-341"></a>
+### B-341: Home stutters when scrolled down on a Fire TV
+
+- **Kind:** Performance · **Platforms:** Fire TV Stick 4K (**physical**) · **Priority:** High
+- **Reported:** 2026-12-28, the developer.
+- **Before and after** ([B-340](#b-340)'s pictures, and [B-342](#b-342)'s size), frames late: first time down 33.7 % (27.5 % in another run) and 31.6 %, with the slowest hundredth at 200 ms and now 81 ms; up 18.3 and 5.3 %; down again 13.1 and 9.0 %; up again 11.8 and 5.6 %. Along a row 0 to 0.9 % in both.
+- **What is left:** the first way down. In a profile of it, before Android had compiled the build, 39 % of the processor's time was Android compiling Reflux's code. A row is put together the first time it is seen.
+- **Status:** Better, not solved for the first way down · **Last updated:** 2026-12-28
+
+<a id="b-342"></a>
+### B-342: Television: what was 90 % is the new 100 %, and there are smaller sizes
+
+- **Kind:** Improvement · **Platforms:** Android TV, Google TV, Fire TV · **Priority:** Medium
+- **Asked for:** 2026-12-28, the developer.
+- **Done:** on a television 100 % is drawn as 90 % was. The sizes are 70, 80, 90, 100, 110, 125, 140 and 165 %. A choice made before keeps its look: 90 becomes 100, 110 becomes 125, 125 becomes 140, 150 becomes 165; 100, or none, takes the new size. The old value stays stored. Other devices are as they were.
+- **Why 70 is the smallest:** looked at on a 1080p Fire TV, nine films stand across, nothing is cut off, and the small lines under the titles can still be read in a screenshot. Smaller was not tried.
+- **Found with it, two:** after a change of Interface size, on any device, columns and margins stayed those of the size before until Reflux was started again; the layout read the window by the old scale. And the smaller a television's interface was, the closer the sidebar came to the edge that some screens cut off: the margin at the top and the foot is now 5 % of the screen at every size, as it was at the sides.
+- **Tests:** `HomeChoicesTest` (the sizes carried over; columns at once), `ProfileBoundaryTest` (the safe area at 70 to 100 %), `HeroControlsFitTest`, `FocusRoomTest`.
+- **Seen:** Home, Movies and Settings at 100 and 70 %, Settings at 90 and 80 % (Fire TV, **physical**).
+- **Status:** Implemented; automated, and seen on the Fire TV. Not yet judged from a seat · **Last updated:** 2026-12-28
+
+<a id="b-343"></a>
+### B-343: Collections: no button over Movies and Shows, and a switch for its page
+
+- **Kind:** Improvement, navigation · **Platforms:** All · **Priority:** Medium
+- **Asked for:** 2026-12-28, the developer, with a picture of Movies on a phone.
+- **Done:** the row of places across the top of Movies, Shows and the pages like them is gone everywhere. "Collections page" in Settings, Appearance, Navigation puts the page in the navigation or takes it out; Settings' search finds it. On a phone it has a place in the bar, or in Profile under "More". Turned off, nothing is deleted, and Home's collection rows and a film's page still lead to collections.
+- **The bar's order** (the developer, the same day): Home, Movies, Shows, then Collections or the pinned place, then Search. The rail of a phone on its side has the same order.
+- **Tests:** `NavigationChoicesTest`, `PinsUiTest`.
+- **Status:** Implemented; automated, and seen on the phone, the tablet and the Fire TV (**physical**) · **Last updated:** 2026-12-28
+
+<a id="b-344"></a>
+### B-344: Settings and library pages, made for the device they are on
+
+- **Kind:** Improvement · **Platforms:** All · **Priority:** Medium
+- **Asked for:** 2026-12-28, the developer.
+- **Done:**
+  - The drawings of poster size and cards show as many columns as this device really has, and are taller on an upright phone. The tick stands on the picture, so the names stay in the middle.
+  - "None" for captions says what it does here: "None" for a finger, "When pointed at" with a mouse, "When selected" with a remote.
+  - A phone on its side starts pages at the top, has Settings' categories two abreast, and has sort and filter beside the heading.
+  - On an upright phone the library's controls stand under the first letter of the heading, without an empty band beneath them.
+  - What scrolls under the Back button is faded. A source hidden from guests no longer says that it is shown.
+- **Looked at and left:** a tablet's Settings stay one column of readable width.
+- **Tests:** `SettingsOnAHandTest` walks every page of Settings by touch at five sizes and fails on a target under 44 dp; `LibraryLookTest`.
+- **Seen:** phone and tablet, upright and on their side: Home, Movies, Settings, Appearance; Navigation on the phone (**physical**).
+- **Status:** Implemented; automated, and seen on the devices named · **Last updated:** 2026-12-28
+
+<a id="b-345"></a>
+### B-345: Menu sounds go on after the movement has stopped
+
+- **Kind:** Bug, sound · **Platforms:** Fire TV above all · **Priority:** Medium
+- **Reported:** 2026-12-28, the developer.
+- **Not a queue in Reflux:** only the newest tick waits, for 40 ms at most.
+- **Cause:** the stick's own way to the loudspeaker is 177 to 208 ms long (read from its audio system; it has no fast way). A tick was started every 90 ms while moving, so two were still on that way when the movement stopped.
+- **Fix:** ticks that follow each other closely are at least 200 ms apart, so at most one is on its way. Single presses are heard as before. Android is asked for its short way to the loudspeaker; a phone has one, this stick has not.
+- **Tests:** `MenuSoundsTest.ticksDoNotTrailBehindMovesThatStopped` at six speeds.
+- **Measured** (Fire TV, **physical**, the starts of sounds in the system's log): 14 slow presses, 14 ticks; 24 presses in a burst, one or two; none started after the last press.
+- **Limit:** the delay of the stick itself, about 0.2 s from press to sound, is out of Reflux's reach. What is heard was not recorded, only what was started.
+- **Status:** Fixed; automated and measured on the Fire TV · **Last updated:** 2026-12-28
+
+<a id="b-346"></a>
+### B-346: Cards, Captions and Open on could be chosen and did nothing
+
+- **Kind:** Bug · **Platforms:** All · **Priority:** Medium
+- **Found:** 2026-12-28, while the drawings in Settings were checked against what they stand for. Known in the criteria since Beta 4 (AC-PERS-01-1, "kept but not applied"), and offered in Settings all the same.
+- **Fix:** library pages and Home's posters follow the three choices. Each poster size is a different number of columns on every window; on a phone two of them were the same. Reflux opens on the page chosen, after a PIN or the question who is watching, and Back leads Home.
+- **Tests:** `LibraryLookTest`.
+- **Status:** Fixed (automated); seen in part on the tablet · **Last updated:** 2026-12-28
 
 The next free ID is in the [current status](#current-status).

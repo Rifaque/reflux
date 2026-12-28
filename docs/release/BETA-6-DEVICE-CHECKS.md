@@ -54,6 +54,7 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | --- | --- | --- | --- |
 | The home network on Android 17 | Open the new debug build, add or open a server or share at home | Reflux says why it asks, Android asks once, and the server answers. "Not now" is respected | [B-290](../BETA-BUG-TRACKER.md#b-290) |
 | The same after a refusal | Refuse, then use the button Reflux shows | It opens Android's settings, and it works after "Allow" | [B-290](../BETA-BUG-TRACKER.md#b-290) |
+| One hand | Home, Movies, Shows, Collections, Search, Profile, every page of Settings, upright and on its side | Everything can be reached and read; Collections stands between Shows and Search | [B-343](../BETA-BUG-TRACKER.md#b-343), [B-344](../BETA-BUG-TRACKER.md#b-344) |
 | Movement | Scroll Home and Movies, open and close titles, for a few minutes | Smooth. If not: which page, and whether it is better after a day, when Android has compiled the build | [B-206](../BETA-BUG-TRACKER.md#b-206), [B-221](../BETA-BUG-TRACKER.md#b-221) |
 | Sharp text | Look at headings and small text on every page | Sharp. If not, a screenshot at full size and the page's name | item 8 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
 | A long download, screen off | Start a large one, lock the phone | It goes on, or says why it waits | [B-310](../BETA-BUG-TRACKER.md#b-310) |
@@ -67,7 +68,9 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Focus | Every page of the navigation, in and Back | There is always one highlight, and Back goes to where it was | [B-337](../BETA-BUG-TRACKER.md#b-337), [B-339](../BETA-BUG-TRACKER.md#b-339) |
 | Playback | A film of an hour or more; options, subtitles, sound, pause, Back, Resume | It plays through, and Resume begins at the right place | — |
 | After sleep | Let the stick sleep with Reflux open, wake it | Reflux is where it was, or at Home, and answers | — |
-| Size | From the usual seat, at Interface size 100 % and at the one in use | Which of the two is right for the room: this decides whether the standard size changes | [sizes](../roadmap/releases/BETA-6.md#sizes-at-a-desk-and-on-a-television) |
+| Size | From the usual seat, Settings, Appearance, Interface size: 100 % (what 90 % was), then 90, 80 and 70 | 100 % is right for the room; at 70 % the text can still be read from the seat | [B-342](../BETA-BUG-TRACKER.md#b-342) |
+| Home and Movies | Down and up the whole page, away and back | Posters stay; the first way down Home may still catch now and then | [B-340](../BETA-BUG-TRACKER.md#b-340), [B-341](../BETA-BUG-TRACKER.md#b-341) |
+| Menu sounds | One press at a time, then hold a direction and let go | A tick for each press; silence soon after letting go | [B-345](../BETA-BUG-TRACKER.md#b-345) |
 
 ## Computer
 
@@ -76,6 +79,7 @@ Something new is entered in the [tracker](../BETA-BUG-TRACKER.md) under its next
 | Sizes on a 27-inch screen | Home, Movies, a title, Settings | Home's first row is whole; the text is large enough | [sizes](../roadmap/releases/BETA-6.md#sizes-at-a-desk-and-on-a-television) |
 | Volume over the picture | Wheel, keys and a controller | The upright bar at the right, as on Android | [B-317](../BETA-BUG-TRACKER.md#b-317) |
 | A controller in the player | Left stick and D-pad: Left and Right, Up and Down; Y and Menu; X during an intro | Seek; volume; options; skip | [B-316](../BETA-BUG-TRACKER.md#b-316) |
+| The next episode | Settings, Playback, "Play the next episode" off; watch an episode to its end | The next one is offered and waits | item 25 of the [backlog](../roadmap/releases/BETA-6.md#the-backlog) |
 | A long film | Two hours, windowed and fullscreen, with a change of screen or a sleep between | Picture and sound stay together, and Reflux stays open | [B-139](../BETA-BUG-TRACKER.md#b-139), [B-061](../BETA-BUG-TRACKER.md#b-061) |
 
 ## The five days

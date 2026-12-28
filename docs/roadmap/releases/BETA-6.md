@@ -80,6 +80,8 @@ Counted on 2026-12-27 before Phase 3: of the 49 items, 14 were built, one was cl
 
 Phase 3 built 18 items and fixed B-306. The stabilisation of 2026-12-28 built items 3 to 7, 10 to 12, 33, 41 to 43 and 47. By the table above that is 45 of the 49 built; 25 is research, done, and 44 goes on throughout. **Two items and one issue are left:** 8 (blurry text) and 9 (slow movement on a phone), which both need a physical device, and B-300, which has not been reproduced. B-200, B-206 and B-221 are part of item 9; what was done for them so far is in their entries.
 
+After that, on the developer's word of the same day: a television's sizes, the Collections page, Settings for each device, pictures in memory, menu sounds and the choices of Library that did nothing ([B-340](../../BETA-BUG-TRACKER.md#b-340) to [B-346](../../BETA-BUG-TRACKER.md#b-346)), and item 25.
+
 ### Sizes at a desk and on a television
 
 Changed on 2026-12-28 for a desktop window only, not by one scale for everything:
@@ -90,13 +92,13 @@ Changed on 2026-12-28 for a desktop window only, not by one scale for everything
 | The hero's and a work's title | 54 sp | 48 sp | The words beside it are 15 sp |
 | Posters | 168 dp | 152 dp | Movies has nine across in 1080p, where it had eight |
 
-Text, buttons, rows and the sidebar keep their sizes: at 2560 × 1440 they are already small beside the window. A phone, a tablet and a television are unchanged. A television's sizes are Interface size's to change; on the physical stick it stands at 125 % by the viewer's choice, which leaves the default an open question for the five days of use.
+Text, buttons, rows and the sidebar keep their sizes: at 2560 × 1440 they are already small beside the window. A phone, a tablet and a television are unchanged. A television's sizes are Interface size's to change; since [B-342](../../BETA-BUG-TRACKER.md#b-342) its 100 % is what 90 % was, by the developer's decision.
 
 Compared in renders (not a screen) of eight pages at 1920 × 1080, 2560 × 1440 at 100 and 125 %, and 2560 × 1600 at 150 and 200 %. `HeroRendersTest.atADeskTheFirstRowIsWholeUnderTheHero` holds it.
 
 ### Blurry text (item 8)
 
-Measured on 2026-12-28 in renders at 100, 125, 150 and 200 %. The first suspect was that a button or a card is drawn 1 to 8 % larger under a pointer or focus. It is not the cause: such letters have as many full pixels and as hard an edge as at rest, because they are drawn anew at that size and not stretched. What moves (a page, the hero, the sidebar) comes to rest at whole pixels. Nothing was changed, since nothing was found. **What would settle it:** the page, the device, its display scale and a screenshot at full size from when it is seen.
+Measured on 2026-12-28 in renders at 100, 125, 150 and 200 %. The first suspect was that a button or a card is drawn 1 to 8 % larger under a pointer or focus. It is not the cause: such letters have as many full pixels and as hard an edge as at rest, because they are drawn anew at that size and not stretched. What moves (a page, the hero, the sidebar) comes to rest at whole pixels. Nothing was changed, since nothing was found. Looked at again the same day in screenshots at full size: Home on the Fire TV and Movies on the phone (**physical**). The letters are clean. On the Fire TV the picture behind the hero's words has a fine pattern of its own (cloth, in the one looked at), which can pass for rough letters from a distance; that is a possibility, not a finding. **What would settle it:** the page, the device, its display scale and a screenshot at full size from when it is seen.
 
 ### The player's volume: items 48 and 49
 
@@ -151,7 +153,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 22 | Settings: appearance | Implemented | [B-327](../../BETA-BUG-TRACKER.md#b-327) |
 | 23 | Settings: Left and Right on an adjustable control | Implemented | [B-311](../../BETA-BUG-TRACKER.md#b-311) |
 | 24 | Library previews. The caption choices stay as they are | Implemented | [B-327](../../BETA-BUG-TRACKER.md#b-327) |
-| 25 | Playback settings: research only, reviewed before anything is built | Researched | — |
+| 25 | Playback settings | Implemented: "Play the next episode"; what was left out and why is in [DECISIONS.md](../../decisions/DECISIONS.md#2026-12-28--beta-6-choices-made-while-stabilising) | — |
 | 26 | The language page | Implemented | [B-328](../../BETA-BUG-TRACKER.md#b-328) |
 | 27 | Sound to a receiver | Implemented | [B-327](../../BETA-BUG-TRACKER.md#b-327) |
 | 28 | After watching: appearance | Implemented | [B-327](../../BETA-BUG-TRACKER.md#b-327) |

@@ -21,8 +21,12 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture: frames that come too late are skipped.
 - On a computer, a change of the volume with the controls hidden shows an upright bar at the right, as on Android.
 
+- "Play the next episode" in Settings, Playback: turned off, the next episode is offered and waits for you.
+
 ### Navigation & Controllers
 
+- The Collections button over Movies and Shows is gone. "Collections page" in Settings, Appearance, Navigation shows or hides the page; on a phone it stands between Shows and Search. Hiding it deletes nothing.
+- The sounds of the menus no longer go on after you stop moving.
 - In Settings, Left and Right change a value such as Interface size with a controller, a remote and a keyboard. Left no longer jumps to the sidebar.
 - While something plays, Up and Down on a controller change the volume. Y and Menu open the player's options, and X skips an intro, a recap or credits. A TV remote works as before.
 - Unpinning the library you are in takes you Home, and an unpinned library leaves nothing behind in the sidebar.
@@ -38,6 +42,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - On a computer the first row of Home is whole under the picture, and more posters fit beside each other.
 - When you arrange Home, the menu of a row near the foot of the window is whole.
 - After an update a notice offers what is new, and the notes open over the page. On Android they are part of the app now.
+- Posters stay in place when you come back to a page or scroll back, instead of loading again. On a Fire TV Movies and Home scroll much more smoothly.
 - With a larger interface size the arrows through the suggestions no longer cover the buttons beside them.
 - "Show each title once", in Settings, Appearance, Home, leaves a film or show out of a row when a row above it has it. It is off unless you want it.
 - Every row can be removed with "Remove from Home". Nothing is deleted, and the row can be put back.
@@ -60,7 +65,11 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 ### Settings
 
 - Settings are grouped in cards that say whether they are this profile's or for everyone on this device.
-- Poster size, cards, captions, and what happens to a watched download are chosen from pictures.
+- Poster size, cards, captions, and what happens to a watched download are chosen from pictures, which show them as they come out on your device.
+- Cards, captions and "Open on" do what they say, and every poster size makes a difference on a phone too.
+- On a TV the interface is a little smaller, and Interface size has smaller steps, down to 70 %. A size you chose before looks as it did.
+- After a change of Interface size the page is laid out for it at once, not from the next start.
+- On a phone on its side pages start at the top, and Settings uses the width.
 - Audio languages and subtitle languages have a page each, with up to three languages in the order you want.
 - Which sources guests and other profiles see is now under Privacy. "Add Reflux to Steam" is under Integrations. About opens at once.
 - Settings, Downloads appears whole instead of in parts.

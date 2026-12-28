@@ -3169,3 +3169,13 @@ On `beta-6`, on the Windows 11 development machine unless another environment is
 - **Hosted CI on the third push** (`64f7666e3`): CI 52198494562 passed in 12 min, Packaging 52198494560 in 17 min.
 - **Hosted CI on the fourth push** (`8fc86db6b`): CI 52213337313 failed in one test of the desktop window tests, [B-107](../BETA-BUG-TRACKER.md#b-107), every other job passed; Packaging 52213337225 passed. The test's fault was reproduced on purpose on Windows 11 (physical), 3 of 3, and is gone, 3 of 3.
 - **Hosted CI on the fifth push** (`1d1445010`): CI 52217129287 passed in 8 min, Packaging 52217129281 passed.
+
+## Beta 6: television sizes, Settings by device, pictures and menu sounds (2026-12-28)
+
+On `beta-6` after `fdb33a11b`. "Compiled as a release" is a debug build with a release's compilation. The library on the devices is a Jellyfin server with 187 films and 42 shows.
+
+- **Fire TV Stick 4K (physical), compiled as a release:** late frames and memory on Home and Movies before and after, in [B-340](../BETA-BUG-TRACKER.md#b-340) and [B-341](../BETA-BUG-TRACKER.md#b-341). The same remote keys by script, one run each, some repeated; two runs of one build differed by up to 6 points on Home. Interface size at 100, 90, 80 and 70 %. Menu sounds counted in the system's log ([B-345](../BETA-BUG-TRACKER.md#b-345)). No film was played.
+- **Phone with Android 17 (physical), compiled as a release, beside the store's Reflux:** cold start 492 and 433 ms (982 ms the first time after installing), warm 41 to 55 ms. Late frames: Movies 0.09 and 0 %, Home 0 %, a title 0.4 %, back from it 1.1 %, changing pages 1.2 %, opening Search 2.7 %. Memory: 314 MB on Home, 184 MB on Movies, 127 MB in the background. Home, Movies, Profile, Settings, Appearance and Navigation upright and on its side. The home network after "Allow" ([B-290](../BETA-BUG-TRACKER.md#b-290)).
+- **Tablet with Android 16 (physical), the build updated over the one there:** library, settings and the downloaded film kept (the same size before and after). Late frames while flinging: Movies 0.07 and 0 %, Home 0 %. Memory about 450 MB, most of it pictures. Home, Movies, Settings and Appearance upright and on its side.
+- **Not measured before on phone and tablet,** so nothing is said about how much faster they became.
+- **The full check** (`./gradlew --continue check`, Windows 11, physical): passed in 7 min 17 s.

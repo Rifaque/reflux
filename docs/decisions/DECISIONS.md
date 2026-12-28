@@ -2466,6 +2466,11 @@ Made during the stabilisation of Beta 6 under the developer's standing instructi
 - **A desk gets a smaller hero, title and poster, and nothing else.** *Why:* at 1080p Home's first row was cut off, while text and controls are already small on a 27-inch screen at 2560 × 1440. *Not chosen:* one smaller scale for the whole desktop; a television's standard size is left as it is until it was seen from a seat ([sizes](../roadmap/releases/BETA-6.md#sizes-at-a-desk-and-on-a-television)).
 - **Android packages carry a profile of Reflux's own start and pages (B-200).** *Uncertain:* how much a store's installation gains; on the Fire TV it was 7 and 14 % in two rounds. It has to be recorded again now and then ([how](../release/RELEASE.md#the-start-profile)).
 - **Pictures kept in memory are let go when Android asks for memory.** They are read again from the device when they are needed.
+- **A television's smallest size is 70 % (B-342).** 75 was considered; on the device nothing is cut off at 70, and steps of ten are easier to follow. Larger sizes were renumbered so that every look of before is still there.
+- **The phone's bar ends with Search (B-343, the developer).** The place a profile chooses stands with the library.
+- **One playback setting is added: "Play the next episode" (item 25).** On until it is turned off, for each profile; off, the next episode is offered and waits. *Not chosen:* a default speed, which the player already offers where it is wanted; automatic skipping of intros, since X skips them (item 48 and 49's decision); another length of jump, which the marks on the buttons, the hints and the gestures would all have to follow; choices of decoder or buffer, which nobody can judge and which can break playback.
+- **Ticks of the menus are at least 200 ms apart while moving (B-345).** *Not chosen:* cutting a tick off when movement stops, which cannot be done once the television has it.
+- **Preparing whole rows ahead was measured and not kept (B-340).**
 
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 

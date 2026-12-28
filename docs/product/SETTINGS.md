@@ -17,8 +17,8 @@ A profile that does not manage the device (PROF-10) sees its own settings, and o
 
 | Category | This profile | This device |
 | --- | --- | --- |
-| **Appearance** | Home's rows and their order; Navigation (pins, icons, order, Collections' place); Library presentation; Media Atmosphere; More contrast; Less motion | Interface size; Controller hints; Interface haptics; Controller rumble |
-| **Playback** | — | HDR output (Windows and Linux) |
+| **Appearance** | Home's rows and their order; Navigation (the Collections page, pins, icons, order); Library presentation (poster size, cards, captions, the page to open on); Media Atmosphere; More contrast; Less motion | Interface size; Controller hints; Interface haptics; Controller rumble |
+| **Playback** | Play the next episode | HDR output (Windows and Linux) |
 | **Audio** | Audio languages (a page of its own) | Menu sounds and their volume; *Sound for a receiver*, closed: one switch per format (Windows and Linux) |
 | **Subtitles** | Subtitle languages (a page of its own); When subtitles show; Captions for the hard of hearing; Subtitle appearance | — |
 | **Downloads** | Keep what's next ready; When you've watched a copy | Storage for automatic downloads; Where copies are kept (Windows and Linux); Storage used |
@@ -35,7 +35,7 @@ A row appears only where it means something. A television has no Interface hapti
 
 Since Beta 6 (B-327). Settings that belong together stand on one card, with a title where the card needs one. Over each of the two parts are a mark and a sentence that says whose it is; on Downloads the sentence says what that means there. A row that leads to another page has an icon and an arrow, like the rows of Settings' first page.
 
-- **A choice of looks is drawn.** Poster size, cards and captions are pictures of what they do, and so is what happens to a watched copy. The one in use has a tick and a white edge, and is told to a screen reader as selected.
+- **A choice of looks is drawn.** Poster size, cards and captions are pictures of what they do, and so is what happens to a watched copy. The one in use has a tick and a white edge, and is told to a screen reader as selected. The drawings have as many columns as this device's library page has, and say what a choice does with this device's input (B-344).
 - **Languages** have a page: the chosen ones in their order, which can be changed, then every language by name. Up to three can be chosen; with none, the device's languages are used.
 - **A page appears whole.** Downloads waits for one reading of what is kept and is then drawn at once (B-306). A viewer who has gone to the navigation meanwhile is left there.
 - About's words about Reflux and about privacy stand on the page itself, not on a card.
