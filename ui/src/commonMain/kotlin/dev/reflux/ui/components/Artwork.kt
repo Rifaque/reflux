@@ -444,13 +444,14 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
     var posterHeight by remember(aspect) { mutableStateOf(width / aspect) }
     val connection = LocalArtworkConnection.current
     val at = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
-    val lifted = liftedBy(interaction, posterHeight)
+    // The height is read where something is lifted, not as the card is composed: a page that changes its width has another at every frame.
+    val lifted = liftedBy(interaction) { posterHeight }
     // What focus brings into view is the whole card, its words included, and the step they take with the lift (B2-017).
-    val reach = with(density) { liftReach(posterHeight, layout.focusScale).toPx() }
+    val reach = { with(density) { liftReach(posterHeight, layout.focusScale).toPx() } }
     // The heart (P1): a film's or a show's, offered where a pointer rests on the card; a screen reader has it as an action.
     val favorite = LocalFavoriteToggle.current?.takeIf { card.entry.item is dev.reflux.core.model.Movie || card.entry.item is dev.reflux.core.model.Show }
     val hovered by interaction.collectIsHoveredAsState()
-    Column((if (fill) modifier.fillMaxWidth() else modifier.width(width)).bringsAllIntoView { reach }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column((if (fill) modifier.fillMaxWidth() else modifier.width(width)).bringsAllIntoView { reach() }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Box {
         Pressable(
             {
@@ -538,14 +539,14 @@ internal fun quickView(card: MediaCard): (() -> Unit)? {
  * Animated as the lift is, so the words beneath move with the poster.
  */
 @Composable
-private fun liftedBy(interaction: MutableInteractionSource, posterHeight: Dp): () -> Dp {
+private fun liftedBy(interaction: MutableInteractionSource, posterHeight: () -> Dp): () -> Dp {
     val layout = LocalLayout.current
     val hovered by interaction.collectIsHoveredAsState()
     val focused by interaction.collectIsFocusedAsState()
     val ring = focused && layout.showsFocus
     val target = when {
-        ring -> liftReach(posterHeight, layout.focusScale)
-        hovered && layout.hoverShows -> liftReach(posterHeight, layout.focusScale, ring = false)
+        ring -> liftReach(posterHeight(), layout.focusScale)
+        hovered && layout.hoverShows -> liftReach(posterHeight(), layout.focusScale, ring = false)
         else -> 0.dp
     }
     val shown by animateDpAsState(target, Motion.focusChange.tween())

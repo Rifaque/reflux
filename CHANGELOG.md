@@ -30,6 +30,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - The Collections button over Movies and Shows is gone. "Collections page" in Settings, Appearance, Navigation shows or hides the page; on a phone it stands between Shows and Search. Hiding it deletes nothing.
 - With a controller, a remote or the keyboard, what is selected has one clear outline that follows its shape, instead of an outline, a light and a glow together.
 - The sidebar and the buttons no longer become so large with a controller, and the Back button's outline is no longer cut off at the top of the window.
+- Opening and closing the sidebar moves the whole page with it: no black strip on Home, no posters jumping between rows, and a controller's hints stay where they are.
 - Collections can be sorted, filtered and searched like Movies and Shows, and follows the poster size, cards and captions you chose.
 - Collections in the sidebar has a menu like your pinned places and can stand anywhere among them. In Settings, Appearance, Navigation you drag places into order.
 - Search opens faster on a phone, and without growing across the page on a computer or tablet.

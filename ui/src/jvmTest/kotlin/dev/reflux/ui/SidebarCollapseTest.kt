@@ -93,7 +93,7 @@ class SidebarCollapseTest {
 
     /**
      * UX-01: sampled at every frame, both ways and turned round half-way. Icons stay on one line, the page keeps beside the
-     * sidebar's edge without a jump, and it is laid out for its new width once.
+     * sidebar's edge without a jump.
      */
     @Test
     fun iconsStayOnOneLineWhileTheEdgePassesOverTheNames() {
@@ -110,7 +110,10 @@ class SidebarCollapseTest {
                         if (lit.isEmpty()) -1 else (lit.first() + lit.last()) / 2
                     }
                 }
-                fun first(): Float = onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.left > 70f && it.top > 70f }.minOf { it.left }
+                // Movies by its heading: a card on its way to another row passes the page's margin (B-361).
+                fun first(): Float =
+                    if (page == "Movies") onAllNodes(hasText("Movies")).fetchSemanticsNodes().first { it.config.contains(SemanticsProperties.Heading) }.boundsInRoot.left
+                    else onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.left > 70f && it.top > 70f }.minOf { it.left }
                 val rest = column()
                 // An icon grows about its middle as its name goes; read off whole pixels, that middle rounds by one at most.
                 fun onTheLine(message: String? = null) = column().let { now -> assertTrue(now.zip(rest).all { (a, b) -> kotlin.math.abs(a - b) <= 1 }, "$message: $now, at rest $rest") }

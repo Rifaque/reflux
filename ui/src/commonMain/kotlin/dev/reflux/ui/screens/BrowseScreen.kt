@@ -149,6 +149,9 @@ private fun PosterGridContent(
     KeepsTheChosenCardInView(grid, columns, { current.value }, layout.showsFocus)
     // The next rows' posters are decoded before they come into view, and those just passed stay ready (B-340).
     val across = columns.value.coerceAtLeast(1)
+    val entry = dev.reflux.ui.components.LocalFocusEntry.current
+    val screen = dev.reflux.ui.components.LocalFocusScreen.current
+    val reflow = dev.reflux.ui.components.rememberGridReflow(grid, columns, cells) { if (layout.showsFocus) entry?.left?.get(screen) else null }
     dev.reflux.ui.components.PreparesArtwork(
         count = cards.size, ahead = across * ROWS_AHEAD, behind = across, key = cards,
         view = { grid.layoutInfo.visibleItemsInfo.let { seen -> if (seen.isEmpty()) IntRange.EMPTY else (seen.first().index - 1).coerceAtLeast(0)..(seen.last().index - 1) } },
@@ -156,9 +159,9 @@ private fun PosterGridContent(
     )
     LazyVerticalGrid(
         columns = cells,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().then(reflow.room),
         state = grid,
-        contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
+        contentPadding = reflow.padding(PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom)),
         horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
@@ -167,7 +170,7 @@ private fun PosterGridContent(
             PosterCard(
                 card,
                 { app.navigator.open(Destination.Details(card.detailsId, scope)) },
-                with(moves) { (if (index == 0 && startsOnFirst) Modifier.initialFocus() else Modifier).inMoves(index) },
+                with(moves) { reflow.card(card.id.value).then(if (index == 0 && startsOnFirst) Modifier.initialFocus() else Modifier).inMoves(index) },
                 fill = true, wide = wide,
             )
         }
@@ -180,13 +183,22 @@ private const val ROWS_AHEAD = 3
 /**
  * As many columns of at least [minimum] as fit, every one exactly the same width. Columns that differ by a
  * pixel make posters of different heights, and the captions under a row no longer line up.
+ *
+ * Counted for the width the page is going to have ([travel]: what it still has to lose or gain as the sidebar beside it moves, to a rest
+ * at [beside]) and as wide as there is room now: a page that narrows never goes through a number of columns it does not end with.
  */
 internal data class EqualColumns(
     val minimum: Dp, private val counted: ColumnCount? = null, private val usual: Dp = minimum, private val size: dev.reflux.library.PosterSize = dev.reflux.library.PosterSize.MEDIUM,
+    private val beside: Float = 0f, private val travel: Density.() -> Int = { 0 },
 ) : GridCells {
+    /** How many there are where [settled] is all the width there is. */
+    fun Density.count(settled: Int, spacing: Int): Int {
+        fun fits(width: Dp) = ((settled + spacing) / (width.roundToPx() + spacing)).coerceAtLeast(1)
+        return columnsFor(size, fits(usual), fits(minimum))
+    }
+
     override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
-        fun fits(width: Dp) = ((availableSize + spacing) / (width.roundToPx() + spacing)).coerceAtLeast(1)
-        val count = columnsFor(size, fits(usual), fits(minimum))
+        val count = count(availableSize - travel(), spacing)
         counted?.value = count
         return List(count) { (availableSize - spacing * (count - 1)) / count }
     }
@@ -204,7 +216,7 @@ internal val libraryCardsAreWide: Boolean
 internal fun libraryCells(counted: ColumnCount? = null): EqualColumns {
     val size = dev.reflux.ui.components.LocalLibraryLook.current.size
     val chosen = LocalLayout.current.posterWidthDp * if (libraryCardsAreWide) WIDE_CARD else 1f
-    return EqualColumns(chosen.dp, counted, (chosen / size.scale).dp, size)
+    return EqualColumns(chosen.dp, counted, (chosen / size.scale).dp, size, LocalLayout.current.navigationWidthDp, dev.reflux.ui.components.LocalPageTravel.current)
 }
 
 /** A wide card's width, in posters. */

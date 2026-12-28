@@ -128,6 +128,8 @@ import dev.reflux.ui.components.LocalArtworkLoader
 import dev.reflux.ui.components.LocalFocusEntry
 import dev.reflux.ui.components.LocalMovingSigns
 import dev.reflux.ui.components.Button
+import dev.reflux.ui.components.asWideAs
+import dev.reflux.ui.components.startsAt
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.LocalFocusScreen
 import dev.reflux.ui.components.LocalFocusedControl
@@ -310,10 +312,14 @@ internal fun ReportPageScroll(scrolled: Boolean) {
 }
 
 /**
- * How far the sidebar's edge still is from where it is going, in dp, while it shrinks or widens (UX-01). The page is laid out once, at
- * its new width, and carried along by this; a page that opens on artwork leaves the artwork where it is and moves what stands on it.
+ * How far the sidebar's edge still is from where it is going, in dp, while it shrinks or widens (UX-01). The page beside it has the
+ * room there is at each frame (B-360): laid out once and carried along, it left the window's edge bare on its way in and ran past it
+ * on its way out.
  */
 internal val LocalNavigationTravel = staticCompositionLocalOf<() -> Float> { { 0f } }
+
+/** Where the page begins at this frame, in pixels from the window's edge: the navigation column's right edge. Read while measuring. */
+internal val LocalBesideSidebar = staticCompositionLocalOf<androidx.compose.ui.unit.Density.() -> Int> { { 0 } }
 
 /** Keeps beside the navigation's edge while that moves. Drawn, not laid out. */
 @Composable
@@ -685,13 +691,17 @@ fun RefluxApp(
         // Only a phone on its side keeps its floating rail, and a page that opens on artwork lets it run under it where the material can carry it (M4).
         val tier = LocalMaterialTier.current
         val travelDensity = LocalDensity.current
-        // The page and the sidebar are moved by one thing (F-008, UX-01): the page takes its new width once and keeps beside the
-        // sidebar's edge, frame by frame. A change of the navigation itself (a window resized past it) is at once, as the rest of the layout is.
+        // The page and the sidebar are moved by one thing (F-008, UX-01, B-360): the page begins at the sidebar's edge and ends at the
+        // window's, frame by frame. A change of the navigation itself (a window resized past it) is at once, as the rest of the layout is.
         val lastNavigation = remember { arrayOf(layout.navigation) }
         val navigationWidth = animateFloatAsState(layout.navigationWidthDp, if (lastNavigation[0] == layout.navigation) motion.railExpand.tween() else androidx.compose.animation.core.snap())
         SideEffect { lastNavigation[0] = layout.navigation }
         val settledWidth = androidx.compose.runtime.rememberUpdatedState(layout.navigationWidthDp)
         val navigationTravel: () -> Float = remember(navigationWidth) { { navigationWidth.value - settledWidth.value } }
+        // In whole pixels, and one reckoning of them for the sidebar, the page and what is beside them: how far in from the window's edge
+        // each begins at this frame, and how much of the page's width is still to change.
+        val besideSidebar: androidx.compose.ui.unit.Density.() -> Int = remember(navigationWidth, bars.start) { { (navigationWidth.value.dp + bars.start).roundToPx() } }
+        val pageTravel: androidx.compose.ui.unit.Density.() -> Int = remember(navigationWidth, bars.start) { { (settledWidth.value.dp + bars.start).roundToPx() - (navigationWidth.value.dp + bars.start).roundToPx() } }
         val artworkPage = tier.artworkUnderNavigation && opensOnArtwork(app.navigator.current)
         val typing = app.typingOnPhone
         val dock = layout.dock?.takeIf { app.docked != null && !app.dockGivesWay }
@@ -775,7 +785,7 @@ fun RefluxApp(
         val favorite: (dev.reflux.library.LibraryEntry) -> Unit = remember(app) { { work -> app.toggleFavorite(work) } }
         CompositionLocalProvider(
             dev.reflux.ui.components.LocalFavoriteToggle provides favorite, LocalDownloadSign provides downloadSign(app),
-            LocalFocusEntry provides entry, LocalFocusedControl provides focused, LocalNavigationTravel provides navigationTravel, LocalChromeInsets provides insets, LocalPageScroll provides page,
+            LocalFocusEntry provides entry, LocalFocusedControl provides focused, LocalNavigationTravel provides navigationTravel, LocalBesideSidebar provides besideSidebar, dev.reflux.ui.components.LocalPageTravel provides pageTravel, LocalChromeInsets provides insets, LocalPageScroll provides page,
             dev.reflux.ui.components.LocalPressed provides pressed, dev.reflux.ui.components.LocalQuickView provides quickView, dev.reflux.ui.components.LocalArtworkConnection provides connection,
             LocalSystemBars provides bars, LocalMaterialBackdrop provides materialBackdrop, dev.reflux.ui.components.LocalTextEntry provides textEntry,
             androidx.compose.ui.platform.LocalHapticFeedback provides toolkitHaptics,
@@ -853,7 +863,7 @@ fun RefluxApp(
                             val own = insetsOf(destination, depth)
                             val overArtwork = own.contentStart > 0.dp
                             Box(
-                                Modifier.fillMaxSize().onPlaced { arriving.at = it }.then(if (overArtwork) Modifier else Modifier.besideNavigation()).padding(start = own.start - own.contentStart).semantics { testTag = NAVIGATION_PAGE }.traversal(Traversal.PAGE).inert(leaving || behind)
+                                Modifier.fillMaxSize().onPlaced { arriving.at = it }.then(if (overArtwork) Modifier.padding(start = own.start - own.contentStart) else if (own.start > 0.dp) Modifier.startsAt(besideSidebar) else Modifier).semantics { testTag = NAVIGATION_PAGE }.traversal(Traversal.PAGE).inert(leaving || behind)
                                     .then(if (named != null) Modifier.pane(named) else Modifier)
                                     // Coming back into the page from the navigation lands where focus was in it (RailFocus):
                                     // the page is a focus group, and one that can say where focus is inside it. A page on
@@ -1096,7 +1106,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
             // contents stay clear of them (D-67).
             Box(Modifier.fillMaxSize().padding(end = bars.end).inert(navigationInert)) {
                 NavigationRail(app, layout.navigation, rail, Modifier.align(Alignment.TopStart).traversal(Traversal.BEFORE_PAGE))
-                PageBar(app, Modifier.align(Alignment.TopStart).besideNavigation().padding(start = bars.start + layout.navigationWidthDp.dp, top = bars.top).traversal(Traversal.BEFORE_PAGE))
+                PageBar(app, Modifier.align(Alignment.TopStart).startsAt(LocalBesideSidebar.current).padding(top = bars.top).traversal(Traversal.BEFORE_PAGE))
             }
         }
     Box(Modifier.fillMaxSize().then(keyboard)) {
@@ -1190,6 +1200,8 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
             // A notice never covers an open sheet, which rises from the bottom or hangs beneath its button: it is said at the top instead,
             // and beside a panel down the side.
             val aboveSheet = app.offlineOpen
+            val beside = LocalBesideSidebar.current
+            val besideColumn: androidx.compose.ui.unit.Density.() -> Int = { beside() - bars.start.roundToPx() }
             val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
             val besidePanel = when (ViewPanelForm.of(layout.formFactor, layout.navigation, wide = window.width > window.height)) {
                 ViewPanelForm.SIDE, ViewPanelForm.STEPS -> SIDE_PANEL_MOST
@@ -1199,14 +1211,14 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                 targetState = app.notice,
                 modifier = (
                     if (aboveSheet) {
-                        Modifier.align(Alignment.TopCenter).padding(top = if (bottomBar) 12.dp + 44.dp + 12.dp else 12.dp).padding(start = if (bottomBar) 0.dp else layout.navigationWidthDp.dp, end = besidePanel)
+                        Modifier.align(Alignment.TopCenter).padding(top = if (bottomBar) 12.dp + 44.dp + 12.dp else 12.dp).then(if (bottomBar) Modifier else Modifier.startsAt(besideColumn)).padding(end = besidePanel)
                     } else {
                         // Never over the mini-player: above it on a phone, beside it where it is in the page's corner.
                         val docked = layout.dock?.takeIf { app.docked != null }
                         val aboveDock = if (bottomBar && docked != null) (docked.heightDp + MiniPlayerDock.GAP_DP).dp else 0.dp
                         val besideDock = if (!bottomBar && docked != null) (docked.widthDp + MiniPlayerDock.GAP_DP).dp else 0.dp
                         Modifier.align(Alignment.BottomCenter).padding(bottom = (if (bottomBar) 10.dp + NavigationBarHeight + 14.dp else 32.dp) + aboveDock)
-                            .padding(start = layout.navigationWidthDp.dp, end = besideDock)
+                            .startsAt(besideColumn).padding(end = besideDock)
                     }
                 ).announces(app.notice.takeUnless { noticeInert }, app.noticeAction?.let { it.label to it.run }),
                 transitionSpec = {
@@ -1521,7 +1533,8 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
     val sidebar = style == NavigationStyle.SIDEBAR
     val travel = LocalNavigationTravel.current
     val bars = LocalSystemBars.current
-    val width = (if (sidebar) (layout.navigationWidthDp + travel()).dp else if (wide) TV_RAIL_OPEN else layout.navigationWidthDp.dp) + bars.start
+    val width = (if (wide) TV_RAIL_OPEN else layout.navigationWidthDp.dp) + bars.start
+    val besideSidebar = LocalBesideSidebar.current
     val unfolded: () -> Float = remember(travel, layout.navigationWidthDp) {
         { ((layout.navigationWidthDp + travel() - NavigationStyle.COLLAPSED_SIDEBAR_DP) / (NavigationStyle.SIDEBAR.widthDp - NavigationStyle.COLLAPSED_SIDEBAR_DP)).coerceIn(0f, 1f) }
     }
@@ -1541,7 +1554,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
     app.pins.firstOrNull { it.destination == menuOf }?.let { place -> dev.reflux.ui.screens.PinMenu(app, place, closeMenu) }
     if (menuOf == Destination.Collections && Destination.Collections in app.navigationPlaces) dev.reflux.ui.screens.CollectionsMenu(app, closeMenu)
     Box(
-        modifier.fillMaxHeight().width(width).semantics { testTag = NAVIGATION_COLUMN }
+        modifier.fillMaxHeight().then(if (sidebar) Modifier.asWideAs(besideSidebar) else Modifier.width(width)).semantics { testTag = NAVIGATION_COLUMN }
             .absorbsPointer()
             .then(if (television) Modifier.graphicsLayer { clip = wide; shape = Between(0f, shownWidth()) } else Modifier)
             .onFocusChanged {
@@ -1584,7 +1597,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                     val mark = lockupMarkWidth(height)
                     val whole = height * (dev.reflux.design.BrandMark.LOCKUP_WIDTH / dev.reflux.design.BrandMark.LOCKUP_HEIGHT)
                     BrandToggle(app, collapsed, Modifier.padding(start = SIDEBAR_ICON_INSET + SIDEBAR_ICON / 2 - mark / 2 - 6.dp, top = 2.dp, bottom = 12.dp)) {
-                        Box(Modifier.padding(6.dp).width(mark + (whole - mark) * unfolded()).height(height).clipToBounds()) {
+                        Box(Modifier.padding(6.dp).asWideAs { (mark + (whole - mark) * unfolded()).roundToPx() }.height(height).clipToBounds()) {
                             RefluxLockup(Modifier.wrapContentWidth(Alignment.Start, unbounded = true), height = height)
                         }
                     }
@@ -2081,7 +2094,7 @@ private fun allBrowsePrompts(app: AppState, family: ControllerFamily): List<Pair
     },
     (GamepadButton.FACE_NORTH to "Sidebar").takeIf { app.toggleNavigation != null && app.folderPicker == null && !app.offlineOpen },
     // F-P1: Start (≡) shrinks the sidebar to its icons and back.
-    (GamepadButton.START to if (app.navigationCollapsed) "Expand sidebar" else "Shrink sidebar").takeIf { app.navigationCollapsible && app.folderPicker == null && !app.offlineOpen },
+    (GamepadButton.START to if (app.navigationCollapsed) dev.reflux.ui.components.HINT_EXPAND else dev.reflux.ui.components.HINT_SHRINK).takeIf { app.navigationCollapsible && app.folderPicker == null && !app.offlineOpen },
     // With the mini-player up, the right stick's press brings back the full player, and RT closes it (B-052; so does holding Back).
     (GamepadButton.STICK_RIGHT to "Full player").takeIf { app.miniPlayerExpands },
     (GamepadButton.TRIGGER_RIGHT to "Close player").takeIf { app.docked != null && app.watching == null },

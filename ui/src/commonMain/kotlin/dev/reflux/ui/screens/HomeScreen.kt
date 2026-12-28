@@ -170,7 +170,7 @@ internal fun HomeScreen(app: AppState) {
         app.homeShown()
     }
     if (home.empty) return EmptyLibrary(app, home.sources)
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    dev.reflux.ui.components.SettledRoom(Modifier.fillMaxSize()) { maxWidth, maxHeight ->
         // The hero leaves the first row in view, so Home never opens on artwork alone (HOME-06, HOME-08): a share of the
         // window's height that depends on what the window is.
         val form = LocalLayout.current.formFactor

@@ -94,17 +94,22 @@ internal fun CollectionsScreen(app: AppState) {
     val grid = rememberLazyGridState()
     SeenFromItsTop(page, grid)
     ReportPageScroll(remember { derivedStateOf { grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > 0 } }.value)
+    val columns = remember { ColumnCount() }
+    val cells = libraryCells(columns)
+    val reflow = dev.reflux.ui.components.rememberGridReflow(grid, columns, cells) { null }
     LazyVerticalGrid(
-        columns = libraryCells(),
-        modifier = Modifier.fillMaxSize(),
+        columns = cells,
+        modifier = Modifier.fillMaxSize().then(reflow.room),
         state = grid,
-        contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
+        contentPadding = reflow.padding(PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom)),
         horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         val first = (listed.firstOrNull() ?: earlier.firstOrNull())?.collection?.id
         fun card(summary: CollectionSummary) = @Composable {
-            CollectionCard(summary, if (summary.collection.id == first) Modifier.initialFocus() else Modifier) { app.navigator.open(Destination.Collection(summary.collection.id)) }
+            Box(reflow.card(summary.collection.id), propagateMinConstraints = true) {
+                CollectionCard(summary, if (summary.collection.id == first) Modifier.initialFocus() else Modifier) { app.navigator.open(Destination.Collection(summary.collection.id)) }
+            }
         }
         fullWidth("header") {
             LibraryHeader(

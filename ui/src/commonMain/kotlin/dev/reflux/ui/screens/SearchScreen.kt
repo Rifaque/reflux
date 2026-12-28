@@ -222,11 +222,14 @@ internal fun SearchScreen(app: AppState) {
     Column(Modifier.fillMaxSize()) {
       if (!television) Box(Modifier.padding(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = insets.top, bottom = 4.dp)) { head() }
       StaysUnderTheField(television, insets.bottom) {
+    val columns = remember { ColumnCount() }
+    val cells = EqualColumns(if (phone) RESULT_ROW_WIDTH else layout.posterWidthDp.dp, columns, beside = layout.navigationWidthDp, travel = dev.reflux.ui.components.LocalPageTravel.current)
+    val reflow = dev.reflux.ui.components.rememberGridReflow(grid, columns, cells) { null }
     LazyVerticalGrid(
-        columns = EqualColumns(if (phone) RESULT_ROW_WIDTH else layout.posterWidthDp.dp),
-        modifier = Modifier.fillMaxWidth().weight(1f).then(if (television) Modifier else Modifier.fadesAtTheTop(grid)),
+        columns = cells,
+        modifier = Modifier.fillMaxWidth().weight(1f).then(if (television) Modifier else Modifier.fadesAtTheTop(grid)).then(reflow.room),
         state = grid,
-        contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = if (television) insets.top else if (phone) 6.dp else 14.dp, bottom = insets.bottom),
+        contentPadding = reflow.padding(PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = if (television) insets.top else if (phone) 6.dp else 14.dp, bottom = insets.bottom)),
         horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
         verticalArrangement = Arrangement.spacedBy(if (phone) 4.dp else 22.dp),
     ) {
@@ -274,10 +277,12 @@ internal fun SearchScreen(app: AppState) {
                     val first = index == 0 && card === section.cards.first()
                     val at = if (first) Modifier.focusRequester(firstResult) else Modifier
                     val episode = card.entry.item as? Episode
-                    when {
-                        episode != null -> EpisodeResult(card, episode, phone, { open(card) }, at)
-                        phone -> ResultRow(card, { open(card) }, at)
-                        else -> PosterCard(card, { open(card) }, at, fill = true)
+                    Box(reflow.card("${section.heading}-${card.id.value}"), propagateMinConstraints = true) {
+                        when {
+                            episode != null -> EpisodeResult(card, episode, phone, { open(card) }, at)
+                            phone -> ResultRow(card, { open(card) }, at)
+                            else -> PosterCard(card, { open(card) }, at, fill = true)
+                        }
                     }
                 }
             }

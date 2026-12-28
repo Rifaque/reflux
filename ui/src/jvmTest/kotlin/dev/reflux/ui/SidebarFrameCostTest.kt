@@ -42,4 +42,29 @@ class SidebarFrameCostTest {
             assertTrue(costs.isNotEmpty())
         }
     }
+
+    /** The same of a sidebar beside Home and beside a full page of films (B-360): the page is laid out at every frame of it. */
+    @Test
+    fun aSidebarsChangeCostsAFrameWeCanCompare() {
+        val world = populated().also { world ->
+            for (i in 10..120) world.file("Film $i (2001).mkv")
+            kotlinx.coroutines.runBlocking { world.pipeline.refresh() }
+        }
+        for (page in listOf(dev.reflux.ui.state.Destination.Home, dev.reflux.ui.state.Destination.Movies)) screen(world, width = 1920, height = 1080) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.go(page) }
+            await("the page") { app.navigator.current == page }
+            waitForIdle()
+            mainClock.autoAdvance = false
+            val costs = mutableListOf<Double>()
+            repeat(14) { turn ->
+                runOnUiThread { app.toggleNavigationCollapsed() }
+                val frames = frames(18)
+                if (turn > 3) costs += frames.take(15)
+            }
+            val sorted = costs.sorted()
+            println("SIDEBARCOST $page frames=${costs.size} mean=%.2f ms median=%.2f ms p95=%.2f ms max=%.2f ms".format(costs.average(), sorted[sorted.size / 2], sorted[(sorted.size * 0.95).toInt()], sorted.last()))
+            assertTrue(costs.isNotEmpty())
+        }
+    }
 }

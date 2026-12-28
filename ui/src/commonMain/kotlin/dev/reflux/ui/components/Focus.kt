@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusProperties
@@ -621,10 +622,19 @@ private fun Prompt(button: GamepadButton, family: ControllerFamily, action: Stri
     Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         KeyCap(button, family, held)
         androidx.compose.animation.Crossfade(targetState = action, animationSpec = Motion.iconSwap.tween(), label = "hint") { label ->
-            Text(label, style = LocalTypography.current.captionStrong, color = RefluxColors.contentPrimary.copy(alpha = 0.86f), maxLines = 1)
+            Box {
+                // What the same button says next has its room already, so that no hint beside it moves as it is pressed (B-362).
+                if (label in SIDEBAR_HINTS) for (other in SIDEBAR_HINTS) Text(other, Modifier.alpha(0f), style = LocalTypography.current.captionStrong, maxLines = 1)
+                Text(label, style = LocalTypography.current.captionStrong, color = RefluxColors.contentPrimary.copy(alpha = 0.86f), maxLines = 1)
+            }
         }
     }
 }
+
+/** What Start does to the sidebar, by the state it is in. */
+internal const val HINT_EXPAND = "Expand sidebar"
+internal const val HINT_SHRINK = "Shrink sidebar"
+private val SIDEBAR_HINTS = listOf(HINT_EXPAND, HINT_SHRINK)
 
 /**
  * A controller's button drawn in the shape it has on the controller, outlined (B-055): A, B, X and Y round; the bumpers
