@@ -1599,11 +1599,14 @@ class AppState(
 
     // Input --------------------------------------------------------------------------------------
 
-    private val modality = InputModalityTracker(InputModality.POINTER, platform.television)
+    private val modality = InputModalityTracker(if (platform.startsWithTouch) InputModality.TOUCH else InputModality.POINTER, platform.television)
 
     /** How the user is interacting right now; the layout follows it (the controller morph). */
     var input: InputState by mutableStateOf(modality.state)
         private set
+
+    /** Whether a finger or a mouse's button is down: the page keeps its sizes until it is let go, so nothing moves from under it (B-297). */
+    var pressing: Boolean by mutableStateOf(false)
 
     /**
      * Whether to say what the buttons in the user's hand do. A controller's are named for where they sit
@@ -1847,6 +1850,8 @@ class AppState(
     fun onSignal(signal: InputSignal) {
         // Any input, a controller's included, starts a PIN profile's idle time again (PROF-07).
         noteActivity()
+        // A press the window lost sight of (it was left while a finger was down) does not hold the page for a key or a controller.
+        if (signal is InputSignal.KeyPress || signal is InputSignal.GamepadButtonPress || signal is InputSignal.GamepadAxis) pressing = false
         val next = modality.onSignal(signal)
         // Every controller or remote signal, not only the one that changes the modality: a touch the tracker did not see
         // (one Reflux does not report) can have put the window back in touch mode.

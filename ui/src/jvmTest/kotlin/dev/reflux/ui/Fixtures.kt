@@ -326,6 +326,7 @@ class FakePlatform(
     backdrops: Boolean = true,
     posters: Boolean = true,
     override val television: Boolean = false,
+    override val startsWithTouch: Boolean = false,
     override val systemVolume: Boolean = television,
     override val fullscreenMode: FullscreenMode = if (television) FullscreenMode.NONE else FullscreenMode.WINDOW,
     override val folderBrowser: FolderBrowser? = null,

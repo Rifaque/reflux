@@ -129,6 +129,12 @@ interface Platform {
     val television: Boolean get() = false
 
     /**
+     * Whether a finger is what the device is used with until something else is (a phone, a tablet). Its controls have a
+     * finger's size from the start: they grew under the first touch otherwise (B-297).
+     */
+    val startsWithTouch: Boolean get() = false
+
+    /**
      * Whether the mini-player's dock is one flat colour rather than glass: where its picture is a window of the platform's own
      * whose cut corners the page cannot be seen through (Windows).
      */

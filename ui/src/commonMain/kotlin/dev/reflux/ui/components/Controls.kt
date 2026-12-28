@@ -559,7 +559,7 @@ fun IconButton(
 ) {
     val layout = LocalLayout.current
     val why = disabledReason?.takeIf { !enabled && it.isNotBlank() }
-    val target = if (compact && layout.modality != InputModality.TOUCH) size else maxOf(size.value, minOf(layout.minTargetDp, 56f)).dp
+    val target = if (compact && layout.sizesFor != InputModality.TOUCH) size else maxOf(size.value, minOf(layout.minTargetDp, 56f)).dp
     val face = drawn?.coerceAtMost(target) ?: target
     // A pointer can rest on an icon and ask what it is; a finger or a remote cannot, and is not shown labels.
     // The pointer is always followed, so the input changing mid-press never changes what is being pressed.
@@ -744,7 +744,7 @@ fun ChoiceChip(
         Row(
             Modifier.background(States.layer((if (on && enabled) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))
                 .border(1.dp, if (on && enabled) States.layer(0.5f) else RefluxColors.divider, shape)
-                .heightIn(min = if (layout.modality == InputModality.TOUCH || layout.formFactor == FormFactor.TV) layout.minTargetDp.dp else 36.dp).padding(horizontal = 14.dp),
+                .heightIn(min = if (layout.sizesFor == InputModality.TOUCH || layout.formFactor == FormFactor.TV) layout.minTargetDp.dp else 36.dp).padding(horizontal = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -795,7 +795,7 @@ fun Tab(
     val why = disabledReason?.takeIf { !enabled && it.isNotBlank() }
     // A finger needs the height a pointer does not; words that have grown take what they need.
     val target = when {
-        layout.modality == InputModality.TOUCH -> layout.minTargetDp.dp
+        layout.sizesFor == InputModality.TOUCH -> layout.minTargetDp.dp
         // A television asks as much of a tab as of any control; a pointer's smallest is 32 dp, and a compact tab is no less.
         layout.formFactor == FormFactor.TV -> layout.minTargetDp.dp
         compact -> 32.dp
@@ -875,7 +875,7 @@ fun Slider(
     onHover: ((Float?) -> Unit)? = null,
 ) {
     // A finger gets the height of a target; what is drawn stays a line through its middle.
-    val touch = LocalLayout.current.modality == InputModality.TOUCH
+    val touch = LocalLayout.current.sizesFor == InputModality.TOUCH
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     var dragging by remember { mutableStateOf(false) }

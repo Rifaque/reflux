@@ -527,7 +527,7 @@ private fun Controls(
     // its own volume keys; a television has a remote for all of it; a desktop has a pointer and a window.
     val offered = PlayerControls.of(
         layout.formFactor,
-        layout.modality,
+        layout.sizesFor,
         app.platform.systemVolume,
         app.platform.fullscreenMode,
         app.platform.fullscreen,
@@ -951,7 +951,7 @@ private fun clockWidth(longest: String?, style: TextStyle): Dp {
  * fullscreen alike; a handheld's thumbs and a television's distance size theirs (design/PlayerChrome.kt).
  */
 private fun chromeOf(app: AppState, layout: LayoutProfile, widthDp: Float, heightDp: Float): PlayerChromeSpec {
-    val bar = layout.formFactor != FormFactor.TV && layout.formFactor != FormFactor.PHONE && layout.modality != InputModality.TOUCH
+    val bar = layout.formFactor != FormFactor.TV && layout.formFactor != FormFactor.PHONE && layout.sizesFor != InputModality.TOUCH
     return PlayerChrome.spec(PlayerChrome.tier(widthDp, heightDp, app.platform.fullscreenMode == FullscreenMode.WINDOW, bar))
 }
 
@@ -971,7 +971,7 @@ private fun transportActions(session: PlaybackSession, state: PlayerState): List
 @Composable
 private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: PlayerMenu, options: List<MenuOption>) {
     val showsHighlight = LocalLayout.current.showsFocus
-    val touch = LocalLayout.current.modality == InputModality.TOUCH
+    val touch = LocalLayout.current.sizesFor == InputModality.TOUCH
     val list = rememberLazyListState()
     LaunchedEffect(open, session.choosingSeason, session.browsedSeason) { list.scrollToItem(session.highlighted.coerceIn(0, options.lastIndex.coerceAtLeast(0))) }
     LaunchedEffect(session.highlighted) {

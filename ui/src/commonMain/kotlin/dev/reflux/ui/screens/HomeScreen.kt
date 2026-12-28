@@ -664,12 +664,12 @@ private fun Hero(
     val side by remember { derivedStateOf { if (swipe.offset > 0f) -1 else if (swipe.offset < 0f) 1 else 0 } }
     val beside = if (side < 0) before else if (side > 0) after else null
     // A remote reaches the arrow beside the buttons with one press (H13): the dots are not stops on the way.
-    val directional = layout.formFactor == FormFactor.TV || layout.modality == dev.reflux.core.input.InputModality.DIRECTIONAL
+    val directional = layout.formFactor == FormFactor.TV || layout.sizesFor == dev.reflux.core.input.InputModality.DIRECTIONAL
     // A phone puts its place among the suggestions on the buttons' line, at its end, where it fits beside them, and
     // under the words only where it does not ([ButtonsAndDots]); a tablet, a desktop and a television keep them bottom right. On a touch
     // screen a phone shows no arrows: a swipe moves on, and each dot is a tap to its suggestion (the way that needs no drag, WCAG
     // 2.5.7); the pause stays (2.2.2). A phone driven by keys or a controller keeps them.
-    val touch = layout.modality == dev.reflux.core.input.InputModality.TOUCH
+    val touch = layout.sizesFor == dev.reflux.core.input.InputModality.TOUCH
     val arrows = !(compact && touch)
     // How wide the buttons are: what is bottom right keeps clear of them, whatever the window and the interface's size.
     var buttonsWidth by remember { mutableIntStateOf(0) }
@@ -812,7 +812,7 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
     val controls = (if (arrows) 2 else 0) + (if (reduce) 0 else 1)
     // As wide as a compact IconButton is: a finger's target, or what it is drawn as.
     val layout = LocalLayout.current
-    val touch = layout.modality == dev.reflux.core.input.InputModality.TOUCH
+    val touch = layout.sizesFor == dev.reflux.core.input.InputModality.TOUCH
     val control = if (touch) maxOf(32f, layout.minTargetDp).dp else 32.dp
     val room = (maxWidth - control * controls) / carousel.count.coerceAtLeast(1)
     val gap = if (room >= 28.dp) 2.dp else 0.dp

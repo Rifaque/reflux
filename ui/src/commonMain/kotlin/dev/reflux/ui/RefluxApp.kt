@@ -384,7 +384,15 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
         val accessibility = app.accessibility
         // The tablet's rail is as wide as its longest name is, at the text size the viewer has (the system's and the application's together).
         val railName = railNameWidth(app, Density(LocalDensity.current.density, LocalDensity.current.fontScale * accessibility.textScale))
-        val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, app.input.modality, app.navigationCollapsed, railName)
+        // Another kind of input has other sizes. They come when its press is over: the control pressed stays where it is (B-297).
+        val sized = remember { arrayOf(app.input.modality) }
+        if (!app.pressing) sized[0] = app.input.modality
+        val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, sized[0], app.navigationCollapsed, railName)
+            // What the page does, and whether it shows focus, goes by the input there is now.
+            .let { layout ->
+                val now = app.input.modality
+                if (sized[0] == now) layout else layout.copy(modality = now, showsFocus = now == InputModality.DIRECTIONAL || now == InputModality.KEYBOARD)
+            }
             .presented(presentation)
         val roles = if (accessibility.highContrast) ColorRoles.RefluxHighContrast else ColorRoles.Reflux
         // Internal, never a setting: what this device can draw, and what the viewer's system asks for.
@@ -440,6 +448,7 @@ internal fun Modifier.trackPointer(app: AppState): Modifier = pointerInput(app) 
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
+            app.pressing = event.changes.any { it.pressed }
             val change = event.changes.firstOrNull() ?: continue
             when {
                 change.type == PointerType.Touch -> app.onSignal(InputSignal.Touch)
@@ -1208,7 +1217,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                         val leaving = app.notice != message
                         LaunchedEffect(leaving) { if (leaving && held[0]) app.focusPage?.invoke() }
                         // As tall with something to do as without: the button stands in the height every notice has, with room for its ring.
-                        val tall = maxOf(NOTICE_HEIGHT, layout.minTargetDp.dp + if (layout.showsFocus) (FocusRingReach + 2.dp) * 2 else 0.dp)
+                        val tall = maxOf(NOTICE_HEIGHT, layout.minTargetDp.dp + if (layout.roomForFocus) (FocusRingReach + 2.dp) * 2 else 0.dp)
                         Row(
                             Modifier.heightIn(min = tall).padding(start = 22.dp, end = if (action != null) 8.dp else 22.dp),
                             horizontalArrangement = Arrangement.spacedBy(if (action != null && !directional) 6.dp else 14.dp), verticalAlignment = Alignment.CenterVertically,
@@ -1375,7 +1384,7 @@ private fun BoxScope.CompactNavigation(app: AppState) {
             // Where focus is shown (a controller, a keyboard), each destination is drawn smaller than the bar, with room
             // between them, so its ring is whole inside the bar and clear of its neighbours (H2 to H4, B-144). A finger
             // sees no ring and keeps the wide targets.
-            val rings = LocalLayout.current.showsFocus
+            val rings = LocalLayout.current.roomForFocus
             Row(
                 Modifier.align(Alignment.CenterHorizontally).height(NavigationBarHeight).glass(MaterialRole.FLOATING, CircleShape).absorbsPointer()
                     .onFocusChanged { entry?.chrome = SemanticAction.NAVIGATE_UP.takeIf { _ -> it.hasFocus } }

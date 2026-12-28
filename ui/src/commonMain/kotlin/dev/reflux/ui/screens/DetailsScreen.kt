@@ -636,7 +636,7 @@ private fun HeaderActions(app: AppState, details: DetailsModel, offline: Offline
     val gap = when {
         LocalLayout.current.formFactor == FormFactor.TV -> 22.dp
         // A finger sees no ring: a phone's line keeps the icons' own gap, or "Resume at 1 h 2 min" and three icons are 2 dp too wide (B-246).
-        LocalLayout.current.formFactor == FormFactor.PHONE && !LocalLayout.current.showsFocus -> 6.dp
+        LocalLayout.current.formFactor == FormFactor.PHONE && !LocalLayout.current.roomForFocus -> 6.dp
         else -> 10.dp
     }
     // A phone keeps Resume, From the start, watched and favorite on one line: their words stay as they are.
@@ -664,7 +664,7 @@ private fun HeaderActions(app: AppState, details: DetailsModel, offline: Offline
                 horizontalArrangement = Arrangement.spacedBy(
                     when {
                         LocalLayout.current.formFactor == FormFactor.TV -> gap
-                        LocalLayout.current.showsFocus -> 8.dp
+                        LocalLayout.current.roomForFocus -> 8.dp
                         else -> 6.dp
                     },
                 ),

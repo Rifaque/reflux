@@ -102,6 +102,7 @@ internal class AndroidArtworkLoader(
  * activity shows, the system's folder picker, and the screen's orientation and system bars for fullscreen.
  */
 internal class AndroidPlatform(private val environment: AndroidEnvironment, override val television: Boolean = false) : Platform {
+    override val startsWithTouch: Boolean get() = !television && environment.context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)
     /** Opens the system folder picker and returns the granted tree, or null when it was dismissed. Set by the activity. */
     var pickFolder: (suspend () -> Uri?)? = null
 

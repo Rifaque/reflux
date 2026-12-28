@@ -119,6 +119,10 @@ data class LayoutProfile(
     val showsButtonPrompts: Boolean,
     /** Whether a persistent focus indicator is shown. */
     val showsFocus: Boolean,
+    /** Whether controls stand far enough apart for that indicator. It is a size: while a press lasts it stays as it was (B-297). */
+    val roomForFocus: Boolean = showsFocus,
+    /** The input the sizes are made for: [modality], but while a press lasts the one before it (B-297). */
+    val sizesFor: InputModality = modality,
     /** Where the global navigation sits. */
     val navigation: NavigationStyle = NavigationStyle.BOTTOM_BAR,
     /** The mini-player's dock in this window; null where there is none (a television). */
