@@ -32,6 +32,32 @@ class ReturnPlaceTest {
     private fun DesktopComposeUiTest.placeOf(text: String): Rect? =
         onAllNodes(hasText(text) or hasContentDescription(text)).fetchSemanticsNodes().map { it.boundsInRoot }.firstOrNull { !it.isEmpty }
 
+    /** B-339: Back from a title found in Search is on that title, in the results as they stood, on a television and at a desk. */
+    @Test
+    fun searchIsComeBackToOnTheTitleThatWasOpened() {
+        fun DesktopComposeUiTest.walk(app: AppState, press: (Key) -> Unit) {
+            awaitText("Recently Added")
+            runOnIdle { app.go(Destination.Search); app.searchQuery = "movies" }
+            fun focused() = onAllNodes(isFocused()).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
+            await("results") { onAllNodes(hasText("results", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            var steps = 0
+            while (steps++ < 8 && (focused() == null || steps < 5)) { press(Key.ARROW_DOWN); waitForIdle() }
+            press(Key.ARROW_RIGHT); waitForIdle()
+            val card = assertNotNull(focused(), "a result has focus")
+            val at = placeOf(card)
+            runOnIdle { app.activateFocused?.invoke() }
+            await("the title") { app.navigator.current is Destination.Details }
+            waitForIdle(); mainClock.advanceTimeBy(600); waitForIdle()
+            runOnIdle { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }
+            await("focus on $card again", state = { "focused: ${focused()}" }) { app.navigator.current == Destination.Search && focused() == card }
+            waitForIdle(); mainClock.advanceTimeBy(600); waitForIdle()
+            assertEquals(card, focused(), "and it stays there")
+            assertEquals(at, placeOf(card), "the results stand where they stood")
+        }
+        television(populated()) { app -> walk(app) { runOnIdle { app.onKey(it) } } }
+        screen(populated(), width = 1280, height = 720) { app -> walk(app) { runOnIdle { app.onSignal(InputSignal.KeyPress(it)); app.onKey(it) } } }
+    }
+
     /** B-253: a version's notes are a page of their own, each change a stop, and none of them stands between a remote and the rest of About. */
     @Test
     fun aVersionsNotesAreReadToTheEndWithoutAPointerAndLeftToTheirRow() {

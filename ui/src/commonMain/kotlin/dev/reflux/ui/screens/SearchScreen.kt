@@ -141,18 +141,22 @@ internal fun SearchScreen(app: AppState) {
     val layout = LocalLayout.current
     val query = app.searchQuery
     val scope = app.searchScope
-    var model by remember { mutableStateOf<SearchModel?>(null) }
+    val viewer = app.activeProfile?.id
+    // Come back to from a title, the page is as it was left, at once: what was found, where it stood, and focus on that title.
+    val cameBack = remember { app.searchLeft.also { app.searchLeft = false } && query.isNotBlank() && app.searchFound?.let { it.first == viewer && it.second == query } == true }
+    var model by remember { mutableStateOf(if (cameBack) app.searchFound?.third else null) }
     var recentVersion by remember { mutableStateOf(0) }
     val field = remember { FocusRequester() }
     LaunchedEffect(query) {
         if (query.isBlank()) {
             model = null
+            app.searchFound = null
             return@LaunchedEffect
         }
         delay(TYPING_PAUSE_MS)
         // Asked again when the library changes, one search at a time: a scan's changes must not keep putting the answer off.
         snapshotFlow { app.revision }.collect {
-            model = app.read { searchModel(query) }
+            model = app.read { searchModel(query) }.also { app.searchFound = Triple(viewer, query, it) }
             delay(RESULTS_REST_MS)
         }
     }
@@ -164,7 +168,7 @@ internal fun SearchScreen(app: AppState) {
         ?: recent?.takeIf { it.isNotEmpty() }?.let { SearchDiscovery(emptyList(), emptyList(), it) }
     LaunchedEffect(Unit) { dev.reflux.core.diagnostics.StartTrace.mark("search opened") }
     LaunchedEffect(offered != null) { if (offered != null) dev.reflux.core.diagnostics.StartTrace.mark("search offered") }
-    LaunchedEffect(Unit) { field.requestFocus() }
+    LaunchedEffect(Unit) { if (!cameBack) field.requestFocus() }
 
     fun ask(words: String) {
         app.searchQuery = words
@@ -176,6 +180,7 @@ internal fun SearchScreen(app: AppState) {
         if (asked.isNotBlank()) app.attempt("That search couldn't be remembered.") { app.read { rememberSearch(asked) } }.invokeOnCompletion { recentVersion++ }
         // An episode opens its show at its season, with the episode named, never at the show's usual season (SEARCH-07, B-204).
         val episode = card.entry.item as? Episode
+        app.searchLeft = true
         app.navigator.open(Destination.Details(card.detailsId, season = episode?.seasonNumber, episode = episode?.id))
     }
 

@@ -265,6 +265,12 @@ class AppState(
 
     var searchQuery by mutableStateOf("")
 
+    /** What Search found last, with what it was asked and by whom: there at once when Search is come back to from a title (B-339). */
+    internal var searchFound: Triple<Any?, String, SearchModel>? = null
+
+    /** A title was opened from Search's results; the next Search is the way back, and begins on that title. */
+    internal var searchLeft = false
+
     /** What Search looks in: everything, or movies or shows alone (B-057). Kept for the session. */
     var searchScope by mutableStateOf(SearchScope.ALL)
 
