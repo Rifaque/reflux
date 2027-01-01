@@ -1,0 +1,221 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
+package dev.reflux.android.playback
+
+import android.media.AudioTimestamp
+import android.media.AudioTrack
+import androidx.media3.common.PlaybackParameters
+import androidx.media3.common.util.Util
+import androidx.media3.exoplayer.audio.AudioOutput
+import androidx.media3.exoplayer.audio.AudioOutputProvider
+import androidx.media3.exoplayer.audio.AudioTrackAudioOutput
+import androidx.media3.exoplayer.audio.ForwardingAudioOutput
+import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
+import kotlin.math.abs
+
+/** Decoded sound keeps its place through a pause ([SoundAfterPause], B-139). Sound sent on undecoded, offloaded or tunnelled is left as it is. */
+internal class PausedOutputs(outputs: AudioOutputProvider) : ForwardingAudioOutputProvider(outputs) {
+    override fun getAudioOutput(config: AudioOutputProvider.OutputConfig): AudioOutput {
+        val output = super.getAudioOutput(config)
+        return if (output is AudioTrackAudioOutput && Util.isEncodingLinearPcm(config.encoding) && !config.isOffload && !config.isTunneling) PausedOutput(output) else output
+    }
+}
+
+/** Media3's [output], whose place is Media3's own but for the moments after a pause. */
+private class PausedOutput(private val output: AudioTrackAudioOutput) : ForwardingAudioOutput(output) {
+    private val track: AudioTrack = output.audioTrack
+    private val stamp = AudioTimestamp()
+    private val place = SoundAfterPause()
+    private var stopped = false
+
+    override fun play() {
+        super.play()
+        if (!stopped) place.play(now())
+    }
+
+    override fun pause() {
+        place.pause()
+        super.pause()
+    }
+
+    override fun stop() {
+        stopped = true
+        place.letGo()
+        super.stop()
+    }
+
+    override fun flush() {
+        stopped = false
+        place.reset()
+        super.flush()
+    }
+
+    override fun setPlaybackParameters(playbackParams: PlaybackParameters) {
+        super.setPlaybackParameters(playbackParams)
+        place.speed(output.playbackParameters.speed)
+    }
+
+    override fun getPositionUs(): Long {
+        val own = super.getPositionUs()
+        if (track.playState != AudioTrack.PLAYSTATE_PLAYING) return own
+        return place.at(now(), own, ::reading)
+    }
+
+    private fun reading(): SoundAfterPause.Reading {
+        val rate = track.sampleRate
+        val head = (track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) * 1_000_000 / rate
+        val said = track.getTimestamp(stamp)
+        return SoundAfterPause.Reading(head, if (said) stamp.framePosition * 1_000_000 / rate else null, stamp.nanoTime / 1_000, track.routedDevice?.id)
+    }
+
+    private fun now() = System.nanoTime() / 1_000
+}
+
+/**
+ * Where the sound is after a pause (B-139). Media3 forgets on a pause how long the output takes, goes by what the system states until the
+ * output's own times agree, believes the first two that do and looks again ten seconds later. On a Fire TV the first ones were 65 ms out; on
+ * a tablet and over Bluetooth the stated delay was some 200 ms out, and closing that took two seconds.
+ *
+ * While playing, the delay between what the output has taken and what it has presented is measured. After a pause the place is what the output
+ * has taken less that delay, until its own times have stayed on one line. Once Media3 has found the same line, its place is used again.
+ * A difference is closed by at most a tenth of the speed, as Media3 does. Without a measured delay, or after the sound went to another
+ * device, Media3's place is used throughout. Times are in microseconds.
+ */
+internal class SoundAfterPause {
+    /** What the output had taken, and presented at [presentedAtUs] if it says, and the device it plays on. */
+    class Reading(val takenUs: Long, val presentedUs: Long?, val presentedAtUs: Long, val device: Int?)
+
+    private val delays = ArrayDeque<Long>()
+    private var device: Int? = null
+    private var speed = 1f
+    private var playedUs = 0L
+    private var readUs = 0L
+
+    private var leading = false
+    private var begunWith: Long? = null
+    private val taken = ArrayDeque<Long>()
+    private val presented = ArrayDeque<Pair<Long, Long>>()
+    private var lastUs = 0L
+    private var lastPlaceUs: Long? = null
+
+    fun play(nowUs: Long) {
+        playedUs = nowUs
+        readUs = 0
+        leading = delays.isNotEmpty()
+        begin()
+    }
+
+    fun pause() {
+        leading = false
+    }
+
+    /** From here on Media3's place is the one: the end of the sound is told by its own rules. */
+    fun letGo() {
+        leading = false
+        delays.clear()
+    }
+
+    fun reset() {
+        letGo()
+        device = null
+        speed = 1f
+    }
+
+    fun speed(now: Float) {
+        if (now == speed) return
+        speed = now
+        taken.clear()
+        presented.clear()
+    }
+
+    /** The place at [nowUs], when Media3 says [ownUs]. */
+    fun at(nowUs: Long, ownUs: Long, reading: () -> Reading): Long {
+        if (!leading) {
+            if (nowUs - playedUs >= SETTLED_US && nowUs - readUs >= MEASURE_US) {
+                readUs = nowUs
+                measure(nowUs, reading())
+            }
+            return ownUs
+        }
+        if (nowUs - readUs >= READ_US) {
+            readUs = nowUs
+            val read = reading()
+            if (read.device != device) {
+                delays.clear()
+                leading = false
+                return ownUs
+            }
+            val first = begunWith ?: read.takenUs.also { begunWith = it }
+            // Until the output takes more, nothing moves. Its steps are some tens of milliseconds: the mean of several is taken.
+            if (read.takenUs != first || taken.isNotEmpty()) taken.addLimited(wall(read.takenUs) - nowUs, TAKEN)
+            if (read.presentedUs != null && read.presentedAtUs > playedUs && read.presentedAtUs != presented.lastOrNull()?.first) {
+                presented.addLast(read.presentedAtUs to wall(read.presentedUs) - read.presentedAtUs)
+                while (read.presentedAtUs - presented.first().first > LINE_US) presented.removeFirst()
+            }
+        }
+        val delay = delays.sorted()[delays.size / 2]
+        val head = begunWith ?: return ownUs
+        if (taken.isEmpty()) return media(wall(head) - delay).coerceAtLeast(0)
+
+        val line = line()
+        val own = line != null && abs(wall(ownUs) - nowUs - line) <= AGREED_US
+        val targetUs = if (own) ownUs else media(nowUs + (line ?: (taken.average().toLong() - delay)))
+        val last = lastPlaceUs
+        val placeUs = if (last == null || abs(targetUs - last) > JUMP_US) targetUs else {
+            val step = media(nowUs - lastUs)
+            targetUs.coerceIn(last + step - step / 10, last + step + step / 10)
+        }
+        lastUs = nowUs
+        lastPlaceUs = placeUs
+        if (own && placeUs == ownUs) leading = false
+        return placeUs.coerceAtLeast(0)
+    }
+
+    /** Where the output's own times lie, once they have kept to one line for long enough. */
+    private fun line(): Long? {
+        if (presented.size < LINE || presented.last().first - presented.first().first < LINE_US / 2) return null
+        val lines = presented.map { it.second }.sorted()
+        return lines[lines.size / 2].takeIf { lines.last() - lines.first() <= SPREAD_US }
+    }
+
+    private fun measure(nowUs: Long, read: Reading) {
+        if (read.device != device) {
+            delays.clear()
+            device = read.device
+        }
+        if (read.presentedUs == null || nowUs - read.presentedAtUs > FRESH_US) return
+        val delay = wall(read.takenUs) - nowUs - (wall(read.presentedUs) - read.presentedAtUs)
+        if (delay in 0..LONGEST_US) delays.addLimited(delay, DELAYS)
+    }
+
+    private fun begin() {
+        begunWith = null
+        taken.clear()
+        presented.clear()
+        lastPlaceUs = null
+    }
+
+    /** The output counts the film's time; lines are drawn in the wall's. */
+    private fun wall(mediaUs: Long) = (mediaUs / speed.toDouble()).toLong()
+    private fun media(wallUs: Long) = (wallUs * speed.toDouble()).toLong()
+
+    private fun ArrayDeque<Long>.addLimited(value: Long, limit: Int) {
+        if (size == limit) removeFirst()
+        addLast(value)
+    }
+
+    private companion object {
+        const val SETTLED_US = 1_000_000L
+        const val MEASURE_US = 250_000L
+        const val READ_US = 20_000L
+        const val FRESH_US = 300_000L
+        const val LONGEST_US = 3_000_000L
+        const val LINE_US = 500_000L
+        const val SPREAD_US = 20_000L
+        const val AGREED_US = 25_000L
+        const val JUMP_US = 1_000_000L
+        const val LINE = 6
+        const val DELAYS = 9
+        const val TAKEN = 15
+    }
+}

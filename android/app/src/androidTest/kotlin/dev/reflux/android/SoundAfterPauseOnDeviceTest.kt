@@ -135,17 +135,20 @@ class SoundAfterPauseOnDeviceTest {
             if (at is AudioTrack) return at.takeIf { it.state == AudioTrack.STATE_INITIALIZED && it.playState != AudioTrack.PLAYSTATE_STOPPED } ?: continue
             if (at is Array<*>) { at.filterNotNullTo(next); continue }
             var type: Class<*>? = at.javaClass
-            while (type != null && type.name.startsWith("androidx.media3.")) {
+            while (type != null && type.isPlayers()) {
                 for (field in type.declaredFields) {
                     if (field.type.isPrimitive || Modifier.isStatic(field.modifiers)) continue
                     val value = runCatching { field.isAccessible = true; field.get(at) }.getOrNull() ?: continue
-                    if (value is AudioTrack || value is Array<*> || value.javaClass.name.startsWith("androidx.media3.")) next += value
+                    if (value is AudioTrack || value is Array<*> || value.javaClass.isPlayers()) next += value
                 }
                 type = type.superclass
             }
         }
         return null
     }
+
+    /** Media3's, or the layer of Reflux's own over its output. */
+    private fun Class<*>.isPlayers() = name.startsWith("androidx.media3.") || name.startsWith("dev.reflux.android.playback.")
 
     private companion object {
         val BLUETOOTH = setOf(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_BLE_HEADSET, android.media.AudioDeviceInfo.TYPE_BLE_SPEAKER)
