@@ -53,7 +53,7 @@ private fun episode(show: String, number: Int, added: Long?) =
 
 /**
  * HOME-13's row of Recently Added (AC-HOME-13-1 to -3): every work within seven days of its date added, however many; where
- * those are fewer than eight, the newest before them until there are eight; newest first, none twice. A missing, zero or
+ * those are fewer than the row has room for, the newest before them until it is full (eight, where nothing says how wide it is); newest first, none twice. A missing, zero or
  * future date never makes a work eligible. The date is D-23's, unchanged: a server's own date, a file's earliest time in a
  * folder, a show's newest episode.
  */
@@ -127,6 +127,41 @@ class RecentlyAddedWindowTest {
     fun aLibraryAllFromOneReadingOrWithNoDatesHasNoRow() = runTest {
         read(DatedServer((1..12).map { film("Film $it", NOW - DAY) } + film("Unsaid", null)))
         assertNull(recentRow())
+    }
+
+    @Test
+    fun theRowIsFilledToWhatFitsAndNeverCutToIt() = runTest {
+        for ((fits, new, total) in listOf(
+            Triple(8, 3, 8), Triple(8, 8, 8), Triple(8, 12, 12), Triple(12, 5, 12), Triple(12, 12, 12), Triple(12, 15, 15),
+            Triple(16, 4, 16), Triple(16, 20, 20), Triple(3, 1, 3), Triple(16, 0, 16),
+        )) {
+            val library = Library(testDatabase()) { clock }
+            val server = DatedServer((1..30).map { film("Old ${"%02d".format(it)}", NOW - (7 + it) * DAY) } + films("New", new, NOW))
+            library.addSource(server, "test")
+            library.scan(server)
+            val row = library.home(fits = RowFits(fits, 2)).rows.first { it.id == "recent" }
+            assertEquals(names("New", 1..new) + names("Old", 1..(total - new)), row.entries.map { it.item.title }, "$fits fit, $new new")
+            assertEquals(when { new == 0 -> "The last added to your library, newest first"; total > new -> "Added to your library in the last 7 days, then the newest before them, newest first"; else -> "Added to your library in the last 7 days, newest first" }, row.reason)
+        }
+    }
+
+    @Test
+    fun wideCardsAreCountedAsWide() = runTest {
+        read(DatedServer(films("Old", 30, NOW - 30 * DAY) + films("New", 2, NOW)))
+        library.setHomeChoices(library.homeChoices().cards("recent", true))
+        assertEquals(6, library.home(fits = RowFits(12, 6)).rows.first { it.id == "recent" }.entries.size)
+    }
+
+    @Test
+    fun withoutRepeatsTheRowIsStillFilled() = runTest {
+        read(DatedServer(films("Old", 40, NOW - 30 * DAY) + films("New", 6, NOW)))
+        // Favorites stand above Recently Added and have two of the new and two of the old.
+        library.movies().filter { it.item.title in listOf("New 01", "New 02", "Old 01", "Old 02") }.forEach { library.setFavorite(it.item.id, true) }
+        library.setHomeChoices(library.homeChoices().copy(noRepeats = true))
+        val rows = library.home(fits = RowFits(12, 6)).rows
+        val above = rows.takeWhile { it.id != "recent" }.flatMap { row -> row.entries.map { it.item.title } }.toSet()
+        val row = rows.first { it.id == "recent" }.entries.map { it.item.title }
+        assertEquals((names("New", 1..6) + names("Old", 1..40)).filter { it !in above }.take(12), row)
     }
 
     @Test

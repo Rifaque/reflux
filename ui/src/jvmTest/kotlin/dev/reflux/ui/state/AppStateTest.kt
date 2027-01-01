@@ -201,7 +201,7 @@ class AppStateTest {
         runCurrent()
         assertNull(app.playback)
         assertTrue(assertNotNull(app.notice).contains("playback engine"))
-        assertFalse(world.library.homeModel().empty)
+        assertFalse(world.library.homeModel(dev.reflux.library.RowFits(8, 4)).empty)
     }
 
     @Test
@@ -224,14 +224,14 @@ class AppStateTest {
         val world = TestWorld()
         val platform = FakePlatform()
         val app = appState(world, platform)
-        assertTrue(world.library.homeModel().empty)
+        assertTrue(world.library.homeModel(dev.reflux.library.RowFits(8, 4)).empty)
         platform.chooseFolder = {
             world.file("Heat (1995)/Heat.1995.1080p.mkv")
             FolderChoice.Added(world.source.descriptor.id)
         }
 
         app.addFolder().join() // scanning reads the folder on real I/O threads
-        val home = world.library.homeModel()
+        val home = world.library.homeModel(dev.reflux.library.RowFits(8, 4))
         assertEquals("Heat", home.featured?.title)
         assertEquals(listOf("movies"), home.rows.map { it.id })
     }

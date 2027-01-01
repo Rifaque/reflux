@@ -57,7 +57,10 @@ internal object HomeRules {
     /** How long a work stays in Recently Added after its date added (AC-HOME-02-5, D-23), the last day included. */
     const val RECENTLY_ADDED_DAYS = 7
 
-    /** Where fewer were added within those days, Recently Added goes on with older ones up to this many (AC-HOME-13-2). */
+    /**
+     * Where fewer were added within those days, Recently Added goes on with older ones until the row is full (AC-HOME-13-2): as many
+     * as fit side by side, or this many where nothing says how wide the page is.
+     */
     const val RECENTLY_ADDED_MINIMUM = 8
     const val WATCHED_DAYS = 60
     const val GEM_RATING = 8.0
@@ -103,19 +106,27 @@ internal object HomeRules {
      * [rows], as they are shown from the top, with no film or show twice (Beta 6, item 47): the first row that has it keeps it. An episode
      * counts as its show, and works are told apart by their identity in the library, never by their names. A row that is a whole
      * keeps everything, and counts for the rows after it: what one is in the middle of, new episodes, and a collection. Each other row is filled
-     * from what is further back in it, to [rowLimit]; one with nothing of its own left goes, since all of it is above.
+     * from what is further back in it, to [rowLimit]; one with nothing of its own left goes, since all of it is above. Recently Added keeps all
+     * that is [recent], and is filled to [fill].
      */
-    fun withoutRepeats(rows: List<HomeRow>, rowLimit: Int): List<HomeRow> {
+    fun withoutRepeats(rows: List<HomeRow>, rowLimit: Int, fill: Int = RECENTLY_ADDED_MINIMUM, recent: (LibraryEntry) -> Boolean = { true }): List<HomeRow> {
         val seen = HashSet<MediaId>()
         fun work(entry: LibraryEntry) = (entry.item as? Episode)?.showId ?: entry.item.id
         return rows.mapNotNull { row ->
             val section = HomeSection.of(row.id)
             val whole = section in WHOLE_ROWS || row.id.startsWith(ChosenRow.Kind.COLLECTION.key + ":")
             val entries = if (whole) row.entries else row.entries.filter { work(it) !in seen }
-            val shown = if (section == HomeSection.RECENT) entries else entries.take(rowLimit)
+            val shown = entries.take(if (section == HomeSection.RECENT) maxOf(fill, entries.count(recent)) else rowLimit)
             shown.mapTo(seen, ::work)
             if (shown.isEmpty()) null else row.copy(entries = shown)
         }
+    }
+
+    /** What Recently Added says of itself: [size] works, [inWindow] of them from its days. */
+    fun recentReason(inWindow: Int, size: Int): String = when {
+        inWindow >= size -> "Added to your library in the last $RECENTLY_ADDED_DAYS days, newest first"
+        inWindow > 0 -> "Added to your library in the last $RECENTLY_ADDED_DAYS days, then the newest before them, newest first"
+        else -> "The last added to your library, newest first"
     }
 
     private val WHOLE_ROWS = setOf(HomeSection.CONTINUE, HomeSection.NEW_EPISODES, HomeSection.COLLECTIONS)

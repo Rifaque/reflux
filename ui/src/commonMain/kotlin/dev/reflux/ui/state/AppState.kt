@@ -526,6 +526,18 @@ class AppState(
         return attempt("That couldn't be saved. Try again.") { read { setProfileSetting(NEXT_EPISODE, if (on) null else "off") } }
     }
 
+    /** How long Home's featured title stays before the next: the open profile's choice. */
+    var heroInterval by mutableStateOf(HeroInterval.USUAL)
+        private set
+
+    fun chooseHeroInterval(interval: HeroInterval): Job {
+        heroInterval = interval
+        return attempt("That couldn't be saved. Try again.") { read { setProfileSetting(HERO_INTERVAL, interval.takeIf { it != HeroInterval.USUAL }?.kept) } }
+    }
+
+    /** Whether Reflux's window can be seen: false while it is minimised or the app is out of sight. What moves by itself waits then. */
+    var windowShown by mutableStateOf(true)
+
     fun setMediaAtmosphere(on: Boolean): Job {
         mediaAtmosphere = on
         // The open profile's own: another profile that never chose has the device's (PROF-05).
@@ -2568,6 +2580,7 @@ class AppState(
             profileLessMotion = motion
             mediaAtmosphere = atmosphere
             playsNextEpisode = loaded.third.nextEpisode
+            heroInterval = loaded.third.heroInterval
         }
         if (before != null && before != activeProfile?.id) {
             keptPages.clear()
@@ -3105,7 +3118,7 @@ class AppState(
     private fun Library.profilePreferences(): ProfilePreferences {
         val atmosphere = (profileSetting(MEDIA_ATMOSPHERE) ?: setting(MEDIA_ATMOSPHERE)) == "on"
         val recent = setting(RECENT_PROFILES).orEmpty().split(',').filter { it.isNotBlank() }.map(::ProfileId)
-        return ProfilePreferences(ProfilePlayback.decode(profileSetting(ProfilePlayback.KEY)), atmosphere, profileSetting(PROFILE_CONTRAST) == "on", profileSetting(PROFILE_MOTION) == "on", recent, setting(ASK_AT_START) == "on", profileSetting(NEXT_EPISODE) != "off")
+        return ProfilePreferences(ProfilePlayback.decode(profileSetting(ProfilePlayback.KEY)), atmosphere, profileSetting(PROFILE_CONTRAST) == "on", profileSetting(PROFILE_MOTION) == "on", recent, setting(ASK_AT_START) == "on", profileSetting(NEXT_EPISODE) != "off", HeroInterval.of(profileSetting(HERO_INTERVAL)))
     }
 
     /** Why the PIN given to delete a profile was not accepted, for the question that asked for it; null when none was refused. */
@@ -3263,8 +3276,8 @@ fun <T> AppState.pageState(page: String, vararg keys: Any?, changes: () -> Any =
  * connection, so a read started beside the kept Home's makes both slow, and the kept Home then comes after the read it was to stand in for.
  */
 @Composable
-internal fun <T> AppState.pageStateAfter(page: String, ready: () -> Boolean, atMostMs: Long = READY_WAIT_MS, block: Library.() -> T): State<T?> =
-    readState(listOf(page), emptyArray(), { revision }, block, ready = ready, readyWaitMs = atMostMs)
+internal fun <T> AppState.pageStateAfter(page: String, ready: () -> Boolean, atMostMs: Long = READY_WAIT_MS, changes: () -> Any = { revision }, block: Library.() -> T): State<T?> =
+    readState(listOf(page), emptyArray(), changes, block, ready = ready, readyWaitMs = atMostMs)
 
 /**
  * One read at a time (HOME-07, PERF-05). A change during a read does not stop it, since a library read cannot be stopped and its
@@ -3358,6 +3371,21 @@ fun <T> AppState.offlineState(vararg keys: Any?, block: Library.() -> T): State<
 /** Where the Media Atmosphere choice is kept ([Library.setting]). */
 internal const val MEDIA_ATMOSPHERE = "appearance.mediaAtmosphere"
 internal const val NEXT_EPISODE = "playback.nextEpisode"
+internal const val HERO_INTERVAL = "home.heroInterval"
+
+/** How long Home's featured title stays before it changes by itself; [OFF], it changes only when the viewer changes it. */
+enum class HeroInterval(val seconds: Int?) {
+    OFF(null), FIVE(5), USUAL(8), TWELVE(12), TWENTY(20), THIRTY(30);
+
+    val millis: Long? get() = seconds?.let { it * 1_000L }
+    val kept: String get() = seconds?.toString() ?: "off"
+    val words: String get() = seconds?.let { "$it s" } ?: "Off"
+
+    companion object {
+        /** What is kept under [HERO_INTERVAL]; the usual for nothing, and for what this version does not know. */
+        fun of(kept: String?): HeroInterval = entries.firstOrNull { it.kept == kept } ?: USUAL
+    }
+}
 
 /** A profile asks for more contrast, or less motion, than the device does (PROF-05). */
 /** Which profiles were open, last first, and whether Reflux asks who is watching at every start: of the device (PROF-06, PROF-10). */
@@ -3370,7 +3398,7 @@ internal const val HDR_OUTPUT = "playback.hdrOutput"
 internal const val PROFILE_CONTRAST = "appearance.moreContrast"
 internal const val PROFILE_MOTION = "appearance.lessMotion"
 
-private data class ProfilePreferences(val languages: ProfilePlayback, val atmosphere: Boolean, val contrast: Boolean, val motion: Boolean, val recent: List<ProfileId>, val askAtStart: Boolean, val nextEpisode: Boolean)
+private data class ProfilePreferences(val languages: ProfilePlayback, val atmosphere: Boolean, val contrast: Boolean, val motion: Boolean, val recent: List<ProfileId>, val askAtStart: Boolean, val nextEpisode: Boolean, val heroInterval: HeroInterval)
 
 /** The interface's size, a device setting (RC 1 Part 2, O). */
 internal const val UI_SCALE = "appearance.uiScale"

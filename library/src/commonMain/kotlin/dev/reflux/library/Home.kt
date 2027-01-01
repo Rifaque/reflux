@@ -207,6 +207,11 @@ internal fun Library.newEpisodeCards(startedShows: Set<MediaId>, limit: Int): Li
     return entries(ids.mapNotNull(byId::get)).filter { it.watchState?.completed != true }.take(limit)
 }
 
+/** How many cards stand side by side in a row of Home, whole, as it is laid out now: [posters], or [wide] ones. */
+data class RowFits(val posters: Int, val wide: Int) {
+    fun of(wide: Boolean): Int = (if (wide) this.wide else posters).coerceAtLeast(1)
+}
+
 /** How many released works Latest reads for each place in it, so that a show's several episodes still leave a full row. */
 private const val LATEST_READ_FACTOR = 5
 
@@ -217,7 +222,12 @@ private const val LATEST_READ_FACTOR = 5
  * is here a function of the profile and the day: the same library, viewer and day give the same Home, and the next day may differ.
  * Empty rows are omitted; the profile's layout then puts the rest in its order.
  */
-fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(profileSetting(HomeLayout.KEY))): HomeFeed {
+fun Library.home(
+    rowLimit: Int = 20,
+    layout: HomeLayout = HomeLayout.decode(profileSetting(HomeLayout.KEY)),
+    /** How many cards the page has room for side by side, where it knows: what Recently Added is filled up to. */
+    fits: RowFits = RowFits(HomeRules.RECENTLY_ADDED_MINIMUM, HomeRules.RECENTLY_ADDED_MINIMUM),
+): HomeFeed {
     val shown = layout.shown.toSet()
     fun wanted(section: HomeSection) = section in shown
     val viewer = activeProfile().value
@@ -240,21 +250,21 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
     // Over every date, not the newest few: many works copied together lately are still recent beside an older library.
     val datesSay = HomeRules.spread(dates.mapNotNull { it.dated_at }, dates.mapNotNull { it.seen_at })
     // Recently Added (HOME-13): every work whose date added (D-23, unchanged) is within the window, and where those are fewer
-    // than [HomeRules.RECENTLY_ADDED_MINIMUM], the newest before it until there are that many. A work without a usable date
+    // than the page has room for side by side ([fits]), the newest before it until the row is full. A work without a usable date
     // (none, zero, in the future: kept as no date) is never in it, however lately it was first seen.
     val since = time - HomeRules.RECENTLY_ADDED_DAYS * DAY_MS
     // Newest first already, equal dates in the query's order.
     val dated = dates.filter { row -> row.dated_at?.let { at -> at <= time } == true }
     val inWindow = dated.count { it.dated_at!! >= since }
-    val recent = if (!datesSay) emptyList() else dated.take(maxOf(inWindow, HomeRules.RECENTLY_ADDED_MINIMUM)).map { it.owner }.let { order ->
+    val choices = homeChoices()
+    val fill = fits.of(wide = choices.cardsOf(HomeSection.RECENT.key) ?: HomeSection.RECENT.usuallyWide)
+    // Without repeats, what a row above has is made up for, as in the other rows.
+    val spare = if (choices.noRepeats) fill * HomeRules.SPARE else fill
+    val recent = if (!datesSay) emptyList() else dated.take(maxOf(inWindow, spare)).map { it.owner }.let { order ->
         val items = itemsByIds(order).associateBy { it.id.value }
         entries(order.mapNotNull(items::get))
     }
-    val recentReason = when {
-        inWindow >= recent.size -> "Added to your library in the last ${HomeRules.RECENTLY_ADDED_DAYS} days, newest first"
-        inWindow > 0 -> "Added to your library in the last ${HomeRules.RECENTLY_ADDED_DAYS} days, then the newest before them, newest first"
-        else -> "The last added to your library, newest first"
-    }
+    fun LibraryEntry.inWindow() = addedAt[item.id]?.let { it >= since } == true
     // The hero features the shows with something new; the row of New Episodes is the episodes themselves (D-72).
     val newEpisodes = if (datesSay) HomeRules.newEpisodes(shows, addedAt, time) else emptyList()
     val newEpisodeCards = newEpisodeCards(shows.filter { it.started }.mapTo(HashSet()) { it.item.id }, rowLimit)
@@ -288,7 +298,7 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         )
     }
     add(HomeSection.UNSEEN_FAVORITES, "waiting", "Favorites Not Yet Watched", HomeRules.unwatchedFavorites(favorites), "Your favorites that you have not finished", minimum = HomeRules.DISCOVERY_MINIMUM)
-    if (wanted(HomeSection.RECENT)) candidates += RowCandidate("recent", "Recently Added", recent, recentReason, keepsItsContent = true)
+    if (wanted(HomeSection.RECENT)) candidates += RowCandidate("recent", "Recently Added", recent, HomeRules.recentReason(0, recent.size), keepsItsContent = true)
     // Latest (HOME-09), one of Home's fixed rows: judged with Recently Added, and its start is kept, since its order is its meaning.
     // Like the library's other rows it waits for [HomeRules.DISCOVERY_MINIMUM] works: one dated film at the top of Home says nothing.
     if (wanted(HomeSection.LATEST)) {
@@ -343,7 +353,6 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
     // The profile's own layout (L): its sections in its order, those it hid left out. The hero is not a section.
     val rank = layout.shown.withIndex().associate { it.value to it.index }
     // Without repeats, each row is read further than it is shown: what a row above has is made up for (Beta 6, item 47).
-    val choices = homeChoices()
     val read = if (choices.noRepeats) rowLimit * HomeRules.SPARE else rowLimit
     val arranged = HomeRules.compose(candidates, read, apart = !choices.noRepeats)
         .withIndex().sortedWith(compareBy({ HomeSection.of(it.value.id)?.let(rank::get) ?: Int.MAX_VALUE }, { it.index })).map { it.value }
@@ -361,7 +370,11 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         ),
         day, viewer,
     )
-    val rows = customiseHome(arranged, layout, reading, read, listed, choices).let { if (choices.noRepeats) HomeRules.withoutRepeats(it, rowLimit) else it }
+    val rows = customiseHome(arranged, layout, reading, read, listed, choices).let { if (choices.noRepeats) HomeRules.withoutRepeats(it, rowLimit, fill) { entry -> entry.inWindow() } else it }
+        .map { row ->
+            if (HomeSection.of(row.id) != HomeSection.RECENT) row
+            else row.copy(reason = HomeRules.recentReason(row.entries.count { it.inWindow() }, row.entries.size))
+        }
     genresOnHome.update { it + (viewer to rows.filter { it.id.startsWith("genre:") }.mapTo(HashSet()) { row -> row.title }) }
     return HomeFeed(hero, rows)
 }

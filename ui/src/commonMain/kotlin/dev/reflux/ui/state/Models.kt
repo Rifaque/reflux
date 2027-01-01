@@ -168,9 +168,9 @@ data class HomeModel(
 /** Called before Home is read in full: a test holds the read here to see what is drawn meanwhile (HOME-11). */
 internal var beforeHomeRead: (() -> Unit)? = null
 
-internal fun Library.homeModel(): HomeModel {
+internal fun Library.homeModel(fits: dev.reflux.library.RowFits): HomeModel {
     beforeHomeRead?.invoke()
-    val feed = home()
+    val feed = home(fits = fits)
     // The next start draws this at once (HOME-11); a failure to keep it is not a failure to show Home.
     runCatching { keepHome(feed) }
     return homeModel(feed)

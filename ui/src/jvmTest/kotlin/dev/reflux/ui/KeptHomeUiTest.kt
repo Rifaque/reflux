@@ -60,7 +60,7 @@ class KeptHomeUiTest {
     @Test
     fun theKeptHomeIsDrawnWhileTheFullReadIsStillWaiting() {
         val world = populated()
-        world.library.homeModel()
+        world.library.homeModel(dev.reflux.library.RowFits(8, 4))
         holdTheRead()
         screen(world) {
             awaitText("Recently Added")
@@ -81,7 +81,7 @@ class KeptHomeUiTest {
     @Test
     fun theReadReplacesItInPlaceKeepingFocusAndTheHero() {
         val world = populated()
-        world.library.homeModel()
+        world.library.homeModel(dev.reflux.library.RowFits(8, 4))
         // Something the kept Home does not have: the read brings its row.
         world.library.setFavorite(world.library.movies().first().item.id, true)
         holdTheRead()
@@ -103,7 +103,7 @@ class KeptHomeUiTest {
     @Test
     fun anotherProfileIsNeverShownWhatWasKeptForThisOne() {
         val world = populated()
-        world.library.homeModel()
+        world.library.homeModel(dev.reflux.library.RowFits(8, 4))
         val other = world.library.createProfile("Sam")
         world.library.switchProfile(other)
         holdTheRead()
@@ -118,7 +118,7 @@ class KeptHomeUiTest {
         val world = populated()
         world.library.setGuestEnabled(true)
         assertNotNull(world.library.startGuest())
-        world.library.homeModel()
+        world.library.homeModel(dev.reflux.library.RowFits(8, 4))
         assertNull(world.library.profileSetting("home.kept"), "nothing of the guest's Home is written")
         assertNull(world.library.keptHomeFeed())
     }
@@ -126,7 +126,7 @@ class KeptHomeUiTest {
     @Test
     fun theFullReadBeginsOnlyOnceTheKeptHomeIsDrawn() {
         val world = populated()
-        world.library.homeModel()
+        world.library.homeModel(dev.reflux.library.RowFits(8, 4))
         val open = java.util.concurrent.atomic.AtomicReference<AppState?>(null)
         val shownWhenItBegan = java.util.concurrent.atomic.AtomicReference<Boolean?>(null)
         beforeHomeRead = {
@@ -146,7 +146,7 @@ class KeptHomeUiTest {
     @Test
     fun theKeptHomeIsReadOnceInAStart() {
         val world = populated()
-        world.library.homeModel()
+        world.library.homeModel(dev.reflux.library.RowFits(8, 4))
         val said = mutableListOf<String>()
         StartTrace.follow(StartLog(0, { 0 }, guard = { it() }, say = { synchronized(said) { said += it } }))
         screen(world) {

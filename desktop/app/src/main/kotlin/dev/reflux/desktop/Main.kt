@@ -386,6 +386,8 @@ internal fun runReflux(
                     override fun windowGainedFocus(event: WindowEvent) = platform.refreshAccessibility()
                 }
                 window.addWindowFocusListener(settings)
+                val shown = java.awt.event.WindowStateListener { app.windowShown = it.newState and java.awt.Frame.ICONIFIED == 0 }
+                window.addWindowStateListener(shown)
                 onStarted(
                     RunningReflux(
                         app, window, leave,
@@ -396,6 +398,7 @@ internal fun runReflux(
                 )
                 onDispose {
                     window.removeWindowFocusListener(settings)
+                    window.removeWindowStateListener(shown)
                     displays.close()
                     controllers?.close()
                     platform.closeMasterVolume()

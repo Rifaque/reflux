@@ -755,7 +755,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (begun) platform.player?.wake()
+        if (!begun) return
+        platform.player?.wake()
+        app.windowShown = true
     }
 
     override fun onResume() {
@@ -773,6 +775,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         if (!begun) return
+        app.windowShown = false
         // Leaving Reflux asks for the PIN on return, for a profile that chose so.
         app.leftReflux()
         // Nothing keeps playing unseen: an activity in a floating window is not stopped, one that was

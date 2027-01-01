@@ -125,7 +125,7 @@ class ScreenEntryPerformanceTest {
         model("details of a 50-episode show") { world.library.detailsModel(firstShow, device) }
         model("its identification status") { world.library.identificationStatus(firstShow) }
         model("details of a film") { world.library.detailsModel(firstFilm, device) }
-        model("Home") { world.library.homeModel() }
+        model("Home") { world.library.homeModel(dev.reflux.library.RowFits(8, 4)) }
         lines.take(2).forEach { println("PERF $it") }
         File("build/perf").apply { mkdirs() }.resolve("screens.txt").writeText(lines.joinToString("\n") + "\n")
         world.delete()

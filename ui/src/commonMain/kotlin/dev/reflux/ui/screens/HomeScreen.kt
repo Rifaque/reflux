@@ -117,6 +117,12 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.zIndex
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerType
@@ -145,7 +151,24 @@ import dev.reflux.ui.components.EmptyState
 /** Room a screen leaves above its first content so it starts below the floating navigation bar. */
 
 @Composable
-internal fun HomeScreen(app: AppState) {
+internal fun HomeScreen(app: AppState) = dev.reflux.ui.components.SettledRoom(Modifier.fillMaxSize()) { maxWidth, maxHeight -> HomePage(app, maxWidth, maxHeight) }
+
+/**
+ * How many cards a row of Home [width] wide has room for, whole, between its margins. Measured, never taken from the kind of device: the
+ * window, the sidebar, the size of the interface and of the cards all change it.
+ */
+internal fun rowFits(width: Dp, layout: dev.reflux.design.LayoutProfile): dev.reflux.library.RowFits {
+    val room = width - layout.safeMarginDp.dp * 2 + layout.gutterDp.dp
+    // A card that is cut by less than a pixel's rounding is whole.
+    fun of(card: Dp) = ((room + 0.5.dp) / (card + layout.gutterDp.dp)).toInt().coerceAtLeast(1)
+    return dev.reflux.library.RowFits(of(layout.posterWidthDp.dp), of((layout.posterWidthDp * 1.9f).dp))
+}
+
+/** How long the window keeps its size before Home is read again for it: a resize under way reads nothing. */
+private const val FITS_SETTLE_MS = 300L
+
+@Composable
+private fun HomePage(app: AppState, maxWidth: Dp, maxHeight: Dp) {
     remember { StartTrace.mark("home asked") }
     // What was kept from the last Home, drawn while the full read runs and replaced by it in place (HOME-11). Not read when the
     // page is already kept in memory; read once, from the start (AppState.start), for whoever is open, and never drawn for another.
@@ -155,9 +178,17 @@ internal fun HomeScreen(app: AppState) {
     // first composition the full read made the kept Home come after the read it was to stand in for.
     // Only the open profile's kept Home is ever drawn.
     val keptModel = { kept?.takeIf { wantsKept && it.viewer.let { viewer -> viewer == null || app.activeProfile.let { p -> p == null || p.id == viewer } } }?.model }
-    val model by app.pageStateAfter("home", ready = { !wantsKept || kept != null && (keptModel() == null || app.homeIsShown) }) {
+    // Recently Added is filled as far as the page is wide, so Home is read again when a row holds more cards, or fewer.
+    val wide = rowFits(maxWidth - LocalChromeInsets.current.contentStart, LocalLayout.current)
+    var fits by remember { mutableStateOf(wide) }
+    LaunchedEffect(wide) {
+        if (wide == fits) return@LaunchedEffect
+        kotlinx.coroutines.delay(FITS_SETTLE_MS)
+        fits = wide
+    }
+    val model by app.pageStateAfter("home", ready = { !wantsKept || kept != null && (keptModel() == null || app.homeIsShown) }, changes = { app.revision to fits }) {
         StartTrace.mark("home read began")
-        homeModel().also { StartTrace.mark("home read") }
+        homeModel(fits).also { StartTrace.mark("home read") }
     }
     // Reading a large library on a cold start is a genuine wait: the loader, which shows only if it lasts (DESIGN.md,
     // "Motion language").
@@ -170,7 +201,7 @@ internal fun HomeScreen(app: AppState) {
         app.homeShown()
     }
     if (home.empty) return EmptyLibrary(app, home.sources)
-    dev.reflux.ui.components.SettledRoom(Modifier.fillMaxSize()) { maxWidth, maxHeight ->
+    Box(Modifier.fillMaxSize()) {
         // The hero leaves the first row in view, so Home never opens on artwork alone (HOME-06, HOME-08): a share of the
         // window's height that depends on what the window is.
         val form = LocalLayout.current.formFactor
@@ -522,6 +553,43 @@ internal class HeroSwipe {
     var settling: kotlinx.coroutines.Job? = null
 }
 
+/** Where the two pictures of a swipe meet: the right edge of the one on the left. */
+private fun HeroSwipe.seam(): Float = if (offset <= 0f) width + offset else offset
+
+/**
+ * How wide the change from one picture to the other is at [seam] of [width]: nothing where a swipe begins and ends, so that it neither
+ * starts nor stops with a jump, and up to two fifths of the hero between. Never more than what the picture on the right covers there.
+ */
+internal fun heroBlend(seam: Float, width: Float): Float =
+    minOf(width * HERO_BLEND, seam * (1f - HERO_TRAIL), (width - seam) * 2f).coerceAtLeast(0f)
+
+private const val HERO_BLEND = 0.4f
+
+/** How much of its way the picture on the right moves: less than the finger, so that it reaches under the other's edge. */
+private const val HERO_TRAIL = 0.3f
+
+/** The picture on the left of a swipe: it moves with the finger. */
+private fun Modifier.heroUnder(swipe: HeroSwipe): Modifier = graphicsLayer { translationX = swipe.seam() - swipe.width }
+
+/**
+ * The picture on the right of a swipe, over the other: it comes out of it softly along [heroBlend], where two pictures set edge to
+ * edge showed a hard line. Both stay sharp. Drawn on its own first, only while a swipe is on.
+ */
+private fun Modifier.heroOver(swipe: HeroSwipe): Modifier = graphicsLayer {
+    translationX = swipe.seam() * HERO_TRAIL
+    compositingStrategy = CompositingStrategy.Offscreen
+}.drawWithContent {
+    drawContent()
+    val seam = swipe.seam()
+    val blend = heroBlend(seam, swipe.width)
+    // In this picture's own place, which has moved already.
+    val end = seam * (1f - HERO_TRAIL)
+    drawRect(if (blend < 1f) Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), end - 1f, end) else Brush.horizontalGradient(*HeroBlendStops, startX = end - blend, endX = end), blendMode = BlendMode.DstIn)
+}
+
+/** Slow at both ends, so that neither shows as a line. */
+private val HeroBlendStops = Array(9) { val at = it / 8f; at to Color.Black.copy(alpha = at * at * (3 - 2 * at)) }
+
 /** How far a drag must go, of the hero's width, to take the next; and how fast a flick, in dp a second, that takes it at once. */
 internal const val HERO_SWIPE_SHARE = 1f / 3f
 internal const val HERO_FLICK_DP = 600f
@@ -635,7 +703,7 @@ private fun rememberHeroPicture(card: MediaCard?, aspect: Float, width: Dp): Her
     return card?.let { HeroPicture(it.title, image, poster) }
 }
 
-/** How long a suggestion stays before the next, without an interaction. */
+/** How long a suggestion stays before the next, without an interaction, until a profile chooses for itself ([HeroInterval]). */
 internal const val HERO_DWELL_MS = 8_000L
 
 /** The work Home opens on, over its backdrop (or one generated in the color of its poster, or its title). */
@@ -670,11 +738,17 @@ private fun Hero(
     // Focus anywhere in the hero holds it, as the pointer over it and a finger on it do (AC-HOME-06-10); each lets go into a whole
     // new wait, never a change at once.
     var focusedIn by remember { mutableStateOf(false) }
-    val rotates = carousel.count > 1 && !reduce && !accessibility.screenReader && !carousel.paused && !hovered && !focusedIn && !carousel.held
-    LaunchedEffect(rotates, carousel.current, carousel.interactions) {
-        if (!rotates) return@LaunchedEffect
-        kotlinx.coroutines.delay(HERO_DWELL_MS)
-        if (onScreen()) carousel.advance()
+    val dwell = app.heroInterval.millis
+    val rotates = dwell != null && carousel.count > 1 && !reduce && !accessibility.screenReader && !carousel.paused && !hovered && !focusedIn && !carousel.held
+    LaunchedEffect(rotates, dwell, carousel.current, carousel.interactions) {
+        if (!rotates || dwell == null) return@LaunchedEffect
+        // A whole wait in sight: one that is scrolled away, or whose window is not shown, begins it again when it is back.
+        snapshotFlow { onScreen() && app.windowShown }.collectLatest { seen ->
+            if (seen) {
+                kotlinx.coroutines.delay(dwell)
+                carousel.advance()
+            }
+        }
     }
     // Which side a drag is showing from: only a change of side recomposes, never a move of the finger.
     val side by remember { derivedStateOf { if (swipe.offset > 0f) -1 else if (swipe.offset < 0f) 1 else 0 } }
@@ -713,7 +787,7 @@ private fun Hero(
             val live = slide.picture
             val pictures = remember { HashMap<Any, HeroPicture>() }
             androidx.compose.runtime.SideEffect { pictures[card.id] = live }
-            Box(Modifier.matchParentSize().graphicsLayer { translationX = swipe.offset }) {
+            Box(Modifier.matchParentSize().then(if (beside == null) Modifier else if (side > 0) Modifier.heroUnder(swipe) else Modifier.zIndex(1f).heroOver(swipe))) {
                 androidx.compose.animation.Crossfade(
                     card.id, Modifier.matchParentSize(),
                     animationSpec = if (carousel.slid) snap() else Motion.heroPicture.tween(), label = "hero",
@@ -723,7 +797,7 @@ private fun Hero(
                 }
             }
             if (beside != null) {
-                Box(Modifier.matchParentSize().graphicsLayer { translationX = swipe.offset - sign(swipe.offset) * swipe.width }) {
+                Box(Modifier.matchParentSize().then(if (side > 0) Modifier.zIndex(1f).heroOver(swipe) else Modifier.heroUnder(swipe))) {
                     ArtworkImage(beside.picture.image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) { TitleBackdrop(beside.picture.title, poster = beside.picture.poster) }
                 }
             }
