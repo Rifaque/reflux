@@ -72,7 +72,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
         Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
             KindRow(app, current, "New episodes, seasons and films", "A show that gains several episodes is one message that grows.", listOf(NewsKind.EPISODE_ADDED, NewsKind.SEASON_ADDED, NewsKind.MOVIE_ADDED, NewsKind.LIBRARY_UPDATED))
             KindRow(app, current, "Downloads finished or failed", "Told once, with the reason when one fails.", listOf(NewsKind.DOWNLOAD_COMPLETED, NewsKind.DOWNLOAD_FAILED))
-            KindRow(app, current, "A source stops answering, or comes back", "After several missed checks, once for each outage. Off until you turn it on.", listOf(NewsKind.SOURCE_UNAVAILABLE, NewsKind.SOURCE_RESTORED, NewsKind.SIGN_IN_ENDED))
+            KindRow(app, current, "A source stops answering, or comes back", "After several missed checks, once for each outage.", listOf(NewsKind.SOURCE_UNAVAILABLE, NewsKind.SOURCE_RESTORED, NewsKind.SIGN_IN_ENDED))
         }
     })
     add(Setting("notifications-sources", "Sources to hear about", "$words source server folder", SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE, group = "news") { modifier ->
@@ -84,7 +84,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
         Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
             shown.forEach { source ->
                 val heard = source.id.value !in current.mutedSources
-                SwitchRow(source.displayName, "A source you mute gives no message; what arrives still appears in New in your library.", heard) { app.setSourceMuted(source.id.value, heard) }
+                SwitchRow(source.displayName, "Muted, what arrives still appears in New in your library.", heard) { app.setSourceMuted(source.id.value, heard) }
             }
         }
     })
@@ -98,7 +98,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
                 change(current.copy(unmeteredOnly = !current.unmeteredOnly))
             }
             val quiet = current.quietFromMinute != null
-            SwitchRow("Quiet hours", "Nothing is shown from 22:00 to 07:00; it waits in New in your library and is told after.", quiet) {
+            SwitchRow("Quiet hours", "Nothing is shown from 22:00 to 07:00. You are told after.", quiet) {
                 change(if (quiet) current.copy(quietFromMinute = null, quietToMinute = null) else current.copy(quietFromMinute = QUIET_FROM, quietToMinute = QUIET_TO))
             }
         }

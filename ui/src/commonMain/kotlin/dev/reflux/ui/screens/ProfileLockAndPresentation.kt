@@ -15,6 +15,7 @@ import dev.reflux.library.OpeningPage
 import dev.reflux.library.idleLock
 import dev.reflux.library.libraryPresentation
 import dev.reflux.library.locksOnLeaving
+import dev.reflux.ui.components.Segments
 import dev.reflux.ui.components.Tab
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.chooseIdleLock
@@ -35,15 +36,13 @@ internal fun IdleLockChoices(app: AppState, modifier: Modifier = Modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Ask for the PIN again", style = LocalTypography.current.bodyStrong)
             Text(
-                "After this long without anything pressed or touched. It never asks while something plays, and starts counting when it stops.",
+                "After this long without a press or a touch. Never while something plays.",
                 style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (choice in IdleLock.entries) Tab(idleWords(choice), idle == choice, if (idle == choice) modifier else Modifier) { app.chooseIdleLock(choice) }
-            }
+            Segments("Ask for the PIN again", IdleLock.entries.map { it to idleWords(it) }, idle, modifier) { app.chooseIdleLock(it) }
             SwitchRow(
                 "Also when Reflux is left",
-                "Ask for the PIN when Reflux is sent to the background or the computer is locked, and show nothing of this profile in the list of recent applications.",
+                "When Reflux goes to the background or the computer is locked. Recent applications then show nothing of this profile.",
                 leaving,
             ) { app.chooseLockOnLeaving(!leaving) }
         }
@@ -70,7 +69,7 @@ internal fun LibraryPresentationChoices(app: AppState, modifier: Modifier = Modi
             PicturedChoice("Cards", cardShapes(layout), now.shape) { app.choosePresentation(now.copy(shape = it)) }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 PicturedChoice("Captions", captionStyles(layout), now.captions) { app.choosePresentation(now.copy(captions = it)) }
-                Text("Cards and captions are for your library's pages and Home's posters. A card without a caption still has its name read aloud.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                Text("Screen readers still read the name of a card without a caption.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
             }
             Group("Open on", OpeningPage.entries.filter { it != OpeningPage.DOWNLOADS || dev.reflux.ui.state.Destination.Downloads in app.destinations }, now.opensOn, { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { app.choosePresentation(now.copy(opensOn = it)) }
         }
@@ -82,8 +81,6 @@ internal fun LibraryPresentationChoices(app: AppState, modifier: Modifier = Modi
 private fun <T> Group(title: String, options: List<T>, selected: T, words: (T) -> String, modifier: Modifier = Modifier, choose: (T) -> Unit) {
     Column(Modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (option in options) Tab(words(option), option == selected, if (option == selected) modifier else Modifier) { choose(option) }
-        }
+        Segments(title, options.map { it to words(it) }, selected, modifier, choose)
     }
 }

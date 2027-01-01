@@ -167,7 +167,7 @@ class SettingsPagesUiTest {
             assertEquals(setOf(emptyList(), all), seen + setOf(emptyList()), "none of them, then every one")
             mainClock.autoAdvance = true
             waitForIdle()
-            assertTrue(there("what two profiles keep is stored once"))
+            assertTrue(there("What two profiles keep is stored once"))
             save("settings-downloads")
             onNodeWithText("Ask me").performScrollTo().performClick()
             await("chosen") { chosen("Ask me") }

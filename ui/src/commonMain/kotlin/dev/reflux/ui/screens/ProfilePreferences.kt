@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.playback.ProfilePlayback
 import dev.reflux.core.playback.SubtitleMode
+import dev.reflux.ui.components.Segments
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Icon
@@ -21,6 +22,7 @@ import dev.reflux.ui.components.readable
 import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.HeroInterval
 import dev.reflux.ui.state.SettingsCategory
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
@@ -30,21 +32,13 @@ import dev.reflux.ui.theme.Text
 // What belongs to one profile beyond its name and PIN (PROF-04, PROF-05), and what the people of a device share out (PROF-01,
 // PROF-02, PROF-10). Their places in Settings are in docs/product/SETTINGS.md.
 
-/** A setting with a few answers, the open one marked in words as well as by its look. */
+/** A setting with a few answers, the one in force marked by its look and said to a screen reader. */
 @Composable
 private fun <T> Choice(title: String, body: String?, options: List<Pair<T, String>>, chosen: T, modifier: Modifier = Modifier, onChoose: (T) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = LocalTypography.current.bodyStrong)
         body?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((value, label) in options) {
-                val on = value == chosen
-                Button(
-                    label, { onChoose(value) }, (if (on) modifier else Modifier).semantics { selected = on; stateDescription = if (on) "Chosen" else "" },
-                    icon = if (on) Icon.CHECK else null, style = if (on) ButtonStyle.GLASS else ButtonStyle.QUIET,
-                )
-            }
-        }
+        Segments(title, options, chosen, modifier, onChoose)
     }
 }
 
@@ -79,25 +73,28 @@ internal fun languageSettings(app: AppState): List<Setting> = buildList {
         // Set where it can be seen on a picture: told, not led to.
         Column(modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp)) {
             Text("Subtitle appearance", style = LocalTypography.current.bodyStrong)
-            Text("In the player, under Subtitles, while something plays: size, color, background, and place, seen on the picture as you choose.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+            Text("Size, color, background, and place are in the player, under Subtitles.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
         }
     })
     if (!app.playbackLanguages.isDefault) add(Setting("lang-reset", "Use the device's languages", "reset languages default", SettingsCategory.AUDIO, SettingScope.PROFILE, group = "languages") { modifier ->
-Option(Icon.REFRESH, "Use the device's languages", "For sound and subtitles, and when subtitles show. Forgets what is chosen here.", modifier) { app.setPlaybackLanguages(ProfilePlayback.DEFAULT) }
+Option(Icon.REFRESH, "Use the device's languages", "Forgets the languages chosen here, and when subtitles show.", modifier) { app.setPlaybackLanguages(ProfilePlayback.DEFAULT) }
     })
 }
 
 /** How Reflux looks and moves for the open profile (PROF-05). The device's own request for more contrast or less motion always stands. */
 internal fun lookSettings(app: AppState): List<Setting> = listOf(
+    Setting("hero-interval", "Change the featured title", "home hero banner carousel rotate rotation slideshow automatic seconds interval speed stop", SettingsCategory.APPEARANCE, SettingScope.PROFILE) { modifier ->
+        Choice("Change the featured title", "How long each one stays at the top of Home.", HeroInterval.entries.map { it to it.words }, app.heroInterval, modifier) { app.chooseHeroInterval(it) }
+    },
     Setting("look-presentation", "Library", "poster posters size cards wide captions titles open on start page grid", SettingsCategory.APPEARANCE, SettingScope.PROFILE) { modifier -> LibraryPresentationChoices(app, modifier) },
     Setting("atmosphere", "Media Atmosphere", "color colour tint background theme artwork glow", SettingsCategory.APPEARANCE, SettingScope.PROFILE, group = "look") { modifier ->
-        SwitchRow("Media Atmosphere", "Let artwork tint the space around it, on Home and on a title's page.", app.mediaAtmosphere, modifier) { app.setMediaAtmosphere(!app.mediaAtmosphere) }
+        SwitchRow("Media Atmosphere", "Artwork tints the space around it, on Home and on a title's page.", app.mediaAtmosphere, modifier) { app.setMediaAtmosphere(!app.mediaAtmosphere) }
     },
     Setting("look-contrast", "More contrast", "accessibility edges readable", SettingsCategory.APPEARANCE, SettingScope.PROFILE, group = "look") { modifier ->
-        SwitchRow("More contrast", "Stronger edges and plainer surfaces for this profile, on top of the device's own choice.", app.profileMoreContrast, modifier) { app.setMoreContrast(!app.profileMoreContrast) }
+        SwitchRow("More contrast", "Stronger edges and plainer surfaces. Your device's own setting still applies.", app.profileMoreContrast, modifier) { app.setMoreContrast(!app.profileMoreContrast) }
     },
     Setting("look-motion", "Less motion", "accessibility animation reduce still", SettingsCategory.APPEARANCE, SettingScope.PROFILE, group = "look") { modifier ->
-        SwitchRow("Less motion", "Changes happen at once instead of travelling, for this profile, on top of the device's own choice.", app.profileLessMotion, modifier) { app.setLessMotion(!app.profileLessMotion) }
+        SwitchRow("Less motion", "Changes happen at once. Your device's own setting still applies.", app.profileLessMotion, modifier) { app.setLessMotion(!app.profileLessMotion) }
     },
 )
 
@@ -112,7 +109,7 @@ internal fun sharedDeviceSettings(app: AppState): List<Setting> = buildList {
         SwitchRow("Ask who is watching at start", "Otherwise Reflux opens the profile that was open last.", app.askWhoAtStart, modifier) { app.setAskWhoAtStart(!app.askWhoAtStart) }
     })
     if (people.size > 1) add(Setting("managers", "Who manages this device", "$shared manage admin rights parental", SettingsCategory.PRIVACY, SettingScope.DEVICE, group = "people") { modifier ->
-        Several("Who manages this device", "Managing is only as strong as the PIN on the profile: without one, anyone who opens it manages the device. Somebody always does.") {
+        Several("Who manages this device", "Without a PIN on the profile, anyone who opens it manages the device. Somebody always does.") {
             people.forEachIndexed { at, person ->
                 SwitchRow(person.name, "May add sources, change this device's settings, and delete profiles.", person.manages, if (at == 0) modifier else Modifier) { app.setManages(person.id, !person.manages) }
             }

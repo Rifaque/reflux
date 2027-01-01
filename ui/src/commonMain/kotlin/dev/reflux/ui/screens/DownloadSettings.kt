@@ -2,6 +2,7 @@ package dev.reflux.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -27,6 +28,7 @@ import dev.reflux.core.model.MediaId
 import dev.reflux.core.offline.FinishedPolicy
 import dev.reflux.core.offline.WaitReason
 import dev.reflux.library.NextEpisodesReport
+import dev.reflux.ui.components.Segments
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Icon
@@ -109,7 +111,7 @@ private fun KeepNext(app: AppState, modifier: Modifier) = Kept(app) { extras ->
         if (extras.rules.isEmpty()) {
             DownloadNote(OfflineWords.NO_RULES + " Shows you have downloaded something of are listed here.", modifier.fillMaxWidth().readable(Shapes.medium).padding(horizontal = 14.dp, vertical = 8.dp))
         } else {
-            DownloadNote("Off until you switch it on for a show. Reflux then keeps the next ones after the last you watched, never more than the storage and the limit below allow.", InCard)
+            DownloadNote("Chosen for each show. Reflux keeps the next ones after the last you watched, within the limit below.", InCard)
             extras.rules.forEachIndexed { at, rule -> NextRule(app, rule, notes[rule.show], if (at == 0) modifier else Modifier) }
         }
     }
@@ -163,10 +165,10 @@ private fun WhenFinished(app: AppState, modifier: Modifier) = Kept(app) { extras
     Titled("When you've watched a copy") {
         fun mark(policy: FinishedPolicy) = if (extras.policy == policy) modifier else Modifier
         Choice(FinishedPolicy.KEEP, "Keep it", "Nothing is ever removed for you.", extras.policy == FinishedPolicy.KEEP, mark(FinishedPolicy.KEEP)) { app.chooseFinishedPolicy(FinishedPolicy.KEEP) }
-        Choice(FinishedPolicy.ASK, "Ask me", "Watched copies are listed on the Downloads page, with their size, for you to remove.", extras.policy == FinishedPolicy.ASK, mark(FinishedPolicy.ASK)) { app.chooseFinishedPolicy(FinishedPolicy.ASK) }
+        Choice(FinishedPolicy.ASK, "Ask me", "Watched copies are listed on the Downloads page for you to remove.", extras.policy == FinishedPolicy.ASK, mark(FinishedPolicy.ASK)) { app.chooseFinishedPolicy(FinishedPolicy.ASK) }
         Choice(
             FinishedPolicy.REMOVE, "Remove after watching",
-            "What you have watched of a show goes in a day, or when Reflux next starts, and you can keep it until then. A film, or anything not watched to the end, stays.",
+            "Watched episodes go after a day, or when Reflux next starts; you can keep them until then. Films, and what isn't finished, stay.",
             extras.policy == FinishedPolicy.REMOVE, mark(FinishedPolicy.REMOVE),
         ) { app.chooseFinishedPolicy(FinishedPolicy.REMOVE) }
     }
@@ -199,14 +201,12 @@ private fun AutomaticLimit(app: AppState, modifier: Modifier) = Kept(app) { extr
     Titled(AUTOMATIC_STORAGE) {
         DownloadNote(
             "Up to ${Formatting.size(extras.limitBytes)} in all${if (extras.limitChosen) "" else ", a tenth of the free storage"}. " +
-                "What you ask for yourself is not held to it, but Reflux asks first when it would pass it.", InCard,
+                "Your own downloads aren't limited, but Reflux asks before they pass it.", InCard,
         )
-        FlowRow(InCard.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Tab("Automatic", !extras.limitChosen, if (!extras.limitChosen) modifier else Modifier) { app.limitAutomaticDownloads(null) }
-            for (size in LIMITS) {
-                val chosen = extras.limitChosen && extras.limitBytes == size * GB
-                Tab("$size GB", chosen, if (chosen) modifier else Modifier) { app.limitAutomaticDownloads(size * GB) }
-            }
+        Box(InCard.padding(bottom = 10.dp)) {
+            Segments(
+                AUTOMATIC_STORAGE, listOf(null to "Automatic") + LIMITS.map { it * GB to "$it GB" }, extras.limitBytes.takeIf { extras.limitChosen }, modifier,
+            ) { app.limitAutomaticDownloads(it) }
         }
     }
 }

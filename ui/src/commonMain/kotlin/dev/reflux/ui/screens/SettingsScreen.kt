@@ -251,9 +251,9 @@ private fun AdvancedRows(app: AppState, few: List<Setting>) {
             Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Column(Modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Do you have a home theater receiver or a soundbar that decodes Dolby or DTS itself?", style = LocalTypography.current.captionStrong)
-                    Text("If not, or if you aren't sure, leave these off. Reflux decodes every kind of sound here, for any speakers.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+                    Text("If not, or if you aren't sure, leave these off. Reflux decodes everything itself.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
                     Text(
-                        "If so, turn on the formats it lists. Turn a format on only if a receiver or soundbar decodes it: Reflux then sends it on untouched, and goes back to decoding here when the output does not take it, or at a speed other than normal.",
+                        "If so, turn on only the formats it lists. Reflux sends those on untouched, and decodes them here when the output doesn't take them or the speed is changed.",
                         style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
                     )
                 }
@@ -278,9 +278,9 @@ internal enum class SettingScope {
         val name = app.activeProfile?.name?.takeIf { app.profilesShown }
         return when {
             category == SettingsCategory.DOWNLOADS && this == PROFILE ->
-                if (name != null) "What $name wants kept ready, and what happens once $name has watched it. Other profiles choose for themselves."
-                else "What you want kept ready, and what happens once you have watched it. A profile added later has its own."
-            category == SettingsCategory.DOWNLOADS -> "The files and the storage they take. Shared by everyone who uses Reflux here: what two profiles keep is stored once."
+                if (name != null) "What is kept ready for $name. Other profiles have their own."
+                else "What is kept ready for you. A profile added later has its own."
+            category == SettingsCategory.DOWNLOADS -> "Shared by everyone who uses Reflux here. What two profiles keep is stored once."
             this == PROFILE -> if (name != null) "Only for $name. Other profiles keep their own." else "Yours. A profile added later has its own."
             else -> "The same for everyone who uses Reflux here."
         }
@@ -349,7 +349,7 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
         add(Setting("online", "Online metadata & artwork", lookup, SettingsCategory.PRIVACY, SettingScope.DEVICE) { modifier ->
             SwitchRow(
                 "Online metadata & artwork",
-                "Look up titles, descriptions, and artwork by name. Off, Reflux uses what your sources provide and what it already has.",
+                "Looks up descriptions and artwork by title. Off, Reflux uses what it and your sources already have.",
                 app.onlineMetadata, modifier,
             ) { app.setOnlineMetadata(!app.onlineMetadata) }
         })
@@ -370,7 +370,7 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
     add(Setting("ui-scale", "Interface size", "text larger smaller bigger zoom scale font big", SettingsCategory.APPEARANCE, SettingScope.DEVICE, group = "device") { modifier ->
         StepRow(
             "Interface size",
-            "Everything Reflux shows, larger or smaller, on top of your system's own settings. The picture and subtitles keep their size.",
+            "Makes everything larger or smaller, except the picture and subtitles.",
             "${app.uiScale}%",
             order = app.uiScale,
             previous = app.uiScales.lastOrNull { it < app.uiScale }?.let { { app.setUiScale(it) } },
@@ -381,7 +381,7 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
     // The same choice as LT's (B-067): offered with a controller in hand, and wherever the hints are hidden, so they can be had back.
     if (app.input.controllerFamily != null || app.hintsHidden) {
         add(Setting("hints", "Controller hints", "buttons prompts gamepad help", SettingsCategory.APPEARANCE, SettingScope.DEVICE, group = "device") { modifier ->
-            SwitchRow("Controller hints", "What a controller's buttons do, at the edge of the screen and in the player. LT hides and shows them too.", !app.hintsHidden, modifier) { app.toggleHints() }
+            SwitchRow("Controller hints", "Show what a controller's buttons do. LT hides and shows them too.", !app.hintsHidden, modifier) { app.toggleHints() }
         })
     }
     // What is heard (F-007): the menus' own sounds, where there is a way to play them.
@@ -389,7 +389,7 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
         add(Setting("menu-sounds", "Menu sounds", "audio click noise volume quiet mute sound", SettingsCategory.AUDIO, SettingScope.DEVICE, group = "menu-sounds") { modifier ->
             SwitchRow(
                 "Menu sounds",
-                "Soft sounds as you move through Reflux with a controller, a remote, or the arrow keys. Never while something plays.",
+                "Soft sounds as you move with a controller, a remote, or the arrow keys. Never while something plays.",
                 app.sounds.on, modifier,
             ) { app.setMenuSounds(!app.sounds.on) }
         })
@@ -399,7 +399,7 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
                 val volumes = dev.reflux.ui.state.MenuSounds.VOLUMES
                 StepRow(
                     "Menu sounds volume",
-                    "How loud the menu sounds are, apart from what plays. You hear each step as you choose it.",
+                    "You hear each step as you choose it.",
                     "${app.sounds.volume}%",
                     order = app.sounds.volume,
                     previous = volumes.lastOrNull { it < app.sounds.volume }?.let { { app.setMenuSoundsVolume(it) } },
@@ -414,7 +414,7 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
         add(Setting("interface-haptics", "Interface haptics", "vibration vibrate tap feel buzz touch", SettingsCategory.APPEARANCE, SettingScope.DEVICE, group = "device") { modifier ->
             SwitchRow(
                 "Interface haptics",
-                "A light tap from this device for a few things you do by touch: a switch changing, a pull to refresh, a wrong PIN. Off until you turn it on.",
+                "A light tap when you change a switch, pull to refresh, or enter a wrong PIN.",
                 app.haptics.interfaceOn, modifier,
             ) { app.setInterfaceHaptics(!app.haptics.interfaceOn) }
         })
@@ -423,7 +423,7 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
         add(Setting("controller-rumble", "Controller rumble", "vibration vibrate haptics gamepad feel motors", SettingsCategory.APPEARANCE, SettingScope.DEVICE, group = "device") { modifier ->
             SwitchRow(
                 "Controller rumble",
-                "A light tick from a controller that has motors as you move and choose, a firmer one at the end of a row, and one when something is refused. Off until you turn it on.",
+                "A light tick from the controller as you move and choose, and a firmer one at the end of a row.",
                 app.haptics.rumbleOn, modifier,
             ) { app.setControllerRumble(!app.haptics.rumbleOn) }
         })
@@ -452,7 +452,7 @@ private fun everySetting(app: AppState): List<Setting> = buildList {
         add(Setting("hdr-output", "HDR output", "picture hdr10 hlg dolby vision colour tone mapping sdr display tv", SettingsCategory.PLAYBACK, SettingScope.DEVICE) { modifier ->
             SwitchRow(
                 "HDR output",
-                "Send an HDR picture on to a display that shows HDR. Off, it is converted to SDR, which any display shows.",
+                "Shows HDR on a display that has it. Off, it is converted to SDR, which any display shows.",
                 app.hdrOutput == dev.reflux.core.playback.HdrOutputMode.AUTOMATIC, modifier,
             ) { app.setHdrOutput(if (app.hdrOutput == dev.reflux.core.playback.HdrOutputMode.AUTOMATIC) dev.reflux.core.playback.HdrOutputMode.SDR else dev.reflux.core.playback.HdrOutputMode.AUTOMATIC) }
         })
@@ -559,7 +559,7 @@ private fun SteamRow(steam: dev.reflux.ui.state.SteamLibrary) {
         Option(
             if (inLibrary) Icon.CLOSE else Icon.PLUS,
             if (inLibrary) "Remove Reflux from Steam" else "Add Reflux to Steam",
-            said ?: if (inLibrary) "Reflux is in your Steam library on this computer." else "Put Reflux in your Steam library with its artwork, for Big Picture mode and a Steam Deck. Close Steam first.",
+            said ?: if (inLibrary) "Reflux is in your Steam library on this computer." else "Add Reflux to Steam for Big Picture mode and the Steam Deck. Close Steam first.",
             Modifier.semantics { if (busy) stateDescription = "Working" },
         ) {
             if (busy || present == null) return@Option

@@ -82,7 +82,7 @@ internal fun FolderChoice(app: AppState, places: StoragePlaces, modifier: Modifi
     }
     Titled("Where copies are kept") { Column(InCard.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            "New copies go to the folder you choose; copies you already have stay where they are until you move them. Reflux makes a folder of its own there and never removes anything else from it.",
+            "New copies go here; the ones you have stay where they are until you move them. Reflux makes its own folder inside and touches nothing else.",
             style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
         )
         val destination = places.chosen?.takeUnless { places.chosenAway }
@@ -156,7 +156,7 @@ private fun MoveCopies(app: AppState, places: StoragePlaces, destination: String
     if (elsewhere == 0 && moving == null) return
     val blocked = if (places.chosenAway) "Connect ${folderName(places.chosen.orEmpty())} to move copies there." else null
     Text(
-        "Moving copies each copy whole to the new place before the old one is removed, so stopping it, or the drive going, loses nothing.",
+        "Each copy is moved whole before the old one is removed, so nothing is lost if it stops.",
         style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

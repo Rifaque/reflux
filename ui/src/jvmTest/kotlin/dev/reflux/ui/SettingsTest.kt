@@ -52,7 +52,7 @@ class SettingsTest {
         val all = runOnIdle { settings(app) }
         assertEquals(
             setOf(
-                "name", "pin", "home-layout", "navigation", "collections-page", "next-episode", "clear", "subtitles", "look-presentation", "look-contrast", "look-motion",
+                "name", "pin", "home-layout", "navigation", "collections-page", "next-episode", "clear", "subtitles", "look-presentation", "hero-interval", "look-contrast", "look-motion",
                 "lang-audio-1", "lang-subs-1", "lang-when", "lang-captions", "sources", "guests", "ask-at-start", "source-guests",
                 "online", "ui-scale", "atmosphere", "hints", "menu-sounds", "menu-sounds-volume", "controller-rumble", "steam", "about",
             ),
@@ -65,7 +65,7 @@ class SettingsTest {
         assertTrue(all.found("zzqx").isEmpty())
         // Whose each is: what is kept for the profile is the profile's, wherever it stands.
         assertEquals(
-            setOf("name", "pin", "home-layout", "navigation", "collections-page", "next-episode", "clear", "subtitles", "atmosphere", "look-presentation", "look-contrast", "look-motion", "lang-audio-1", "lang-subs-1", "lang-when", "lang-captions"),
+            setOf("name", "pin", "home-layout", "navigation", "collections-page", "next-episode", "clear", "subtitles", "atmosphere", "look-presentation", "hero-interval", "look-contrast", "look-motion", "lang-audio-1", "lang-subs-1", "lang-when", "lang-captions"),
             all.filter { it.scope == SettingScope.PROFILE }.map { it.key }.toSet(),
         )
     }
@@ -100,7 +100,7 @@ class SettingsTest {
         assertTrue(!saysAnywhere("Pass Dolby"), "closed until asked for")
         onNodeWithText("Sound for a receiver").performClick()
         await("the formats") { saysAnywhere("Off until you turn it on.") }
-        assertTrue(onAllNodes(hasText("Turn a format on only if a receiver or soundbar decodes it", substring = true)).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(onAllNodes(hasText("turn on only the formats it lists", substring = true)).fetchSemanticsNodes().isNotEmpty())
         save("settings-audio-receiver")
         for (format in dev.reflux.core.playback.PassthroughPolicy.OFFERED) assertTrue(saysAnywhere("Pass ${dev.reflux.ui.state.PictureMenu.formatName(format)} to the receiver"), "$format")
     }

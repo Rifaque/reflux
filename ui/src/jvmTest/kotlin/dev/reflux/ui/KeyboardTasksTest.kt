@@ -60,11 +60,11 @@ class KeyboardTasksTest {
     }
 
     /** Tab until focus is on what [name] names; every stop on the way is told when it is not there. */
-    private fun DesktopComposeUiTest.tabTo(app: AppState, name: String) {
+    private fun DesktopComposeUiTest.tabTo(app: AppState, name: String, back: Boolean = false) {
         val stops = mutableListOf(focused())
         while (name !in stops.last()) {
             assertTrue(stops.size < 130, "Tab does not get to \"$name\": $stops")
-            key(app, Key.TAB)
+            key(app, Key.TAB, back)
             stops += focused()
         }
     }
@@ -215,7 +215,9 @@ class KeyboardTasksTest {
             val before = app.mediaAtmosphere
             key(app, Key.SPACE)
             await("26: a setting") { app.mediaAtmosphere != before }
-            press(app, "Home Choose which rows")
+            // Back up with Shift: round the end, Tab comes to the first row that is drawn, not to one scrolled out above it (B-383).
+            tabTo(app, "Home Choose which rows", back = true)
+            key(app, Key.ENTER)
             press(app, "Remove Hidden Gems from Home")
             await("27: a row put away") { world.library.profileSetting(dev.reflux.library.HomeLayout.KEY) != null }
         }
