@@ -17,6 +17,7 @@ import dev.reflux.library.HttpDownloadTransport
 import dev.reflux.library.Library
 import dev.reflux.library.LibraryDatabase
 import dev.reflux.library.eraseTraces
+import dev.reflux.library.eraseTracesAgain
 import dev.reflux.library.LibraryPipeline
 import dev.reflux.library.onlineMetadata
 import dev.reflux.library.Offline
@@ -158,12 +159,16 @@ class DesktopEnvironment(
         )
     }
 
+    /** Whether the credential store can put a question to the person: what it is to be given at start then waits for the window ([startKeyringWatch]). */
+    private val storeAsks = (seal as? KeychainSeal)?.asks == true
+
     init {
-        // A connection an earlier version wrote into the database is moved into the credential store first.
-        val moved = connections.sealStored() > 0
+        // A connection an earlier version wrote into the database is moved into the credential store first. A keyring can ask for
+        // its password and be waited for, two minutes at a time, so there it is moved once the window is shown (B-382).
+        val moved = !storeAsks && connections.sealStored() > 0
         // Then what it, or an earlier version, left of them in the file goes (B-302).
         library.eraseTraces(traces, moved) { diagnostics.record(it) }
-        connections.migrateExcludedSections()
+        connections.migrateExcludedSections(sealedOnly = storeAsks)
         // Home layouts written before HOME-12 changed the default order (D-71).
         library.migrateHomeLayouts()
         // Sources from before profiles become the first profile's or shared (docs/product/WATCH_STATE.md, "Profiles").
@@ -271,12 +276,18 @@ class DesktopEnvironment(
      * (B-265). Sources whose connection could not be read are then tried again, [waitsMs] apart and without a question, and
      * read; [onReconnected] is told which, on a background thread. Ends when nothing waits for the keyring any more, or the
      * waits are used up. Once, for as long as Reflux runs.
+     *
+     * Before that, the sign-ins an earlier version left unprotected are given to the keyring (B-382). Each works as it is until the
+     * keyring has it. One that is not taken stays, and is tried at the next start.
      */
     @Synchronized
     fun startKeyringWatch(scope: CoroutineScope, waitsMs: List<Long> = KEYRING_WAITS_MS, onReconnected: (List<SourceId>) -> Unit = {}) {
-        if (keyringJob != null || !(connections.hasUnread() || SealedPinKey.kept(library))) return
+        val unsealed = storeAsks && connections.hasUnsealed()
+        if (keyringJob != null || !(unsealed || connections.hasUnread() || SealedPinKey.kept(library))) return
         keyringJob = scope.launch(Dispatchers.IO) {
             val answered = askForKeyring()
+            // Refused just now: it is not asked a second time for the same thing.
+            if (unsealed && (seal as KeychainSeal).let { answered || !it.locked() }) moveIntoTheKeyring()
             for (wait in if (answered) listOf(0L) + waitsMs else waitsMs) {
                 kotlinx.coroutines.delay(wait)
                 if (!connections.hasUnread()) return@launch
@@ -287,6 +298,15 @@ class DesktopEnvironment(
                 onReconnected(back)
             }
         }
+    }
+
+    private fun moveIntoTheKeyring() {
+        val moved = connections.sealStored(asks = true)
+        if (moved == 0) return
+        diagnostics.record("$moved source(s) an earlier version kept unprotected moved into the keyring after the start")
+        traces.settle()
+        library.eraseTracesAgain()
+        connections.migrateExcludedSections()
     }
 
     private var keyringJob: Job? = null

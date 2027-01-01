@@ -12,6 +12,7 @@ import dev.reflux.core.source.SourceConnector
 import dev.reflux.core.source.WatchStateSyncSource
 import dev.reflux.core.source.CatalogSource
 
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -131,6 +132,12 @@ class SourceConnections(
 ) {
     private val signOuts = CoroutineScope(SupervisorJob() + signOutContext)
 
+    /**
+     * Held while a connection is given to the seal and the library told. A move ([sealStored]) can wait minutes for a keyring
+     * while Reflux is in use (B-382): without this, a sign-in made meanwhile could be replaced in the keyring by the old one.
+     */
+    private val sealing = kotlinx.coroutines.sync.Mutex()
+
     /** Whether a sign-in made now is kept when Reflux restarts ([ConfigSeal.keepsAcrossRestarts]). */
     val keepsSignIns: Boolean get() = seal.keepsAcrossRestarts
 
@@ -154,20 +161,45 @@ class SourceConnections(
 
     /**
      * Moves what was stored before sealing existed into the seal, so no secret stays in the open. Run once at
-     * start. A connection the seal will not take is left as it was, working, and the problem reported: it is
-     * never thrown away. Returns how many were moved.
+     * start, or, where the seal may ask the person first, once Reflux's window is shown. A connection the seal will not take is
+     * left as it was, working, and the problem reported: it is never thrown away, and the library gives it up only once the seal
+     * has it. With [asks], the first one refused ends it, so that the person is not asked again for each. Returns how many were moved.
      */
-    fun sealStored(): Int =
-        library.sources().filter { connector(it.type) != null && !seal.sealed(it.config) }.count { record ->
-            val stored = try {
-                seal.seal(record.id, record.config)
-            } catch (e: Exception) {
-                report("The connection of a ${record.type} source could not be moved to secure storage; it is kept as it was", e)
-                return@count false
+    fun sealStored(asks: Boolean = false): Int {
+        var moved = 0
+        for (id in library.sources().filter(::waitsForTheSeal).map { it.id }) {
+            // Being signed in to at this moment: that puts it into the seal itself.
+            if (!sealing.tryLock()) continue
+            try {
+                // As it is now: it may have been signed in to again, or removed, since.
+                val record = library.source(id)?.takeIf(::waitsForTheSeal) ?: continue
+                val stored = try {
+                    seal.seal(id, record.config)
+                } catch (e: Exception) {
+                    report("The connection of a ${record.type} source could not be moved to secure storage; it is kept as it was", e)
+                    if (asks) return moved
+                    continue
+                }
+                val now = library.source(id)
+                if (now == null) {
+                    // Removed while the keyring was waited for: nothing of it stays there.
+                    forget(id)
+                    continue
+                }
+                library.queries.updateSourceConnection(now.displayName, now.locality.name, stored, id.value)
+                moved++
+            } finally {
+                sealing.unlock()
             }
-            library.queries.updateSourceConnection(record.displayName, record.locality.name, stored, record.id.value)
-            true
         }
+        return moved
+    }
+
+    /** Whether [record]'s connection is in the library as it is, and the seal would take it ([sealStored]). */
+    private fun waitsForTheSeal(record: SourceRecord): Boolean = connector(record.type) != null && !seal.sealed(record.config)
+
+    /** Whether [sealStored] has work. */
+    fun hasUnsealed(): Boolean = library.sources().any(::waitsForTheSeal)
 
     /**
      * Whether [record]'s sign-in lies in the library as it is because this device has nowhere secure to move it (A-09: an earlier
@@ -238,10 +270,11 @@ class SourceConnections(
      * Moves libraries a connection used to leave unread into the library's inclusion (docs/product/NAVIGATION.md): they
      * become excluded libraries, so the viewer's choice holds, and the connection reads every library again, so
      * each can be browsed. Run once at start, after [sealStored]; a connection that cannot be rewritten is left
-     * working as it was and the problem reported.
+     * working as it was and the problem reported. With [sealedOnly], one that still waits for [sealStored] is left until after it.
      */
-    fun migrateExcludedSections() {
+    fun migrateExcludedSections(sealedOnly: Boolean = false) {
         for (record in library.sources()) {
+            if (sealedOnly && waitsForTheSeal(record)) continue
             val connector = connector(record.type) ?: continue
             val config = runCatching { seal.open(record.id, record.config) }.getOrNull() ?: continue
             val excluded = connector.excludedSections(config).takeIf { it.isNotEmpty() } ?: continue
@@ -417,21 +450,24 @@ class SourceConnections(
         val kept = existing?.takeIf { replacing == null || replacing == id }?.let { runCatching { seal.open(it.id, it.config) }.getOrNull() }?.takeIf { it.isNotEmpty() }
         val config = kept?.let { connector.combine(it, established.config) } ?: established.config
         // Kept securely or not at all: a connection is never written down in the open because the seal failed.
-        val stored = try {
-            seal.seal(id, config)
-        } catch (e: Exception) {
-            report("Secure storage refused the connection of a ${connector.type} source", e)
-            (source as? AutoCloseable)?.let { runCatching { it.close() } }
-            // Not kept, so the session just opened would only linger on the server.
-            signOut(Departing(connector, established.config), keeping = null)
-            return ConnectResult.Failed(ConnectionProblem.SECURE_STORAGE) to none
-        }
-        registry.register(source)
-        if (existing != null) {
-            library.queries.updateSourceConnection(name, source.descriptor.locality.name, stored, id.value)
-        } else {
-            library.addSource(source, stored)
-            if (name != source.descriptor.displayName) library.queries.renameSource(name, id.value)
+        val stored = sealing.withLock {
+            val stored = try {
+                seal.seal(id, config)
+            } catch (e: Exception) {
+                report("Secure storage refused the connection of a ${connector.type} source", e)
+                (source as? AutoCloseable)?.let { runCatching { it.close() } }
+                // Not kept, so the session just opened would only linger on the server.
+                signOut(Departing(connector, established.config), keeping = null)
+                return ConnectResult.Failed(ConnectionProblem.SECURE_STORAGE) to none
+            }
+            registry.register(source)
+            if (existing != null) {
+                library.queries.updateSourceConnection(name, source.descriptor.locality.name, stored, id.value)
+            } else {
+                library.addSource(source, stored)
+                if (name != source.descriptor.displayName) library.queries.renameSource(name, id.value)
+            }
+            stored
         }
         // Whose it is (docs/product/WATCH_STATE.md, "Profiles"): an account is the profile's that signed in; anything else is
         // shared. A server's own records are compared with its account's profile, or for a shared server the profile
@@ -519,6 +555,16 @@ class SourceConnections(
 
     /** Keeps [config], the same connection at other addresses, as [record]'s. False when it could not be kept securely. */
     private fun keepAt(record: SourceRecord, connector: SourceConnector, config: String): Boolean {
+        // The keyring is being waited for (B-382): as one that did not take it, to be tried again.
+        if (!sealing.tryLock()) return false
+        try {
+            return keptAt(record, connector, config)
+        } finally {
+            sealing.unlock()
+        }
+    }
+
+    private fun keptAt(record: SourceRecord, connector: SourceConnector, config: String): Boolean {
         val id = record.id
         val stored = try {
             resealed(record, config)

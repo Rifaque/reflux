@@ -33,6 +33,9 @@ interface SecretStore {
 
     fun delete(name: String)
 
+    /** Whether using it can put a question to the person, and wait for the answer: nothing does that before Reflux's window is there. */
+    val asks: Boolean get() = false
+
     /** Whether the store says it is locked. False where that cannot be told. */
     fun locked(): Boolean = false
 
@@ -87,6 +90,9 @@ class KeychainSeal(
     }
 
     override fun couldNotRead(id: SourceId): Boolean = id.value in unread
+
+    /** See [SecretStore.asks]. */
+    val asks: Boolean get() = store.asks
 
     /** See [SecretStore.locked] and [SecretStore.askToUnlock]. */
     fun locked(): Boolean = store.locked()
@@ -292,6 +298,8 @@ class SecretServiceStore(
                 ?: "the keyring did not keep the connection whole; it was not kept",
         )
     }
+
+    override val asks: Boolean get() = true
 
     override fun read(name: String): String? = lookup(name)?.let(::decode)
 

@@ -157,7 +157,7 @@ class LibraryTraces(
  * next start, [ATTEMPTS] times: a device on which it ends Reflux still starts. Having too little room does not count.
  */
 fun Library.eraseTraces(traces: LibraryTraces, moved: Boolean, report: (String) -> Unit = {}) {
-    if (moved) { setSetting(ERASED, null); setSetting(TRIED, null) }
+    if (moved) eraseTracesAgain()
     if (setting(ERASED) != null) return
     val tried = setting(TRIED)?.toIntOrNull() ?: 0
     if (tried >= ATTEMPTS) return
@@ -168,6 +168,12 @@ fun Library.eraseTraces(traces: LibraryTraces, moved: Boolean, report: (String) 
         LibraryTraces.Outcome.NO_ROOM -> setSetting(TRIED, tried.toString())
         LibraryTraces.Outcome.FAILED -> if (tried + 1 >= ATTEMPTS) report("The library could not be cleaned of deleted data in $ATTEMPTS starts; it is not tried again")
     }
+}
+
+/** After a connection left the library while it is in use: the next start takes what was left of it out of the file. */
+fun Library.eraseTracesAgain() {
+    setSetting(ERASED, null)
+    setSetting(TRIED, null)
 }
 
 private const val ERASED = "traces.erased"
