@@ -23,6 +23,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture: frames that come too late are skipped.
 - On a computer, a change of the volume with the controls hidden shows an upright bar at the right, as on Android.
 - Holding the picture for double speed starts and stops almost at once, and works on a paused film. Hold the picture with a finger or the mouse, Space on a keyboard, RT on a controller or OK on a remote. Only the timeline stays on the picture, with "2×" on it.
+- Android and Fire TV: after a pause, sound and picture go on together.
 - The player's controls stay and work while it waits for data.
 - With the controls hidden, a seek key shows only the timeline and how far it went.
 - The picture moves evenly to the mini-player and back, on Windows as well.
@@ -66,10 +67,15 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - Genres on Home can be put in the order you want.
 - On a phone the count of suggestions stays beside Resume and Details.
 - "Show each title once", in Settings, Appearance, Home, leaves a film or show out of a row when a row above it has it. It is off unless you want it.
+- Recently Added fills the width of the page: with little new, the titles added before follow.
+- You choose how often the large picture changes by itself, or that it stays: Settings, Appearance, "Change the featured title".
+- Swiping from one large picture to the next blends them, without a hard line between.
 - Every row can be removed with "Remove from Home". Nothing is deleted, and the row can be put back.
 
 ### Stability & Speed
 
+- Linux: Reflux's window no longer waits for the keyring's question after an update from an early beta.
+- Settings: choices stand together in one control, and the texts are shorter.
 - On a computer a large library is read at least twice as fast for Home, Movies, Shows and search.
 - With a remote, a controller or a keyboard, focus stays with a download as it starts and finishes.
 - Phones and tablets: the first tap after opening Reflux no longer makes the buttons grow under the finger.

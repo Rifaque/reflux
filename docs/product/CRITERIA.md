@@ -188,6 +188,8 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-HOME-06-8 | HOME-06 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-06-9 | HOME-06 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-06-10 | HOME-06 | Phase 3 | Run 2 | 8 Consolidated automated passed | `HeroHoldTest` 3 of 3 (focus failed before the fix); B-225 (`869500d0`) | Fire TV by remote |  |
+| AC-HOME-06-11 | HOME-06 | Beta 6 |  | 8 Consolidated automated passed | `HeroIntervalTest` | By hand on a device |  |
+| AC-HOME-06-12 | HOME-06 | Beta 6 |  | 8 Consolidated automated passed | `HeroIntervalTest`, at three sizes | A finger on a phone |  |
 | AC-HOME-07-1 | HOME-07 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `KeptPageUiTest.comingBackShowsThePageInItsFirstFrame` |  |  |
 | AC-HOME-07-2 | HOME-07 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `HomeFocusTest`, `HomeEntryMatrixTest` |  |  |
 | AC-HOME-07-3 | HOME-07 | Phase 1 | Run 1 | 7 Targeted tests passed | Run 1: Partly met. A: the new work is there. That the other rows do not draw their pictures again was not measured | carried by Run 1's closure into Run 2; in no later record |  |

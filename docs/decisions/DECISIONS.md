@@ -2512,6 +2512,16 @@ The developer's plan for the rest of Beta 6 ([in full](../roadmap/releases/BETA-
 - **The first way down Home on the Fire TV is accepted** from the seat (B-341). The larger rework of how Home is drawn (B-200) is deferred, and comes back only with a new and serious regression.
 - **The device checks the developer made are accepted** and are not asked for again; which they are is in the [device checks](../release/BETA-6-DEVICE-CHECKS.md#accepted-on-2026-12-29).
 
+## 2027-01-02 — Beta 6: released on this day; what goes in with it
+
+- **2 January 2027 is Beta 6's release day, whether or not two days of use without a new bug have passed.** This replaces the gate of 2026-12-29. The two days stay worth watching, as an observation of quality, and hold nothing up. A fault that loses data or stops Reflux still does.
+- **Each step is asked for by itself:** the version and Android's version code; the Release workflow; the tag; the release on GitHub; the merge to `main`; Google Play; Amazon; the website.
+- **Approved: a small layer over Android's sound output** for the sound after a pause ([B-139](../BETA-BUG-TRACKER.md#b-139)). No fixed waits; playing on, seeking and speed keep their way. It stays only if the measurements on the devices pass.
+- **Approved: old unprotected sign-ins move into the keyring after the window is shown** ([B-382](../BETA-BUG-TRACKER.md#b-382)). Each stays as it is until the keyring has it.
+- **Accepted: a phone's new episode list** ([B-181](../BETA-BUG-TRACKER.md#b-181-phone-the-episode-list-is-crowded)).
+- **Recently Added is as long as the page is wide,** not eight ([B-385](../BETA-BUG-TRACKER.md#b-385)).
+- **How often Home's suggestions change is each profile's choice** ([B-387](../BETA-BUG-TRACKER.md#b-387)). Eight seconds stays the usual.
+
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 
 The numbered decisions of the Beta 4 programme, moved here whole when it closed. "Stage", "Phase" and "Run" are its own divisions ([record](../history/BETA-4.md)).

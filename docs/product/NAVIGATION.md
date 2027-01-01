@@ -8,7 +8,7 @@ Four primary destinations, the library itself, and a **utility area**, the same 
 
 | Destination | Kind | What it is |
 | --- | --- | --- |
-| Home | Primary | The unified library's feed: Continue Watching, Next Up, rows. Recently Added holds everything added in the last seven days, however many, and at least eight of the newest dated works where the library has them (HOME-13) |
+| Home | Primary | The unified library's feed: Continue Watching, Next Up, rows. Recently Added holds everything added in the last seven days, however many, and, where those leave room at the end of the row, the newest dated works before them until it is full (HOME-13, B-385) |
 | Movies | Primary | Every film in the unified library |
 | Shows | Primary | Every show in the unified library |
 | Collections | Library page | The servers' collections and Reflux's film series, then any made in an earlier version (LIB-13). Not a destination every profile passes through (D-83): it is in the navigation, among the pinned places where the profile puts it and after them until then (B-348), once a server has given a collection or the profile has one from an earlier version, unless "Collections page" in Settings, Appearance, Navigation is turned off; it can be turned on there too (B-343). Otherwise it is reached from Home's collection rows and a film's page. There is no Movies \| TV Shows \| Collections selector (B-214's, removed by D-83) |

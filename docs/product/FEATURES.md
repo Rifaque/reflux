@@ -1161,6 +1161,8 @@ Accepted when:
 - **AC-HOME-06-8** Every suggestion carries a reason that its rule makes true.
 - **AC-HOME-06-9** A Continue suggestion in the hero has a place to resume, and a finished work that was not resumed is never offered as Continue. (Developer requirement 2026-12-15)
 - **AC-HOME-06-10** While the hero has focus, a finger on it or the pointer over it, it does not change by itself. (Developer requirement 2026-12-15)
+- **AC-HOME-06-11** Each profile chooses whether the hero changes by itself, and after 5, 8, 12, 20 or 30 seconds; 8 until it chooses. The time runs only while the hero is in sight and Reflux is not minimized or in the background. (Developer requirement 2027-01-02)
+- **AC-HOME-06-12** While a finger moves from one picture to the next, no hard line shows between them. (Developer requirement 2027-01-02)
 
 ### HOME-07 Home stays where it was
 

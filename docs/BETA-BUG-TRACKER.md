@@ -51,16 +51,16 @@
 
 ## Current status
 
-As of 2026-12-29, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
+As of 2027-01-02, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-383.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-388.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
-| Open, rated High | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android the cause is found and a fix proposed) |
+| Open, rated High | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android fixed and measured on a Fire TV, a phone and a tablet still owed) |
 | Open, the behaviour confirmed | [B-152](#b-152), [B-200](#b-200) (fixed in part, a limitation remains), B-229, B-230, B-237, B-280, B-281, B-298 |
 | Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103, B-174, B-303 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
-| Beta 6, found while verifying on 2026-12-29 | Open, a fix proposed and not made: [B-382](#b-382) |
+| Beta 6, 2027-01-02 | Fixed: [B-382](#b-382), [B-384](#b-384). Implemented: [B-385](#b-385) to [B-387](#b-387). Open, Low: [B-383](#b-383) |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358) |
 | Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). A check put right: [B-373](#b-373) |
@@ -75,7 +75,7 @@ As of 2026-12-29, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
 | Open or watched, not reproduced | B-231, B-240, B-252, B-202, B-215, B-283, [B-015](#b-015), [B-081](#b-081), [B-094](#b-094), [B-096](#b-096), [B-101](#b-101), [B-130](#b-130), [B-135](#b-135), [B-148](#b-148), [B-149](#b-149), [B-161](#b-161), [B-164](#b-164), [B-165](#b-165) |
 | Blocked: no device that shows it | [B-088](#b-088) |
-| Fixed, a check still owed (named in the entry or in Beta 5's state) | On a device: B-183, B-185, B-203, B-205, B-207, B-208, B-219, B-220, B-225, B-251 (a receiver), B-285 (a share), B-293. On a physical Linux computer: [B-084](#b-084) (Hyprland), [B-142](#b-142) (an 8BitDo). Others: B-044, B-089, B-181 (fixed in part), F-002 |
+| Fixed, a check still owed (named in the entry or in Beta 5's state) | On a device: B-183, B-185, B-203, B-205, B-207, B-208, B-219, B-220, B-225, B-251 (a receiver), B-285 (a share), B-293. On a physical Linux computer: [B-084](#b-084) (Hyprland), [B-142](#b-142) (an 8BitDo). Others: B-044, B-089, F-002 |
 | Deferred, or a feature not started | [B-056](#b-056), [F-003](#f-003); [F-005](#f-005); [F-004](#f-004) (in progress by design: nothing is sent) |
 | Outside Reflux | [B-121](#b-121), [B-122](#b-122) |
 
@@ -3903,8 +3903,11 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
   - **Cause:** Media3 estimates the place after every Play from a delay the system states, takes over the output's first time that moves on, right or not, closes a difference by at most a tenth of the speed, and does not ask again for ten seconds.
   - **Desktop:** not reproduced: libmpv keeps to within about 16 ms through pauses on Linux (WSL2, **VM**, PulseAudio) and on Windows (a virtual output). Bluetooth on Windows was not measured.
   - **Proposed, not made:** Reflux's own layer over Android's sound output, in section 12. It changes how every film on Android keeps time, so it waits for the developer's word.
-- **Test:** `SoundAfterPauseOnDeviceTest` measures it on a device; it fails where the fault stays
-- **Status:** Open: fixed for a decoder that is too slow; after a pause on Android the cause is found and a fix is proposed; the first tester's own case is not known · **Last updated:** 2026-12-29
+- **2027-01-02:** **the layer over Android's sound output is made,** approved by the developer (`SoundAfterPause.kt`). After Play the output's times are handed on only once several lie on one line, and the clock begins from the delay measured before the pause. Playing on, seeking and speed keep the usual way; there is no fixed wait. Sound that goes undecoded to a receiver is not covered.
+  - **Fire TV Stick (physical, simulated), HDMI, AAC:** three runs, 18 pauses of 50 ms to 4 s: within 25 ms from a quarter of a second after Play on. In the first quarter of a second 24 to 84 ms behind in the worst pauses. Before, one run stayed 63 ms off.
+  - **Not measured yet:** the phone (Bluetooth and loudspeaker) and the tablet, where the fault was largest. It is not called fixed before that.
+- **Tests:** `SoundAfterPauseTest` (the rules, on the JVM); `SoundAfterPauseOnDeviceTest` measures it on a device and fails where the fault stays
+- **Status:** In progress: fixed for a decoder that is too slow; after a pause on Android fixed in code and measured on a Fire TV only; the first tester's own case is not known · **Last updated:** 2027-01-02
 
 <a id="b-140"></a>
 ### B-140: The Downloads page was sometimes blank, then worked again
@@ -4851,7 +4854,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
   - **Found with it:** the open sheet belonged to the row that opened it. When the screen turned and the row left the list, the sheet went with it. The page keeps it now.
   - Tablets, computers and televisions are as they were: their renders are the same to the byte.
 - **Tests:** `EpisodeListLayoutTest` (room between episodes, what a row says, a long title, missing facts, the end of the list clear of the navigation, renders at each size), `PhoneEpisodesTest`, `DetailsPhoneCriteriaTest`; `PhoneCriteriaOnDeviceTest` for the sheet through a rotation
-- **Status:** Fixed (automated; on a phone, **physical**, simulated input); the developer's own look at it is outstanding · **Last updated:** 2026-12-29
+- **2027-01-02:** the developer has looked at the new list on a phone and accepts it.
+- **Status:** Verified (automated; on a phone, **physical**; accepted by the developer) · **Last updated:** 2027-01-02
 
 ### B-182: Cast portraits are cut
 
@@ -7146,7 +7150,56 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Found:** 2026-12-29, in the Ubuntu VM (GNOME), while B-303 was verified: the desktop asked for the new keyring's password, and about 15 s after the start Reflux had no window. It came once the question was answered. How long it stays away without an answer was not measured.
 - **Cause (from the code):** the start moves such sign-ins into the keyring before the window is made (`DesktopEnvironment`'s `sealStored`), and a move may wait two minutes for the person (`STORE_DEADLINE_MS`), for each sign-in.
 - **What it does not do:** nothing is lost. A move that fails, or is not answered, leaves the sign-in as it was, working, and is tried again at the next start. After one answered start it does not come back.
-- **Proposed, not made:** move them after the window is up, as [B-174](#b-174-linux-a-keyring-unlocked-after-reflux-has-started-is-read-only-at-the-next-start)'s question already is, and take the traces out of the file after that. It changes how stored sign-ins are moved, so it waits for the developer's word.
-- **Status:** Open · **Last updated:** 2026-12-29
+- **Fix (2027-01-02, approved by the developer):** the start gives nothing to a keyring that can ask. The sign-ins are moved after the window is shown (`DesktopEnvironment.startKeyringWatch`, `SourceConnections.sealStored`). Each one stays as it was, and works, until the keyring has taken it; only then is the old copy removed. The first refusal ends the round, and the next start tries again. What was left of old copies in the library's file is erased after the move, and once more at the next start. A background check never asks.
+- **Tests:** `KeyringWatchTest`: the window does not wait, a refusal keeps the sign-in, an unanswered question keeps it, a removed source is not written back.
+- **Not verified:** in the Ubuntu VM with GNOME's own question.
+- **Status:** Fixed (automated) · **Last updated:** 2027-01-02
+
+<a id="b-383"></a>
+### B-383: Tab, going round a long page of settings, leaves out what is scrolled away above
+
+- **Kind:** Bug (keyboard) · **Platforms:** those with a keyboard · **Priority:** proposed Low
+- **Found:** 2027-01-02, by `KeyboardTasksTest.lookingAfterReflux`, once Appearance had one more setting.
+- **What happens:** after the last control Tab goes round to the navigation and then to the first row that is drawn. Rows that are scrolled away above it are not drawn, and Tab goes on downward from there. Shift+Tab and the arrow keys reach them.
+- **Since when:** it follows from drawing only what is in sight; any page longer than the window has it. Not measured in Beta 5.
+- **The test** now goes back to that row with Shift+Tab.
+- **Status:** Open · **Last updated:** 2027-01-02
+
+<a id="b-384"></a>
+### B-384: Home's suggestions could stop changing by themselves after Home was scrolled
+
+- **Kind:** Bug · **Platforms:** All · **Priority:** Low
+- **Found:** 2027-01-02, while B-387 was made: when the picture was out of sight as its time ran out, nothing started the time again.
+- **Fix:** the time runs only while the picture is in sight and Reflux is not minimized or in the background, and begins anew when it is again.
+- **Tests:** `HeroIntervalTest`.
+- **Status:** Fixed (automated) · **Last updated:** 2027-01-02
+
+<a id="b-385"></a>
+### B-385: Recently Added ends before the page does
+
+- **Kind:** Improvement ([HOME-13](roadmap/releases/BETA-5.md#home-13-recently-added-is-never-nearly-empty)) · **Platforms:** All
+- **Reported:** 2027-01-02, the developer: on a wide window eight titles leave part of the row empty.
+- **Now:** when fewer were added in the last seven days than fit beside each other, the newest before them follow until the row is full at this width, poster size and interface size. A larger window gets more, at once. Nothing is added twice, and a library with less shows all it has.
+- **Tests:** `RecentlyAddedWindowTest`, `RecentlyAddedFitsTest`.
+- **Status:** Implemented (automated) · **Last updated:** 2027-01-02
+
+<a id="b-386"></a>
+### B-386: Choices in Settings are loose buttons, and the texts are long
+
+- **Kind:** Interface improvement · **Platforms:** All
+- **Reported:** 2027-01-02, the developer.
+- **Now:** a choice of a few is one control with its answers side by side, in even rows where they do not fit, or a list with a tick where they are long ([SETTINGS.md](product/SETTINGS.md#how-a-page-is-drawn)). The sentences under settings are shorter. What they say about PINs, guests, privacy and updates is kept.
+- **Tests:** `SegmentsTest`, `SettingsTest`; renders for a phone, a tablet, a computer and a television looked at.
+- **Status:** Implemented (automated) · **Last updated:** 2027-01-02
+
+<a id="b-387"></a>
+### B-387: Home's suggestions: how often they change, and the hard edge in a swipe
+
+- **Kind:** Feature and interface improvement (HOME-06) · **Platforms:** All
+- **Reported:** 2027-01-02, the developer.
+- **Now:** "Change the featured title" in Settings, Appearance, for each profile: off, or after 5, 8 (as before), 12, 20 or 30 seconds. While a finger moves from one picture to the next, the two blend over a soft band instead of meeting at a line.
+- **Tests:** `HeroIntervalTest` (the times, what is kept, no edge at three sizes), `HeroSwipeTest`, `HeroHoldTest`.
+- **Not verified:** the swipe's smoothness on a phone in the hand.
+- **Status:** Implemented (automated) · **Last updated:** 2027-01-02
 
 The next free ID is in the [current status](#current-status).

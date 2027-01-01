@@ -237,9 +237,19 @@ The Windows recording lost samples now and then; that was measured and taken out
 
 ### Proposed, not made
 
-A layer of Reflux's own over Android's sound output (Media3 lets an application give its own):
+Made on 2027-01-02, below. The proposal: a layer of Reflux's own over Android's sound output (Media3 lets an application give its own).
 
 1. **Do not believe the output's times after Play until they are settled:** until several in a row lie on one line. Until then the output's last time from before the pause is handed on, which Media3 already treats as "not yet". No fixed wait.
 2. **Begin from the delay that was measured before the pause,** head less presented, and not from the one the system states, so that there is little to close.
 
-It is a small piece of code, but every film on Android keeps its time by it. It is accepted when `SoundAfterPauseOnDeviceTest` stays within 60 ms from half a second after Play on the phone (Bluetooth and loudspeaker), the tablet and the Fire TV, and `SoundAndPictureOnDeviceTest` passes as before.
+It is accepted when `SoundAfterPauseOnDeviceTest` stays within 60 ms from half a second after Play on the phone (Bluetooth and loudspeaker), the tablet and the Fire TV, and `SoundAndPictureOnDeviceTest` passes as before.
+
+### Made (2027-01-02)
+
+`PausedOutputs` in `SoundAfterPause.kt` does the two things above, for decoded sound. Sound that goes undecoded to a receiver keeps Media3's own way.
+
+| Device and output | Runs | First quarter of a second | From a quarter of a second on |
+| --- | --- | --- | --- |
+| Fire TV Stick (**physical**), HDMI, AAC | 3, of six pauses each | -84 to 1 ms | -25 to -2 ms, in every pause |
+| Phone, Bluetooth and loudspeaker | not run yet | | |
+| Tablet | not run yet | | |

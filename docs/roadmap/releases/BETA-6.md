@@ -192,7 +192,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 
 None of this is solved by opening Beta 6.
 
-- **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-139 (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android the cause is found and a [fix is proposed](../../engineering/PLAYBACK-SYNC-INVESTIGATION.md#proposed-not-made), not made).
+- **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-139 (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android [a fix is made](../../engineering/PLAYBACK-SYNC-INVESTIGATION.md#made-2027-01-02) and measured on a Fire TV; a phone and a tablet are owed).
 - **[B-300](../../BETA-BUG-TRACKER.md#b-300)**, a crash in Skia on Linux around the moment Reflux is told to quit, is open. The packaging check met it again on 2026-12-27; it passes all the same and keeps the report.
 - **What Beta 5 was released without** ([its state](BETA-5.md#state), [its gates](BETA-5.md#gates)): the update through Google Play seen on a device; B-290 on a phone with Android 17; Linux on a physical computer; a 5 GB copy with the screen off; exports looked at by hand; headphones pulled out; and the rest of its [list for a phone and a tablet](BETA-5.md#what-a-phone-and-a-tablet-still-have-to-show).
 - **Criteria without full evidence:** [CRITERIA.md](../../product/CRITERIA.md), criterion by criterion.
@@ -200,10 +200,9 @@ None of this is solved by opening Beta 6.
 
 ## Stability
 
-**The rule** ([decided on 2026-12-29](../../decisions/DECISIONS.md#2026-12-29--beta-6-the-two-days-of-use-come-before-the-date)): the release is prepared only after two calendar days in a row of real use without a newly found bug, and on the developer's word. Beta 6 is then qualified when the full check, CI, Packaging and the device checks pass on the frozen commit and no serious bug is open.
+**The rule** ([decided on 2027-01-02](../../decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)): 2 January 2027 is the release day, and each step of the release is asked for by itself. Beta 6 is qualified when the full check, CI, Packaging and the device checks pass on the frozen commit and no serious bug is open.
 
-- **A new bug that can be repeated** starts the two days again, once it is fixed and verified. Known issues, wishes and faults of the environment do not by themselves; the reason is written down.
-- **A day counts** when Reflux was used, not when it was only open.
+Until then two calendar days in a row of real use without a new bug came first (2026-12-29). They are now an observation of quality and hold nothing up. They were not completed.
 
 - **Serious:** it loses or damages someone's data, shows one profile what is another's, stops Reflux from starting, updating or playing, or crashes in ordinary use. The developer decides in doubt.
 - **A change after the freeze** means the checks again on the new commit.
@@ -213,7 +212,7 @@ None of this is solved by opening Beta 6.
 
 | Day | Build | Used on | New bugs | Counts |
 | --- | --- | --- | --- | --- |
-| Not started: the developer says when the first day is | | | | |
+| None recorded | | | | |
 
 ### Record
 
@@ -232,13 +231,13 @@ None of this is solved by opening Beta 6.
 
 ## State
 
-As of 2026-12-29.
+As of 2027-01-02.
 
 **Phase 0 is complete. [Phase 1](#phase-1), [Phase 2](#phase-2-downloads) and [Phase 3](#phase-3-sources-and-settings) are built, and the stabilisation of 2026-12-28, [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion), [Phase 5](#phase-5-a-controllers-sizes-and-focus), [Phase 6](#phase-6-the-sidebars-movement) and [Phase 7](#phase-7-player-downloads-and-home) with them,** on `beta-6`. What only a physical device can show is in the [device checks](../../release/BETA-6-DEVICE-CHECKS.md).
 
 **Next:**
 
-1. Everyday use, two days in a row without a new bug, with the [device checks](../../release/BETA-6-DEVICE-CHECKS.md) where they fit. What is reported goes into the tracker.
+1. The [device checks](../../release/BETA-6-DEVICE-CHECKS.md) that are left, on the frozen commit. What is reported goes into the tracker.
 2. Before the first Beta 6 build, on the developer's word: the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
 3. Whether `beta-3` is retired is a separate decision; it has not been taken.
 

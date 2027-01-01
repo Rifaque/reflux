@@ -122,7 +122,7 @@ Replaces LIB-09 and LIB-10 as far as making collections goes.
 ### HOME-13 Recently Added is never nearly empty
 
 - **AC-HOME-13-1** Every title added within the window is shown, however many.
-- **AC-HOME-13-2** With fewer than eight, the newest before the window follow until there are eight; the whole library, where it has fewer.
+- **AC-HOME-13-2** With fewer than eight, the newest before the window follow until there are eight; the whole library, where it has fewer. (Beta 6, [B-385](../../BETA-BUG-TRACKER.md#b-385): until the row is full at the page's width, instead of eight.)
 - **AC-HOME-13-3** Newest first throughout, no title twice, the window's edge counted as inside, and the same order each time for equal dates.
 
 ### DETAIL-7 The episodes of a show

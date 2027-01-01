@@ -3388,3 +3388,12 @@ On `beta-6` after `824d750e9`, with the change of [B-181](../BETA-BUG-TRACKER.md
 - **By the developer, in the hand:** the [checks accepted on this day](../release/BETA-6-DEVICE-CHECKS.md#accepted-on-2026-12-29).
 - **Not run:** Bluetooth from Windows, and a second, traced run with the phone's Bluetooth headphones (they were in use); a remote in the hand on the television's episode list, which has not changed.
 - **CI of `824d750e9`:** Packaging passed. CI failed twice in the website's layout check, each time on another page and size (`/platforms/windows` at 2560 × 1440, layout shift 0.065; `/platforms` at 1280 × 720, 0.075; 0.05 is allowed). The website had not changed in it.
+
+## Beta 6: the sound after a pause, the keyring, Home and Settings (2027-01-02)
+
+On `beta-6` after `1266cd250`.
+
+- **The whole check** (Windows 11, **physical**): everything passed but four of 1,454 interface tests. Three expected the old texts or the old list of settings, and were brought up to date. The fourth came upon [B-383](../BETA-BUG-TRACKER.md#b-383), and now goes back to its row with Shift+Tab. Those four classes were run again and passed; the whole check was not run again at this point.
+- **The sound after a pause** ([B-139](../BETA-BUG-TRACKER.md#b-139)): three runs on a Fire TV Stick (**physical**, simulated, no volume), passed ([numbers](../engineering/PLAYBACK-SYNC-INVESTIGATION.md#made-2027-01-02)).
+- **Renders looked at:** the choices in Settings on a phone, a tablet, a computer and a television; the swipe between two suggestions; Recently Added at several widths.
+- **Not run:** the phone and the tablet (not at hand); the keyring's question in the Ubuntu VM.
