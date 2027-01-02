@@ -290,7 +290,7 @@ def make(key: pathlib.Path) -> tuple:
     given = (new_passphrase() + "\n").encode("ascii")
     made = subprocess.run([openssl(), "genpkey", "-algorithm", "ED25519", "-aes-256-cbc", "-pass", "stdin", "-out", str(key)], input=given, capture_output=True)
     try:
-        if made.returncode != 0 or not key.read_bytes().startswith(b"-----BEGIN ENCRYPTED PRIVATE KEY-----"):
+        if made.returncode != 0 or b" ENCRYPTED PRIVATE KEY" not in key.read_bytes().splitlines()[0]:
             die("OpenSSL made no encrypted key: " + made.stderr.decode(errors="replace").strip())
         raw, line = prove(key, (["-passin", "stdin"], given))
     except BaseException:
