@@ -162,6 +162,57 @@ class FeedTool(unittest.TestCase):
         feed.write_bytes(feed_tool.canonical(self.build("1.0.0")))
         self.assertFalse(feed_tool.verify(feed, signature, base64.b64encode(feed_tool.public_raw(other)).decode()))
 
+    def make(self, *typed, name="new.pem", terminal=True):
+        with unittest.mock.patch.object(feed_tool.getpass, "getpass", side_effect=typed), unittest.mock.patch.object(feed_tool.sys, "stdin") as stdin:
+            stdin.isatty.return_value = terminal
+            return feed_tool.make(self.tmp / name)
+
+    PHRASE = "test fixture passphrase"  # protects keys made and deleted by these tests
+
+    @unittest.skipUnless(HAVE_OPENSSL, "needs OpenSSL 3 with Ed25519")
+    def test_a_new_key_is_encrypted_proved_and_opens_again(self):
+        raw, line = self.make(self.PHRASE, self.PHRASE)
+        self.assertTrue((self.tmp / "new.pem").read_text().startswith("-----BEGIN ENCRYPTED PRIVATE KEY-----"))
+        self.assertEqual(line, (self.tmp / "new.proof").read_text())
+        derived = subprocess.run(["openssl", "pkey", "-pubin", "-in", str(self.tmp / "new.pub.pem"), "-outform", "DER"], check=True, capture_output=True).stdout
+        self.assertEqual(feed_tool.SPKI_HEAD + raw, derived, "the public file is the private key's own half")
+        with unittest.mock.patch.object(feed_tool.getpass, "getpass", return_value=self.PHRASE):
+            self.assertEqual((raw, line), feed_tool.prove(self.tmp / "new.pem"))
+        with unittest.mock.patch.object(feed_tool.getpass, "getpass", return_value="another passphrase here"):
+            with self.assertRaises(SystemExit) as refused:
+                feed_tool.prove(self.tmp / "new.pem")
+        self.assertIn("the passphrase is wrong", str(refused.exception))
+
+    @unittest.skipUnless(HAVE_OPENSSL, "needs OpenSSL 3 with Ed25519")
+    def test_a_key_is_not_made_over_another(self):
+        self.make(self.PHRASE, self.PHRASE)
+        before = (self.tmp / "new.pem").read_bytes()
+        with self.assertRaises(SystemExit):
+            self.make(self.PHRASE, self.PHRASE)
+        self.assertEqual(before, (self.tmp / "new.pem").read_bytes())
+
+    def test_a_passphrase_that_could_lock_the_key_makes_none(self):
+        for typed in (("\x16",), ("short",), (self.PHRASE + "é",), (self.PHRASE + " ",), (self.PHRASE, self.PHRASE + "x")):
+            with self.assertRaises(SystemExit) as refused:
+                self.make(*typed)
+            self.assertNotIn(typed[0], str(refused.exception).replace("Nothing was made", ""), "never repeated")
+            self.assertEqual([], list(self.tmp.glob("new*")))
+
+    def test_a_key_is_made_only_in_a_terminal_of_ones_own(self):
+        with self.assertRaises(SystemExit):
+            self.make(self.PHRASE, self.PHRASE, terminal=False)
+        self.assertEqual([], list(self.tmp.glob("new*")))
+
+    @unittest.skipUnless(HAVE_OPENSSL, "needs OpenSSL 3 with Ed25519")
+    def test_a_key_that_fails_its_proof_is_not_kept(self):
+        with unittest.mock.patch.object(feed_tool, "verify", return_value=False), self.assertRaises(SystemExit):
+            self.make(self.PHRASE, self.PHRASE)
+        self.assertEqual([], list(self.tmp.glob("new*")))
+
+    def test_the_proof_is_no_feed(self):
+        with self.assertRaises(ValueError):
+            json.loads(feed_tool.PROOF)
+
     def test_appimage_and_flatpak_files_are_listed(self):
         extra = record("1.0.0")
         for kind in ("appimage", "flatpak", "snap"):

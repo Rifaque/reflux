@@ -3,6 +3,8 @@
 
     python -I tools/release/release_feed.py build  --out DIR [--published release/published] [--advisories release/advisories]
                                                    [--changelog CHANGELOG.md] [--generated-at TIME] [--valid-days N]
+    python -I tools/release/release_feed.py make   NAME.pem
+    python -I tools/release/release_feed.py prove  PRIVATE_KEY_PEM
     python -I tools/release/release_feed.py sign   FEED --key PRIVATE_KEY_PEM [--out SIGNATURE]
     python -I tools/release/release_feed.py public --key PRIVATE_KEY_PEM
     python -I tools/release/release_feed.py check  FEED [--published release/published] [--signature SIG [--public BASE64]]
@@ -13,6 +15,11 @@ build   Makes DIR/releases.json from the published records (`release/published/*
         version whose advisory says `"withdrawn": {"at": TIME, "reason": TEXT}` is left out: stopped, it is never offered again.
         Only desktop files named by a record are listed, with their size and SHA-256 and the record's own address. It
         refuses a patch whose library format differs from the release before it (UPD-08).
+make    Makes an encrypted key pair beside each other, NAME.pem and NAME.pub.pem, and proves it as `prove` does. The
+        passphrase is asked for twice in the terminal, the second time copied afresh from where it is kept. Nothing is
+        overwritten, and a key that fails its proof is not kept. NAME.proof is public: a signature over a fixed text.
+prove   Opens a key with its passphrase, signs that text, and checks that the signature holds for this key only. For a
+        backup copy too: a key whose backup was never opened may be lost already.
 sign    Signs the file's own bytes with an Ed25519 key, `ed25519 <key id> <base64>` into releases.json.sig. The key file
         is named on the command line at the moment of release and read only by OpenSSL; it is never copied, printed, or
         kept by this tool, and none is in the repository or in CI. A passphrase is asked for here and passed to OpenSSL on
@@ -185,7 +192,7 @@ def public_raw(key: pathlib.Path, passphrase=None) -> bytes:
     args, given = passphrase or passphrase_of(key)
     der = subprocess.run([openssl(), "pkey", "-in", str(key), *args, "-pubout", "-outform", "DER"], input=given, capture_output=True)
     if der.returncode != 0 or len(der.stdout) != len(SPKI_HEAD) + 32 or not der.stdout.startswith(SPKI_HEAD):
-        die("the key file is not an Ed25519 private key")
+        die("the key did not open: the passphrase is wrong, or the file is not an Ed25519 private key")
     return der.stdout[len(SPKI_HEAD):]
 
 
@@ -193,8 +200,8 @@ def key_id(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()[:8]
 
 
-def sign(feed: pathlib.Path, key: pathlib.Path) -> str:
-    passphrase = passphrase_of(key)
+def sign(feed: pathlib.Path, key: pathlib.Path, passphrase=None) -> str:
+    passphrase = passphrase or passphrase_of(key)
     raw = public_raw(key, passphrase)
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "sig"
@@ -222,6 +229,72 @@ def verify(feed: pathlib.Path, signature_text: str, public_b64: str) -> bool:
         (tmp / "sig").write_bytes(signature)
         done = subprocess.run([openssl(), "pkeyutl", "-verify", "-pubin", "-keyform", "DER", "-inkey", str(tmp / "pub.der"), "-rawin", "-in", str(feed), "-sigfile", str(tmp / "sig")], capture_output=True)
     return done.returncode == 0
+
+
+# What a key signs to show that it works. It is no feed, so the application would refuse it even with a good signature.
+PROOF = b"Reflux: this text shows that an update key works. It is not a list of releases.\n"
+PASSPHRASE_LENGTH = 20
+
+
+def prove(key: pathlib.Path, passphrase=None) -> tuple:
+    """(raw public key, signature line over [PROOF]) of a private key that opens, signs, and whose signatures hold for it alone."""
+    passphrase = passphrase or passphrase_of(key)
+    raw = public_raw(key, passphrase)
+    public = base64.b64encode(raw).decode()
+    with tempfile.TemporaryDirectory() as tmp:
+        text = pathlib.Path(tmp) / "proof"
+        text.write_bytes(PROOF)
+        line = sign(text, key, passphrase)
+        if not verify(text, line, public):
+            die("the key's own signature does not verify")
+        if any(other != public and verify(text, line, other) for other in built_in_keys()):
+            die("the signature verifies with another key")
+        text.write_bytes(PROOF.replace(b"works", b"Works"))
+        if verify(text, line, public):
+            die("a changed text still verifies")
+    return raw, line
+
+
+def new_passphrase() -> str:
+    """Asked for twice at the terminal, never shown. The second time is the proof that it was kept."""
+    if not sys.stdin.isatty():
+        die("run this in a terminal of your own: the passphrase is typed there and nowhere else")
+    first = getpass.getpass("New passphrase, from your password manager: ")
+    # Ctrl+V can arrive as a character of its own, and other alphabets depend on the terminal: either would lock the key for good.
+    if not all(" " <= c <= "~" for c in first):
+        die("the passphrase has a character that is not plain ASCII (paste with a right click, not Ctrl+V). Nothing was made")
+    if len(first) < PASSPHRASE_LENGTH or first != first.strip():
+        die("the passphrase needs %d characters or more, and no space at its ends. Nothing was made" % PASSPHRASE_LENGTH)
+    if getpass.getpass("Again. Copy it afresh from the password manager: ") != first:
+        die("the two are not the same. Nothing was made")
+    return first
+
+
+def make(key: pathlib.Path) -> tuple:
+    """A new encrypted key pair: NAME.pem, NAME.pub.pem, and NAME.proof, the signature over [PROOF]. Nothing is overwritten."""
+    if key.suffix != ".pem" or key.name.endswith(".pub.pem"):
+        die("the key's file is called NAME.pem")
+    public, proof = key.with_suffix(".pub.pem"), key.with_suffix(".proof")
+    for path in (key, public, proof):
+        if path.exists():
+            die("%s is there already and is not overwritten" % path.name)
+    given = (new_passphrase() + "\n").encode("ascii")
+    made = subprocess.run([openssl(), "genpkey", "-algorithm", "ED25519", "-aes-256-cbc", "-pass", "stdin", "-out", str(key)], input=given, capture_output=True)
+    try:
+        if made.returncode != 0 or not key.read_bytes().startswith(b"-----BEGIN ENCRYPTED PRIVATE KEY-----"):
+            die("OpenSSL made no encrypted key: " + made.stderr.decode(errors="replace").strip())
+        raw, line = prove(key, (["-passin", "stdin"], given))
+    except BaseException:
+        key.unlink(missing_ok=True)
+        raise
+    body = base64.b64encode(SPKI_HEAD + raw).decode()
+    public.write_text("-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----\n" % body, encoding="ascii", newline="\n")
+    proof.write_text(line, encoding="ascii", newline="\n")
+    return raw, line
+
+
+def describe(raw: bytes) -> str:
+    return "id %s\npublic %s\nsha256 %s" % (key_id(raw), base64.b64encode(raw).decode(), hashlib.sha256(raw).hexdigest())
 
 
 def built_in_keys(source: pathlib.Path = ROOT / "core/src/commonMain/kotlin/dev/reflux/core/update/ReleaseKeys.kt") -> list:
@@ -279,6 +352,8 @@ def main(argv=None) -> int:
     s.add_argument("--out")
     pub = sub.add_parser("public")
     pub.add_argument("--key", required=True)
+    for name in ("make", "prove"):
+        sub.add_parser(name).add_argument("key")
     c = sub.add_parser("check")
     c.add_argument("feed")
     c.add_argument("--published", default=str(ROOT / "release/published"))
@@ -299,7 +374,13 @@ def main(argv=None) -> int:
         print("wrote " + str(out))
     elif args.command == "public":
         raw = public_raw(pathlib.Path(args.key))
-        print("id %s\npublic %s" % (key_id(raw), base64.b64encode(raw).decode()))
+        print(describe(raw))
+    elif args.command == "make":
+        raw, _ = make(pathlib.Path(args.key))
+        print("The key opens, signs, and its signature holds for it alone.\n" + describe(raw))
+    elif args.command == "prove":
+        raw, line = prove(pathlib.Path(args.key))
+        print("The key opens, signs, and its signature holds for it alone.\n%s\n%s" % (describe(raw), line.strip()))
     else:
         problems = check(pathlib.Path(args.feed), pathlib.Path(args.published), pathlib.Path(args.advisories))
         if args.signature:
