@@ -20,5 +20,11 @@ export const beta5Out = releasedIn(release.published, BETA5)
 export const BETA6 = '0.9.0-beta.6'
 export const beta6Out = releasedIn(release.published, BETA6)
 
+/**
+ * Whether a computer's Reflux can update itself: only while this site serves the signed list of releases it reads
+ * (docs/release/UPDATES.md). Without the list it finds nothing, so no page says that it can.
+ */
+export const updatesWork = beta6Out && release.feed === true
+
 /** Where the application's version stands. Beta 6 calls the page "About"; before it, "About Reflux". */
 export const ABOUT = beta6Out ? 'Settings → About' : 'Settings → About Reflux'

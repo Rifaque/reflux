@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { Out, PageHead, Row, Timeline } from '../components.jsx'
 import { desktopFile, installerFile, linuxSetupFile, packageFile } from '../availability.js'
-import { beta3Out, beta4Out, beta5Out, beta6Out } from '../released.js'
+import { beta3Out, beta4Out, beta5Out, beta6Out, updatesWork } from '../released.js'
 import NOTES from '../generated/patch-notes.json'
 import { noteStatus, shortName } from '../patchNotes.js'
 import { JOIN_MAILTO, REPORT_FIELDS, REPORT_MAILTO, SUPPORT, V1_WINDOW } from '../beta.js'
@@ -29,7 +29,7 @@ const knownIssues = [
   'On Android, a film can sometimes play in a small box with black on every side. It is being investigated: a screenshot and the film’s name help.',
   'On a few Windows machines Reflux can crash after the graphics driver fails to start Direct3D (being investigated), and Windows starts Reflux more slowly than Android does.',
   'Windows builds are not signed by a publisher yet: Windows may warn the first time Reflux opens, and where Smart App Control is on it will not open at all.',
-  beta6Out ? 'Beta 5 and earlier on Windows and Linux do not update themselves: download Beta 6 from this site once. From then on Reflux can do it.' : 'Windows and Linux do not update themselves: download each new beta from this site.',
+  updatesWork ? 'Beta 5 and earlier on Windows and Linux do not update themselves: download Beta 6 from this site once. From then on Reflux can do it.' : 'Windows and Linux do not update themselves: download each new beta from this site.',
   'Dolby Vision is not claimed on any device (it plays as its HDR10 or SDR base), and HDR on Windows is shown tone-mapped to SDR.',
   'Passing Dolby or DTS sound untouched to a receiver is not verified yet.',
   'Scene previews need your server to have made them; local files have none yet.',
@@ -122,7 +122,7 @@ export default function Testing() {
               <li>Download {setup ? 'the installer (or the zip)' : 'the zip'} from <Link to="/download#windows">Download</Link> and check its SHA-256 there.</li>
               <li>{setup ? 'Run the installer, and open Reflux from the Start menu. With the zip instead, extract it' : 'Extract it'} to a folder you will keep (for example, Documents\Reflux) and open <code>Reflux.exe</code>.</li>
               <li>If Windows says “Windows protected your PC”, choose More info → Run anyway, once.</li>
-              <li>{beta6Out ? 'From Beta 6, Reflux updates itself when you ask it to. By hand: ' : 'To update, '}{setup ? 'run the newer installer; or ' : ''}download the newer zip, extract it to a new folder, and delete the old one. Your library is kept.</li>
+              <li>{updatesWork ? 'From Beta 6, Reflux updates itself when you ask it to. By hand: ' : 'To update, '}{setup ? 'run the newer installer; or ' : ''}download the newer zip, extract it to a new folder, and delete the old one. Your library is kept.</li>
             </ol>
             {windows && <p className="small muted">{setup ? `${setup.name}, or ${windows.name}.` : `${windows.name}. There is no installer yet.`}</p>}
           </Platform>
@@ -132,7 +132,7 @@ export default function Testing() {
               <ol className="plain numbered small">
                 <li>Download Reflux Setup from <Link to="/download#linux">Download</Link> and check its SHA-256.</li>
                 <li>Allow it to run (<code>chmod +x</code>, or in the file’s properties) and open it. It installs Reflux, and says what is missing.</li>
-                <li>{beta6Out ? 'From Beta 6, Reflux updates itself when you ask it to. By hand: ' : 'To update, '}open the newer Setup. It also repairs, reinstalls and uninstalls. Your library is kept.</li>
+                <li>{updatesWork ? 'From Beta 6, Reflux updates itself when you ask it to. By hand: ' : 'To update, '}open the newer Setup. It also repairs, reinstalls and uninstalls. Your library is kept.</li>
                 <li>One command in a terminal does the same, and the tar.gz runs without installing: see the <Link to="/docs/install/linux">Linux guide</Link>.</li>
               </ol>
             ) : <ol className="plain numbered small">

@@ -14,8 +14,7 @@
     "Hold the picture, Space, a controller's right trigger or a remote's OK for double speed. Let go, and the film is as it was.",
     "Drag Home's rows into the order you want, and remove any of them.",
     "Downloads carry on after a break, and say about how long is left.",
-    "With a remote, a controller or the keyboard, one clear outline shows what is selected.",
-    "Windows and Linux: Reflux tells you about a newer version, and installs it when you ask."
+    "With a remote, a controller or the keyboard, one clear outline shows what is selected."
   ],
   "added": [
     {
@@ -33,13 +32,6 @@
         "Collections can be sorted, filtered and searched like Movies and Shows. Its page can stand among your pinned places, or be hidden.",
         "You choose how often the large picture changes by itself, or that it stays. Swiping from one to the next blends them.",
         "After an update a notice offers what is new, and the notes open over the page."
-      ]
-    },
-    {
-      "title": "Updates on Windows and Linux",
-      "items": [
-        "Reflux looks for a newer version when it starts and once a day. Nothing is downloaded or installed until you ask, and Settings, About turns the checks off.",
-        "Reflux that came as a package is still updated by its package manager."
       ]
     },
     {
@@ -193,7 +185,7 @@
     { "text": "Linux: the picture jumps to the mini-player and back in one step.", "kind": "platform" },
     { "text": "On Linux under niri, a new window takes keys only after the first click in it.", "kind": "platform" },
     { "text": "Windows: above 100% display scaling, the window can be dragged smaller than intended. Pages scroll.", "kind": "release" },
-    { "text": "Windows and Linux: Beta 5 and earlier do not update themselves. Download Beta 6 once; from then on Reflux can do it.", "kind": "release" },
+    { "text": "Windows and Linux: Reflux cannot update itself yet. It looks for a newer version, and finds none until the list of releases is on this site. Download new versions here.", "kind": "release" },
     { "text": "Windows: the installer and zip are not publisher-signed, so Windows may warn you.", "kind": "platform" },
     { "text": "On Windows, Narrator cannot read Reflux; NVDA and JAWS are given every control. On Linux, Orca cannot read it.", "kind": "unsupported" },
     { "text": "Sound passthrough and HDR output have not been tested with a receiver or an HDR display.", "kind": "release" },

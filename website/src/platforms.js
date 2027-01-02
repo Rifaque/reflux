@@ -2,10 +2,10 @@
 // page (docs/ROADMAP.md, Platforms; docs/release/RELEASE.md; docs/product/PLAYBACK.md, section 17). Plain data, so the pages and
 // their tests share it and the facts are said once.
 import { installerFile, packageFile } from './availability.js'
-import { beta6Out } from './released.js'
+import { beta6Out, updatesWork } from './released.js'
 
 /** From Beta 6 a computer's Reflux looks for a newer one by itself (docs/release/UPDATES.md). */
-const updatesItself = beta6Out ? ['Tells you about a newer Reflux, and installs it when you ask'] : []
+const updatesItself = updatesWork ? ['Tells you about a newer Reflux, and installs it when you ask'] : []
 
 /** The five platforms. `column` is the column of the compatibility table that stands for it. */
 export const platformList = (latest) => [

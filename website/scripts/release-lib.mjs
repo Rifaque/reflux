@@ -62,6 +62,11 @@ export function compareVersions(a, b) {
   return px !== py ? px - py : Number(x[5] ?? 0) - Number(y[5] ?? 0)
 }
 
+/** Which build of its version a record is: 1, or the further ones (docs/release/VERSIONING.md, "A second build"). */
+export const revisionOf = (record) => record.revision ?? 1
+/** What a record's tag and file are called: the version, and -r2 onward for a further build of it. */
+export const releaseName = (record) => revisionOf(record) === 1 ? record.version : `${record.version}-r${record.revision}`
+
 /** Where an artifact is distributed: its record's word, or, for records that predate the field, Android is a store's. */
 export const distributionOf = (a) => a.distribution ?? (a.platform === 'android' ? 'store' : 'github-release')
 
@@ -97,10 +102,13 @@ export function validatePublished(entries, { version, changelogVersions = [] }) 
   for (const { file, record: m } of entries) {
     const at = `release/published/${file}`
     if (!semver.test(m.version ?? '')) { problems.push(`${at}: version "${m.version}" is malformed`); continue }
-    if (file !== `${m.version}.json`) problems.push(`${at}: names version ${m.version}, so the file must be ${m.version}.json`)
-    if (seen.has(m.version)) problems.push(`${at}: version ${m.version} is published twice`)
-    seen.add(m.version)
-    if (m.tag !== 'v' + m.version) problems.push(`${at}: tag "${m.tag}" is not v${m.version}`)
+    if (!Number.isInteger(revisionOf(m)) || revisionOf(m) < 1 || revisionOf(m) > 9) { problems.push(`${at}: revision "${m.revision}" is not 1 to 9`); continue }
+    const name = releaseName(m)
+    if (file !== `${name}.json`) problems.push(`${at}: names version ${name}, so the file must be ${name}.json`)
+    if (seen.has(name)) problems.push(`${at}: version ${name} is published twice`)
+    seen.add(name)
+    if (revisionOf(m) > 1 && !entries.some((e) => e.record.version === m.version && revisionOf(e.record) === revisionOf(m) - 1)) problems.push(`${at}: the build before it has no record`)
+    if (m.tag !== 'v' + name) problems.push(`${at}: tag "${m.tag}" is not v${name}`)
     if (m.repository !== REPOSITORY) problems.push(`${at}: repository "${m.repository}" is not ${REPOSITORY}`)
     if (!/^[0-9a-f]{40}$/.test(m.commit ?? '')) problems.push(`${at}: names no full commit`)
     if (!Array.isArray(m.artifacts) || !m.artifacts.length) { problems.push(`${at}: no artifacts`); continue }
@@ -158,9 +166,10 @@ export function validatePublished(entries, { version, changelogVersions = [] }) 
   return problems
 }
 
-/** Published records, newest version first, each artifact given the address it is offered at (store ones get none). */
+/** Published records, newest version first, of a version built again only its newest build, each artifact given the address it is offered at (store ones get none). */
 export function presentPublished(entries) {
   const records = entries.map(({ record }) => structuredClone(record))
+    .filter((m, _, all) => !all.some((other) => other.version === m.version && revisionOf(other) > revisionOf(m)))
   for (const m of records) {
     for (const a of m.artifacts) {
       a.distribution = distributionOf(a)

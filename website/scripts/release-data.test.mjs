@@ -50,6 +50,7 @@ test('without an update feed none is served', () => {
   const r = run({ [`${released}.json`]: record(released) })
   assert.equal(r.status, 0, r.stderr)
   assert.equal(existsSync(join(r.served, 'releases.json')), false)
+  assert.equal(r.data.feed, false, 'and no page may say that Reflux can update itself')
 })
 test('a feed that agrees with the records is served with its signature, byte for byte (AC-UPD-01-2)', () => {
   const text = feedOf(released)
@@ -57,6 +58,7 @@ test('a feed that agrees with the records is served with its signature, byte for
   assert.equal(r.status, 0, r.stderr)
   assert.equal(readFileSync(join(r.served, 'releases.json'), 'utf8'), text)
   assert.ok(existsSync(join(r.served, 'releases.json.sig')))
+  assert.equal(r.data.feed, true)
 })
 test('a feed naming a version without a published record stops the build (AC-UPD-01-2)', () => {
   const r = run({ [`${released}.json`]: record(released) }, { feed: { 'releases.json': feedOf('9.9.9'), 'releases.json.sig': 'x' } })

@@ -76,6 +76,18 @@ test('a record whose tag is not v + version fails (stale)', () => assert.match(c
 test('a record whose file is named for another version fails', () => {
   assert.match(validatePublished([{ file: '0.9.0.json', record: record() }], ctx)[0], /must be 1\.0\.0\.json/)
 })
+test('a second build of a version has its own tag and file, and is the one presented', () => {
+  const first = record(), second = record('1.0.0', { revision: 2, tag: 'v1.0.0-r2', builtAt: '2027-01-02T00:00:00Z' })
+  const both = [entry(first), { file: '1.0.0-r2.json', record: second }]
+  assert.deepEqual(validatePublished(both, ctx), [])
+  const shown = presentPublished(both)
+  assert.equal(shown.length, 1)
+  assert.match(shown[0].artifacts[2].url, /\/download\/v1\.0\.0-r2\/reflux-1\.0\.0-windows-x64\.zip$/)
+  assert.match(shown[0].releaseUrl, /\/v1\.0\.0-r2$/)
+  assert.match(validatePublished([both[1]], ctx)[0], /build before it has no record/)
+  assert.match(validatePublished([both[0], { ...both[1], record: { ...second, tag: 'v1.0.0' } }], ctx)[0], /tag/)
+  assert.match(validatePublished([both[0], { file: '1.0.0.json', record: second }], ctx)[0], /must be 1\.0\.0-r2\.json/)
+})
 test('a record naming artifacts of another version fails', () => {
   const r = record(); r.artifacts[2].name = 'reflux-0.9.0-windows-x64.zip'
   assert.match(check(r)[0], /not named reflux-1\.0\.0-/)
