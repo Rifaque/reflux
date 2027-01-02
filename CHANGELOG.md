@@ -31,6 +31,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - The player's controls are smaller and stand at the bottom edge, with the buttons under the timeline. On a phone and a tablet the shade behind them reaches the edges of the screen.
 - The player's lists stay inside their panel: long lists of chapters scroll beneath the tabs, long subtitle names fit, and all speeds are in sight at once.
 - Android and Fire TV: after a jump into the middle of a subtitle line, the line is shown.
+- Subtitle tracks with the same name are numbered, and the one you chose is the one that comes back.
 - A menu opens at its button on a very busy computer too, and pages open in the look your profile chose.
 - "Play the next episode" in Settings, Playback: turned off, the next episode is offered and waits for you.
 
@@ -74,6 +75,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 
 ### Stability & Speed
 
+- Windows and Linux: Reflux looks for a newer version when it starts and once a day, and can update itself. Nothing is downloaded or installed until you ask. You can turn the checks off in Settings, About. Reflux from a package manager or as a Flatpak is still updated there.
 - Linux: Reflux's window no longer waits for the keyring's question after an update from an early beta.
 - Settings: choices stand together in one control, and the texts are shorter.
 - On a computer a large library is read at least twice as fast for Home, Movies, Shows and search.

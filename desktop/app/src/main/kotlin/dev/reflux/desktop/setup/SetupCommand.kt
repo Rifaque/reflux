@@ -19,6 +19,8 @@ internal class SetupCommand(
     private val others: () -> List<SetupOther> = { SetupOther.find(places, engine.installed()?.folder) },
     private val libraryWorks: () -> Boolean = SetupLibrary::works,
     private val packages: () -> SetupPackage? = { SetupPackage.of(computer, ASKERS) },
+    private val patienceMs: Long = 60_000,
+    private val open: (Path) -> Unit = SetupPrograms::open,
 ) {
     private val say = terminal.say
     private var asked = emptyList<String>()
@@ -38,6 +40,7 @@ internal class SetupCommand(
             if (computer.asRoot) throw SetupProblem("Reflux Setup installs for one person and must not run as root. Run it as yourself, without sudo.")
             val made = value("--make-package")
             when {
+                has("--after-close") -> { afterClose(tasks.singleOrNull()); return 0 }
                 has("--status") -> status()
                 made != null -> say(make(Path.of(made)).toString())
                 tasks.isEmpty() && !has("--terminal") -> { say(HELP); return 2 }
@@ -48,6 +51,27 @@ internal class SetupCommand(
             say(e.message!!)
             1
         }
+    }
+
+    /**
+     * Asked by a Reflux that is closing for its update: waits for it, does it, says in the file `--report=` names what came of it, and opens
+     * the Reflux that is then there. A failure opens the one that was there, which tells of it.
+     */
+    private fun afterClose(task: SetupTask?) {
+        val said = value("--report")?.let(Path::of)
+        val there = engine.installed()
+        val problem = try {
+            there ?: throw SetupProblem("Reflux Setup has not installed Reflux here.")
+            val until = System.nanoTime() + patienceMs * 1_000_000
+            while (engine.opened(there.folder) && System.nanoTime() < until) Thread.sleep(200)
+            perform(task)
+            null
+        } catch (e: SetupProblem) {
+            e.message
+        }
+        said?.let { runCatching { Files.writeString(it, if (problem == null) "done=${there?.folder}\n" else "problem=$problem\n") } }
+        problem?.let(say)
+        there?.let { open(it.folder) }
     }
 
     private fun owner() = others().filterIsInstance<SetupOther.Package>().firstOrNull()
@@ -234,9 +258,9 @@ internal class SetupCommand(
         const val TRIES = 5
         const val GONE = "Reflux is uninstalled. Your library, settings and downloads are still in %s."
         val ASKERS = listOf(SetupPackage.PKEXEC, SetupPackage.SUDO)
-        val VALUES = listOf("--folder", "--make-package")
+        val VALUES = listOf("--folder", "--make-package", "--report")
         val KNOWN = SetupTask.entries.map { it.argument } +
-            listOf("--terminal", "--status", "--yes", "--no-menu", "--desktop-shortcut", "--allow-older", "--everyone", "--with-libmpv", "--help")
+            listOf("--terminal", "--status", "--yes", "--no-menu", "--desktop-shortcut", "--allow-older", "--everyone", "--with-libmpv", "--help", "--after-close")
         val HELP = """
             Reflux Setup. Without anything after it, a window opens.
               --terminal             the same in this terminal: it says what is here and asks what to do

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { desktopFile, installCommand, installerFile, linuxSetupFile, packageFile } from '../availability.js'
 import { Code, Note, Tabs } from './blocks.jsx'
-import { ABOUT, beta3Out, beta4Out, beta5Out } from '../released.js'
+import { ABOUT, beta3Out, beta4Out, beta5Out, beta6Out } from '../released.js'
 
 const latest = release.latest
 const version = latest?.version ?? release.version
@@ -23,7 +23,9 @@ const windowsName = windowsFile?.name ?? `reflux-${version}-windows-x64.zip`
 const linuxName = linuxFile?.name ?? `reflux-${version}-linux-x64.tar.gz`
 const linuxFolder = linuxName.replace(/\.tar\.gz$/, '')
 // How a desktop hears of a newer build: by the patch notes, and from Beta 4 by its own check when turned on.
-const updates = beta4Out
+const updates = beta6Out
+  ? 'From Beta 6, Reflux tells you about a newer version and can install it: Settings, About, Download, then Update now. Your library stays as it is. To do it yourself, or from an earlier beta, when a new build is announced on'
+  : beta4Out
   ? 'Reflux does not install updates itself. It can check for them if you turn that on in Settings; then, or when a new build is announced on'
   : 'Reflux does not update itself. When a new build is announced on'
 // What a Linux desktop without a keyring does with a sign-in: Beta 4 no longer writes it to disk.
@@ -261,7 +263,7 @@ flatpak run dev.rsxdevelops.reflux`}</Code>}
       {beta3Out && <h2>In your applications menu</h2>}
       {beta3Out && <p>Reflux adds itself to your applications menu, with its icon, when it starts; an entry you have made or changed is left alone, and one you remove is not put back. <code>bin/install-desktop-entry</code> in its folder adds it by hand, and takes it away with <code>--remove</code>.</p>}
       <h2>Update</h2>
-      <p>{beta4Out ? 'Reflux does not install updates itself; it can check for them if you turn that on in Settings.' : 'Reflux does not update itself.'} Extract the newer archive next to the old one, run it, then delete the old folder. Your library is kept in <code>~/.local/share/reflux</code>.</p>
+      <p>{beta6Out ? 'From Beta 6, Reflux can update itself: Settings, About, Download, then Update now. To do it yourself:' : beta4Out ? 'Reflux does not install updates itself; it can check for them if you turn that on in Settings.' : 'Reflux does not update itself.'} Extract the newer archive next to the old one, run it, then delete the old folder. Your library is kept in <code>~/.local/share/reflux</code>.</p>
       <h2>Remove</h2>
       {beta4Out && <p>If you turned on <strong>Notify me of new media</strong>, turn it off in Settings first: that takes away the check Reflux scheduled.</p>}
       {beta3Out && <p>Take the entry out of your applications menu, then delete the folder:</p>}

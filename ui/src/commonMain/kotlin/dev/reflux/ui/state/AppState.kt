@@ -545,7 +545,7 @@ class AppState(
     }
 
     // --- Updates (Phase 8: UPD-02, UPD-07, UPD-10, UPD-11). Everything is in UpdateController; this is only its place. ---
-    /** The check for new versions and what it found: off until the viewer turns it on, never asked of a store build. */
+    /** The check for new versions, what it found and how far the update has come; never asked of a store build. */
     val updates: UpdateController by lazy {
         UpdateController(
             platform.updates, dev.reflux.core.update.ReleaseVersion.parse(platform.build.version),
@@ -1660,6 +1660,16 @@ class AppState(
         if (!updateToTell) return
         toldOfUpdate = true
         notify("Reflux was updated to ${platform.build.version}", NoticeAction("See what's new", takesFocus = true, opens = true) { openReleaseNotes() })
+    }
+
+    /** A newer version, or one that is ready: said in the same kind of notice, which leads to its place in Settings (UPD-02). */
+    fun tellOfNewVersion() {
+        val message = updates.toTell ?: return
+        updates.told()
+        notify(message, NoticeAction("See update", takesFocus = true, opens = true) {
+            notice = null
+            navigator.open(Destination.SettingsPage(SettingsCategory.ABOUT, at = "updates"))
+        })
     }
 
     fun openReleaseNotes() {
@@ -3244,7 +3254,7 @@ class AppState(
         loadPlaybackOutputs()
         // Who is watching is known, or asked, from the moment Reflux opens (docs/product/WATCH_STATE.md, "Profiles").
         scope.launch { askWhoIsWatchingAtStart() }
-        scope.launch { runCatching { updates.start() } } // Phase 8: reads what was kept, then checks only if the viewer turned it on
+        scope.launch { runCatching { updates.start() } } // Phase 8: reads what was kept, then checks unless the viewer turned it off
     }
 }
 

@@ -183,8 +183,8 @@ private fun PrivacyWords(app: AppState, attribution: ProviderAttribution?) {
                         "never where your files are or anything about you. \"Online metadata & artwork\" in Settings turns it off."
                 },
                 "A server or share you add sees what you browse and play from it, and a server keeps your progress on what you play from it.",
-                // Only where the viewer turned update checks on: the one request Reflux makes of its own website (UPD-02).
-                "With \"Check for updates\" on, Reflux asks its website for the list of versions once a day: the same request for everyone, with nothing about you or this device.".takeIf { app.updates.enabled },
+                // Only where update checks are on: the one request Reflux makes of its own website (UPD-02).
+                "To find updates, Reflux asks its website for the list of versions when it starts and once a day: the same request for everyone, with nothing about you or this device. Settings turns it off.".takeIf { app.updates.enabled },
             ).joinToString(" "),
             color = RefluxColors.contentSecondary,
         )

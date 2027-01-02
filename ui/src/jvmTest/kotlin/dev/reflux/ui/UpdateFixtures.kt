@@ -25,8 +25,10 @@ object UpdateFixtures {
     class Site(var feed: String, val sign: (ByteArray) -> String) : HttpFetcher {
         var requests = 0
         var offline = false
+        var answersAfterMs = 0L
         override suspend fun send(request: dev.reflux.core.net.HttpRequest): HttpResult {
             requests++
+            if (answersAfterMs > 0) kotlinx.coroutines.delay(answersAfterMs)
             if (offline) throw IOException("no route")
             return if (request.url.endsWith(".sig")) HttpResult(200, sign(feed.encodeToByteArray()).encodeToByteArray()) else HttpResult(200, feed.encodeToByteArray())
         }

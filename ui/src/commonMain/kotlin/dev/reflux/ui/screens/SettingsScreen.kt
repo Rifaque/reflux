@@ -598,35 +598,14 @@ private fun MutableList<Setting>.addUpdateSettings(app: AppState) {
             )
         })
         else -> {
-            add(Setting("updates", "Check for updates", words, SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier ->
+            add(Setting("updates", "Software updates", "$words now download install status", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier -> SoftwareUpdates(app, modifier) })
+            add(Setting("update-auto", "Look for updates automatically", "$words daily automatic", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier ->
                 SwitchRow(
-                    "Check for updates",
-                    "Ask Reflux's website once a day whether a newer version exists. The request carries no version, device, or identifier, and the answer must be signed. Off until you turn it on.",
+                    "Look for updates automatically",
+                    "When Reflux starts and once a day. It asks Reflux's website the same as everyone, with nothing about you or this device. Nothing is downloaded until you choose it.",
                     updates.enabled, modifier,
                 ) { updates.turn(!updates.enabled) }
             })
-            if (updates.enabled) {
-                add(Setting("update-channel", "Update channel", "$words stable candidate rc", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier ->
-                    val channels = dev.reflux.core.update.ReleaseChannel.entries
-                    val at = channels.indexOf(updates.channel)
-                    StepRow(
-                        "Update channel", updates.channel.label + ". " + updates.channel.sentence,
-                        when (updates.channel) { dev.reflux.core.update.ReleaseChannel.RC -> "Candidates"; else -> updates.channel.label },
-                        order = at,
-                        previous = channels.getOrNull(at - 1)?.let { { updates.choose(it) } },
-                        next = channels.getOrNull(at + 1)?.let { { updates.choose(it) } },
-                        modifier = modifier,
-                    )
-                })
-                add(Setting("update-check", "Check now", "$words now status", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier ->
-                    val checking = status == UpdateStatus.Checking
-                    val back = rememberFocusReturn("settings/update-check")
-                    Option(Icon.REFRESH, "Check now", status.sentence(updates.lastCheckedMs, app.library.currentTime()), modifier.then(back.modifier).semantics { if (checking) stateDescription = "Working" }) {
-                        if (!checking) updates.checkNow()
-                    }
-                })
-                add(Setting("update-notice", "Available update", "$words available", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier -> UpdateNotice(app, modifier, stays = true) })
-            }
         }
     }
 }

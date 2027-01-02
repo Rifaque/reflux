@@ -61,7 +61,7 @@ const beta4 = [
   ['Subtitles your way', 'Size, height, colour, background, outline, and shadow, kept for each profile.'],
   ['Search that forgives', 'One mistake in a word of five letters or more still finds the title, after everything that matches as typed.'],
   ['New in your library', 'Notifications for new films and episodes, off until you turn them on, with quiet hours.'],
-  ['Updates on a computer', 'Windows and Linux can check for a newer Reflux, off until you turn it on. You download and install it yourself.'],
+  ['Updates on a computer', beta6Out ? 'Reflux tells you about a newer version and, when you say so, downloads and installs it. From a package manager or as a Flatpak, it is updated there.' : 'Windows and Linux can check for a newer Reflux, off until you turn it on. You download and install it yourself.'],
   ['Steam', 'On Windows and Linux, Settings can add Reflux to your Steam library, for Big Picture mode and a Steam Deck.'],
 ]
 

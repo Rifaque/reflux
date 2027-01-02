@@ -29,7 +29,7 @@ const knownIssues = [
   'On Android, a film can sometimes play in a small box with black on every side. It is being investigated: a screenshot and the film’s name help.',
   'On a few Windows machines Reflux can crash after the graphics driver fails to start Direct3D (being investigated), and Windows starts Reflux more slowly than Android does.',
   'Windows builds are not signed by a publisher yet: Windows may warn the first time Reflux opens, and where Smart App Control is on it will not open at all.',
-  'Windows and Linux do not update themselves: download each new beta from this site.',
+  beta6Out ? 'Beta 5 and earlier on Windows and Linux do not update themselves: download Beta 6 from this site once. From then on Reflux can do it.' : 'Windows and Linux do not update themselves: download each new beta from this site.',
   'Dolby Vision is not claimed on any device (it plays as its HDR10 or SDR base), and HDR on Windows is shown tone-mapped to SDR.',
   'Passing Dolby or DTS sound untouched to a receiver is not verified yet.',
   'Scene previews need your server to have made them; local files have none yet.',

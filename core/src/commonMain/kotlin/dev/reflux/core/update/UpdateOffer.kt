@@ -26,31 +26,21 @@ object UpdateDecision {
 }
 
 /**
- * That the person put a notice away (UPD-02, UPD-11): "Later" or "Skip", for [version], at [atMs]. A notice returns by itself:
- * a plain "Later" after a day, a skipped version never, and a security fix a week after either, because it is the one thing
- * that may not be forgotten (AC-UPD-11-2).
+ * That the notice for [version] was shown, at [atMs] (UPD-02, UPD-11). It is not shown again for a week; Settings has the update all
+ * the while. Another version is told at once.
  */
-data class Dismissal(val version: String, val atMs: Long, val skipped: Boolean) {
-    fun hides(offer: UpdateOffer, nowMs: Long): Boolean {
-        if (offer.release.version.text != version) return false
-        val age = nowMs - atMs
-        return when {
-            offer.security != null -> age < WEEK_MS
-            skipped -> true
-            else -> age < DAY_MS
-        }
-    }
+data class Told(val version: String, val atMs: Long) {
+    fun covers(offer: UpdateOffer, nowMs: Long): Boolean = offer.release.version.text == version && nowMs - atMs in 0 until WEEK_MS
 
-    /** The text kept for this device: `version|atMs|skip` or `later`. */
-    fun encode(): String = "$version|$atMs|${if (skipped) "skip" else "later"}"
+    /** The text kept for this device: `version|atMs`. */
+    fun encode(): String = "$version|$atMs"
 
     companion object {
-        const val DAY_MS = 86_400_000L
-        const val WEEK_MS = 7 * DAY_MS
-        fun decode(text: String?): Dismissal? {
+        const val WEEK_MS = 7 * 86_400_000L
+        fun decode(text: String?): Told? {
             val parts = text?.split('|') ?: return null
-            if (parts.size != 3 || ReleaseVersion.parse(parts[0]) == null) return null
-            return Dismissal(parts[0], parts[1].toLongOrNull() ?: return null, parts[2] == "skip")
+            if (parts.size != 2 || ReleaseVersion.parse(parts[0]) == null) return null
+            return Told(parts[0], parts[1].toLongOrNull() ?: return null)
         }
     }
 }

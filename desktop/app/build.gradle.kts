@@ -83,13 +83,31 @@ val generateProviderCredential by tasks.registering {
         if (token.get().isBlank()) file.delete() else file.writeText("trakt.clientId=" + token.get().trim() + System.lineSeparator())
     }
 }
+// A package made to try updates with (docs/release/UPDATES.md, "Trying an update"): -Preflux.updateTrial=<address>,<public key in base64>.
+// Never in a build on GitHub, which is where every released one is made.
+val generateUpdateTrial by tasks.registering {
+    val trial = providers.gradleProperty("reflux.updateTrial").orElse("")
+    val hosted = providers.environmentVariable("GITHUB_ACTIONS").orElse("")
+    val output = layout.buildDirectory.dir("generated/updateTrial")
+    inputs.property("trial", trial)
+    outputs.dir(output)
+    doLast {
+        val file = output.get().file("dev/reflux/desktop/update-trial.properties").asFile
+        file.parentFile.mkdirs()
+        if (trial.get().isBlank()) file.delete() else {
+            if (hosted.get().isNotBlank()) throw GradleException("A build that tries updates is not made on GitHub")
+            val (from, key) = trial.get().split(',', limit = 2)
+            file.writeText("from=$from\nkey=$key\n")
+        }
+    }
+}
 // The Steam library artwork (design/brand/steam, P3), for adding Reflux to Steam from Settings: the images only, under steam/.
 val bundleSteamArtwork by tasks.registering(Sync::class) {
     from(rootProject.layout.projectDirectory.dir("design/brand/steam")) { include("*.png") }
     into(layout.buildDirectory.dir("generated/steam-artwork/steam"))
 }
 sourceSets.main {
-    resources.srcDir(generateBuildIdentity); resources.srcDir(generateProviderCredential); resources.srcDir(generateWhatsNew)
+    resources.srcDir(generateBuildIdentity); resources.srcDir(generateProviderCredential); resources.srcDir(generateWhatsNew); resources.srcDir(generateUpdateTrial)
     resources.srcDir(bundleSteamArtwork.map { layout.buildDirectory.dir("generated/steam-artwork").get() })
 }
 

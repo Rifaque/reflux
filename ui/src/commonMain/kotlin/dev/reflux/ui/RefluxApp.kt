@@ -1161,6 +1161,13 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
             kotlinx.coroutines.delay(UPDATE_TOLD_AFTER_MS)
             app.tellOfUpdate()
         }
+        // A newer version is told on the pages a person browses, never over what plays, and only to who looks after this device.
+        val browses = app.navigator.current.let { it == Destination.Home || it == Destination.Movies || it == Destination.Shows || it == Destination.Downloads }
+        val tellsNew = !tells && app.updates.toTell != null && browses && app.mayManage && app.profileGate == null && app.watching == null && !app.covered && app.keyboard == null && app.notice == null
+        if (tellsNew) LaunchedEffect(app.updates.toTell) {
+            kotlinx.coroutines.delay(UPDATE_TOLD_AFTER_MS)
+            app.tellOfNewVersion()
+        }
         // What a page opens over itself (a show's seasons, an episode's actions, artwork): the same frame as sorting and filtering.
         AnimatedVisibility(app.pageSheet != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
             var shown by remember { mutableStateOf(app.pageSheet) }

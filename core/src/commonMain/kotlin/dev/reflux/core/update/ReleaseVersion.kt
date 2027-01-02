@@ -42,7 +42,7 @@ data class ReleaseVersion(val major: Int, val minor: Int, val patch: Int, val st
 enum class UpdateKind { PATCH, MINOR, MAJOR, PRE_RELEASE }
 
 /**
- * A release channel (UPD-07): what a person asks to be told about. Stable is releases only; the release-candidate channel adds
+ * A release channel (UPD-07): which versions an installed one is offered, by its own kind. Stable is releases only; the release-candidate channel adds
  * candidates; beta adds betas. Alphas are never offered.
  */
 enum class ReleaseChannel(val key: String, val label: String, val sentence: String) {

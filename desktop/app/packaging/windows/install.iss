@@ -99,6 +99,23 @@ begin
     InUse(AddBackslash(Folder) + 'app\resources\libmpv-2.dll');
 end;
 
+// Asked by a Reflux that is closing for its update (/AFTERCLOSE=1, DesktopInstaller.kt): Setup waits for it, up to a minute, and opens
+// Reflux when it has ended, the new one or, where it was not installed, the one that was there, which tells of it.
+function AfterClose: Boolean;
+begin
+  Result := ExpandConstant('{param:AFTERCLOSE|}') = '1';
+end;
+
+procedure WaitUntilClosed(const Folder: String);
+var
+  Tries: Integer;
+begin
+  for Tries := 1 to 60 do begin
+    if not RefluxIsOpen(Folder) then exit;
+    Sleep(250);
+  end;
+end;
+
 // What is here and what came of it, for the script that runs Setup in a terminal (tools/install/install.ps1): lines of name=value
 // in the file /REPORT= names. Without one, nothing is written.
 // The command reads it meanwhile, and a file that is being read cannot be written: then it is tried again, for up to 2 s (B-308).
@@ -364,8 +381,10 @@ begin
   if (Result = '') and WizardSilent and (Mode = MODE_OLDER) and not OlderAllowed then
     Result := 'Reflux ' + OldVersion + ' is installed, and this is an older one ({#AppVersion}), which may not open the newer one''s library. Nothing was changed. To install it anyway, add /ALLOWDOWNGRADE.';
   if Result = '' then Result := FolderProblem(Folder);
+  if (Result = '') and AfterClose then WaitUntilClosed(Folder);
   if (Result = '') and RefluxIsOpen(Folder) then
-    Result := 'Reflux is open. Close it, then run setup again. Nothing was changed.';
+    if AfterClose then Result := 'Another program was using Reflux''s files. Nothing was changed. Close it, or wait a moment, and try again.'
+    else Result := 'Reflux is open. Close it, then run setup again. Nothing was changed.';
   // One that an interrupted update left in pieces is not repaired but put there whole, which is what setting aside is for.
   Repairing := (Result = '') and (Operation = 'repair') and (Mode = MODE_AGAIN) and not DirExists(AddBackslash(Folder) + ASIDE);
   if Repairing then
@@ -395,8 +414,12 @@ begin
 end;
 
 procedure DeinitializeSetup;
+var
+  Code: Integer;
 begin
   if MovedAside and not Finished then PutBack(ExpandConstant('{app}'));
+  if AfterClose and (OldFolder <> '') and not Exec(AddBackslash(OldFolder) + '{#Exe}', '', OldFolder, SW_SHOWNORMAL, ewNoWait, Code) then
+    Log('Reflux could not be opened again: ' + SysErrorMessage(Code));
   StopLook;
 end;
 

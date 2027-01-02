@@ -122,7 +122,10 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
     override val build: BuildIdentity = readBuildIdentity()
 
     /** How this copy is updated, and the signed release information it reads when it is Reflux that tells (Phase 8, UPD-02 to UPD-04). */
-    override val updates: dev.reflux.ui.state.UpdateSupport by lazy { DesktopUpdates.support() }
+    /** Closes Reflux as closing its window does; set once there is one. */
+    var closeForUpdate: () -> Unit = {}
+
+    override val updates: dev.reflux.ui.state.UpdateSupport by lazy { DesktopUpdates.support(environment.diagnostics::record) { closeForUpdate() } }
 
     override val notices: NoticeTarget = NoticeTarget.DESKTOP
 

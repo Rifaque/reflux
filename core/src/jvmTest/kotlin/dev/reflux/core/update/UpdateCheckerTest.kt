@@ -138,21 +138,17 @@ class UpdateCheckerTest {
     }
 
     @Test
-    fun noticesComeBackAsTheRulesSay() {
-        val plain = UpdateOffer(TestFeeds.release("1.0.0").let { ReleaseFeedReader.read(CanonicalJson.parse(CanonicalJson.write(TestFeeds.feed(it))!!)!!)!!.releases[0] }, UpdateKind.MAJOR, null, null)
-        val urgent = plain.copy(security = SecurityAdvisory("A flaw."))
-        val day = Dismissal.DAY_MS
-        val later = Dismissal("1.0.0", 0, skipped = false)
-        val skip = Dismissal("1.0.0", 0, skipped = true)
-        assertTrue(later.hides(plain, day - 1)); assertTrue(!later.hides(plain, day))
-        assertTrue(skip.hides(plain, 400 * day), "a skipped version stays skipped")
-        // A security fix returns after seven days, skipped or not (AC-UPD-11-2).
-        assertTrue(skip.hides(urgent, 6 * day)); assertTrue(!skip.hides(urgent, 7 * day))
-        assertTrue(later.hides(urgent, 6 * day)); assertTrue(!later.hides(urgent, 7 * day))
-        assertTrue(!Dismissal("0.9.9", 0, true).hides(plain, 1), "another version is not hidden")
-        assertEquals(skip, Dismissal.decode(skip.encode()))
-        assertNull(Dismissal.decode("junk"))
+    fun aNoticeIsShownOnceAWeekForEachVersion() {
+        val offer = UpdateOffer(TestFeeds.release("1.0.0").let { ReleaseFeedReader.read(CanonicalJson.parse(CanonicalJson.write(TestFeeds.feed(it))!!)!!)!!.releases[0] }, UpdateKind.MAJOR, null, null)
+        val told = Told("1.0.0", 1_000)
+        assertTrue(told.covers(offer, 1_000)); assertTrue(told.covers(offer, 999 + Told.WEEK_MS))
+        assertTrue(!told.covers(offer, 1_000 + Told.WEEK_MS), "a week later it is told again")
+        assertTrue(!told.covers(offer, 0), "a clock that was set back hides nothing")
+        assertTrue(!Told("0.9.9", 1_000).covers(offer, 1_001), "another version is told at once")
+        assertEquals(told, Told.decode(told.encode()))
+        listOf("junk", "1.0.0", "1.0.0|x", "x|1", null).forEach { assertNull(Told.decode(it)) }
     }
+
     @Test
     fun aMissingSignatureFileIsAFailureAndNothingIsKept() = runTest {
         var kept = false

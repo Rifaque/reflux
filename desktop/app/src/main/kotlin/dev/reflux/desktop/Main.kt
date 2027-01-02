@@ -89,6 +89,8 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 fun main(args: Array<String>) {
     // Reflux Setup for Linux (LINUX-04): it installs this Reflux and opens no library.
     if (dev.reflux.desktop.setup.SetupMain.wants(args)) kotlin.system.exitProcess(dev.reflux.desktop.setup.SetupMain.run(args))
+    // An update of a Reflux from an archive: the new one puts itself in the place of the one that has just closed, and ends (PortableUpdate).
+    if (PortableUpdate.ARGUMENT in args) kotlin.system.exitProcess(PortableUpdate.run(args))
     // A scheduled run (BG-03, BG-04): no window, no single-instance claim, and it ends when it has checked.
     if (dev.reflux.desktop.engine.monitor.BACKGROUND_CHECK_ARGUMENT in args) kotlin.system.exitProcess(runBackgroundCheck())
     StartupTrace.begin()
@@ -276,6 +278,9 @@ internal fun runReflux(
                 }
             }
         }
+
+        // An update that is ready is put in place once Reflux has closed, as its window is closed.
+        platform.closeForUpdate = leave
 
         Window(
             onCloseRequest = {

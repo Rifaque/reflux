@@ -91,6 +91,24 @@ class SetupCommandTest {
         }
     }
 
+    /** Handed the update by a Reflux that closes for it (DesktopInstaller): what came of it is in the report, and Reflux is opened either way. */
+    @Test
+    fun afterRefluxHasClosedItUpdatesSaysSoAndOpensIt() {
+        val engine = SetupEngine(places, isOpen = { open }, starts = { null })
+        val report = root.resolve("a report"); val opened = mutableListOf<Path>()
+        fun after(version: String, files: Path?) = SetupCommand(
+            engine, places, files, version, computer, SetupTerminal(said::add, ask = null, run = { ran.add(it); 0 to "" }), { others }, { true }, { packages }, patienceMs = 100, open = opened::add,
+        ).run(listOf("--update", "--after-close", "--report=$report"))
+        setup("1.0.0", "--install")
+        assertEquals(0, after("1.1.0", image("1.1.0")))
+        assertEquals("1.1.0", engine.installed()?.version)
+        assertTrue(report.readText().startsWith("done="))
+        assertEquals(0, after("1.2.0", null))
+        assertTrue(report.readText().startsWith("problem="), report.readText())
+        assertEquals("1.1.0", engine.installed()?.version)
+        assertEquals(listOf(places.usualFolder, places.usualFolder), opened)
+    }
+
     @Test
     fun uninstallingNeedsAYes() {
         setup("1.0.0", "--install")

@@ -5,12 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.reflux.core.net.HttpFetcher
 import dev.reflux.core.update.CheckOutcome
-import dev.reflux.core.update.Dismissal
 import dev.reflux.core.update.FeedVerifier
 import dev.reflux.core.update.InstallKind
 import dev.reflux.core.update.ReleaseChannel
 import dev.reflux.core.update.ReleaseVersion
 import dev.reflux.core.update.SignatureCheck
+import dev.reflux.core.update.Told
 import dev.reflux.core.update.TrustedKeys
 import dev.reflux.core.update.UpdateChecker
 import dev.reflux.core.update.UpdateOffer
@@ -31,6 +31,10 @@ class UpdateSupport(
     val signatures: SignatureCheck? = null,
     /** The changelog's section for this version, plain text, built in, for "What's new" (UPD-10); null where none is. */
     val whatsNew: String? = null,
+    /** What can put a newer version in place of this one; null where the person does it, and the download is a link. */
+    val installer: UpdateInstaller? = null,
+    /** Closes Reflux as closing its window does, once [installer] has been handed the update. */
+    val close: () -> Unit = {},
 )
 
 /** Where the check is, for Settings and for the quiet line. */
@@ -44,7 +48,7 @@ sealed interface UpdateStatus {
     /** Reflux would be the one to tell, but this build holds no key to believe the answer with: nothing is ever asked. */
     data object NoKey : UpdateStatus
 
-    /** Checks are off, which they are until the viewer turns them on. */
+    /** The viewer turned the checks at start and once a day off. "Check for updates" still asks. */
     data object Off : UpdateStatus
 
     /** On, and nothing asked yet this session. */
@@ -54,8 +58,8 @@ sealed interface UpdateStatus {
 
     data object UpToDate : UpdateStatus
 
-    /** A newer version. [quiet] is whether the quiet line may show it now (not put away; always for a security fix after its week). */
-    data class Available(val offer: UpdateOffer, val quiet: Boolean) : UpdateStatus
+    /** A newer version. It stays here until it is installed, or a still newer one takes its place. */
+    data class Available(val offer: UpdateOffer) : UpdateStatus
 
     data class Failed(val reason: String) : UpdateStatus
 
@@ -72,9 +76,10 @@ interface UpdateStore {
 }
 
 /**
- * The application's side of updates (UPD-02, UPD-07, UPD-10, UPD-11): off until the viewer turns it on, then a check at most once
- * a day while Reflux runs, and "Check now"; a quiet line when something newer exists; the channel; "Later" and "Skip". Nothing is
- * asked of the network before the viewer allowed it (AC-UPD-02-1), and a refused file only ever says why in Settings.
+ * The application's side of updates (UPD-02, UPD-07, UPD-10, UPD-11): a check when Reflux starts and once a day while it runs,
+ * unless the viewer turned that off, and "Check for updates"; one notice for a newer version, and its place in Settings until it
+ * is installed; then Download and Update now, each only when it is pressed ([UpdateProgress]). What is offered follows the version
+ * that is installed: a beta is offered betas, candidates and releases, a release only releases.
  */
 class UpdateController(
     private val support: UpdateSupport?,
@@ -87,10 +92,10 @@ class UpdateController(
         UpdateChecker(support.fetcher, FeedVerifier(support.keys, support.signatures), support.baseUrl, current, support.install)
     } else null
 
-    var enabled by mutableStateOf(false)
+    /** Whether Reflux looks by itself, at its start and once a day. */
+    var enabled by mutableStateOf(checker != null)
         private set
-    var channel by mutableStateOf(current?.let(ReleaseChannel::defaultFor) ?: ReleaseChannel.STABLE)
-        private set
+    val channel: ReleaseChannel = current?.let(ReleaseChannel::defaultFor) ?: ReleaseChannel.STABLE
     var lastCheckedMs by mutableStateOf<Long?>(null)
         private set
     var status by mutableStateOf<UpdateStatus>(initial())
@@ -111,46 +116,78 @@ class UpdateController(
     /** Whether the viewer can choose to be told: where Reflux is the one that tells. */
     val canCheck: Boolean get() = checker != null
 
-    private var dismissal: Dismissal? = null
+    /** Download, and Update now; null where this installation is not updated from inside Reflux. */
+    val progress: UpdateProgress? = support?.installer?.takeIf { checker != null }?.let { UpdateProgress(it, scope, support.close) }
+
+    private var told by mutableStateOf<Told?>(null)
+    private var toldReady by mutableStateOf<String?>(null)
     private var lastGenerated: String? = null
     private var checking = false
+
+    /** A check is under way, whatever [status] still shows. */
+    var busy by mutableStateOf(false)
+        private set
+
+    /** Why the last check came to nothing, where an update found earlier is still shown. */
+    var problem by mutableStateOf<UpdateStatus?>(null)
+        private set
 
     private fun initial(): UpdateStatus = when {
         support == null || support.install == InstallKind.DEVELOPMENT -> UpdateStatus.Unavailable
         support.install.store != null -> UpdateStatus.Store(support.install.store!!)
         support.install.checks && support.keys.keys.isEmpty() -> UpdateStatus.NoKey
         checker == null -> UpdateStatus.Unavailable
-        else -> UpdateStatus.Off
+        else -> UpdateStatus.Idle
     }
 
-    /** The one quiet line, or null: where an update exists and has not been put away (UPD-02, UPD-10). */
-    val quietLine: String?
-        get() = (status as? UpdateStatus.Available)?.takeIf { it.quiet }?.let { available ->
-            val offer = available.offer
-            if (offer.security != null) "A security update is available: Reflux ${offer.release.version.text}" else "Reflux ${offer.release.version.text} is available"
+    /** What a notice has to say now, or null: that a version is ready to be installed, once; that one exists, once a week at most. */
+    val toTell: String?
+        get() {
+            val offer = (status as? UpdateStatus.Available)?.offer ?: return null
+            val version = offer.release.version.text
+            return when (progress?.work) {
+                UpdateWork.Ready -> "Reflux $version is ready to install".takeIf { toldReady != version }
+                is UpdateWork.Waiting, null -> when {
+                    told?.covers(offer, clock()) == true -> null
+                    offer.security != null -> "A security update is available: Reflux $version"
+                    else -> "Reflux $version is available"
+                }
+                is UpdateWork.InstallFailed -> "Reflux $version was not installed".takeIf { toldReady != version }
+                else -> null
+            }
         }
 
-    /** Reads what was kept, decides again from the kept file (no request), and from then on checks when a day has passed. */
+    /** The notice was shown. Settings goes on offering the update. */
+    fun told() {
+        val version = (status as? UpdateStatus.Available)?.offer?.release?.version?.text ?: return
+        if (progress?.work == UpdateWork.Ready || progress?.work is UpdateWork.InstallFailed) toldReady = version
+        val now = Told(version, clock())
+        told = now
+        scope.launch { store.set(TOLD, now.encode()) }
+    }
+
+    /** Reads what was kept, decides again from the kept file (no request), checks, and from then on checks when a day has passed. */
     suspend fun start() {
         if (support == null) return // a build nothing updates keeps nothing and asks nothing
         load()
         if (checker == null) return
+        if (enabled) check()
         while (true) {
-            if (enabled && due()) check()
             delay(HOUR_MS)
+            if (enabled && due()) check()
         }
     }
 
     internal suspend fun load() {
-        enabled = checker != null && store.get(ENABLED) == "on" // a choice kept by another build asks nothing here
-        ReleaseChannel.of(store.get(CHANNEL))?.let { channel = it }
+        enabled = checker != null && store.get(ENABLED) != "off"
         lastCheckedMs = store.get(LAST_CHECKED)?.toLongOrNull()
         lastGenerated = store.get(GENERATED)
-        dismissal = Dismissal.decode(store.get(DISMISSED))
+        told = Told.decode(store.get(TOLD))
         noteVersionRun()
-        if (checker == null || !enabled) return
+        if (checker == null) return
+        progress?.started(current!!.text)
         recall()
-        if (status == UpdateStatus.Off) status = UpdateStatus.Idle
+        if (status == UpdateStatus.Idle && !enabled) status = UpdateStatus.Off
     }
 
     /** UPD-10: remember which version ran; a different one than last time says it is an upgrade, none says a new installation. */
@@ -173,41 +210,44 @@ class UpdateController(
         enabled = on
         scope.launch {
             store.set(ENABLED, if (on) "on" else "off")
-            if (on) check() else status = UpdateStatus.Off
+            if (on) check() else if (status !is UpdateStatus.Available) status = UpdateStatus.Off
         }
     }
 
-    fun choose(value: ReleaseChannel) {
-        if (channel == value) return
-        channel = value
-        scope.launch {
-            store.set(CHANNEL, value.key)
-            if (enabled) recall()
-        }
-    }
-
-    /** "Check now": only where checks are on, since turning them on is the viewer's permission to ask. */
+    /** "Check for updates": the person's own press, so also where the checks by themselves are off. */
     fun checkNow() {
-        if (checker != null && enabled) scope.launch { check() }
+        if (checker != null) scope.launch { check() }
     }
 
     suspend fun check() {
         val checker = checker ?: return
-        if (!enabled || checking) return
+        // One at a time, and none while the person is on the way to install what was found.
+        if (checking || progress?.work == UpdateWork.Installing) return
         checking = true
         try {
-            status = UpdateStatus.Checking
+            val before = status
+            if (before !is UpdateStatus.Available) status = UpdateStatus.Checking
+            busy = true
             val now = clock()
             var believed: Pair<ByteArray, ByteArray>? = null
             val outcome = checker.check(channel, now, lastGenerated) { feed, signature -> believed = feed to signature }
-            lastCheckedMs = now
-            store.set(LAST_CHECKED, now.toString())
+            if (outcome != CheckOutcome.Offline) {
+                lastCheckedMs = now
+                store.set(LAST_CHECKED, now.toString())
+            }
             believed?.let { (feed, signature) ->
                 store.set(FEED, feed.decodeToString()); store.set(SIGNATURE, signature.decodeToString())
             }
-            apply(outcome)
+            problem = when (outcome) {
+                is CheckOutcome.Failed -> UpdateStatus.Failed(outcome.reason)
+                CheckOutcome.Offline -> UpdateStatus.Offline
+                else -> null
+            }
+            // What was found before is still there when the website cannot be reached.
+            if (problem != null && before is UpdateStatus.Available) status = before else apply(outcome)
         } finally {
             checking = false
+            busy = false
         }
     }
 
@@ -216,7 +256,7 @@ class UpdateController(
         val feed = store.get(FEED)?.encodeToByteArray()
         val signature = store.get(SIGNATURE)?.encodeToByteArray()
         val outcome = if (feed != null && signature != null) checker.recall(feed, signature, channel, clock(), lastGenerated) else null
-        if (outcome != null) apply(outcome) else if (status !is UpdateStatus.Checking) status = UpdateStatus.Idle
+        if (outcome != null) apply(outcome)
     }
 
     private suspend fun apply(outcome: CheckOutcome) {
@@ -224,12 +264,14 @@ class UpdateController(
             is CheckOutcome.UpToDate -> { remember(outcome.generatedAt); UpdateStatus.UpToDate }
             is CheckOutcome.Available -> {
                 remember(outcome.generatedAt)
-                UpdateStatus.Available(outcome.offer, quiet = dismissal?.hides(outcome.offer, clock()) != true)
+                UpdateStatus.Available(outcome.offer)
             }
             is CheckOutcome.Failed -> UpdateStatus.Failed(outcome.reason)
             CheckOutcome.Offline -> UpdateStatus.Offline
             is CheckOutcome.ManagedElsewhere -> UpdateStatus.Store(outcome.through)
         }
+        val offer = (status as? UpdateStatus.Available)?.offer
+        if (offer != null || status == UpdateStatus.UpToDate) progress?.offered(offer?.file, offer?.release?.version?.text.orEmpty())
     }
 
     private suspend fun remember(generatedAt: String) {
@@ -239,21 +281,11 @@ class UpdateController(
         }
     }
 
-    /** "Later" or "Skip" on the notice (UPD-02, UPD-11): the line goes, and comes back by the rules of [Dismissal]. */
-    fun dismiss(skip: Boolean) {
-        val available = status as? UpdateStatus.Available ?: return
-        val put = Dismissal(available.offer.release.version.text, clock(), skip)
-        dismissal = put
-        status = available.copy(quiet = false)
-        scope.launch { store.set(DISMISSED, put.encode()) }
-    }
-
     companion object {
         const val ENABLED = "updates.check"
-        const val CHANNEL = "updates.channel"
         const val LAST_CHECKED = "updates.lastChecked"
         const val GENERATED = "updates.generatedAt"
-        const val DISMISSED = "updates.dismissed"
+        const val TOLD = "updates.told"
         const val FEED = "updates.feed"
         const val SIGNATURE = "updates.signature"
         const val LAST_RUN = "updates.lastRunVersion"
@@ -290,11 +322,11 @@ fun UpdateStatus.sentence(lastMs: Long?, nowMs: Long): String = when (this) {
     UpdateStatus.Unavailable -> "This build is not updated by Reflux."
     UpdateStatus.NoKey -> NO_KEY_SENTENCE
     is UpdateStatus.Store -> "Updated through $through."
-    UpdateStatus.Off -> "Checks are off. Nothing is sent until you turn them on."
-    UpdateStatus.Idle -> "Not checked yet. ${lastCheckedText(lastMs, nowMs)}".trim()
+    UpdateStatus.Off -> "Reflux does not look for updates by itself."
+    UpdateStatus.Idle -> lastCheckedText(lastMs, nowMs)
     UpdateStatus.Checking -> "Checking…"
     UpdateStatus.UpToDate -> "Reflux is up to date. ${lastCheckedText(lastMs, nowMs)}"
     is UpdateStatus.Available -> "Reflux ${offer.release.version.text} is available. ${lastCheckedText(lastMs, nowMs)}"
     is UpdateStatus.Failed -> "Couldn't check for updates. $reason"
-    UpdateStatus.Offline -> "You're offline, or the website can't be reached. Reflux will try again tomorrow."
+    UpdateStatus.Offline -> "You're offline, or the website can't be reached. Reflux will try again later."
 }

@@ -273,19 +273,13 @@ private fun HomePage(app: AppState, maxWidth: Dp, maxHeight: Dp) {
                         }
                     }
                 }
-                // A release to update to (UPD-02, UPD-11): a quiet standing line under the hero, as wide as the rows' own content, never a
-                // dialog, and nothing at all while checks are off or nothing is new. It is not one of the rows the page places.
                 val top = if (featured == null) 0 else 1
-                val updateLine = app.hasUpdateLine()
-                if (updateLine) item(key = "updates") {
-                    Box(place(top).besideNavigation().padding(horizontal = LocalLayout.current.safeMarginDp.dp)) { UpdateNotice(app) }
-                }
                 // Android 17 keeps Reflux from the servers at home until it is allowed (SRC-10, B-290).
                 if (closedOff) item(key = "home-network") {
-                    Box(place(top + if (updateLine) 1 else 0).besideNavigation().padding(horizontal = LocalLayout.current.safeMarginDp.dp)) { HomeNetworkNotice(app, keptFromHome, putAway = { app.platform.homeNetwork?.putAway = true }) }
+                    Box(place(top).besideNavigation().padding(horizontal = LocalLayout.current.safeMarginDp.dp)) { HomeNetworkNotice(app, keptFromHome, putAway = { app.platform.homeNetwork?.putAway = true }) }
                 }
-                // The rows are placed by their index in the list (a television scrolls to them): the hero and these lines come first.
-                val first = top + (if (updateLine) 1 else 0) + (if (closedOff) 1 else 0)
+                // The rows are placed by their index in the list (a television scrolls to them): the hero and this line come first.
+                val first = top + (if (closedOff) 1 else 0)
                 itemsIndexed(home.rows, key = { _, row -> row.id }) { index, row -> Box(place(first + index).besideNavigation()) { RowSection(app, row) } }
             }
         }
