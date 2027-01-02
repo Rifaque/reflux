@@ -34,7 +34,10 @@ kept=$(gh api "repos/$repo/actions/runs/$run/artifacts" --jq '[.artifacts[] | se
 case " $kept " in *" release "*) case " $kept " in *" release-notes "*) ok "artifacts kept: $kept";; *) no "release-notes artifact gone: $kept";; esac;; *) no "release artifact gone (14 days): $kept";; esac
 at=$(git show "$sha:gradle.properties" 2>/dev/null | sed -n 's/^reflux.version=//p' | tr -d '\r')
 [ "$at" = "$version" ] && ok "$sha says reflux.version=$at" || no "$sha says reflux.version=$at, not $version"
-git show "$sha:CHANGELOG.md" 2>/dev/null | grep -q "^## $version " && ok "CHANGELOG.md has its section" || no "CHANGELOG.md at $sha has no '## $version' section"
+# The whole file is read before it is looked through: grep -q stops at its find, git show then ends with a broken pipe, and pipefail
+# would call the section missing (seen on 2027-01-02).
+changelog=$(git show "$sha:CHANGELOG.md" 2>/dev/null) || no "CHANGELOG.md at $sha cannot be read"
+grep -q "^## $version " <<< "$changelog" && ok "CHANGELOG.md has its section" || no "CHANGELOG.md at $sha has no '## $version' section"
 ci=$(gh api "repos/$repo/actions/workflows/ci.yml/runs?head_sha=$sha&per_page=20" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' 2>/dev/null)
 [ "${ci:-0}" -ge 1 ] && ok "CI green on $sha" || no "no green CI run on $sha"
 case $version in
