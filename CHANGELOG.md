@@ -2,9 +2,7 @@
 
 What changes for people using Reflux, version by version. The rules for versions and for this file are in [docs/release/VERSIONING.md](docs/release/VERSIONING.md). `0.9.0-beta.1` is the first build given to people outside the project (a beta, from 17 November 2026). Each release groups its changes under the same categories, in the same order (docs/release/VERSIONING.md, "Tags, changelog, and promotion").
 
-## Unreleased
-
-What is being made for Beta 6. It is not in a downloadable build yet.
+## 0.9.0-beta.6 — 2027-01-02
 
 ### Downloads
 
@@ -25,7 +23,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - Holding the picture for double speed starts and stops almost at once, and works on a paused film. Hold the picture with a finger or the mouse, Space on a keyboard, RT on a controller or OK on a remote. Only the timeline is on the picture, with "2×" on it, and after two and a half seconds it goes too; the film stays at double speed until you let go.
 - Android and Fire TV: after a pause, sound and picture go on together.
 - Android and Fire TV: a large film on the device plays on after a pause.
-- Android: when headphones go or come, the film goes on from where you were instead of some seconds further.
+- Android: when headphones go or come, the film goes on from where you were instead of some seconds further. While the sound moves, it can fall one to three seconds behind.
 - The player's controls stay and work while it waits for data.
 - With the controls hidden, a seek key shows only the timeline and how far it went.
 - The picture moves evenly to the mini-player and back, on Windows as well.

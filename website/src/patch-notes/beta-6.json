@@ -145,6 +145,8 @@
     { "text": "Fire TV: the first way down through Home after a start, the sidebar's opening and a change of page can still lag a little.", "kind": "release" },
     { "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts. Jellyfin and Plex convert the sound when streaming.", "kind": "release" },
     { "text": "Fire TV: with some stereo Dolby Digital Plus sound, jumping into the last few seconds of a film can end it.", "kind": "release" },
+    { "text": "Android: when the sound moves to other headphones or a speaker, the film can stand still or fall behind for one to three seconds, and then goes on from where you were.", "kind": "release" },
+    { "text": "On a tablet, TalkBack reads a new page from the navigation on. Touch the page to go to it.", "kind": "release" },
     { "text": "Linux: Reflux crashed twice in testing as it was closing.", "kind": "release" },
     { "text": "Linux: a tester reported playback slowing and sound running ahead during a film. One cause, a computer too slow for the film, is fixed. We do not know whether it was that tester's.", "kind": "release" },
     { "text": "Linux: the picture jumps to the mini-player and back in one step.", "kind": "platform" },

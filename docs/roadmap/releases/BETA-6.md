@@ -1,6 +1,6 @@
 # Beta 6: scope, state and qualification
 
-**In development since 2026-12-27; not released, and no build of it exists.** It is worked on in the branch `beta-6`, begun from `f5190c628`, the last commit of `beta-5` ([decision](../../decisions/DECISIONS.md#2026-12-27--beta-6-is-opened)). The version in the code is still `0.9.0-beta.5`; it changes only when the developer asks for a build ([VERSIONING.md](../../release/VERSIONING.md)).
+**Being released; not released yet, and no signed build of it exists.** In development since 2026-12-27. It is worked on in the branch `beta-6`, begun from `f5190c628`, the last commit of `beta-5` ([decision](../../decisions/DECISIONS.md#2026-12-27--beta-6-is-opened)). The version in the code is `0.9.0-beta.6` since 2027-01-02, on the developer's order ([VERSIONING.md](../../release/VERSIONING.md)).
 
 This page holds Beta 6's scope, its state and its stability record. Issues are in the [tracker](../../BETA-BUG-TRACKER.md#current-status), features in [FEATURES.md](../../product/FEATURES.md), what was run in [VERIFICATION.md](../../verification/VERIFICATION.md).
 
@@ -218,7 +218,7 @@ Until then two calendar days in a row of real use without a new bug came first (
 
 | Frozen commit | Full check | CI | Packaging | Device checks | Serious bugs open | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| Not frozen | | | | | | |
+| `c4108d017`, before the version was set | Passed, 3,615 tests, on the same product code | Passed | Passed | [Passed](../../verification/VERIFICATION.md#the-sound-on-another-output-and-a-long-hold-physical-2027-01-02) | None | The version was ordered |
 
 ## Updates, subtitles and the last additions
 

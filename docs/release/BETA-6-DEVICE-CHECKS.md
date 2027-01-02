@@ -8,7 +8,7 @@ What tests, emulators and virtual machines cannot show, listed by device. It is 
 | --- | --- | --- |
 | Android and Fire TV | "Reflux", from the store | "Reflux (debug)", beside it, with a library, settings and downloads of its own |
 | Windows and Linux | Installed; opens the everyday library | A folder that is started with `REFLUX_HOME` set ([how](RELEASE.md#a-development-build-beside-the-everyday-reflux)) |
-| Settings, About | `0.9.0-beta.5` and the commit `641bd198` | `0.9.0-beta.5` too, since the version has not changed, and **another commit** in brackets. "modified" means it was built from uncommitted work |
+| Settings, About | `0.9.0-beta.5` and the commit `641bd198` | `0.9.0-beta.6` in builds since 2027-01-02, `0.9.0-beta.5` in earlier ones, and **another commit** in brackets. "modified" means it was built from uncommitted work |
 
 Never open the everyday library with Beta 6: it may change the library's form, and Beta 5 then refuses it. A debug build is slower than a released one, most of all in its first minutes, so its speed is not to be judged against Beta 5's.
 

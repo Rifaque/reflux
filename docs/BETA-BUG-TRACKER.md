@@ -6037,7 +6037,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What happens:** the page's title is said when it opens, and TalkBack then stands on the first item of the window, "Home" in the navigation. Going on by swipes, eight more items come before the page. Touching the page goes straight to it. Coming back from a page or from Android's folder picker often finds the item it was opened from.
 - **Cause:** the item that was read is gone with the page before, and the reader begins at the window's first. The toolkit gives an application no way to say where reading should begin.
 - **Fix:** none in Beta 4. Every task can be done.
-- **2027-01-02:** looked at again. An application can ask for the reader's place itself, through Android's own interface for the page's tree. That would move TalkBack at every change of page, for everyone who uses it, and needs trying with a person who does. Proposed for after Beta 6; not decided.
+- **2027-01-02:** looked at again. An application can ask for the reader's place itself, through Android's own interface for the page's tree. That would move TalkBack at every change of page, for everyone who uses it, and needs trying with a person who does. Left as it is in Beta 6, as a known limitation (the developer, 2027-01-02).
 - **Status:** Open, known limitation · **Last updated:** 2027-01-02
 
 <a id="b-281"></a>
@@ -6313,7 +6313,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not shown:** the crash in Skia's text code. 0 in 30 ends with SIGTERM to the whole group, 20 of them with settings meant to overwrite freed memory (that these took effect was not confirmed); 0 in 48 ends in three ways; 0 in 36 of the held runs before the last 16. An ordinary quit crashed in none.
 - **So:** likely, and not confirmed, that both crashes came from the display going away under a running Reflux, as at the end of a session. Damage to memory by something else is not ruled out. No change to how Reflux ends.
 - **The check** tells Reflux to quit while its display is there, checks that it has, and only then ends the display. If the crash is seen again after this, the display was not the cause.
-- **Status:** Open; seen twice, not reproduced; rare; a likely cause, not confirmed · **Last updated:** 2026-12-29
+- **Status:** Open, a known limitation of Beta 6; seen twice, not reproduced; rare; a likely cause, not confirmed · **Last updated:** 2027-01-02
 - **Correction, 2026-12-27 (the record only):** from `e3d56352a` until this date the entry ended with the cause, the fix, the runs and the status "Fixed" of [B-307](#b-307-a-test-of-a-row-pulled-past-its-end-fails-now-and-then-on-a-busy-computer), written over this one's status by mistake. None of it is about this crash. The status was put back to the one recorded in `910c0c169`, Open and not reproduced; later the same day the crash was seen again (above).
 
 ### B-301: Linux: an empty XDG_DATA_HOME put the library wherever Reflux was started from
@@ -7379,6 +7379,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Nothing else got worse:** the sound after a pause ([B-139](#b-139)), a large film ([B-391](#b-391)), the hold for double speed ([B-365](#b-365)), subtitles, seeking, and every kind of sound passed again on the phone, the tablet and the Fire TV Stick ([results](verification/VERIFICATION.md#the-sound-on-another-output-and-a-long-hold-physical-2027-01-02)).
 - **Not covered:** sound that goes undecoded to a receiver. Android fails such an output instead of making it anew, and the engine starts again from its own place.
 - **With Bluetooth earbuds (physical, the same phone, 2027-01-02),** taken out and put back by hand for two and a half minutes: eight changes, seven returns (the first change came before there was anything to lose). The film was never ahead: 0.4 to 1.4 s behind after the earbuds came. The sound was not interrupted beyond the change, four pictures were dropped, and at the end the picture was within 56 ms. Reflux paused when the earbuds went, as it should, and the film stood still while paused.
+- **Known limitation: a short lag while the sound moves.** At each change the film stands still or falls behind for about one to three seconds (measured: 0.1 to 2.8 s, longest with a 4K film), and then goes on from the last place heard. Some 0.85 s of it is the phone moving its output; the rest is the jump back, which decodes a large film again from its last whole picture. Nothing is skipped.
 - **Tests:** `RebuiltOutputTest` (7, on the JVM); `OutputChangeOnDeviceTest` (3; each fails on the build before, and a fourth for headphones in somebody's hand, `-e byHand seconds`).
 - **Status:** Fixed; Verified (physical, one phone: loudspeaker, earpiece, Bluetooth earbuds; a debug build) · **Last updated:** 2027-01-02
 

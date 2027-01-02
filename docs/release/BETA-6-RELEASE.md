@@ -24,10 +24,10 @@ What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January
 
 1. [ ] Every report from the days of use is in the tracker; the last fixes are in, each with its test.
 2. [ ] The day's freeze: the commit is entered in [the record](../roadmap/releases/BETA-6.md#record).
-3. [ ] The full check, CI and Packaging pass on it.
+3. [x] The full check, CI and Packaging pass on it (2027-01-02, `c4108d017`; the full check ran on the same product code).
 4. [ ] Device checks: [the lists](BETA-6-DEVICE-CHECKS.md), an update over Beta 5 on the desktop (in a virtual machine), start, library, playback, resume, a download.
 5. [ ] No serious bug is open. Otherwise stop, and propose a date.
-6. [ ] **Asked:** the version. `reflux.version` becomes `0.9.0-beta.6`; the step stays 3, so Android's number is 90039. The changelog's "Unreleased" becomes the version's section. CI once more on that commit.
+6. [x] **Approved 2027-01-02:** the version. `reflux.version` becomes `0.9.0-beta.6`; the step stays 3, so Android's number is 90039. The changelog's "Unreleased" becomes the version's section. CI once more on that commit.
 7. [ ] **Asked:** `gh workflow enable release.yml`.
 8. [ ] The signed candidate from `beta-6`, then `tools/release/release-preflight.sh 0.9.0-beta.6 <run>`.
 9. [ ] The signed package on a device where it does not touch the everyday library; its identity, number and signer.
@@ -90,7 +90,7 @@ Every issue that is not closed, read from the [tracker](../BETA-BUG-TRACKER.md#c
 
 | Issue | Kind | Who notices, and what | Severity | How often | Way round |
 | --- | --- | --- | --- | --- | --- |
-| [B-300](../BETA-BUG-TRACKER.md#b-300) A crash on Linux while closing | Open defect, not reproduced | Likely at the end of a session, when the display goes first. Nothing was lost | Medium | Twice, in virtual machines; not again in more than 200 attempts | Start again |
+| [B-300](../BETA-BUG-TRACKER.md#b-300) A crash on Linux while closing | Known limitation: open, not reproduced | Likely at the end of a session, when the display goes first. Nothing was lost | Medium | Twice, in virtual machines; not again in more than 200 attempts | Start again |
 | [B-298](../BETA-BUG-TRACKER.md#b-298) The first click under niri | Outside Reflux, as far as is known | A new window takes no keys until it is clicked. Any Java window does the same | Medium | Always, under niri only; not tried with Reflux itself | Click once |
 | [B-230](../BETA-BUG-TRACKER.md#b-230) A download without sound | Known limitation | A download whose sound the device cannot decode is silent. **Reflux says so before and at playback.** Decoders exist in the code and are left out of every release until their licence and patents are settled | Medium | Always, with such a file on such a device | Stream it from a server that converts, or choose another version |
 | [B-237](../BETA-BUG-TRACKER.md#b-237) A jump into the last seconds ends the film | Accepted limitation of Fire OS | Only with quiet stereo E-AC-3 sent undecoded to the television. The end of the credits is missed; the film counts as watched | Low | Often in the last six seconds, never before | Do not jump there |
@@ -100,7 +100,7 @@ Every issue that is not closed, read from the [tracker](../BETA-BUG-TRACKER.md#c
 | [B-281](../BETA-BUG-TRACKER.md#b-281) No screen reader on Linux | Platform limitation, accessibility | Orca sees nothing of Reflux. Said on the website | Medium | Always | Windows or Android |
 | [B-191](../BETA-BUG-TRACKER.md#b-191) HDR on Windows | Not verified | What an HDR display receives is not known, and Reflux claims nothing | Not rated | No such display is there | — |
 | [B-152](../BETA-BUG-TRACKER.md#b-152) A window smaller than the minimum | Accepted, on purpose | On Windows above 100 %. A larger minimum would keep Reflux from half of the screen; every page has a layout for that size | Low | When dragged that small | Make it larger |
-| [B-392](../BETA-BUG-TRACKER.md#b-392) The film jumps when the sound changes its output | Fixed | When headphones went or came the film was some four seconds further. It now stays in its place | Medium | Every time, before the fix | — |
+| [B-392](../BETA-BUG-TRACKER.md#b-392) The film jumps when the sound changes its output | Fixed | When headphones went or came the film was some four seconds further. It now goes on from its place. **What remains:** one to three seconds of standing still or lagging while the sound moves | Low | At each change of output | — |
 
 ### Seen once or not again
 

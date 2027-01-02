@@ -35,6 +35,7 @@ What's new in each beta, written for the people testing it. The complete list of
 - **Fire TV:** the first way down through Home after a start, and a change of page, can still lag a little. With some stereo Dolby Digital Plus sound, a jump into a film's last seconds ends it.
 - **Linux:** Reflux crashed twice in testing as it was closing. Orca cannot read Reflux. Under niri a new window takes keys after the first click. One tester saw playback slow down with the sound ahead: one cause is fixed, and we do not know whether it was that one.
 - **Windows:** not signed by a publisher, so Windows may warn. Above 100% scaling the window can be made too small. Narrator cannot read Reflux; NVDA and JAWS can.
+- **Android:** when the sound moves to other headphones or a speaker, the film can stand still or fall behind for one to three seconds. Then it goes on from where you were.
 - **TalkBack on a tablet** reads a new page from the navigation. Touch the page to go to it.
 
 ## Beta 5 (`0.9.0-beta.5`, 26 December 2026)
