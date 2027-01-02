@@ -167,10 +167,25 @@ def check_apk_identity(identity: dict, expected: dict, signer: str = None) -> li
     return problems
 
 
-def check_tag(tag: str, version: str, commit: str) -> list:
-    """The release tag must be v<version>, an annotated tag, pointing at the built commit."""
-    if tag != "v" + version:
-        return ["tag %s is not v%s" % (tag, version)]
+def release_name(version: str, revision: int = 1) -> str:
+    """What a release's tag and its record are called: the version, and -r2 onward for a further build of it (VERSIONING.md, "A second build")."""
+    return version if revision == 1 else "%s-r%d" % (version, revision)
+
+
+def declared_revision(properties: str) -> int:
+    """Which build of reflux.version this source makes: 1 unless gradle.properties says otherwise."""
+    found = re.search(r"^reflux\.release\.revision=(.*)$", properties, re.M)
+    if not found:
+        return 1
+    if not re.fullmatch(r"[1-9]", found.group(1).strip()):
+        sys.exit("reflux.release.revision %r is not 1 to 9 (docs/release/VERSIONING.md)" % found.group(1).strip())
+    return int(found.group(1))
+
+
+def check_tag(tag: str, version: str, commit: str, revision: int = 1) -> list:
+    """The release tag must be v<version>, or v<version>-rN for its Nth build, an annotated tag, pointing at the built commit."""
+    if tag != "v" + release_name(version, revision):
+        return ["tag %s is not v%s" % (tag, release_name(version, revision))]
     problems = []
     kind = subprocess.run(["git", "cat-file", "-t", "refs/tags/" + tag], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     if kind != "tag":
@@ -243,8 +258,9 @@ def build(args) -> int:
         sys.exit("version %r is not a version" % version)
     if info["androidPackage"] != PERMANENT_PACKAGE:
         sys.exit("release-info names package %r, a release is exactly %r" % (info["androidPackage"], PERMANENT_PACKAGE))
+    revision = declared_revision((ROOT / "gradle.properties").read_text(encoding="utf-8"))
     if args.tag:
-        bad = check_tag(args.tag, version, commit)
+        bad = check_tag(args.tag, version, commit, revision)
         if bad:
             sys.exit("; ".join(bad))
     out = pathlib.Path(args.out or ROOT / "build/release-out" / version).resolve()
@@ -311,10 +327,12 @@ def build(args) -> int:
     manifest = {
         "schema": 2, "product": "Reflux", "publisher": "RSX Develops", "version": version, "versionCode": info["versionCode"],
         "windowsVersion": info["windowsVersion"], "linuxVersion": info["linuxVersion"], "channel": info["channel"],
-        "androidPackage": info["androidPackage"], "commit": commit, "repository": "https://github.com/Rifaque/reflux", "tag": "v" + version,
+        "androidPackage": info["androidPackage"], "commit": commit, "repository": "https://github.com/Rifaque/reflux", "tag": "v" + release_name(version, revision),
         "builtAt": finished.strftime("%Y-%m-%dT%H:%M:%SZ"), "builder": "local" if not os.environ.get("GITHUB_ACTIONS") else "github-actions",
         "metadataProvider": {"name": "trakt", "clientId": provider}, "artifacts": artifacts,
     }
+    if revision != 1:
+        manifest["revision"] = revision
     if android_only:
         manifest["scope"] = ANDROID_ONLY
     # LF everywhere: `sha256sum -c` on Linux and macOS reads a CRLF SHA256SUMS as names ending in \r.
@@ -504,8 +522,13 @@ def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = No
     version = manifest.get("version", "")
     if not VERSION_RE.fullmatch(version):
         problems.append("manifest version %r is not a version" % version)
-    if manifest.get("tag") not in (None, "v" + version):
-        problems.append("manifest tag %s is not v%s" % (manifest.get("tag"), version))
+    revision = manifest.get("revision", 1)
+    if type(revision) is not int or not 1 <= revision <= 9:
+        problems.append("manifest revision %r is not 1 to 9" % (revision,))
+        revision = 1
+    named = "v" + release_name(version, revision)
+    if manifest.get("tag") != named and not (manifest.get("tag") is None and revision == 1):
+        problems.append("manifest tag %s is not %s" % (manifest.get("tag"), named))
     names = {a["name"] for a in manifest["artifacts"]}
     for artifact in manifest["artifacts"]:
         name = artifact["name"]
@@ -760,7 +783,7 @@ def publish_record(args) -> int:
     if problems:
         return report(problems)
     data = (folder / "manifest.json").read_bytes()
-    target = pathlib.Path(args.out or ROOT / "release/published") / (manifest["version"] + ".json")
+    target = pathlib.Path(args.out or ROOT / "release/published") / (release_name(manifest["version"], manifest.get("revision", 1)) + ".json")
     if target.exists():
         if target.read_bytes() == data:
             print("%s already holds this manifest; nothing to do" % target)

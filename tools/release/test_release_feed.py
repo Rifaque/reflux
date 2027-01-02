@@ -130,6 +130,22 @@ class FeedTool(unittest.TestCase):
         feed = feed_tool.build_feed(self.published, self.advisories, changelog("0.9.0-beta.4", "0.9.0-beta.5", "0.9.0-beta.6"), "2026-12-21T00:00:00Z", 120)
         self.assertEqual(["0.9.0-beta.4", "0.9.0-beta.6"], [r["version"] for r in feed["releases"]])
 
+    def test_of_a_version_built_again_the_newest_build_is_offered(self):
+        self.add("0.9.0-beta.6")
+        again = dict(record("0.9.0-beta.6", sha="d" * 64), revision=2, tag="v0.9.0-beta.6-r2")
+        (self.published / "0.9.0-beta.6-r2.json").write_text(json.dumps(again))
+        feed = feed_tool.build_feed(self.published, self.advisories, changelog("0.9.0-beta.6"), "2027-01-03T00:00:00Z", 120)
+        self.assertEqual(["0.9.0-beta.6"], [r["version"] for r in feed["releases"]])
+        file = feed["releases"][0]["files"][0]
+        self.assertEqual("d" * 64, file["sha256"])
+        self.assertIn("/releases/download/v0.9.0-beta.6-r2/", file["url"])
+        path = self.tmp / "releases.json"
+        path.write_bytes(feed_tool.canonical(feed))
+        self.assertEqual([], feed_tool.check(path, self.published))
+        file["sha256"] = "a" * 64
+        path.write_bytes(feed_tool.canonical(feed))
+        self.assertEqual(1, len(feed_tool.check(path, self.published)), "the first build's file is not offered any more")
+
     def test_a_withdrawal_says_when_and_why(self):
         self.withdraw("0.9.0-beta.5", at="yesterday", reason="x")
         with self.assertRaises(SystemExit):

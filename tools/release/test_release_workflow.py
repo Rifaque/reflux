@@ -294,6 +294,47 @@ class Workflow(unittest.TestCase):
         for refused in (run(1, published=True), run(2, android="false", published=True), run(2, ref="refs/heads/main", published=True)):
             self.assertNotEqual(0, refused.returncode)
 
+    def second_build(self, *lines, first=True, tagged=None, step=4, published=()):
+        """0.9.0-beta.4 tagged with step 3, then a source that declares a further build of it with `step`."""
+        d = self.repo("0.9.0-beta.4", on=("beta-4", "main"), tag=False)
+        properties = pathlib.Path(d) / "gradle.properties"
+        text = properties.read_text(encoding="utf-8")
+        properties.write_text(text + "reflux.android.versionCodeStep=3\n", encoding="utf-8", newline="\n")
+        self.git(d, "commit", "-qam", "first")
+        if first:
+            self.git(d, "tag", "-a", "v0.9.0-beta.4", "-m", "beta 4")
+        properties.write_text(text + "reflux.android.versionCodeStep=%d\n" % step + "".join(l + "\n" for l in lines), encoding="utf-8", newline="\n")
+        self.git(d, "commit", "-qam", "second")
+        self.git(d, "update-ref", "refs/remotes/origin/main", "HEAD")
+        if tagged:
+            self.git(d, "tag", "-a", tagged, "-m", tagged)
+        (pathlib.Path(d) / "release/published").mkdir(parents=True)
+        for name in published:
+            (pathlib.Path(d) / "release/published" / (name + ".json")).write_text("{}", encoding="utf-8")
+        return d
+
+    def test_a_second_build_of_a_released_version_is_a_candidate_only_when_declared(self):
+        R2 = "reflux.release.revision=2"
+        def run(*lines, **kw):
+            return self.sh(self.second_build(*lines, **kw), step_script(CANDIDATE), GITHUB_REF="refs/heads/beta-4", TAG="", RUN="", ANDROID_ONLY="false")
+        done = run(R2, published=("0.9.0-beta.4",))
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        for said, refused in (("v0.9.0-beta.4 exists already", run(published=("0.9.0-beta.4",))),
+                              ("0.9.0-beta.4-r2 without v0.9.0-beta.4", run(R2, first=False)),
+                              ("v0.9.0-beta.4-r2 exists already", run(R2, tagged="v0.9.0-beta.4-r2")),
+                              ("0.9.0-beta.4-r2 is published already", run(R2, published=("0.9.0-beta.4-r2",))),
+                              ("needs a versionCodeStep above 3", run(R2, step=3)),
+                              ("0.9.0-beta.4-r3 without v0.9.0-beta.4-r2", run("reflux.release.revision=3"))):
+            self.assertNotEqual(0, refused.returncode, said)
+            self.assertIn(said, refused.stdout)
+
+    def test_a_second_builds_tag_is_its_own_and_never_the_firsts(self):
+        d = self.second_build("reflux.release.revision=2", tagged="v0.9.0-beta.4-r2")
+        for step in (RELEASE_TAG, PROMOTE_TAG):
+            self.assertIn("tag v0.9.0-beta.4 is not v0.9.0-beta.4-r2", self.sh(d, step_script(step), TAG="v0.9.0-beta.4", RUN="x", GH_TOKEN="").stdout)
+        self.assertEqual(0, self.sh(d, step_script(RELEASE_TAG), TAG="v0.9.0-beta.4-r2").returncode)
+        self.assertIn("not a run: x", self.sh(d, step_script(PROMOTE_TAG), TAG="v0.9.0-beta.4-r2", RUN="x", GH_TOKEN="").stdout)
+
     def test_a_published_version_without_a_tag_gets_no_candidate(self):
         d = self.repo("0.9.0-beta.4", on=("beta-4",), tag=False)
         (pathlib.Path(d) / "release/published").mkdir(parents=True)

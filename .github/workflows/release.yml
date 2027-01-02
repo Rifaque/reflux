@@ -244,7 +244,9 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           version=$(sed -n 's/^reflux.version=//p' gradle.properties)
-          test "v$version" = "$TAG" || { echo "tag $TAG is not v$version"; exit 1; }
+          revision=$(sed -n 's/^reflux.release.revision=//p' gradle.properties | tr -d '\r')
+          name=$version; [ "${revision:-1}" = 1 ] || name="$version-r$revision"
+          test "v$name" = "$TAG" || { echo "tag $TAG is not v$name"; exit 1; }
           test "$(git cat-file -t "refs/tags/$TAG")" = tag || { echo "tag $TAG is not an annotated tag"; exit 1; }
           test "$(git rev-parse "$TAG^{commit}")" = "$(git rev-parse HEAD)" || { echo "tag $TAG is not the checked-out commit"; exit 1; }
           # On main, or on its own hotfix branch (docs/release/VERSIONING.md, "Hotfixes": hotfix/<version>), or, for a
@@ -274,18 +276,29 @@ jobs:
             refs/heads/rc-1) case "$version" in *-rc.[0-9]*) ;; *) echo "rc-1 builds release candidates, not $version"; exit 1;; esac;;
             *) echo "a candidate is built from main, (a beta) beta-4, beta-5 or beta-6, or (a release candidate) rc-1, not $GITHUB_REF"; exit 1;;
           esac
+          revision=$(sed -n 's/^reflux.release.revision=//p' gradle.properties | tr -d '\r')
+          name=$version; [ "${revision:-1}" = 1 ] || name="$version-r$revision"
+          step() { sed -n 's/^reflux.android.versionCodeStep=//p' | tr -d '\r'; }
+          now=$(step < gradle.properties)
+          # A second build of a version has a tag of its own, comes after the build before it, and gives its Android package a number
+          # not used yet (VERSIONING.md, "A second build").
+          if [ "$name" != "$version" ]; then
+            before=$version; [ "$revision" = 2 ] || before="$version-r$((revision - 1))"
+            git rev-parse -q --verify "refs/tags/v$before" > /dev/null || { echo "$name without v$before"; exit 1; }
+            used=$(git show "v$before:gradle.properties" | step)
+            [ "${now:-0}" -gt "${used:-0}" ] || { echo "$name needs a versionCodeStep above ${used:-0}"; exit 1; }
+          fi
           further=no
-          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
-            step() { sed -n 's/^reflux.android.versionCodeStep=//p' | tr -d '\r'; }
-            now=$(step < gradle.properties); was=$(git show "v$version:gradle.properties" | step)
+          if git rev-parse -q --verify "refs/tags/v$name" > /dev/null; then
+            was=$(git show "v$name:gradle.properties" | step)
             if [ "$ANDROID_ONLY" = true ] && [ "$GITHUB_REF" = "refs/heads/beta-${version##*-beta.}" ] && [ "${now:-0}" -gt "${was:-0}" ]; then
               further=yes
-              echo "v$version exists already; this is its next Android package, step ${now:-0} after ${was:-0}"
+              echo "v$name exists already; this is its next Android package, step ${now:-0} after ${was:-0}"
             else
-              echo "v$version exists already"; exit 1
+              echo "v$name exists already"; exit 1
             fi
           fi
-          [ "$further" = yes ] || test ! -e "release/published/$version.json" || { echo "$version is published already"; exit 1; }
+          [ "$further" = yes ] || test ! -e "release/published/$name.json" || { echo "$name is published already"; exit 1; }
           grep -q "^## $version " CHANGELOG.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
       # A release: the upload key lives only in GitHub's encrypted secrets (docs/release/RELEASE.md, "Signing"); it is written
       # to the runner's temporary folder, passed to the build as REFLUX_SIGNING_* through a file, and never printed.
@@ -454,7 +467,9 @@ jobs:
           RUN: ${{ inputs.candidate_run }}
         run: |
           version=$(sed -n 's/^reflux.version=//p' gradle.properties)
-          test "v$version" = "$TAG" || { echo "tag $TAG is not v$version"; exit 1; }
+          revision=$(sed -n 's/^reflux.release.revision=//p' gradle.properties | tr -d '\r')
+          name=$version; [ "${revision:-1}" = 1 ] || name="$version-r$revision"
+          test "v$name" = "$TAG" || { echo "tag $TAG is not v$name"; exit 1; }
           test "$(git cat-file -t "refs/tags/$TAG")" = tag || { echo "tag $TAG is not an annotated tag"; exit 1; }
           sha=$(git rev-parse HEAD)
           # On main; a release candidate's tag may instead be on rc-1, where its candidate was built (as in the release job).

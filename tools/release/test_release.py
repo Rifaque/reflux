@@ -745,6 +745,29 @@ class PublishRecord(Verify):
         self.assertIn("never edited", code)
         self.assertEqual(before + b" ", target.read_bytes())
 
+    def test_a_second_build_has_a_tag_and_a_record_of_its_own(self):
+        path = self.dir / "manifest.json"
+        manifest = json.loads(path.read_text())
+        self.record()
+        first = (self.out / "0.9.0-beta.1.json").read_bytes()
+        path.write_text(json.dumps(dict(manifest, revision=2, tag="v0.9.0-beta.1-r2")))
+        code, out = self.record(out=self.out)
+        self.assertEqual(0, code, out)
+        self.assertEqual(first, (self.out / "0.9.0-beta.1.json").read_bytes(), "the first build's record is not touched")
+        self.assertEqual(path.read_bytes(), (self.out / "0.9.0-beta.1-r2.json").read_bytes())
+        for wrong in ({"revision": 2, "tag": "v0.9.0-beta.1"}, {"tag": "v0.9.0-beta.1-r2"}, {"revision": 2, "tag": None}, {"revision": "2"}, {"revision": 0}):
+            path.write_text(json.dumps(dict(manifest, **wrong)))
+            code, out = self.record()
+            self.assertEqual(1, code, wrong)
+
+    def test_the_build_is_what_gradle_properties_says(self):
+        self.assertEqual(1, release.declared_revision("reflux.version=1.0.0\n"))
+        self.assertEqual(2, release.declared_revision("reflux.version=1.0.0\nreflux.release.revision=2\r\n"))
+        for bad in ("0", "10", "x", ""):
+            with self.assertRaises(SystemExit):
+                release.declared_revision("reflux.release.revision=%s\n" % bad)
+        self.assertEqual(["tag v1.0.0 is not v1.0.0-r2"], release.check_tag("v1.0.0", "1.0.0", "x", 2))
+
     def test_github_asset_digests_are_compared_with_the_manifest(self):
         manifest = json.loads((self.dir / "manifest.json").read_text())
         public = self.public_dir()

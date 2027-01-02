@@ -30,7 +30,7 @@ def main(setup, folder):
     ]
     if not found:
         raise SystemExit(f"no published Windows installer is older than {version}")
-    record, file = max(found, key=lambda pair: key(pair[0]["version"]))
+    record, file = max(found, key=lambda pair: (key(pair[0]["version"]), pair[0].get("revision", 1)))
     target = pathlib.Path(folder)
     target.mkdir(parents=True, exist_ok=True)
     with urllib.request.urlopen(f"{record['repository']}/releases/download/{record['tag']}/{file['name']}", timeout=120) as answer:

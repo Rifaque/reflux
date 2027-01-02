@@ -36,12 +36,12 @@ class ReleasePreflightTest(unittest.TestCase):
         who = ("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "core.autocrlf=false")
         return subprocess.run([GIT, *who, *args], cwd=self.dir / "work", env=self.env, check=True, capture_output=True, text=True).stdout.strip()
 
-    def preflight(self, changelog):
+    def preflight(self, changelog, properties="", published=()):
         (self.dir / "work").mkdir()
         subprocess.run([GIT, "init", "-q", "--bare", str(self.dir / "origin.git")], env=self.env, check=True)
         self.git("init", "-q")
         self.git("remote", "add", "origin", str(self.dir / "origin.git"))
-        (self.dir / "work/gradle.properties").write_text("reflux.version=0.9.0-beta.9\n", encoding="utf-8", newline="\n")
+        (self.dir / "work/gradle.properties").write_text("reflux.version=0.9.0-beta.9\n" + properties, encoding="utf-8", newline="\n")
         if changelog is not None:
             (self.dir / "work/CHANGELOG.md").write_text(changelog, encoding="utf-8", newline="\n")
         self.git("add", "-A")
@@ -51,6 +51,11 @@ class ReleasePreflightTest(unittest.TestCase):
         tools.mkdir()
         (tools / "gh").write_text(GH, encoding="utf-8", newline="\n")
         (tools / "gh").chmod(0o755)
+        for name in published:
+            (self.dir / "work/release/published").mkdir(parents=True, exist_ok=True)
+            (self.dir / "work/release/published" / (name + ".json")).write_text("{}", encoding="utf-8")
+            self.git("tag", "-a", "v" + name, "-m", name)
+            self.git("push", "-q", "origin", "refs/tags/v" + name)
         env = {**self.env, "SHA": self.git("rev-parse", "HEAD"), "PATH": str(tools) + os.pathsep + os.environ["PATH"]}
         return subprocess.run([BASH, str(SCRIPT), "0.9.0-beta.9", "1"], cwd=self.dir / "work", env=env, capture_output=True, text=True, encoding="utf-8")
 
@@ -65,6 +70,16 @@ class ReleasePreflightTest(unittest.TestCase):
         ran = self.preflight("# Changelog\n\n## 0.9.0-beta.8 - before\n\n- Made ready for 0.9.0-beta.9 \n")
         self.assertIn("has no '## 0.9.0-beta.9' section", ran.stdout)
         self.assertIn("PREFLIGHT FAILED", ran.stdout)
+        self.assertEqual(1, ran.returncode)
+
+    def test_a_second_build_is_held_to_its_own_tag_and_record(self):
+        ran = self.preflight("# Changelog\n\n## 0.9.0-beta.9 - today\n\n- x\n", "reflux.release.revision=2\n", ["0.9.0-beta.9"])
+        self.assertIn("v0.9.0-beta.9-r2 not made yet", ran.stdout)
+        self.assertIn("PREFLIGHT PASSED: v0.9.0-beta.9-r2", ran.stdout)
+
+    def test_a_published_version_is_not_published_again_as_itself(self):
+        ran = self.preflight("# Changelog\n\n## 0.9.0-beta.9 - today\n\n- x\n", "", ["0.9.0-beta.9"])
+        self.assertIn("release/published/0.9.0-beta.9.json exists", ran.stdout)
         self.assertEqual(1, ran.returncode)
 
     def test_a_commit_without_a_changelog_is_refused(self):

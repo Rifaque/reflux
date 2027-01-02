@@ -13,20 +13,23 @@ set -uo pipefail
 version=${1:?version, e.g. 0.9.0-beta.3}
 run=${2:?the id of the candidate run}
 repo=Rifaque/reflux
-tag="v$version"
 bad=0
 ok() { echo "ok    $*"; }
 no() { echo "FAIL  $*"; bad=1; }
 
-# Only this version's tag is compared: a clone from before the rewrite of 2026-12-14 has its own copies of the older ones.
+# The commit says which build of the version it is: v0.9.0-beta.6 is the first, v0.9.0-beta.6-r2 the second (VERSIONING.md).
 git fetch -q origin || no "git fetch"
+said=$(gh api "repos/$repo/actions/runs/$run" --jq '[(.path | split("@")[0]), .event, .status, .conclusion, .head_sha] | join(" ")' 2>/dev/null)
+read -r path event status conclusion sha <<< "$said"
+revision=$(git show "${sha:-none}:gradle.properties" 2>/dev/null | sed -n 's/^reflux.release.revision=//p' | tr -d '\r')
+name=$version; [ "${revision:-1}" = 1 ] || name="$version-r$revision"
+tag="v$name"
+# Only this version's tag is compared: a clone from before the rewrite of 2026-12-14 has its own copies of the older ones.
 there=$(git ls-remote origin "refs/tags/$tag") || no "origin's tags cannot be read"
 there=${there%%[[:space:]]*}
 here=$(git rev-parse -q --verify "refs/tags/$tag" || true)
 if [ -n "$there" ] && [ -z "$here" ]; then git fetch -q origin "refs/tags/$tag:refs/tags/$tag" || no "$tag cannot be fetched"
 elif [ -n "$there" ] && [ "$there" != "$here" ]; then no "$tag here is not the $tag on origin"; fi
-said=$(gh api "repos/$repo/actions/runs/$run" --jq '[(.path | split("@")[0]), .event, .status, .conclusion, .head_sha] | join(" ")' 2>/dev/null)
-read -r path event status conclusion sha <<< "$said"
 [ "$path" = .github/workflows/release.yml ] && [ "$event" = workflow_dispatch ] && [ "$status" = completed ] && [ "$conclusion" = success ] \
     && ok "candidate run $run: $said" || no "candidate run $run is not a green Release run by hand: $said"
 [ -n "${sha:-}" ] || { echo "no commit to check"; exit 1; }
@@ -55,6 +58,6 @@ else
 fi
 state=$(gh release view "$tag" -R "$repo" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none)
 case $state in none|draft) ok "release $tag: $state";; *) no "release $tag is already $state";; esac
-if [ -e "release/published/$version.json" ]; then no "release/published/$version.json exists: already published"; else ok "not recorded as published"; fi
+if [ -e "release/published/$name.json" ]; then no "release/published/$name.json exists: already published"; else ok "not recorded as published"; fi
 [ $bad = 0 ] && echo "PREFLIGHT PASSED: $tag from $sha (run $run)" || echo "PREFLIGHT FAILED: nothing may be published"
 exit $bad

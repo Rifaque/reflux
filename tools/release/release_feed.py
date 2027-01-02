@@ -105,9 +105,7 @@ def notes_for(changelog: str, version: str) -> str:
 
 def build_feed(published: pathlib.Path, advisories: pathlib.Path, changelog: str, generated_at: str, valid_days: int) -> dict:
     releases = []
-    for path in sorted(published.glob("*.json")):
-        record = json.loads(path.read_text(encoding="utf-8"))
-        version = record["version"]
+    for version, record in records_of(published).items():
         channel = channel_of(version)
         if channel is None:
             continue  # an alpha is never offered
@@ -146,6 +144,17 @@ def build_feed(published: pathlib.Path, advisories: pathlib.Path, changelog: str
     refuse_patch_with_new_format(releases)
     until = datetime.datetime.fromisoformat(generated_at.replace("Z", "+00:00")) + datetime.timedelta(days=valid_days)
     return {"schema": SCHEMA, "generatedAt": generated_at, "validUntil": until.strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": releases[-KEEP:]}
+
+
+def records_of(published: pathlib.Path) -> dict:
+    """The record of each version. Of a version that was built again, its newest build is the one offered (VERSIONING.md)."""
+    found = {}
+    for path in sorted(published.glob("*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        other = found.get(record["version"])
+        if other is None or record.get("revision", 1) > other.get("revision", 1):
+            found[record["version"]] = record
+    return found
 
 
 def withdrawn(advisory: dict, version: str) -> bool:
@@ -319,15 +328,15 @@ def check(feed_path: pathlib.Path, published: pathlib.Path, advisories: pathlib.
     problems = []
     if canonical(feed) != text:
         problems.append("the file is not in canonical form")
+    records = records_of(published)
     for r in feed["releases"]:
-        record_path = published / (r["version"] + ".json")
-        if not record_path.exists():
+        record = records.get(r["version"])
+        if record is None:
             problems.append("%s has no published record" % r["version"])
             continue
         advisory_path = advisories / (r["version"] + ".json") if advisories is not None else None
         if advisory_path is not None and advisory_path.exists() and withdrawn(json.loads(advisory_path.read_text(encoding="utf-8")), r["version"]):
             problems.append("%s was withdrawn and is still offered" % r["version"])
-        record = json.loads(record_path.read_text(encoding="utf-8"))
         have = {a["name"]: a for a in record["artifacts"]}
         for f in r["files"]:
             a = have.get(f["name"])
