@@ -3513,3 +3513,16 @@ Run 53285261429 of the Release workflow, started by hand in candidate mode on `b
 - **Ubuntu 26.04, GNOME, VM:** Reflux Setup of Beta 5, then the candidate's over it, in a view of the system with an empty `/opt` (the VM has Reflux from APT, beside which Setup rightly refuses to install): 231 files as listed, library and place kept, the film goes on, the long hold works. Time to the log's "started", three starts each with an empty library: Beta 5 7.1 to 7.5 s, Beta 6 7.2 to 8.1 s. One start straight after the update, with a second VM busy, took some two minutes. The same update repeated with nothing else running started in 5 s; the cause of the slow one is not established.
 
 **Not in these checks:** the signed build on a physical device; an update that a store delivers.
+
+### Beta 6 published (2027-01-02)
+
+- **The tag:** `v0.9.0-beta.6` on `0245d4a94`; CI 53303881096 and Windows libmpv 53303881016 pass on it.
+- **The preflight** had called the changelog's section missing now and then: `grep -q` ended `git show` early, and `pipefail` took that for a failure. Fixed in `4d6d509c3` with three tests, two of which fail with the old script. The unchanged script had passed right before the promotion.
+- **Promotion** run 53304587633 of candidate 53285261429: Promote, Draft and Verify pass. The Release workflow was switched on for it and is off again.
+- **The [pre-release](https://github.com/Rifaque/reflux/releases/tag/v0.9.0-beta.6)**, 13:39 UTC: all eight files downloaded from their public addresses. `SHA256SUMS` holds, `release.py verify --public` passes, and the five packages are the candidate's. The publication record is the published manifest, byte for byte.
+- **`9ff8b531f`** (the record) on `beta-6`: CI 53305303969 and Packaging 53305303916 pass, both at the first attempt. `main` was moved forward to it without force.
+- **The live website:** 48 pages and 144 links answer, no address of a preview or a private network; each download's size is the record's, and the four packages' SHA-256 are on Download. `install.sh` and `install.ps1` are the built ones and name Beta 6. Seven pages at three sizes (desktop, tablet, phone; Chromium, emulated): none scrolls sideways, no script error, no failed request.
+- **The live Linux command in WSL Ubuntu 24.04 (VM, no desktop):** install, status and uninstall work, and nothing is left. It ran with another `HOME`, and Setup still installed into the account's own home directory, which it takes from the system. No Reflux was there before.
+- **The update keys:** the two in the published Windows ZIP and Linux archive are the developer's two public keys, and neither package is a trial build.
+
+**Not checked:** an update that a store delivers; the signed build on a physical device; the list of releases, which is not signed yet.

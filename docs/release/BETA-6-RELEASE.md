@@ -1,6 +1,6 @@
 # Beta 6: preparing the release
 
-What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January 2027 ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)). The version is set and a signed candidate is built and checked; nothing is published. **2 January 2027 is the release day ([decided](../decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)); each step marked Asked waits for the developer's word.** The process is [RELEASE.md](RELEASE.md#releasing-a-version-the-unified-process-phase-4)'s; this is its order for the day.
+What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January 2027 ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)). **Released on 2 January 2027 for Windows and Linux ([decided](../decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)).** The developer ordered the whole release that evening, so the steps marked Asked below needed no further word. Both stores' tests and the signed list of releases are still to come. The process is [RELEASE.md](RELEASE.md#releasing-a-version-the-unified-process-phase-4)'s; this is its order for the day.
 
 ## What could stop a release on one day
 
@@ -31,12 +31,12 @@ What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January
 7. [x] **Approved 2027-01-02:** `gh workflow enable release.yml`, for one candidate run; switched off again after it. The promotion in step 10 needs it on once more, which is **asked** with it.
 8. [x] The signed candidate from `beta-6`: run 53285261429 on `0245d4a94`. `tools/release/release-preflight.sh 0.9.0-beta.6 53285261429` passes. Its files for the release are kept on GitHub until 16 January 2027.
 9. [x] The signed packages where they do not touch the everyday library (emulators and virtual machines); their identity, number and signer: [what was checked](../verification/VERIFICATION.md#the-signed-candidate-of-beta-6-2027-01-02).
-10. [ ] **Asked:** `main` is moved forward to the commit; **asked:** the tag `v0.9.0-beta.6`; then the promotion.
-11. [ ] **Asked:** the GitHub pre-release is published (Windows and Linux).
-12. [ ] **Asked:** Google Play, Closed testing - Alpha: the bundle, the text below, sent for review, published once approved. **The testers stay the same and nobody is taken off the list**: it would start their 14 days again.
-13. [ ] **Asked:** Amazon, Live App Test 1: the package, Fire TV only, DRM No, the tester group ticked, the export statement by the developer.
-14. [ ] **Asked:** the website: the publication record on `main`. Afterwards the live pages are looked at and each download's checksum is compared.
-15. [ ] **The list of releases,** after the record is made: `release_feed.py build`; the developer signs `releases.json` on the offline computer ([how](UPDATES.md#what-the-developer-does), steps 6 and 7); `release_feed.py check`; the pair goes into `release/feed/`. **Asked:** it goes to `main` with the website. Then a Beta 6 looks for updates and says that it is up to date. It can go out with step 14 or after it.
+10. [x] Run 53304587633. **Asked:** `main` is moved forward to the commit; **asked:** the tag `v0.9.0-beta.6`; then the promotion.
+11. [x] **Asked:** the GitHub pre-release is published (Windows and Linux): [v0.9.0-beta.6](https://github.com/Rifaque/reflux/releases/tag/v0.9.0-beta.6), 19:09 IST. Downloaded again, its files are the candidate's.
+12. [ ] **Asked:** Google Play, Closed testing - Alpha: the bundle, the text below, sent for review, published once approved. **The testers stay the same and nobody is taken off the list**: it would start their 14 days again. *Sent for review on 2 January; to be published once approved.*
+13. [ ] **Asked:** Amazon, Live App Test 1: the package, Fire TV only, DRM No, the tester group ticked, the export statement by the developer. *So far: a draft with 90039, DRM No, 87 Fire TV devices and the tester group; it waits for the statement.*
+14. [x] `9ff8b531f`, [what was checked](../verification/VERIFICATION.md#beta-6-published-2027-01-02). **Asked:** the website: the publication record on `main`. Afterwards the live pages are looked at and each download's checksum is compared.
+15. [ ] *The unsigned list is built; the signature is owed.* **The list of releases,** after the record is made: `release_feed.py build`; the developer signs `releases.json` on the offline computer ([how](UPDATES.md#what-the-developer-does), steps 6 and 7); `release_feed.py check`; the pair goes into `release/feed/`. **Asked:** it goes to `main` with the website. Then a Beta 6 looks for updates and says that it is up to date. It can go out with step 14 or after it.
 16. [ ] The updates over the stores' Beta 5 are seen on the phone, the tablet and the Fire TV Stick.
 17. [ ] The stores' states, the documents and [BETA.md](BETA.md#builds) are brought up to date. The developer says whether the Release workflow is switched off again.
 
@@ -63,7 +63,7 @@ Amazon Appstore:
 • One clear outline shows what is selected
 ```
 
-The [full description](../../release/store-listing.md) still holds and does not change. Neither text names the desktop's updates: the stores update their own. What testers read is in [BETA-NOTES.md](BETA-NOTES.md#beta-6-090-beta6); the website's patch notes are `website/src/patch-notes/beta-6.json`. They are on the site as soon as they are on `main`, marked "Not released yet" and without a download; the publication record makes them the current release's.
+The [full description](../../release/store-listing.md) still holds and does not change. Neither text names the desktop's updates: the stores update their own. What testers read is in [BETA-NOTES.md](BETA-NOTES.md#beta-6-090-beta6-2-january-2027); the website's patch notes are `website/src/patch-notes/beta-6.json`. They are on the site as soon as they are on `main`, marked "Not released yet" and without a download; the publication record makes them the current release's.
 
 ## Screenshots
 

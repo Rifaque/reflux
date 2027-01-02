@@ -174,7 +174,7 @@ PowerShell, with the OpenSSL that Git for Windows brings and Python 3. Steps 1 t
 
 ## What remains
 
-- The first signed file (steps 6 and 7), once the release is published and recorded. Until then a check finds no file and says so.
+- The first signed file (steps 6 and 7). Beta 6 is published and recorded since 2027-01-02, and the unsigned file is built from its record and passes `release_feed.py check`. Both built-in keys were read from the published Windows and Linux packages: they are the developer's two public keys, and the first (id `d92399d7`) is the one to sign with. Until then a check finds no file and says so.
 - Publishing the file: the signed pair is put in `release/feed/` (`releases.json`, `releases.json.sig`) at release time; the website build (`scripts/release-data.mjs`) runs `release_feed.py check` against the records and the advisories and stops on any problem, then serves the pair as `/releases/` (AC-UPD-01-2, `release-data.test.mjs`). Without a feed there, none is served.
 - Windows signing (WIN-02, D-41, D-87).
 - **An update from a published build with the real feed.** Beta 6 is the first version that can update itself, so the first real one is from Beta 6 to what follows it. Beta 4 and Beta 5 only link to the download.

@@ -2,9 +2,9 @@
 
 What's new in each beta, written for the people testing it. The complete list of changes is [CHANGELOG.md](../../CHANGELOG.md) (the stores' "What's new" comes from it); the programme and its gates are [BETA.md](BETA.md); tracker IDs are kept out of these notes on purpose.
 
-## Beta 6 (`0.9.0-beta.6`)
+## Beta 6 (`0.9.0-beta.6`, 2 January 2027)
 
-**Prepared, not released.** Until it is, Beta 5 below is the newest. How each platform gets it is added on the day.
+**Windows and Linux** are on the website's [Download page](https://reflux.rsxdevelops.dev/download) (a GitHub pre-release). **Google Play and Fire TV:** being prepared for the invited testers; until then they have Beta 5. How to join, install and report: [the guide for testers](https://github.com/Rifaque/reflux/blob/main/docs/release/BETA-6-TESTER-GUIDE.md).
 
 ### Highlights
 
@@ -30,7 +30,7 @@ What's new in each beta, written for the people testing it. The complete list of
 
 ### Known issues
 
-- **Windows and Linux:** Beta 5 and earlier do not update themselves. Download Beta 6 once. From then on Reflux can do it.
+- **Windows and Linux:** Beta 5 and earlier do not update themselves. Download Beta 6 once. From then on Reflux can do it. Until its list of releases is on the website, "Check for updates" says that it found none.
 - **Android and Fire TV:** a download whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts and when it plays. When streaming, a Jellyfin server converts the sound; Reflux does not ask Plex to.
 - **Fire TV:** the first way down through Home after a start, and a change of page, can still lag a little. With some stereo Dolby Digital Plus sound, a jump into a film's last seconds ends it.
 - **Linux:** Reflux crashed twice in testing as it was closing. Orca cannot read Reflux. Under niri a new window takes keys after the first click. One tester saw playback slow down with the sound ahead: one cause is fixed, and we do not know whether it was that one.

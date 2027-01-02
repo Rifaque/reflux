@@ -1,11 +1,11 @@
 # Reflux Beta 6: finding testers, joining and testing
 
-Prepared on 2026-12-28 for use **after** Beta 6 is released. Nothing has been sent. Reflux Beta 5's guide is [here](BETA-5-TESTER-GUIDE.md) until then.
+Beta 6 is out for Windows and Linux since 2 January 2027. On Google Play and Fire TV testers have Beta 5 until their [channel](BETA.md#builds) says otherwise. Nothing has been sent from here. Beta 5's guide is [here](BETA-5-TESTER-GUIDE.md).
 
 ## What Google asks for
 
 - A **personal** developer account made after 13 November 2023 needs a closed test with **at least 12 testers who stay opted in for 14 days in a row** before it can ask for production. Someone who leaves and comes back starts at day one ([Google](https://support.google.com/googleplay/android-developer/answer/14151465)).
-- **It applies to Reflux:** the account is a personal one, and Google has applied the rule to it. It refused the request of 10 December 2026 two days later and asked for 12 testers for 14 more days ([then](BETA-NOTES.md)). On 20 December 12 were opted in and 8 of the 14 days were done. What the console says today has not been read.
+- **It applies to Reflux:** the account is a personal one, and Google has applied the rule to it. It refused the request of 10 December 2026 two days later and asked for 12 testers for 14 more days ([then](BETA-NOTES.md)). On 20 December 12 were opted in and 8 of the 14 days were done. On 27 December Google refused the second request too: 12 testers for 14 more days from that day. On 2 January the console counted 12 in for 5 days.
 - The number alone is not enough: Google also names too little use of the test as a reason, and the request asks how testers were found, what they used, what they said and what was changed because of it.
 - **So:** the 12 who are in stay in. New testers are added to them, 5 to 8 or more, so that one who leaves does not start the count again, and so that there is real use to report. Testers of Fire TV, Windows and Linux help Reflux, but do not count for Google.
 - Paid tester services and exchanged installs are not used: their answers say nothing about Reflux.
@@ -44,6 +44,25 @@ It says who is asking and why. Where a community has rules about promotion, its 
 > 4. Stay in the test for at least 14 days, please, also if you are busy: leaving starts the count again.
 > 5. "App not available"? Google Play is using another account. Tap your picture in Google Play and change it.
 
+## What to send to those who are in already
+
+One text for everyone. Send it once the store it speaks of has Beta 6; for Windows and Linux it holds now.
+
+> **Reflux Beta 6 (0.9.0-beta.6) is here**
+>
+> New: Fire TV and Android TV keep up with the remote. Hold the picture, or OK, for double speed. Arrange Home by dragging its rows. Downloads carry on after a break. Everything: https://reflux.rsxdevelops.dev/patch-notes/beta-6
+>
+> **How to update.** Your library, settings and downloads stay.
+> - Android phone, tablet, Android TV: Google Play, Reflux, Update. Please stay in the test.
+> - Fire TV: Appstore Beta Hub, Reflux, its menu, "Check for Update", then Update.
+> - Windows and Linux: Beta 5 does not update itself. Get Beta 6 once from https://reflux.rsxdevelops.dev/download and run Reflux Setup.
+>
+> Settings, About should then say 0.9.0-beta.6 (build 90039 on Android and Fire TV).
+>
+> **Known:** when the sound moves to other headphones, a film on Android can lag for one to three seconds. On Linux, Reflux crashed twice in testing as it was closing. TalkBack on a tablet reads a new page from the navigation.
+>
+> **Something wrong?** One e-mail per problem to support@rsxdevelops.dev: the device, the version, what you did, what happened.
+
 ## The guide for testers
 
 > **First evening (10 minutes)**
@@ -72,7 +91,7 @@ It says who is asking and why. Where a community has rules about promotion, its 
 
 Beta 5 on Windows and Linux does not update itself: Beta 6 is downloaded once. From then on Reflux says when there is a newer one and installs it when asked.
 
-Known problems, and what to try: [the notes](BETA-NOTES.md#beta-6-090-beta6). What to write in a report: [Beta 5's guide](BETA-5-TESTER-GUIDE.md#reporting-a-problem).
+Known problems, and what to try: [the notes](BETA-NOTES.md#beta-6-090-beta6-2-january-2027). What to write in a report: [Beta 5's guide](BETA-5-TESTER-GUIDE.md#reporting-a-problem).
 
 ## Kept for the next request
 

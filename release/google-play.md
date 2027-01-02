@@ -20,6 +20,13 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - **Approved** by about 15:42 (the console's notification: "Your recent app update has been approved and is ready for you to publish"). No review identifier is shown by the console.
 - **Published** on the owner's explicit word ("Publish 1 change"): "Last published on December 2, 2026"; the release "Available to selected testers · Closed testing - Alpha · Released on Dec 2 3:43 PM · Available on 21,466 devices", rollout 100 %, 178 of 178 countries / regions, "Available to 0 users" when read. Testers reach it through the track's list and https://play.google.com/apps/testing/dev.rsxdevelops.reflux. Production is untouched.
 
+## Beta 6 (`0.9.0-beta.6`, `versionCode` 90039)
+
+**State on 2027-01-02** (read in the console):
+
+- **Closed testing - Alpha:** testers have 90038. The release "90039 (0.9.0-beta.6)", the signed bundle of candidate run 53285261429 uploaded by the developer, was sent for review with the text of [BETA-6-RELEASE.md](../docs/release/BETA-6-RELEASE.md#whats-new-for-the-stores-en-us), for a full rollout. No device loses support (11,741 phones, 6,674 tablets, 3,091 TVs). One warning, about native debug symbols, as before. 178 countries / regions and the list "Reflux Beta" (13 addresses) are unchanged. Managed publishing is on.
+- **Production is not open to Reflux.** Google reviewed the second request on 2026-12-27 at 21:13: "Your app requires more testing to access Google Play production", with at least 12 testers for 14 more days from that day. The console counts 12 in for 5 days. Asking again is possible from about 2027-01-10, if nobody leaves.
+
 ## Beta 5 (`0.9.0-beta.5`, `versionCode` 90038)
 
 **State on 2026-12-27** (times IST):

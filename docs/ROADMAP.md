@@ -2,7 +2,7 @@
 
 The product roadmap: where Reflux is, what the next release contains, and the way from there to 1.0. It is the entry point and the one statement of product status; each release's detail is in [roadmap/](#status-words).
 
-- **In development:** [Beta 6, scope, state and stability record](roadmap/releases/BETA-6.md). **The newest release:** [Beta 5](roadmap/releases/BETA-5.md).
+- **The newest release:** [Beta 6, scope, state and stability record](roadmap/releases/BETA-6.md). Before it: [Beta 5](roadmap/releases/BETA-5.md).
 - **The releases to come,** each with its one scope document: [1.0](roadmap/releases/V1.0.md), [1.1](roadmap/releases/V1.1.md), [1.2](roadmap/releases/V1.2.md). What might follow: [AFTER-1.0.md](roadmap/AFTER-1.0.md), none approved.
 - **What Reflux is to do**, feature by feature: [FEATURES.md](product/FEATURES.md); how far each criterion is shown: [CRITERIA.md](product/CRITERIA.md).
 - **The beta** (its builds, gates and operations): [BETA.md](release/BETA.md). Issues: the [tracker](BETA-BUG-TRACKER.md). Earlier versions: [closed versions](release/BETA.md#closed-versions).
@@ -12,16 +12,16 @@ Reorganised on 2026-12-13 ([the scope](decisions/DECISIONS.md#2026-12-13--10-abs
 
 ## Where Reflux is
 
-Reflux is a **beta**. **`0.9.0-beta.5` is the newest published build**, since 2026-12-26:
+Reflux is a **beta**. **`0.9.0-beta.6` is the newest published build**, since 2027-01-02:
 
-- **Windows and Linux:** a public GitHub pre-release, linked from the website (`641bd198`).
-- **Google Play, closed testing (Alpha):** 90038 since 2026-12-27, on Closed testing - Alpha, for invited testers.
-- **Fire TV, Amazon Live App Testing:** 90038 since 2026-12-27, in Live App Test 1, for invited testers.
-- Neither store has a public listing. `0.9.0-beta.4` (2026-12-24) came before it.
+- **Windows and Linux:** a public GitHub pre-release, linked from the website (`0245d4a94`).
+- **Google Play, closed testing (Alpha):** still Beta 5 (90038), for invited testers; Beta 6 (90039) is in Google's review.
+- **Fire TV, Amazon Live App Testing:** still Beta 5 (90038) in Live App Test 1, for invited testers; Beta 6 is a draft there.
+- Neither store has a public listing. `0.9.0-beta.5` (2026-12-26) came before it.
 
-What Beta 5 went out without is in [its state](roadmap/releases/BETA-5.md#state). **Beta 6 is in development** since 2026-12-27 ([its page](roadmap/releases/BETA-6.md)); it has no build and no date. Its branch is `beta-6`; the others are listed in [AGENTS.md](../AGENTS.md#branches).
+What Beta 5 went out without is in [its state](roadmap/releases/BETA-5.md#state). What Beta 6 went out with is in [its release record](release/BETA-6-RELEASE.md#what-beta-6-ships-with). Its branch is `beta-6`; the others are listed in [AGENTS.md](../AGENTS.md#branches).
 
-Google Play refused production access on its first request; it is asked for again after Beta 4's closed test ([google-play.md](../release/google-play.md)). Reflux is free and open source under GPL-3.0-or-later.
+Google Play refused production access twice, the second time on 2026-12-27: 12 testers are to stay in for 14 more days from then ([google-play.md](../release/google-play.md)). Reflux is free and open source under GPL-3.0-or-later.
 
 What Reflux does today, everywhere it runs unless a platform is named (details: ARCHITECTURE.md and the topic documents):
 
@@ -71,7 +71,7 @@ What the code does is said in other words, those of [FEATURES.md](product/FEATUR
 | Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The developer's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution ([decision](decisions/DECISIONS.md#2026-12-02--beta-3-qualified-for-beta-distribution-the-milestone-closed-rc-1-planning)) |
 | Beta 4 (`0.9.0-beta.4`, 2026-12-24) | The complete product: everything once planned for 1.1 to 1.5 | **Completed**: with testers |
 | **[Beta 5](roadmap/releases/BETA-5.md)** | What use and testers showed: Fire TV, settings, the player, downloads to take along, Reflux Setup for Linux | **Released** 2026-12-26; its testing is under way |
-| **[Beta 6](roadmap/releases/BETA-6.md)** | What use and testers show next, what is still owed, and what the developer adds | **Current**: opened 2026-12-27, built and in use; its release day is 2 January 2027, each step on the developer's word |
+| **[Beta 6](roadmap/releases/BETA-6.md)** | What use and testers show next, what is still owed, and what the developer adds | **Released 2027-01-02** for Windows and Linux; the stores' tests follow |
 | [Release candidates](roadmap/releases/V1.0.md#the-release-candidates) (`1.0.0-rc.1` onward) | Freeze, full regression, stores, publication | **Planned**, a programme of its own after the last beta |
 | [V1.0](roadmap/releases/V1.0.md) (`1.0.0`) | The first stable release | **Committed** |
 | [V1.1](roadmap/releases/V1.1.md) | Reliability and playback intelligence | **Planned** as the first release after 1.0; each of its features is still a proposal |
@@ -87,7 +87,7 @@ What the code does is said in other words, those of [FEATURES.md](product/FEATUR
 
 ## Beta 6
 
-**Status:** In development since 2026-12-27; not released. Everything ordered for it is built; its checks on devices are done, and what is left is the release itself. **Scope, state, next steps and the stability record:** [BETA-6.md](roadmap/releases/BETA-6.md). It is the last beta: `1.0.0-rc.1` follows ([decided on 2027-01-02](decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)).
+**Status:** Released on 2027-01-02 as `0.9.0-beta.6` for Windows and Linux. The closed tests on Google Play and Amazon follow. **Scope, state, next steps and the stability record:** [BETA-6.md](roadmap/releases/BETA-6.md). It is the last beta: `1.0.0-rc.1` follows ([decided on 2027-01-02](decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)).
 
 ## Release candidates
 

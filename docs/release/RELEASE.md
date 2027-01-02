@@ -109,7 +109,7 @@ The manifest names the full commit, the version and every derived number, the ch
 
 ### The Release workflow is switched off
 
-Since 2026-12-27, while Beta 6 is developed ([decision](../decisions/DECISIONS.md#2026-12-27--beta-6-is-opened)). A push starts no rehearsal and nothing can be built for a channel; [packaging.yml](../../.github/workflows/packaging.yml) checks `beta-6` instead. To release again, on the developer's word only:
+Since 2026-12-27, while Beta 6 is developed ([decision](../decisions/DECISIONS.md#2026-12-27--beta-6-is-opened)). On 2027-01-02 it was switched on twice, for Beta 6's candidate and its promotion, and off again after each. While it is off a push starts no rehearsal and nothing can be built for a channel; [packaging.yml](../../.github/workflows/packaging.yml) checks `beta-6` instead. To release again, on the developer's word only:
 
 1. `gh workflow enable release.yml`. From then on every push to any branch starts a rehearsal, as before.
 2. The version is set and its changelog section written on the beta's own branch ([VERSIONING.md](VERSIONING.md)); the workflow accepts betas from `beta-6`.

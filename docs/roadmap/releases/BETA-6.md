@@ -1,6 +1,6 @@
 # Beta 6: scope, state and qualification
 
-**Being released; not released yet.** A [signed candidate](../../verification/VERIFICATION.md#the-signed-candidate-of-beta-6-2027-01-02) is built and checked. In development since 2026-12-27. It is worked on in the branch `beta-6`, begun from `f5190c628`, the last commit of `beta-5` ([decision](../../decisions/DECISIONS.md#2026-12-27--beta-6-is-opened)). The version in the code is `0.9.0-beta.6` since 2027-01-02, on the developer's order ([VERSIONING.md](../../release/VERSIONING.md)).
+**Released on 2027-01-02** for Windows and Linux: [pre-release](https://github.com/Rifaque/reflux/releases/tag/v0.9.0-beta.6), tag `v0.9.0-beta.6` on `0245d4a94`, the [signed candidate](../../verification/VERIFICATION.md#the-signed-candidate-of-beta-6-2027-01-02) promoted unchanged. The closed test on Google Play is in review, and Amazon's is a draft ([where each channel stands](../../release/BETA.md#builds)). Developed since 2026-12-27. It is worked on in the branch `beta-6`, begun from `f5190c628`, the last commit of `beta-5` ([decision](../../decisions/DECISIONS.md#2026-12-27--beta-6-is-opened)). The version in the code is `0.9.0-beta.6` since 2027-01-02, on the developer's order ([VERSIONING.md](../../release/VERSIONING.md)).
 
 This page holds Beta 6's scope, its state and its stability record. Issues are in the [tracker](../../BETA-BUG-TRACKER.md#current-status), features in [FEATURES.md](../../product/FEATURES.md), what was run in [VERIFICATION.md](../../verification/VERIFICATION.md).
 
@@ -219,7 +219,7 @@ Until then two calendar days in a row of real use without a new bug came first (
 | Frozen commit | Full check | CI | Packaging | Device checks | Serious bugs open | Result |
 | --- | --- | --- | --- | --- | --- | --- |
 | `c4108d017`, before the version was set | Passed, 3,615 tests, on the same product code | Passed | Passed | [Passed](../../verification/VERIFICATION.md#the-sound-on-another-output-and-a-long-hold-physical-2027-01-02) | None | The version was ordered |
-| `0245d4a94`, version `0.9.0-beta.6` | Not repeated: only the version and documents changed | Passed | Passed | [The signed candidate](../../verification/VERIFICATION.md#the-signed-candidate-of-beta-6-2027-01-02), emulators and VMs | None | Candidate built; the next steps are asked |
+| `0245d4a94`, version `0.9.0-beta.6` | Not repeated: only the version and documents changed | Passed | Passed | [The signed candidate](../../verification/VERIFICATION.md#the-signed-candidate-of-beta-6-2027-01-02), emulators and VMs | None | Released for Windows and Linux on 2027-01-02 |
 
 ## Updates, subtitles and the last additions
 
@@ -239,7 +239,7 @@ Ordered by the developer on 2 January 2027, after Phase 8.
 ## Working on it
 
 - Try a build with a library of its own, never the everyday one: [A development build beside the everyday Reflux](../../release/RELEASE.md#a-development-build-beside-the-everyday-reflux).
-- The Release workflow has been switched off on GitHub since 2026-12-27, but for the one candidate run of 2027-01-02, and is switched on again only on the developer's word. While it is off no channel can be given a build, Beta 5's included.
+- The Release workflow has been switched off on GitHub since 2026-12-27, but for the candidate and the promotion of 2027-01-02, and is switched on again only on the developer's word. While it is off no channel can be given a build, Beta 5's included.
 - A push to `beta-6` starts [packaging.yml](../../../.github/workflows/packaging.yml) beside CI: it builds the Linux, Windows and Android packages, tries them on the runners and publishes nothing. Its result is "Packaging passed". `tools/release/test_packaging_workflow.py` refuses a change that would let it publish.
   - Until the version changes, its update check runs from Beta 4 to the new build. The update from Beta 5 is checked from the first commit that has a Beta 6 version.
   - It says nothing about the upload key, the stores or a physical device.
@@ -253,8 +253,8 @@ As of 2027-01-02.
 
 **Next:**
 
-1. The [device checks](../../release/BETA-6-DEVICE-CHECKS.md) that are left, on the frozen commit. What is reported goes into the tracker.
-2. Before the first Beta 6 build, on the developer's word: the version is changed, its changelog section is written, and the Release workflow is [switched on again](../../release/RELEASE.md#the-release-workflow-is-switched-off). It accepts betas from `beta-6`.
+1. The [steps of the release](../../release/BETA-6-RELEASE.md#the-day-in-order) that are left: both stores' tests, the signed list of releases, and the updates the stores deliver.
+2. What testers report goes into the tracker.
 3. Whether `beta-3` is retired is a separate decision; it has not been taken.
 
 ## The plan to the release
