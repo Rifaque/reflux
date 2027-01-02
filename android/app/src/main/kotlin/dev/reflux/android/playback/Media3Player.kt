@@ -530,7 +530,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
     }
 
     private fun create(): ExoPlayer = ExoPlayer.Builder(application, SubtitleRenderers(application, refusedDecoders))
-        // A file on the device: Media3 loads some 30 MB and no more until one second is left. The sound output holds four, and starts again after a
+        // A file on the device: Media3 loads some 30 MB and no more until one second is left. The sound output held four then (B-392), and starts again after a
         // pause only when it is full. A large film paused in between stood still for good, each waiting for the other.
         .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMsForLocalPlayback(6_000, 50_000, 1_000, 1_000).build())
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
@@ -881,7 +881,7 @@ private class SubtitleRenderers(context: Context, refused: Set<String>) : androi
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink =
         androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context).setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
-            .setAudioOutputProvider(PausedOutputs(androidx.media3.exoplayer.audio.audioTrackOutputs(context, SteadyTracks))).build()
+            .setAudioOutputProvider(PausedOutputs(androidx.media3.exoplayer.audio.audioTrackOutputs(context, SteadyTracks, dev.reflux.core.playback.PlaybackController.SPEEDS.max().toFloat()))).build()
 
     override fun buildAudioRenderers(
         context: Context,
