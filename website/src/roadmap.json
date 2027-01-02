@@ -180,17 +180,28 @@
     {
       "id": "v1-2",
       "version": "1.2",
-      "identity": "Make Reflux substantially more enjoyable to use, especially during playback",
-      "short": "The player",
+      "identity": "Make Reflux feel as good as it looks",
+      "short": "Movement",
       "standsOn": "It keeps three things apart that are easily confused: one film in several parts, one film in several cuts, and separate films that belong together.",
       "status": "proposed",
-      "summary": "A better player on phones and tablets, and clearer handling of films that come in parts, editions and sets.",
+      "summary": "Movement that shows what just happened and never makes you wait. Beside it, ideas for a better player on phones and tablets, and for films that come in parts, editions and sets.",
       "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
       "features": [
         {
+          "title": "A finished film leaves Continue Watching gently",
+          "status": "proposed",
+          "summary": "When you finish a film or a whole show, its card moves out of the row and the others slide into place.",
+          "details": [
+            "A show with another episode stays, and shows the next one.",
+            "Nothing waits for the movement, and it is off when you have asked for less motion."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "A finished title is taken out of the row at once."
+        },
+        {
           "title": "A better player on phones",
           "status": "proposed",
-          "summary": "The main change in this release: controls that are comfortable to use while watching.",
+          "summary": "Controls that are comfortable to use while watching.",
           "details": [
             "Better control placement and seeking, and swipe gestures for brightness and volume.",
             "Smoother changes between portrait and landscape, better full screen and use of the system bars.",

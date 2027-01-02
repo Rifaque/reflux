@@ -256,7 +256,7 @@ On history: `54c21a4` and `9e5769e` (which differ only in a properties comment) 
 
 ### Hosted measurements (2026-11-27)
 
-Old commit hashes; [the commit map](../history/verification/COMMIT-MAP-2026-11-27.md) has the new ones.
+Old commit hashes; [the commit map](../verification/COMMIT-MAPS.md) has the new ones.
 
 | Run | Linux check | Window tests | Windows check | CI wall | What it shows |
 | --- | --- | --- | --- | --- | --- |

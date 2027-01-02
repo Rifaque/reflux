@@ -1,6 +1,6 @@
 # F-P4: Adaptive Virtual Keyboard and Cross-Modality Layout Morphing
 
-**Design of record** for the adaptive keyboard (F-P4), which code comments cite by section. Written on 2026-11-20 as research and plan, and built in Phase 3 of [Beta 2](../history/BETA-2.md#phase-3-media-experience). Sections keep their original numbers; statements about "what exists" are as of that date, and the current input behavior is [INPUT_MODEL.md](INPUT_MODEL.md).
+**Design of record** for the adaptive keyboard (F-P4), which code comments cite by section. Written on 2026-11-20 as research and plan, and built in Phase 3 of [Beta 2](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/BETA-2.md#phase-3-media-experience). Sections keep their original numbers; statements about "what exists" are as of that date, and the current input behavior is [INPUT_MODEL.md](INPUT_MODEL.md).
 **Owner's decisions (2026-11-20), incorporated below:**
 - **D1:** refined QWERTY is the only controller layout in F-P4; no alphabetic option, but the architecture stays open to more layouts.
 - **D2:** library-backed title completions are in scope (§4.5).

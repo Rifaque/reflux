@@ -1,4 +1,16 @@
-> **Design of record** for Back, the mini-player, system picture-in-picture and the player's chrome model, which code comments cite by section. Written and implemented on 2026-11-13 (M10, [Beta 1](../history/BETA-1.md#milestones)). The sections keep their original numbers; statements about "today" are as of that date. Current playback behavior is [PLAYBACK.md](../product/PLAYBACK.md).
+> **Design of record** for Back, the mini-player, system picture-in-picture and the player's chrome model, which code comments cite by section. Written and implemented on 2026-11-13 (M10, [Beta 1](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/BETA-1.md#milestones)). The sections keep their original numbers; statements about "today" are as of that date. Current playback behavior is [PLAYBACK.md](../product/PLAYBACK.md).
+
+**Where the parts are** (28 December 2026, Beta 6):
+
+| Part | Where | What it decides |
+| --- | --- | --- |
+| Controls over the picture | `ui/…/player/PlayerOverlay.kt` | Gestures, scrims, top row, transport, timeline, buttons, the panel of lists, offers |
+| Which controls a device has | `ui/…/player/PlayerControls.kt` | Transport in the middle (touch), in the bar (pointer, keys) or none (television) |
+| Their sizes | `design/…/PlayerChrome.kt` | Four tiers: handheld and television, and three sizes of desktop window |
+| Smallest target | `design/…/Layout.kt`, `minTargetDp` | 32 dp pointer, 44 controller, 46 television, 48 touch |
+| When they show | `ui/…/player/ChromeModel.kt` | One derived mode |
+| Where the picture is | `ui/…/player/VideoStage.kt`, `MiniPlayer.kt` | Whole window, dock, and the way between |
+| The shells | Android `MainActivity`, desktop `Main.kt` | Surface, insets; on Windows the controls are a window of their own over the video's |
 
 # M10 — Player & Playback Experience 2.0: implementation specification
 

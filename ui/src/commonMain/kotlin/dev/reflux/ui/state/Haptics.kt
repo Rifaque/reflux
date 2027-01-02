@@ -47,8 +47,8 @@ interface ControllerRumble {
 }
 
 /**
- * The one way anything in Reflux makes a device vibrate or a controller rumble (F-001, F-002; docs/history/BETA-2.md,
- * "Haptics"). Every request passes through here, and here alone the viewer's choices are enforced:
+ * The one way anything in Reflux makes a device vibrate or a controller rumble (F-001, F-002;
+ * docs/product/INPUT_MODEL.md). Every request passes through here, and here alone the viewer's choices are enforced:
  *
  * - **Interface haptics** are **off** until the viewer turns them on. Off, nothing reaches the device's vibrator, by any
  *   path (the toolkit's own haptics, text selection included, are routed here too). They answer touch only: a controller

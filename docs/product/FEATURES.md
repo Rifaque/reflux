@@ -5833,7 +5833,7 @@ Accepted when:
 | Evidence | Their state before this programme is in V1.0.md |
 | Tests today | As each names |
 | Tests missing | A second judgement on the final build |
-| Required behaviour | Kept as written. Each is judged again on the final candidate, beside the gates of [RELEASE-GATES.md](../history/BETA-4.md#gates). |
+| Required behaviour | Kept as written. Each is judged again on the final candidate, beside the gates of [RELEASE-GATES.md](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/BETA-4.md#gates). |
 | Platforms | All |
 | Depends on | [QA-03](#qa-03-qualification-on-every-platform-and-input), [SEC-05](#sec-05-security-and-privacy-review-of-10) |
 | Security and privacy | Several are about it |

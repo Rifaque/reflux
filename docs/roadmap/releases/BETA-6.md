@@ -349,7 +349,7 @@ Asked for by the developer on 2026-12-28. The player's state, its gestures, its 
 
 ## Phase 8: the player's interface and the last playback faults
 
-Asked for by the developer on 2026-12-28. The causes, what was chosen and why are in [BETA-6-PLAYER.md](BETA-6-PLAYER.md), the results in [VERIFICATION.md](../../verification/VERIFICATION.md).
+Asked for by the developer on 2026-12-28. The causes, what was chosen and why are in each entry, and together in [the plan of that day](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/roadmap/releases/BETA-6-PLAYER.md), the results in [VERIFICATION.md](../../verification/VERIFICATION.md).
 
 | Asked for | Outcome | Entry |
 | --- | --- | --- |

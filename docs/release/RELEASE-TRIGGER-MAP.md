@@ -1,6 +1,6 @@
 # Release automation trigger map
 
-> **Status (2026-12-11):** this map describes the release automation as it was read on 2026-12-11 and stays accurate as a description of what each workflow can do. Its operational use is **subordinate to [Part 9](../history/RC1-REHEARSAL.md#part-9-never-started)'s release specification**: no operation is to be run from it alone, and any workflow change in [Part 8](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) requires it to be re-read first.
+> **Status (2026-12-11):** this map describes the release automation as it was read on 2026-12-11 and stays accurate as a description of what each workflow can do. Its operational use is **subordinate to [Part 9](../roadmap/releases/V1.0.md#the-release-candidates)'s release specification**: no operation is to be run from it alone, and any workflow change in [Part 8](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) requires it to be re-read first.
 
 
 > **Changed since (2026-12-27):** the Release workflow is **switched off on GitHub**, so none of its modes can run until the developer has it switched on again ([RELEASE.md](RELEASE.md#the-release-workflow-is-switched-off)). `packaging.yml` was added for `beta-6`. A candidate is no longer built from `beta-3`; the beta branches build betas only. `main` and the beta branches can be neither deleted nor force-pushed. The rows below say so where it matters; the rest is as it was read.

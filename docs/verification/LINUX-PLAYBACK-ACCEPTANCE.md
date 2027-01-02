@@ -2,9 +2,11 @@
 
 The procedure that decides whether Reflux's Linux player works on a given Linux desktop: before a Linux release, after a change to the Linux renderer or its packaging, and on each new Linux machine. Results go in [VERIFICATION.md](VERIFICATION.md); failures in the [tracker](../BETA-BUG-TRACKER.md).
 
-Extracted on 2026-11-26 from section 4 of the archived Ubuntu transition procedure (now part of [BETA-3.md](../history/BETA-3.md#linux-cachyos-and-ubuntu)), with what its first run taught ([BETA-3.md](../history/BETA-3.md#linux-cachyos-and-ubuntu)). The check IDs (E1, R1–R6, P1–P9, D1–D4, A1–A3) are the original ones, so earlier results stay comparable.
+Extracted on 2026-11-26 from section 4 of the archived Ubuntu transition procedure (now part of [BETA-3.md](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/BETA-3.md#linux-cachyos-and-ubuntu)), with what its first run taught ([BETA-3.md](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/BETA-3.md#linux-cachyos-and-ubuntu)). The check IDs (E1, R1–R6, P1–P9, D1–D4, A1–A3) are the original ones, so earlier results stay comparable.
 
 **Part 1** applies to every Linux desktop. **Part 2** is what depends on the distribution, the desktop or the hardware.
+
+**Switches for looking into a fault:** `REFLUX_NATIVE_VIDEO_WINDOW=1` forces the fallback renderer; `REFLUX_RENDER_HWDEC` names libmpv's decoding (`no` for software); `REFLUX_SCALE` sets the interface's scale; `REFLUX_STARTUP_TRACE=1` times the start; `REFLUX_KWIN_RESIZES=0` leaves KWin to the toolkit. The log's `Video renderer:` says which renderer drew.
 
 ## Rules for every run
 
@@ -105,6 +107,6 @@ Other distributions: their libmpv package (`mpv-libs` on Fedora, `mpv` on Arch).
 
 ## Where the checks stand
 
-The last run was the Ubuntu validation (2026-11-26, one laptop: GNOME 50.1, Intel Arrow Lake and RTX 5060 Laptop, libmpv 0.41.0; the [report](../history/BETA-3.md#linux-cachyos-and-ubuntu), section 6). Passing there is not passing everywhere. **Open:** R3's decoding GPU on that laptop (B-104). **Not run in that validation:** R4 (software decoding), P7's device change while playing, P8's network share and Jellyfin files and HDR, D4 (keyring). **Not looked at** on GNOME: P4's rounded corners and D2's dock icon (both checked by eye only on CachyOS). The known issues B-100, B-101 and B-103 stand, as the tracker records them.
+The last run was the Ubuntu validation (2026-11-26, one laptop: GNOME 50.1, Intel Arrow Lake and RTX 5060 Laptop, libmpv 0.41.0; the [report](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/BETA-3.md#linux-cachyos-and-ubuntu), section 6). Passing there is not passing everywhere. **Open:** R3's decoding GPU on that laptop (B-104). **Not run in that validation:** R4 (software decoding), P7's device change while playing, P8's network share and Jellyfin files and HDR, D4 (keyring). **Not looked at** on GNOME: P4's rounded corners and D2's dock icon (both checked by eye only on CachyOS). The known issues B-100, B-101 and B-103 stand, as the tracker records them.
 
 **Not known for any machine yet:** NVIDIA's OpenGL drawing Reflux, AMD, KDE, and Wayland-native drawing (Reflux runs through XWayland; it has no Wayland backend).

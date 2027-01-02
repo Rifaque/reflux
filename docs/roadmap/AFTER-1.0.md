@@ -1,16 +1,16 @@
 # After 1.0: proposals
 
-**Everything here is a proposal. None of it is approved, scheduled or committed, and no date is attached to any of it.** Product status is [ROADMAP.md](../ROADMAP.md)'s alone; issue states are the [tracker](../BETA-BUG-TRACKER.md)'s. A proposal moves into a release only by the developer's decision, recorded in [DECISIONS.md](../decisions/DECISIONS.md).
+**What is on this page is a proposal: 1.3 to 1.5, 2.0 and ideas without a release. None of it is approved, scheduled or committed, and nothing has a date.** 1.1 and 1.2 have [pages of their own](#11-and-12). Product status is [ROADMAP.md](../ROADMAP.md)'s alone; issue states are the [tracker](../BETA-BUG-TRACKER.md)'s. A proposal moves into a release only by the developer's decision, recorded in [DECISIONS.md](../decisions/DECISIONS.md).
 
-The version numbers 1.1 to 1.5 are used here again. They are **not** the old plans of those names: those were [taken into 1.0](../decisions/DECISIONS.md#2026-12-13--10-absorbs-11-to-15-the-completion-programme) on 2026-12-13 and are kept as [history](../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15). The releases below are additional work after 1.0. Beta 4's scope is not changed by anything in this document.
+The version numbers 1.1 to 1.5 are used here again. They are **not** the old plans of those names: those were [taken into 1.0](../decisions/DECISIONS.md#2026-12-13--10-absorbs-11-to-15-the-completion-programme) on 2026-12-13 and are kept as [history](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15). The releases below are additional work after 1.0. Beta 4's scope is not changed by anything in this document.
 
 ## Direction
 
 | Version | Proposed identity | Main content |
 | --- | --- | --- |
 | 1.0 | A complete, polished film and television experience on every target | [Release criteria](releases/V1.0.md) |
-| [1.1](#11-reliability-and-playback-intelligence) | Make Reflux more reliable, intelligent and predictable in everyday use | Segment detection, subtitles, languages, watch state, source availability |
-| [1.2](#12-visual-refinement-and-playback-experience) | Make Reflux substantially more enjoyable to use, especially during playback | Phone and tablet player, multi-part films, editions, collections |
+| [1.1](releases/V1.1.md) | Make Reflux more reliable, intelligent and predictable in everyday use | Segment detection, subtitles, languages, watch state, source availability |
+| [1.2](releases/V1.2.md) | Make Reflux feel as good as it looks | Purposeful transitions; proposed beside them: phone and tablet player, multi-part films, editions, collections |
 | [1.3](#13-advanced-audiovisual-experience) | Improve advanced video and audio output | HDR, passthrough, surround, diagnostics |
 | [1.4](#14-personalisation-profiles-and-household) | Make Reflux feel like a personal streaming application for different people in a household | Profiles, parental controls, themes, more sources |
 | [1.5](#15-cross-device-experiences) | One continuous media experience across devices | Handoff, phone as remote, Watch Together (conditional) |
@@ -37,43 +37,9 @@ Four categories are considered for every proposal. A design for one does not aut
 | Tablet | Android tablets | Layouts that use the space, not a stretched phone |
 | Television | Android TV, Google TV, Fire TV (Fire TV Stick included) | Remote navigation, focus, simple screens |
 
-## 1.1: reliability and playback intelligence
+## 1.1 and 1.2
 
-Make existing capabilities work consistently before adding interface.
-
-**Automatic intro detection and skipping.** Skip intro appears today only where a file's chapters name an intro, and many files have no chapters. Study detection that does not depend on chapters: markers the server provides (Jellyfin, Plex, Emby), audio or video fingerprints, segments repeated across a season's episodes, recurring opening sequences, local analysis, and community or external data where licensing and reliability allow. Detected segments are kept distinct from verified ones; a repeated sequence is not necessarily an intro. Wanted: automatic identification, a consistently available Skip intro, reliable timestamps, one interface for every provider, a quiet fallback. Playback never depends on chapters.
-
-**Automatic credits detection and skipping.** Find where the end credits start in films and episodes and offer Skip credits. Credits must be told apart from dark or slow scenes, post-credit scenes preserved, and narrative never skipped. Automatic skipping only once detection is reliable, and as the viewer's choice. Server markers may complement local detection.
-
-**Subtitle management.** Partly built; audit before adding. Check track selection, embedded and external files, language identification, persistence, rendering consistency, timing, styling, behaviour under server conversion, and all four platform categories. The aim is complete and dependable.
-
-**One-tap subtitles.** Turn subtitles on or pick a track without a deep menu, the same way by touch, mouse, keyboard, controller and remote, remembering preferences and choosing the right track.
-
-**Subtitle search and download.** Search by title and by release or file, filter by language, download, attach to the right work, avoid wrong matches, manage storage. Pursued only with a viable provider at acceptable cost: study API availability, licensing, rate limits, authentication, whether an account is needed, and running and maintenance cost. No service is assumed to be free to integrate.
-
-**Preferred audio and subtitle languages.** Partly built; audit first. Are preferences global or per profile, is the right audio chosen, do subtitles follow them, do fallback languages work, is it the same for every source.
-
-**Playback and watch-state reliability.** The case to fix: a film is watched on a laptop and closed, a tablet is opened at once, and it shows the old position, needs a manual refresh, or starts from the beginning. Study progress reporting, refresh and invalidation, polling or events, delayed server updates, consistent Continue Watching, conflict resolution, stale caches and concurrent playback. Use what media servers already offer before considering any synchronisation service of Reflux's own.
-
-**Source availability and Home clutter.** With several sources (a server, a folder on the device, perhaps Plex or Emby), an unreachable one should not fill Home or Movies; what can be played should be easy to find. The Media Core, not only the interface, should expose availability: available, temporarily unavailable, disconnected, offline, permission denied, checking, removed. Decide how unavailable works are shown, whether available copies come first, whether away sources are hidden, grouped or marked, how reconnection restores them, and how duplicates across sources are treated.
-
-**Reliability, privacy and usability.** A foundation workstream: connections and recovery from interruptions, error handling, cache correctness, data consistency, storage, privacy, permissions, accessibility, settings, error messages, loading states, offline and degraded use. No new block of administration or library management.
-
-**Not in 1.1:** discovery by actor, missing-episode or missing-credits reports, library-health dashboards, elaborate library intelligence, unneeded AI recommendations, and anything mainly for server administrators. Detection can help without listing every problem it finds.
-
-## 1.2: visual refinement and playback experience
-
-**Phone player (the main feature).** Better placement of controls, more intuitive seeking, brightness and volume gestures, smoother portrait and landscape changes, better fullscreen and system-navigation behaviour, easier audio and subtitle choice, better playback information, one-handed use, larger touch targets, cleaner controls while playing.
-
-**Tablet player.** Its own design, not a stretched phone: control placement, use of space, both orientations, overlays, side panels where useful, touch and keyboard.
-
-**Multi-part films.** One film stored in several files plays as one: sequential playback with automatic transition, combined progress, correct Continue Watching, seeking across parts, missing parts, shared metadata and artwork. This is not a collection of separate films.
-
-**Alternate editions.** Theatrical, extended, director's cut, remastered, releases with different running times: related to one work, not listed as unrelated duplicates, with a preferred version the viewer can choose.
-
-**Collections.** Landing pages, artwork, order, progress, Continue Watching, collections across sources, manual and server-provided collections.
-
-Multi-part films (one work, several files), editions (one work, different cuts), related films and collections (independent works) stay distinct. A collection is not automatically a playlist. 1.2 is not a bundle of unrelated cosmetic changes.
+Each has a page of its own, which alone holds its scope: [V1.1.md](releases/V1.1.md) and [V1.2.md](releases/V1.2.md). A later release gets its page when the developer establishes its scope; until then its proposals stay here.
 
 ## 1.3: advanced audiovisual experience
 
@@ -221,23 +187,12 @@ Reuse the Media Core and source abstraction; consider a separate small service f
 
 ## Against the code today
 
+For 1.1 and 1.2 this is on their pages.
+
 Read on branch `integrate/beta-4` (`f46ef52e`) on 2026-12-22. "Built" means present in the source, not necessarily released or verified on every device; criterion states are the [register](../product/CRITERIA.md)'s. Criterion families cited as "deferred" were put after Beta 4 by [D-86](../decisions/DECISIONS.md#beta-4-programme).
 
 | Proposal | State | What exists, and what does not |
 | --- | --- | --- |
-| Intro detection | Not built | Only chapter names (`SkipSegments`, `core/playback/PlayerExtras.kt`). Server markers are not read; no fingerprinting |
-| Credits detection | Not built | Skip credits from chapter names only; it goes to the next chapter or the end |
-| Subtitle management | Partly built | Embedded and external tracks, per-work memory ([WATCH_STATE.md](../product/WATCH_STATE.md#profiles)), appearance and placement (`SubtitleStyle`); delay on desktop only. Subtitle criteria SUB-02 to SUB-04 are partly deferred |
-| One-tap subtitles | Partly built | A subtitle list in the player and automatic selection (`TrackSelector`); no one-press on and off |
-| Subtitle search and download | Not built | Downloads carry the subtitle files a source already has (`library/Offline.kt`) |
-| Preferred languages | Partly built | Ordered audio and subtitle languages (`core/playback/TrackSelector.kt`), per profile with device fallback (PROF-04). Needs the audit across sources and engines |
-| Watch-state reliability | Partly built | One state per work, reconciliation, handoff between copies ([WATCH_STATE.md](../product/WATCH_STATE.md)). Jellyfin is read again at availability checks and before resuming; Plex implements no such short read and is compared at a scan |
-| Source availability | Partly built | `Availability` has only available, unavailable, unknown; away sources stay in the library; Home's top and Best Version prefer what can be played; sign-in failures are said. No disconnected, permission-denied or removed states, and no rule for other rows and pages |
-| Reliability, privacy, usability | Ongoing | [PRIVACY.md](../release/PRIVACY.md); the tracker |
-| Phone and tablet player | Partly built | A touch, pointer, controller and remote player, a mini-player and picture-in-picture ([PLAYER-SPEC.md](../engineering/PLAYER-SPEC.md)). No brightness or volume swipe gestures were found |
-| Multi-part films | Partly built | `cd`, `disc` and `pt` numbers are parsed and stored (`MediaVersion.part`), and the files share one film; they are offered as separate copies, not played in sequence. PLAY-07 is deferred |
-| Alternate editions | Largely built | Edition labels, one work with several versions, pinning, different-cut timelines (`core/watch/Timeline.kt`). Presentation can still improve |
-| Collections | Largely built | Franchise, manual and smart collections across sources, a page, ordering (`library/Collections.kt`, `ui/screens/CollectionsScreen.kt`). Server collections are not imported; no collection progress or Continue Watching link was found |
 | HDR | Partly built | HDR read from files; Android display ranges read; a desktop HDR output setting, off by default. Never verified on an HDR screen (PLAY-03) |
 | Passthrough | Partly built | Per-format settings and `PassthroughPolicy`; never verified on a receiver (PLAY-01, PLAY-02) |
 | Surround | Partly built | Output channels are read on Android and learned on desktop ([PLAYBACK.md](../product/PLAYBACK.md)); layouts unverified on equipment |
@@ -306,7 +261,9 @@ Before these proposals, 2.0 was described as **Reflux across your devices**, a l
 - themes;
 - further platforms by evaluation: iOS and iPadOS, and Vega OS.
 
-Unchanged principles: local first, no mandatory account or cloud backend, nothing sent to the people who make Reflux, AI never required. Each item needs its contract, conflict rules and a security review first. Research from milestones M8 to M13 is in [BETA-1.md](../history/BETA-1.md#decisions).
+Unchanged principles: local first, no mandatory account or cloud backend, nothing sent to the people who make Reflux, AI never required. Each item needs its contract, conflict rules and a security review first.
+
+**What was studied for profile transfer and sync** (November 2026): begin with an encrypted file (a key from a passphrase, AES-GCM); then the local network, found by DNS-SD, paired by a QR or short code over an authenticated key exchange. Credentials are never transferred. Items are matched by identity keys and provider IDs, never by row IDs. Another device is one more witness of watch state for the reconciler that exists. Nearby Connections, Wi-Fi Direct and Wi-Fi Aware were rejected because they are not on every platform, WebRTC because it is too much for a local network.
 
 ## What differs from the rest of the roadmap
 
@@ -314,15 +271,13 @@ These need the developer's decision; nothing has been changed to settle them.
 
 | Topic | Elsewhere | Here |
 | --- | --- | --- |
-| Releases after 1.0 | [ROADMAP.md](../ROADMAP.md#the-path): not planned | Proposals only |
 | 2.0 | Across your devices | Reflux Web; handoff in 1.5, themes in 1.4 |
 | Watch Together | [Not planned](../ROADMAP.md#not-planned) | Conditional 1.5 candidate |
-| Intro detection | An unassigned [research candidate](../ROADMAP.md#research-candidates) | Proposed for 1.1 |
-| Emby, DLNA, multi-part films, parental ratings | Approved for 1.0, deferred past Beta 4 by D-86 | Proposed for 1.2 and 1.4 |
+| Emby, DLNA, parental ratings | Approved for 1.0, deferred past Beta 4 by D-86 | Proposed for 1.4 |
 | Themes | Deferred; one visual identity | Proposed for 1.4, marketplace deferred |
 
 ## Research references
 
 Useful comparisons, not specifications: Netflix (profiles, household, player), Infuse (browsing, playback), VLC (controls, compatibility), Jellyfin (integration, collections), Plex (integration, cross-device), Emby (integration, remote control), Kodi (organisation, playback). Verify current documentation and APIs before any technical claim.
 
-Other unassigned ideas, such as controller remapping, video haptics and a television mini-player, are in [CANDIDATES.md](../ROADMAP.md#research-candidates).
+Other unassigned ideas, such as controller remapping, video haptics and a television mini-player, are [research candidates](../ROADMAP.md#research-candidates).

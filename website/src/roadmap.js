@@ -1,4 +1,4 @@
-// The public roadmap. What it says is src/roadmap.json, the site's reading of docs/roadmap/AFTER-1.0.md (and of
+// The public roadmap. What it says is src/roadmap.json, the site's reading of docs/roadmap/AFTER-1.0.md, the release pages beside it (and of
 // docs/ROADMAP.md for 1.0): change them together. Releases already made are not stages here; what each brought is in
 // the patch notes. What is released is never typed in the data: it follows the publication records.
 import data from './roadmap.json' with { type: 'json' }

@@ -1,6 +1,6 @@
 # Linux packages
 
-How Reflux is packaged for Linux, how to install each package, what each needs, how to build and verify one, and what is not done yet. It was written in RC 1 Part 8 ([record](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)); the design is [LINUX-PACKAGE-ARCHITECTURE.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/release/LINUX-PACKAGE-ARCHITECTURE.md). The evidence-based level of each distribution is under [Distribution support levels](#distribution-support-levels). This page describes the packages. It does not promise support for a distribution.
+How Reflux is packaged for Linux, how to install each package, what each needs, how to build and verify one, and what is not done yet. It was written in RC 1 Part 8 ([record](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)); the design is [LINUX-PACKAGE-ARCHITECTURE.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/release/LINUX-PACKAGE-ARCHITECTURE.md). The evidence-based level of each distribution is under [Distribution support levels](#distribution-support-levels). This page describes the packages. It does not promise support for a distribution.
 
 **Nothing on this page is published yet.** The packages are built and tested by the release workflow, and reach users only when a release is published. The AppImage and the Flatpak are Beta 4's additions.
 
@@ -53,7 +53,7 @@ Reflux depends only on each distribution's **own** repositories (EPEL on EL 10).
 
 Reflux plays through the distribution's libmpv, which decodes with the distribution's FFmpeg. What plays therefore depends on the distribution:
 
-- **Fedora** ships `ffmpeg-free`, which leaves out several patented decoders. The codec results in the [Phase 8.3 results](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) show which. Fedora documents [how to add them from RPM Fusion](https://docs.fedoraproject.org/en-US/quick-docs/installing-plugins-for-playing-movies-and-music/). That is the user's decision, because it adds a third-party repository. Reflux does not require it.
+- **Fedora** ships `ffmpeg-free`, which leaves out several patented decoders. The codec results in the [Phase 8.3 results](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) show which. Fedora documents [how to add them from RPM Fusion](https://docs.fedoraproject.org/en-US/quick-docs/installing-plugins-for-playing-movies-and-music/). That is the user's decision, because it adds a third-party repository. Reflux does not require it.
 - **EL 10**: EPEL's mpv links EPEL's FFmpeg, with Fedora's omissions. It also installs `noopenh264`, a stub, so **H.264 does not decode** unless the user installs Cisco's OpenH264 themselves.
 - **Debian, Ubuntu and Arch** ship a full FFmpeg.
 
@@ -250,7 +250,7 @@ A downloader can check a package with `sha256sum -c SHA256SUMS --ignore-missing`
 
 ## Distribution support levels
 
-These levels date from 2026-12-11 (RC 1 Part 8) and describe evidence, not a promise of any release. B-171 and B-172 were fixed and verified in VMs afterwards (2026-12-12, [history](../history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring)); the levels were not re-set. They are set conservatively:
+These levels date from 2026-12-11 (RC 1 Part 8) and describe evidence, not a promise of any release. B-171 and B-172 were fixed and verified in VMs afterwards (2026-12-12, [history](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring)); the levels were not re-set. They are set conservatively:
 
 - a container lifecycle shows packaging compatibility only;
 - a VM desktop run is not physical verification;
@@ -286,7 +286,7 @@ A desktop-VM-tested row could become Supported once B-171 is fixed and its own d
 
 These steps belong to Part 9, and each one needs the developer's approval:
 
-1. **GitHub release.** The release workflow already builds, attests and verifies the RPM and the Arch package with the rest. Publishing the draft publishes them, and the AppImage and Flatpak with them (the Flatpak after the review above). Whether they go out at all is the [decision recorded in Phase 8.1](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers).
+1. **GitHub release.** The release workflow already builds, attests and verifies the RPM and the Arch package with the rest. Publishing the draft publishes them, and the AppImage and Flatpak with them (the Flatpak after the review above). Whether they go out at all is the [decision recorded in Phase 8.1](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers).
 2. **AUR** (`reflux-bin`). An AUR maintainer account with an SSH key does the following:
    1. Clone `ssh://aur@aur.archlinux.org/reflux-bin.git`.
    2. Make the PKGBUILD from `desktop/app/packaging/linux/arch/PKGBUILD`. Name it `reflux-bin` with `provides=('reflux')` and `conflicts=('reflux')`, and make its `source` the release's archive URL and `reflux.desktop`.

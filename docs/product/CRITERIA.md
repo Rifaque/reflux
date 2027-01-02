@@ -32,7 +32,7 @@ The historical closures are not changed by this register. Where a later record m
 
 **Updated 2026-12-19** (Phase 2 closure audit, [PHASE-2-CLOSURE.md](https://github.com/Rifaque/reflux/blob/895d0904d45fab8c5a79d59de375b3cdac8d5a8f/docs/roadmap/v1-completion/stage-2/PHASE-2-CLOSURE.md)): 135 rows moved by the evidence of Batches 2.1 to 2.8 and D-83/D-84, none above level 7 (targeted runs); level 8 comes only from Phase 3's consolidated run.
 
-**Updated 2026-12-20** ([D-86](../decisions/DECISIONS.md#beta-4-programme)): of the 69 criteria not yet built, 50 are deferred to after Beta 4 and count as neither met nor complete; 14 stay because a [release gate](../history/BETA-4.md#gates) needs them; 5 are written on branches whose merge is not approved yet.
+**Updated 2026-12-20** ([D-86](../decisions/DECISIONS.md#beta-4-programme)): of the 69 criteria not yet built, 50 are deferred to after Beta 4 and count as neither met nor complete; 14 stay because a [release gate](https://github.com/Rifaque/reflux/blob/c59c7cc71bac33ef99c4264434951e1433e2189f/docs/history/BETA-4.md#gates) needs them; 5 are written on branches whose merge is not approved yet.
 
 **Updated 2026-12-22** (the first CI run with everything merged): five rows moved. AC-SEARCH-04-1 and AC-QA-01-1 waited for CI, AC-UPD-12-1 for an approved push, and AC-UPD-01-2 and AC-WEB-12-1 for a merge that has happened. The tables below are counted from the rows.
 

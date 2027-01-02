@@ -27,14 +27,14 @@ The repository documentation is the product and architecture specification. Keep
 Where things are recorded:
 
 - `docs/ROADMAP.md`: where Reflux is (the one statement of product status) and the way to 1.0.
-- `docs/roadmap/releases/BETA-6.md`: the version in development: scope, state, next steps, the stability record. Beside it, `BETA-5.md`: the newest release, and what it still owes. `V1.0.md`: the criteria of 1.0.
+- `docs/roadmap/releases/BETA-6.md`: the version in development: scope, state, next steps, the stability record. Beside it, `BETA-5.md`: the newest release, and what it still owes. `V1.0.md`: the criteria of 1.0. `V1.1.md`, `V1.2.md`: the one place each of those releases' scope is written. They are planned, not authorised work.
 - `docs/product/FEATURES.md` and `CRITERIA.md`: every feature with its criteria by ID, and how far each is shown.
 - `docs/BETA-BUG-TRACKER.md`: every issue's status and evidence.
 - `docs/verification/VERIFICATION.md`: what was run to verify work, on what, with what result.
 - `docs/decisions/DECISIONS.md`: durable product and architecture decisions.
 - `docs/release/`: the release process (`RELEASE.md`), versions, updates, Linux Setup, privacy, the website, the beta (`BETA.md`) and what testers read (`BETA-NOTES.md`).
 - `docs/engineering/ENVIRONMENTS.md`: test machines and their cleanup. `store-assets/`: store graphics per release.
-- `docs/history/`: one record per closed version. Never current. `docs/README.md` is the index of all of them.
+- `docs/README.md`: the index of all of them, and the rules for a release's page. A closed version's record is in Git (`docs/release/BETA.md`, "Closed versions").
 
 ## Branches
 
@@ -325,7 +325,7 @@ Update documentation when code changes invalidate or extend it. Keep it concise 
 - **No progress reports, handoffs, audits or plans as files** for a run, a phase, a feature or a workstream.
 - Status is in ROADMAP.md and the release's page, decisions in DECISIONS.md, test evidence in VERIFICATION.md, release information in RELEASE.md, issues in the tracker. None of it is repeated elsewhere.
 - Raw logs, screenshots and measurements are not committed; the record says what was run and what it showed.
-- A temporary document is deleted once what is useful in it is in the right place. A closed version's plans become one page in `docs/history/`.
+- A temporary document is deleted once what is useful in it is in the right place. A closed version keeps no document of its own: what is still true goes where it belongs, and the rest is removed.
 
 ## Dependency discipline
 
