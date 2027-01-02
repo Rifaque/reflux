@@ -116,6 +116,43 @@ class OutputChangeOnDeviceTest {
         assertTrue(wrong.isEmpty(), wrong.toString())
     }
 
+    /**
+     * Headphones that a person takes out and puts back: `-e byHand seconds`, and not run without it. Reflux pauses as they go; the film is
+     * played on here after a moment, each time from where it was paused.
+     */
+    @Test
+    fun headphonesComeAndGo() {
+        val seconds = InstrumentationRegistry.getArguments().getString("byHand")?.toLongOrNull()
+        assumeTrue("somebody with headphones", seconds != null)
+        film {
+            val audio = context.getSystemService(AudioManager::class.java)
+            fun heard() = if (audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == AudioDeviceInfo.TYPE_USB_HEADSET }) "headphones" else "loudspeaker"
+            val wrong = ArrayList<String>()
+            var on = heard()
+            var changes = 0
+            var place = place()
+            var at = SystemClock.elapsedRealtime()
+            var paused = 0L
+            Log.i(TAG, "by hand: begins on the $on at $place ms")
+            val until = at + seconds!! * 1_000
+            while (SystemClock.elapsedRealtime() < until) {
+                Thread.sleep(50)
+                val now = SystemClock.elapsedRealtime()
+                val there = place()
+                // Further than the time explains, in one step: that is the jump this is about.
+                if (there - place > now - at + NEAR_MS) { wrong += "from $place to $there ms in ${now - at} ms"; Log.w(TAG, "by hand: ${wrong.last()}") }
+                if (there < place - 20) Log.i(TAG, "by hand: went back from $place to $there ms")
+                place = there
+                at = now
+                heard().let { if (it != on) { on = it; changes++; Log.i(TAG, "by hand: now on the $on, at $there ms, ${player.state.value.status}, picture against the sound ${picture().joinToString(" ")} ms"); place = place(); at = SystemClock.elapsedRealtime() } }
+                if (player.state.value.status == PlayerStatus.PAUSED) { if (paused == 0L) { paused = now; Log.i(TAG, "by hand: paused at $there ms") } else if (now - paused > 2_000) { paused = 0; player.play(); Log.i(TAG, "by hand: played on from $there ms") } }
+            }
+            Log.i(TAG, "by hand: $changes changes, went back ${seeks.get()} times, underruns ${underruns.get()}, pictures dropped ${dropped()}; picture against the sound ${picture().joinToString(" ")} ms")
+            assertTrue(wrong.isEmpty(), wrong.toString())
+            assertTrue(changes > 0, "nobody took them out")
+        }
+    }
+
     private fun send(to: AudioDeviceInfo) = instrumentation.runOnMainSync { engine.setPreferredAudioDevice(to) }
 
     private fun place(): Long {
