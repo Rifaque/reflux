@@ -192,7 +192,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 
 None of this is solved by opening Beta 6.
 
-- **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-139 (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android [a fix is made](../../engineering/PLAYBACK-SYNC-INVESTIGATION.md#made-2027-01-02) and measured on a Fire TV; a phone and a tablet are owed).
+- **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-139 (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android [a fix is made](../../engineering/PLAYBACK-SYNC-INVESTIGATION.md#made-2027-01-02) and measured on a phone, a tablet and a Fire TV).
 - **[B-300](../../BETA-BUG-TRACKER.md#b-300)**, a crash in Skia on Linux around the moment Reflux is told to quit, is open. The packaging check met it again on 2026-12-27; it passes all the same and keeps the report.
 - **What Beta 5 was released without** ([its state](BETA-5.md#state), [its gates](BETA-5.md#gates)): the update through Google Play seen on a device; B-290 on a phone with Android 17; Linux on a physical computer; a 5 GB copy with the screen off; exports looked at by hand; headphones pulled out; and the rest of its [list for a phone and a tablet](BETA-5.md#what-a-phone-and-a-tablet-still-have-to-show).
 - **Criteria without full evidence:** [CRITERIA.md](../../product/CRITERIA.md), criterion by criterion.
@@ -228,7 +228,7 @@ Ordered by the developer on 2 January 2027, after Phase 8.
 | --- | --- | --- | --- |
 | Reflux on a computer looks for a newer version and installs it when asked | [B-389](../../BETA-BUG-TRACKER.md#b-389) | Implemented; [each way of installing tried in a VM](../../release/UPDATES.md#what-was-tried) | The signed list of releases; an update from the published Beta 6 |
 | Subtitle tracks with the same name | [B-388](../../BETA-BUG-TRACKER.md#b-388) | Fixed | A look on a device |
-| The sound after a pause on Android | [B-139](../../BETA-BUG-TRACKER.md#b-139) | Fixed on a Fire TV (**physical**) | A phone and a tablet |
+| The sound after a pause on Android | [B-139](../../BETA-BUG-TRACKER.md#b-139) | Fixed on a phone, a tablet and a Fire TV (**physical**); with it [B-391](../../BETA-BUG-TRACKER.md#b-391), a large film that stood still after a pause | Nothing |
 | Old sign-ins and the keyring on Linux | [B-382](../../BETA-BUG-TRACKER.md#b-382) | Verified (Linux VM) | — |
 | Recently Added, the choices in Settings, Home's large picture | [B-384](../../BETA-BUG-TRACKER.md#b-384) to [B-387](../../BETA-BUG-TRACKER.md#b-387) | Implemented | The swipe on a phone in the hand |
 

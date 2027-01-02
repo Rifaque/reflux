@@ -53,14 +53,14 @@
 
 As of 2027-01-02, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-391.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-393.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
-| Open, rated High | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android fixed and measured on a Fire TV, a phone and a tablet still owed) |
+| Open, rated High | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android fixed and measured on a phone, a tablet and a Fire TV), [B-391](#b-391) (a large film stands still after a pause: fixed) |
 | Open, the behaviour confirmed | [B-152](#b-152), [B-200](#b-200) (fixed in part, a limitation remains), B-229, B-230, B-237, B-280, B-281, B-298 |
 | Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103, B-174, B-303 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
-| Beta 6, 2027-01-02 | Verified (Linux VM): [B-382](#b-382). Fixed: [B-384](#b-384), [B-388](#b-388). Implemented: [B-385](#b-385) to [B-387](#b-387), [B-389](#b-389). Open, Low: [B-383](#b-383), [B-390](#b-390) |
+| Beta 6, 2027-01-02 | Verified (Linux VM): [B-382](#b-382). Fixed: [B-384](#b-384), [B-388](#b-388). Implemented: [B-385](#b-385) to [B-387](#b-387), [B-389](#b-389). Verified (physical): [B-391](#b-391). Open: [B-392](#b-392), and, Low, [B-383](#b-383), [B-390](#b-390) |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358) |
 | Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). A check put right: [B-373](#b-373) |
@@ -3986,8 +3986,12 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **2027-01-02:** **the layer over Android's sound output is made,** approved by the developer (`SoundAfterPause.kt`). After Play the output's times are handed on only once several lie on one line, and the clock begins from the delay measured before the pause. Playing on, seeking and speed keep the usual way; there is no fixed wait. Sound that goes undecoded to a receiver is not covered.
   - **Fire TV Stick (physical, simulated), HDMI, AAC:** three runs, 18 pauses of 50 ms to 4 s: within 25 ms from a quarter of a second after Play on. In the first quarter of a second 24 to 84 ms behind in the worst pauses. Before, one run stayed 63 ms off.
   - **Not measured yet:** the phone (Bluetooth and loudspeaker) and the tablet, where the fault was largest. It is not called fixed before that.
-- **Tests:** `SoundAfterPauseTest` (the rules, on the JVM); `SoundAfterPauseOnDeviceTest` measures it on a device and fails where the fault stays
-- **Status:** In progress: fixed for a decoder that is too slow; after a pause on Android fixed in code and measured on a Fire TV only; the first tester's own case is not known · **Last updated:** 2027-01-02
+- **2027-01-02, on the phone and the tablet (physical):** the first version held on the phone (loudspeaker and Bluetooth) and failed on the tablet with six-channel sound: after a pause of 4 s the picture was 150 to 220 ms behind the sound, and stayed so.
+  - **Cause:** the tablet's output leaves some 180 ms out of its count after such a pause, or says it has presented more than it was given. Reflux believed it. A microphone beside the tablet decided which was wrong: the clicks came 152 to 163 ms before their place on the clock.
+  - **Changed:** except over Bluetooth, whose delay can change, a count that contradicts the delay measured before the pause is not followed. The microphone then: within 14 ms, and within 26 ms with the final code.
+  - **Results with the final code:** within 60 ms from half a second after Play on everything measured, but for three runs on the tablet, which puts its loudspeaker to rest when a test plays without volume ([numbers](engineering/PLAYBACK-SYNC-INVESTIGATION.md#made-2027-01-02)).
+- **Tests:** `SoundAfterPauseTest` (the rules, on the JVM); `SoundAfterPauseOnDeviceTest` measures it on a device and fails where the fault stays. Where the output's count is the one that is wrong, the test compares with what the output has taken, and logs that it did
+- **Status:** Fixed for a decoder that is too slow. After a pause on Android: Verified (physical: a phone with its loudspeaker and with Bluetooth, a tablet, a Fire TV Stick; debug builds, media made for the test). The first tester's own case is not known, so the entry stays open · **Last updated:** 2027-01-02
 
 <a id="b-140"></a>
 ### B-140: The Downloads page was sometimes blank, then worked again
@@ -5753,6 +5757,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix (`b12e6fc0`, `afca3c9e`):** on a television only headphones that go pause playback (`SoundOutputs`). A new sound output that carries undecoded sound is not believed to have played longer than it has been playing, and never goes back (`SteadyAudioTrack`). The tests keep Reflux in front.
 - **Tests:** `SoundOutputsTest`, `SteadyHeadTest`; on the device `aTelevisionsSoundSetUpAgainDoesNotPauseTheFilm` and the twenty rounds, which also hold the film's clock to the clock on the wall. The results are in [VERIFICATION.md](verification/VERIFICATION.md#beta-5-on-the-fire-tv-stick-physical-2026-12-25).
 - **What the stick plays without sound:** DTS and TrueHD, where nothing connected takes them; the page says so (B-230). The twenty rounds cover their picture, clock and controls.
+- **Beta 6 (physical, 2027-01-02):** again 20 of 20 for each of the five films ([results](verification/VERIFICATION.md#beta-6-on-a-phone-a-tablet-and-a-fire-tv-stick-physical-2027-01-02)).
 - **Not tried:** a receiver, a television whose own menu changes the sound output during a film, and the signed build. Headphones pulled out were not tried on a device.
 - **Status:** Fixed; Verified (physical, Fire TV Stick, debug build of `9a5b30c7`), the original scenarios in two full passes; a receiver and the signed build outstanding · **Last updated:** 2026-12-25
 
@@ -7323,6 +7328,30 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Way round:** draw the rail up, or go down with a keyboard or a controller: it comes into sight whole and works. Upright, and on a larger tablet, all of them fit.
 - **Cause:** the rail scrolls when it has more than fits ([AC-SRC-01-3](product/FEATURES.md)), which was meant for many pinned places. Here the entries every profile has are already too many, and nothing says that there is more.
 - **Fix:** not made; closer entries on a low screen would do.
+- **Status:** Open · **Last updated:** 2027-01-02
+
+<a id="b-391"></a>
+### B-391: A large film on the device stands still for good after a pause
+
+- **Kind:** Bug (playback) · **Platforms:** Android · **Priority:** proposed High
+- **Found:** 2027-01-02, by `SoundAfterPauseOnDeviceTest` with a 4K film (HEVC, 20 Mbit/s, on the device), on a phone with its loudspeaker and on a tablet (physical).
+- **What happens:** after Pause and Play the film does not go on. Nothing says so: the player counts as playing. It was the same without the change for B-139, so Beta 5 is expected to have it; Beta 5 itself was not tried.
+- **Way round:** seek once.
+- **Cause:** two parts wait for each other. Since Android 12 a paused sound output starts again only when it is full, and it holds four seconds. Media3 loads some 30 MB of a local file and then nothing until one second is left. With a large film all the sound that was loaded is in the output already, and it is not full.
+- **Fix (approved by the developer, 2027-01-02):** the output starts again with the first sound it has (`SoundAfterPause.kt`), and of a local file at least six seconds are kept loaded (`Media3Player.kt`). The first alone did not help on the Fire TV, whose Android is older.
+- **Not covered by the first part:** sound that goes undecoded to a receiver. The second part covers it.
+- **Tests:** `SoundAfterPauseOnDeviceTest` with a 4K film; `PlaybackOnDeviceTest.aPauseInTheLastSecondsDoesNotKeepTheFilmFromEnding`.
+- **Status:** Fixed; Verified (physical: phone, tablet, Fire TV Stick; debug builds) · **Last updated:** 2027-01-02
+
+<a id="b-392"></a>
+### B-392: When the sound goes to another output, the film jumps four seconds ahead
+
+- **Kind:** Bug (playback) · **Platforms:** Android phone; others not tried · **Priority:** proposed Medium
+- **Found:** 2027-01-02, after earbuds left and came back during a measurement: the picture was 3.6 to 7.5 s from the sound's clock.
+- **Reproduced (physical, simulated):** the sound sent from the loudspeaker to the earpiece and back, paused and while playing. Each time the clock was 3.2 to 4.1 s further than it should be. With a small film the picture goes along at once; with a 4K film it needed several seconds to catch up. **The same without the changes for B-139 and B-391.**
+- **Cause, as far as is known:** Android makes the output anew on the other device, and the four seconds it held are gone. That these seconds are not heard is concluded, not recorded.
+- **Way round:** jump back ten seconds.
+- **Fix:** not made; to begin again from the place the sound had reached would do. It changes playback, so it waits for the developer's word.
 - **Status:** Open · **Last updated:** 2027-01-02
 
 The next free ID is in the [current status](#current-status).

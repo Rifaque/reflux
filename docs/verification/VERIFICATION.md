@@ -3398,7 +3398,27 @@ On `beta-6` after `1266cd250`.
 - **The whole check** (Windows 11, **physical**): everything passed but four of 1,454 interface tests. Three expected the old texts or the old list of settings, and were brought up to date. The fourth came upon [B-383](../BETA-BUG-TRACKER.md#b-383), and now goes back to its row with Shift+Tab. Those four classes were run again and passed; the whole check was not run again at this point.
 - **The sound after a pause** ([B-139](../BETA-BUG-TRACKER.md#b-139)): three runs on a Fire TV Stick (**physical**, simulated, no volume), passed ([numbers](../engineering/PLAYBACK-SYNC-INVESTIGATION.md#made-2027-01-02)).
 - **Renders looked at:** the choices in Settings on a phone, a tablet, a computer and a television; the swipe between two suggestions; Recently Added at several widths.
-- **Not run:** the phone and the tablet (not at hand); the keyring's question in the Ubuntu VM.
+- **Not run at this point:** the phone and the tablet (not at hand; [run later the same day](#beta-6-on-a-phone-a-tablet-and-a-fire-tv-stick-physical-2027-01-02)); the keyring's question in the Ubuntu VM.
+
+### Beta 6 on a phone, a tablet and a Fire TV Stick, physical (2027-01-02)
+
+Android 17, Android 16 and Fire OS; debug builds that are not shrunk, beside the store's Beta 5, which was not touched; simulated input, media made for the test. The code is that of the commit which brings this section.
+
+| Check | Phone | Tablet | Fire TV Stick |
+| --- | --- | --- | --- |
+| The sound after a pause ([B-139](../BETA-BUG-TRACKER.md#b-139), 60 ms allowed) | Passed: loudspeaker 11 ms, Bluetooth 11 ms at most | Passed at next to no volume: 23 ms at most. Without any volume three runs failed (up to 177 ms), because the tablet puts its loudspeaker to rest. Confirmed with a microphone | Passed: 27 ms at most |
+| A 4K film plays on after a pause ([B-391](../BETA-BUG-TRACKER.md#b-391)) | Stood still before, passed after | Stood still before, passed after | Passed after. Stood still with the first of the two changes alone |
+| Picture against sound, a 4K film, `SoundAndPictureOnDeviceTest` | Passed: up to 84 ms in one reading, 63 ms in the middle of any part | Passed: up to 51 ms | Passed: up to 39 ms |
+| The same with the small clip | Passed with the final code. Two of three runs failed earlier in the day, and it failed without the change too: this phone is near the limit of 80 ms | Passed | Passed |
+| Subtitles stay, `SubtitlesStayOnDeviceTest` | Passed | Passed | Passed (holding needs a touchscreen and is left out) |
+| Double speed while held ([B-365](../BETA-BUG-TRACKER.md#b-365)) | 274 to 439 ms to begin, 55 to 62 ms to end | 257 to 355 ms, 50 to 52 ms | Not applicable |
+| Every kind of sound, and twenty rounds of start, jump, pause and end ([B-251](../BETA-BUG-TRACKER.md#b-251)), `CodecMatrixOnDeviceTest` | Passed | Passed | Passed, each of five films 20 of 20 |
+| `SeekabilityOnDeviceTest`, `PlaybackOnDeviceTest` | Passed | Passed | Passed |
+
+- **A test put right:** on the Fire TV Stick `everyKindOfSoundPlaysWithItsSoundOrSaysItHasNone` failed six times, with and without the changes: the output takes a whole stereo film in Dolby Digital Plus in its first second, and the test counted from then on. It now counts from the start where the sound goes undecoded: 938 buffers.
+- **Runs not counted:** the phone's when earbuds came and went, and one of the Fire TV Stick that ended without a result, for a reason that is not known.
+- **Found:** [B-391](../BETA-BUG-TRACKER.md#b-391) (fixed) and [B-392](../BETA-BUG-TRACKER.md#b-392) (open).
+- **Not run:** six-channel AC-3 on the phone, which has no decoder; a receiver; a real film of full length; the signed build.
 
 ### Updates from inside Reflux, in two VMs (2027-01-02)
 

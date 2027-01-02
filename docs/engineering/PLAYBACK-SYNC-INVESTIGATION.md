@@ -251,5 +251,35 @@ It is accepted when `SoundAfterPauseOnDeviceTest` stays within 60 ms from half a
 | Device and output | Runs | First quarter of a second | From a quarter of a second on |
 | --- | --- | --- | --- |
 | Fire TV Stick (**physical**), HDMI, AAC | 3, of six pauses each | -84 to 1 ms | -25 to -2 ms, in every pause |
-| Phone, Bluetooth and loudspeaker | not run yet | | |
-| Tablet | not run yet | | |
+
+**On the phone and the tablet it was not enough.** After a pause of 4 s with six-channel sound the tablet's count left out some 180 ms, or said that more had been presented than was given. The layer followed it. Clicks were played aloud and recorded with a microphone beside the tablet, and compared with the engine's clock:
+
+| Tablet, AC-3, six channels | Before the 4 s pause | After it |
+| --- | --- | --- |
+| The layer as first made | -1 to 24 ms | the sound 152 to 163 ms ahead of the clock, to the end |
+| The count not followed where it contradicts the delay before | -2 to 18 ms | -4 to 14 ms |
+
+So the output's count was wrong and the delay before the pause right. Over Bluetooth, whose delay can change, the count is still followed.
+
+Recorded again after the two changes for [B-391](../BETA-BUG-TRACKER.md#b-391), now click by click: twice with the final code, twice without the output's early start. With the final code every click in the middle of a stretch was within 26 ms of the clock, before and after each pause. Without the early start the sound came some 200 ms late for two clicks, about eight seconds into both runs, and was right again after the next pause; why was not in a log. A fifth recording, of the final code, showed shifts of 120 to 220 ms in a coarser reading that also counts clicks cut by a pause. It was deleted before it could be read click by click, and is not counted either way.
+
+**The final code,** all **physical**, no volume, media made for the test, six pauses of 50 ms to 4 s in each run. The clock against the sound, milliseconds:
+
+| Device and output | Sound | Runs | First quarter of a second | 0.5 to 3 s |
+| --- | --- | --- | --- | --- |
+| Phone, loudspeaker | AAC | 3 | -108 to -4 | -11 to 5 |
+| Phone, loudspeaker | AAC, 4K film | 2 | -68 to -15 | -6 to 8 |
+| Phone, Bluetooth | AAC | 3 | -17 to 4 | -11 to 1 |
+| Phone, Bluetooth | AAC, 4K film | 2 | -4 to 12 | -5 to 8 |
+| Tablet, loudspeakers | AAC | 3 | -63 to 6 | -5 to 2 |
+| Tablet, loudspeakers | AAC, 4K film | 5 | -59 to 13 | -3 to 4 |
+| Tablet, loudspeakers | AAC, 4K film | 2 | -31 to 16 | up to 172: see below |
+| Tablet, loudspeakers | AC-3, six channels, against what the output has taken | 3 | -75 to 41 | -19 to 22 |
+| Tablet, loudspeakers, at next to no volume | AAC, 4K film and AC-3 | 7 | not listed | within 23 ms |
+| Fire TV Stick, HDMI | AAC | 3 | -74 to 13 | -17 to 6 |
+| Fire TV Stick, HDMI | AAC, 4K film | 2 | -74 to 16 | -20 to 2 |
+| Fire TV Stick, HDMI | AC-3, six channels | 3 | -48 to 9 | -22 to 27 |
+
+- **The two runs at 172 ms, and a third with the AAC clip (177 ms):** the sound itself stood still for some 170 ms and the clock went on. The test played without any volume. After eight seconds of silence this tablet puts its loudspeaker to rest ("silencelowpower" in its log), and the output is held up while it does so. Of 14 runs whose logs were kept, it did so in one, the one that failed. Neither Reflux nor the pause is the cause; the 177 ms of 29 December is of the same size. The test now plays at next to no volume. A film that is wholly silent for that long may meet the same; Media3 looks at the output's times again after ten seconds at the latest.
+- **AC-3 on the phone:** it has no decoder for it, so there is no sound to measure ([B-230](../BETA-BUG-TRACKER.md#b-230)).
+- **Another output during a film:** the clock jumps some four seconds, with and without this layer ([B-392](../BETA-BUG-TRACKER.md#b-392)).
