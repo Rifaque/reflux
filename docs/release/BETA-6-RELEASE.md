@@ -1,6 +1,6 @@
 # Beta 6: preparing the release
 
-What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January 2027 ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)). Nothing here has been done or published. **2 January 2027 is the release day ([decided](../decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)); each step marked Asked waits for the developer's word.** The process is [RELEASE.md](RELEASE.md#releasing-a-version-the-unified-process-phase-4)'s; this is its order for the day.
+What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January 2027 ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)). The version is set and a signed candidate is built and checked; nothing is published. **2 January 2027 is the release day ([decided](../decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)); each step marked Asked waits for the developer's word.** The process is [RELEASE.md](RELEASE.md#releasing-a-version-the-unified-process-phase-4)'s; this is its order for the day.
 
 ## What could stop a release on one day
 
@@ -28,9 +28,9 @@ What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January
 4. [ ] Device checks: [the lists](BETA-6-DEVICE-CHECKS.md), an update over Beta 5 on the desktop (in a virtual machine), start, library, playback, resume, a download.
 5. [ ] No serious bug is open. Otherwise stop, and propose a date.
 6. [x] **Approved 2027-01-02:** the version. `reflux.version` becomes `0.9.0-beta.6`; the step stays 3, so Android's number is 90039. The changelog's "Unreleased" becomes the version's section. CI once more on that commit.
-7. [ ] **Asked:** `gh workflow enable release.yml`.
-8. [ ] The signed candidate from `beta-6`, then `tools/release/release-preflight.sh 0.9.0-beta.6 <run>`.
-9. [ ] The signed package on a device where it does not touch the everyday library; its identity, number and signer.
+7. [x] **Approved 2027-01-02:** `gh workflow enable release.yml`, for one candidate run; switched off again after it. The promotion in step 10 needs it on once more, which is **asked** with it.
+8. [x] The signed candidate from `beta-6`: run 53285261429 on `0245d4a94`. `tools/release/release-preflight.sh 0.9.0-beta.6 53285261429` passes. Its files for the release are kept on GitHub until 16 January 2027.
+9. [x] The signed packages where they do not touch the everyday library (emulators and virtual machines); their identity, number and signer: [what was checked](../verification/VERIFICATION.md#the-signed-candidate-of-beta-6-2027-01-02).
 10. [ ] **Asked:** `main` is moved forward to the commit; **asked:** the tag `v0.9.0-beta.6`; then the promotion.
 11. [ ] **Asked:** the GitHub pre-release is published (Windows and Linux).
 12. [ ] **Asked:** Google Play, Closed testing - Alpha: the bundle, the text below, sent for review, published once approved. **The testers stay the same and nobody is taken off the list**: it would start their 14 days again.

@@ -3491,3 +3491,25 @@ Not in these runs: a library with sources, places and downloads (an update does 
 ### Old sign-ins and GNOME's keyring, in the Ubuntu VM (2027-01-02)
 
 [B-382](../BETA-BUG-TRACKER.md#b-382), on the same trial build: two made-up WebDAV sign-ins written into the library as an early version left them, and no keyring yet. **Window before the answer:** there, with the films read. **Refused:** both as they were, asked once. **Answered:** both in the keyring, no copy of the password in the library's files. **Next start:** both read.
+
+### The signed candidate of Beta 6 (2027-01-02)
+
+Run 53285261429 of the Release workflow, started by hand in candidate mode on `beta-6` at `0245d4a943db75338a8a8a5db281094206fababf`. No tag, no release, nothing sent to a store. **Emulators and VMs**, no physical device.
+
+| File (`reflux-0.9.0-beta.6-…`) | Bytes | SHA-256 |
+| --- | --- | --- |
+| `android.apk` | 7,693,940 | `25527f96fadd6b9fde2d2aba317881cc6be4c81654940eae0454e171a37a0c9c` |
+| `android.aab` | 14,407,581 | `95a67bf3d9fad2f0b183560501f30b18376eab642c2e7b3a0aa8d4bef1dc922b` |
+| `windows-x64.zip` | 115,639,438 | `6b4706a1ba80587f6c0ef455418e85ded3bd2b7c10c442a775065487c78627b4` |
+| `windows-x64-setup.exe` | 100,570,188 | `cf9d090c1aed2b7701915539e3f980a4b49902e57d86f7f2d4e152fabc32a4aa` |
+| `libmpv-source.tar.xz` | 62,568,712 | `53853ac9089204270fcd4db16ce6e3d5660af0f41dde765c3fb12a489d1c9bfa` |
+| `linux-x64.tar.gz` | 100,687,106 | `844fdd540078f9b85b1d1fa925208697d0edb246b0829d0640c6825907d0f77d` |
+| `linux-x64-setup.AppImage` | 97,417,720 | `26a5a367f94614a71d67bf585be652d86d62951014f61c881a672a816abb9562` |
+
+- **Identity:** `0.9.0-beta.6`, Android 90039, the full commit in every build; `release.py verify` and the attestations of all seven files pass. The Android certificate is the one of Beta 5 (SHA-256 `288c3810…3b1370`). Against Beta 5 the package asks for one permission more, the home network of Android 17.
+- **Secrets:** no key, keystore, token or password found in any package or in the run's log, where the signing values are masked; the search finds planted ones. Trakt's Client ID, public in every build, can be read in the log, although the workflow's comment says that it is never printed.
+- **Android, phone emulator:** the published Beta 5 with a folder and a film part watched, then the candidate over it: folder, film and place kept, the film goes on, the long hold shows 2×, no crash. A new install starts; the older version is refused over the newer. **Google TV emulator:** the update, a new install and the refusal.
+- **Windows 11, VM, Defender on:** `setup.ps1` with the published Beta 5 as the version before: 50 checks, no failure. By hand the same as on the phone: library and place kept, the film goes on, the long hold works. The 282 files Setup installs are those of the ZIP. Defender reported nothing (definitions 1.469.85.0). The files are not signed, as before.
+- **Ubuntu 26.04, GNOME, VM:** Reflux Setup of Beta 5, then the candidate's over it, in a view of the system with an empty `/opt` (the VM has Reflux from APT, beside which Setup rightly refuses to install): 231 files as listed, library and place kept, the film goes on, the long hold works. Time to the log's "started", three starts each with an empty library: Beta 5 7.1 to 7.5 s, Beta 6 7.2 to 8.1 s. One start straight after the update, with a second VM busy, took some two minutes. The same update repeated with nothing else running started in 5 s; the cause of the slow one is not established.
+
+**Not in these checks:** the signed build on a physical device; an update that a store delivers.
