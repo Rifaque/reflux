@@ -18,6 +18,8 @@ import dev.reflux.ui.components.stepsWithDirections
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.stateDescription
 import dev.reflux.ui.components.rememberFocusReturn
@@ -176,6 +178,10 @@ internal fun SettingsCategoryScreen(app: AppState, category: SettingsCategory, a
     CompositionLocalProvider(LocalKept provides kept) {
         val cards = (if (waiting) emptyList() else rows).filter { !it.advanced }.sortedBy { it.scope }.groupBy { it.scope to (it.group ?: it.key) }.entries.toList()
         val lead = cards.firstOrNull()
+        // Going round, Tab comes in at the first row. Left to itself it takes the first the list has laid out, and a list lays out what is
+        // scrolled away above from the nearest up: the first card was passed over on every round (B-383).
+        val first = remember { FocusRequester() }
+        Box(Modifier.focusProperties { onEnter = { if (requestedFocusDirection == FocusDirection.Next) first.requestFocus() } }.focusGroup()) {
         Page(goTo = at?.let { key -> cards.firstOrNull { (_, card) -> card.any { it.key == key } } }?.takeIf { it != lead }?.let { "card/${it.key}" }) {
             // The page's name, whose the first settings are, and the first card are one item: come back up to, the page is at its start.
             item(key = "lead") {
@@ -187,7 +193,7 @@ internal fun SettingsCategoryScreen(app: AppState, category: SettingsCategory, a
                         Heading(category.title, null)
                         lead?.let { ScopeHeading(app, category, it.key.first) }
                     }
-                    lead?.let { CardOf(it.value, start.bringsAllIntoView(above = { above + gap })) }
+                    lead?.let { CardOf(it.value, start.focusRequester(first).bringsAllIntoView(above = { above + gap })) }
                 }
             }
             SettingScope.entries.forEach { scope ->
@@ -198,6 +204,7 @@ internal fun SettingsCategoryScreen(app: AppState, category: SettingsCategory, a
                 here.forEach { card -> item(key = "card/${card.key}") { StaysInReach(); CardOf(card.value) } }
                 if (few.isNotEmpty()) item(key = "advanced/$scope") { StaysInReach(); SettingCard { AdvancedRows(app, few) } }
             }
+        }
         }
     }
 }

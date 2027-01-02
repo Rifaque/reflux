@@ -215,8 +215,8 @@ class KeyboardTasksTest {
             val before = app.mediaAtmosphere
             key(app, Key.SPACE)
             await("26: a setting") { app.mediaAtmosphere != before }
-            // Back up with Shift: round the end, Tab comes to the first row that is drawn, not to one scrolled out above it (B-383).
-            tabTo(app, "Home Choose which rows", back = true)
+            // Round the end: the first row, though it is scrolled out above (B-383).
+            tabTo(app, "Home Choose which rows")
             key(app, Key.ENTER)
             press(app, "Remove Hidden Gems from Home")
             await("27: a row put away") { world.library.profileSetting(dev.reflux.library.HomeLayout.KEY) != null }
