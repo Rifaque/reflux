@@ -169,6 +169,9 @@ object Motion {
     /** Player controls hide after this much inactivity while playing. */
     const val CONTROLS_AUTO_HIDE_MS: Long = 3_500
 
+    /** How long a picture held for double speed shows its timeline. Held on, the picture is all there is. */
+    const val HOLD_SHOWN_MS: Long = 2_500
+
     /** How motion is applied on [formFactor]. */
     fun profile(formFactor: FormFactor): MotionProfile = if (formFactor == FormFactor.TV) TELEVISION else DEFAULT
 

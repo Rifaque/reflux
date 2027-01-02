@@ -199,6 +199,8 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         var bufferingSince by remember { mutableStateOf<Long?>(null) }
         // The controls were up during this wait for data, so they stay for it.
         var keptForWait by remember { mutableStateOf(false) }
+        // They were up when a hold for double speed began.
+        var keptForHold by remember { mutableStateOf(false) }
         var opening by remember { mutableStateOf(false) }
         var scrubbing by remember { mutableStateOf(false) }
         var focusInside by remember { mutableStateOf(false) }
@@ -239,12 +241,16 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             if (scrubbing) add(Pin.SCRUBBING)
             if (session.volumePanelOpen) add(Pin.VOLUME_PANEL)
             if (keptForWait) add(Pin.WAITING)
+            if (keptForHold) add(Pin.HOLDING)
         }
-        val hold = ChromeHold(revealedUntil, pins, dismissed, session.boosted, seeking = session.seekJump != null, seekHeld = session.seekPreview != null)
+        // Each hold shows its timeline anew. A screen reader has no other way to find out what is going on: for it the timeline stays.
+        val boostShownUntil = remember(session.boosted, screenReader) { if (session.boosted && !screenReader) nowMs() + Motion.HOLD_SHOWN_MS else Long.MAX_VALUE }
+        val hold = ChromeHold(revealedUntil, pins, dismissed, session.boosted, boostShownUntil, seeking = session.seekJump != null, seekHeld = session.seekPreview != null)
         // The one timer: the next moment the chrome changes by itself, and nothing else is waited for.
         LaunchedEffect(facts, hold) {
             now = nowMs()
-            nextChange(facts, hold, now)?.let { at ->
+            while (true) {
+                val at = nextChange(facts, hold, now) ?: break
                 delay((at - now).coerceAtLeast(0) + 1)
                 now = nowMs()
             }
@@ -266,6 +272,18 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 keptForWait = false
             }
         }
+        // What a hold for double speed put away is there again when it ends, whatever held it, and for as long as after anything else.
+        var modeBefore by remember { mutableStateOf(mode) }
+        LaunchedEffect(session.boosted) {
+            if (session.boosted) {
+                keptForHold = modeBefore == ChromeMode.SHOWN
+            } else if (keptForHold) {
+                now = nowMs()
+                revealedUntil = maxOf(revealedUntil, now + patience)
+                keptForHold = false
+            }
+        }
+        SideEffect { if (!session.boosted) modeBefore = mode }
         // A list left open under a wait would be open and not drawn; the volume's level goes with the controls.
         LaunchedEffect(mode) {
             if (mode == ChromeMode.LOADING) session.closeMenu()
@@ -393,10 +411,9 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 .pictureGestures(
                     session,
                     changesVolume = { app.platform.systemVolume && session.reachesSystemVolume && layout.formFactor != FormFactor.TV && session.menu == null && session.error == null },
-                    onHeld = { held -> if (!held && shownAtPress) session.touch() },
                     onVolume = { onVolume = it },
                 )
-                .then(if (mode == ChromeMode.HIDDEN && hiddenCursor != null) Modifier.pointerHoverIcon(hiddenCursor) else Modifier),
+                .then(if (mode.bare && hiddenCursor != null) Modifier.pointerHoverIcon(hiddenCursor) else Modifier),
         ) {
             val error = session.error
             val windowHeight = maxHeight
@@ -409,14 +426,17 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
 
             // The controls fade in and out as one layer. A change of mode (a wait begins, the episode ends) is at once, so
             // nothing of the last mode is left drawn beside the next.
-            val fading = mode == ChromeMode.HIDDEN
+            val fading = mode.bare
             val alpha by animateFloatAsState(
-                if (mode == ChromeMode.HIDDEN || mode == ChromeMode.NONE) 0f else 1f,
-                if (mode == ChromeMode.HIDDEN) Motion.controlsHide.tween() else Motion.controlsShow.tween(),
+                if (mode.bare || mode == ChromeMode.NONE) 0f else 1f,
+                if (mode.bare) Motion.controlsHide.tween() else Motion.controlsShow.tween(),
             )
             // What fades is what was there: the controls, or the timeline alone.
             var last by remember { mutableStateOf(ChromeMode.SHOWN) }
-            SideEffect { if (mode != ChromeMode.HIDDEN && mode != ChromeMode.NONE) last = mode }
+            SideEffect { if (!mode.bare && mode != ChromeMode.NONE) last = mode }
+            // Controls come at once to whoever asks for them. After a long hold nobody did: they fade in over the picture that was bare.
+            var returning by remember { mutableStateOf(false) }
+            SideEffect { if (mode == ChromeMode.HELD) returning = true else if (mode != ChromeMode.SHOWN || alpha > 0.99f) returning = false }
             val drawn = if (fading && alpha > 0.01f && last.layers().timeline) last else mode
             // A back gesture on its way: the controls go first, and the picture, which the shell shrinks, is what is left.
             val preview = app.backPreview?.let { 1f - minOf(1f, it / 0.4f) } ?: 1f
@@ -425,8 +445,8 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 val aside = waiting && mode == ChromeMode.SHOWN && session.menu == null && PlayerControls.transportOf(layout.formFactor, layout.sizesFor) == Transport.CENTRE
                 Box(Modifier.fillMaxSize().then(safe)) { Spinner(Modifier.align(Alignment.Center).then(if (aside) Modifier.offset(y = -(if (layout.formFactor == FormFactor.PHONE) 84.dp else 104.dp)) else Modifier).cutsVideo()) }
             }
-            if (drawn != ChromeMode.HIDDEN && drawn != ChromeMode.NONE) {
-                Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = (if (fading) alpha else 1f) * preview }.onFocusChanged { focusInside = it.hasFocus }) {
+            if (!drawn.bare && drawn != ChromeMode.NONE) {
+                Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = (if (fading || returning) alpha else 1f) * preview }.onFocusChanged { focusInside = it.hasFocus }) {
                     Controls(app, session, state, drawn, hover, chrome, safe, volumeChanging = hasVolume && indicatorOn, { scrubbing = it }) { bar = it }
                 }
             }
@@ -453,7 +473,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             }
 
             // The volume under a finger, or a controller's step on such a device, whether or not the controls are up.
-            if ((dragLevel || stepShown && session.menu == null) && (mode == ChromeMode.SHOWN || mode == ChromeMode.HIDDEN)) {
+            if ((dragLevel || stepShown && session.menu == null) && (mode == ChromeMode.SHOWN || mode.bare)) {
                 val reading = session.volumeReading(state)
                 Box(Modifier.announces(reading.announcement()))
                 VolumeIndicator(

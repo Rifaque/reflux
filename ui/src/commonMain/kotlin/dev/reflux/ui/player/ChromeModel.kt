@@ -23,6 +23,9 @@ enum class ChromeMode {
     /** The timeline alone, where the controls would have it: a seek by key with the controls away, or the picture held for double speed. */
     BAR,
 
+    /** The picture alone, held for double speed for a while: nothing is offered over it either. */
+    HELD,
+
     /** Opening: the Reflux loader and the way out, since there is nothing yet to control. */
     LOADING,
 
@@ -71,6 +74,9 @@ enum class Pin(val hard: Boolean) {
 
     /** Playback waits for data and the controls were up, or were brought up, meanwhile: the wait is no reason to take them away. */
     WAITING(false),
+
+    /** The controls were up when a hold for double speed began: they are there again as it ends. */
+    HOLDING(false),
 }
 
 /** What the viewer's doing says: the deadline their last action set, what pins the controls, and whether a touch put them away. */
@@ -79,8 +85,9 @@ data class ChromeHold(
     val pins: Set<Pin> = emptySet(),
     /** The viewer touched the picture to put the controls away: what pins softly (a pause, a resting pointer) no longer keeps them. */
     val dismissed: Boolean = false,
-    /** The picture is held for double speed: the timeline says so, and everything else is out of the way. */
+    /** The picture is held for double speed: the timeline says so, until [boostShownUntilMs], and everything else is out of the way. */
     val boosted: Boolean = false,
+    val boostShownUntilMs: Long = Long.MAX_VALUE,
     /** A seek key's jump is showing. With the controls away it brings the timeline and no more. */
     val seeking: Boolean = false,
     /** The seek key is held down, and only its target moves. */
@@ -102,7 +109,7 @@ object ChromeClock {
  * 2. A failure: [ChromeMode.FAILURE].
  * 3. The next episode's prompt: [ChromeMode.ENDING].
  * 4. Opening: [ChromeMode.LOADING].
- * 5. The picture is held for double speed: [ChromeMode.BAR].
+ * 5. The picture is held for double speed: [ChromeMode.BAR] at first, then [ChromeMode.HELD]. The speed is not this rule's to end.
  * 6. Pinned, or within the time of the viewer's last action: [ChromeMode.SHOWN].
  * 7. A seek key's jump is showing: [ChromeMode.BAR].
  * 8. [ChromeMode.HIDDEN].
@@ -113,7 +120,7 @@ fun chrome(facts: ChromeFacts, hold: ChromeHold, nowMs: Long): ChromeMode = when
     facts.failed -> ChromeMode.FAILURE
     facts.postPlay -> ChromeMode.ENDING
     facts.status == PlayerStatus.LOADING -> ChromeMode.LOADING
-    hold.boosted -> ChromeMode.BAR
+    hold.boosted -> if (nowMs < hold.boostShownUntilMs) ChromeMode.BAR else ChromeMode.HELD
     hold.pinned() || nowMs < hold.revealedUntilMs -> ChromeMode.SHOWN
     hold.seeking || hold.seekHeld -> ChromeMode.BAR
     else -> ChromeMode.HIDDEN
@@ -133,14 +140,16 @@ private fun graceEnds(facts: ChromeFacts, hold: ChromeHold): Long? = when {
 }
 
 /**
- * The one moment the chrome will change by itself, if nothing else does: the end of the buffering grace, or the end of
- * the controls' time. Null when only a new fact can change it. The player waits for this and for nothing else.
+ * The one moment the chrome will change by itself, if nothing else does: the end of the buffering grace, of the controls' time, or
+ * of a hold's timeline. Null when only a new fact can change it. The player waits for this and for nothing else.
  */
 fun nextChange(facts: ChromeFacts, hold: ChromeHold, nowMs: Long): Long? {
     if (facts.presentation != PlayerPresentation.FULL || facts.systemTransition || facts.failed || facts.postPlay) return null
     val deadlines = ArrayList<Long>(2)
     graceEnds(facts, hold)?.takeIf { it > nowMs }?.let(deadlines::add)
-    if (!hold.pinned() && hold.revealedUntilMs > nowMs) deadlines += hold.revealedUntilMs
+    if (hold.boosted) {
+        if (hold.boostShownUntilMs in (nowMs + 1)..<Long.MAX_VALUE) deadlines += hold.boostShownUntilMs
+    } else if (!hold.pinned() && hold.revealedUntilMs > nowMs) deadlines += hold.revealedUntilMs
     return deadlines.minOrNull()
 }
 
@@ -166,16 +175,20 @@ data class ChromeLayers(
     val failure: Boolean,
     /**
      * The vertical volume indicator at the left (D-59), for a change made while the controls are away. With the controls up the
-     * volume button shows the change, so a second indicator is not expressible: only [ChromeMode.HIDDEN] has this layer.
+     * volume button shows the change, so a second indicator is not expressible: only a bare picture ([ChromeMode.bare]) has this layer.
      */
     val volume: Boolean,
 )
+
+/** Nothing of the controls is over the picture, and they leave it by fading. */
+val ChromeMode.bare: Boolean get() = this == ChromeMode.HIDDEN || this == ChromeMode.HELD
 
 fun ChromeMode.layers(): ChromeLayers = when (this) {
     ChromeMode.NONE -> ChromeLayers(false, false, false, false, false, false, false, false, false, false, false)
     ChromeMode.HIDDEN -> ChromeLayers(false, false, false, false, false, false, false, true, false, false, true)
     ChromeMode.SHOWN -> ChromeLayers(true, true, true, true, true, true, false, true, false, false, false)
     ChromeMode.BAR -> ChromeLayers(false, false, false, false, true, false, false, false, false, false, false)
+    ChromeMode.HELD -> ChromeLayers(false, false, false, false, false, false, false, false, false, false, true)
     ChromeMode.LOADING -> ChromeLayers(true, true, false, false, false, false, true, false, false, false, false)
     ChromeMode.ENDING -> ChromeLayers(true, true, false, false, false, false, false, false, true, false, false)
     // A failure is answered where it is: it is not put aside into the mini-player.

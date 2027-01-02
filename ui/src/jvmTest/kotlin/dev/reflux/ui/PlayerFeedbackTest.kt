@@ -309,6 +309,109 @@ class PlayerFeedbackTest {
         assertEquals(PlayerStatus.PLAYING, playing.state.status)
     }
 
+    /** Every input that can hold, by how it is pressed and let go. */
+    private fun DesktopComposeUiTest.holds(playing: Playing): List<Triple<String, () -> Unit, () -> Unit>> = listOf(
+        Triple("a finger", { picture().performTouchInput { down(Offset(180f, 180f)) } }, { picture().performTouchInput { up() } }),
+        Triple("Space", { runOnIdle { playing.app.onKey(Key.SPACE) } }, { runOnIdle { playing.app.onKeyReleased(Key.SPACE) } }),
+        Triple("a remote's OK", { runOnIdle { playing.app.onKey(Key.DPAD_CENTER) } }, { runOnIdle { playing.app.onKeyReleased(Key.DPAD_CENTER) } }),
+        Triple("a trigger", { runOnIdle { playing.app.onTriggerHold("pad", true) } }, { runOnIdle { playing.app.onTriggerHold("pad", false) } }),
+    )
+
+    private fun DesktopComposeUiTest.nothingOver(what: String) {
+        assertFalse(named("Timeline") || there(BOOST_SIGN) || named("Pause") || named("Play") || onAllNodesWithText("Skip intro").fetchSemanticsNodes().isNotEmpty(), what)
+    }
+
+    /** Held on, the picture is all there is, for as long as it is held, at double speed; the next hold shows its timeline again. */
+    @Test
+    fun aLongHoldClearsThePictureAndGoesOnAtDoubleSpeed() = playing(FakePlatform(television = true, masterVolume = FakeSystemVolume(MasterVolume(40, false)))) { playing ->
+        for ((name, press, letGo) in holds(playing)) for (controls in listOf(false, true)) {
+            val what = "$name, controls $controls"
+            mainClock.advanceTimeBy(8_000)
+            waitForIdle()
+            if (controls) runOnIdle { playing.session.touch() }
+            waitForIdle()
+            assertEquals(controls, named("Timeline"), what)
+            press()
+            mainClock.advanceTimeBy(HOLD_TOUCH_MS + 40)
+            await(what) { playing.session.boosted }
+            waitForIdle()
+            assertTrue(named("Timeline") && there(BOOST_SIGN), "$what: first it says so")
+            mainClock.advanceTimeBy(1_900)
+            waitForIdle()
+            assertTrue(there(BOOST_SIGN), "$what: for two seconds and more")
+            mainClock.advanceTimeBy(1_500)
+            waitForIdle()
+            nothingOver(what)
+            if (name == "a finger" && controls) save("player-hold-long")
+            repeat(3) {
+                mainClock.advanceTimeBy(20_000)
+                waitForIdle()
+                nothingOver("$what, $it")
+                assertEquals(2.0, playing.state.speed, "$what: the timeline went, the speed stays")
+                assertEquals(PlayerStatus.PLAYING, playing.state.status, what)
+            }
+            letGo()
+            waitForIdle()
+            assertEquals(1.0, playing.state.speed, what)
+            assertEquals(PlayerStatus.PLAYING, playing.state.status, "$what: letting go is no press")
+            assertEquals(controls, named("Timeline") && playing.session.controlsShown, "$what: what was up is up again, and nothing else")
+            assertFalse(there(BOOST_SIGN), what)
+        }
+    }
+
+    /** Several holds one after another each say so; a second hand on the same hold does not begin it anew. */
+    @Test
+    fun eachHoldShowsItsTimelineAndASecondHandDoesNot() = playing(FakePlatform(), 1280, 800) { playing ->
+        repeat(3) {
+            runOnIdle { playing.app.onTriggerHold("pad", true) }
+            mainClock.advanceTimeBy(300)
+            await("held") { playing.session.boosted }
+            waitForIdle()
+            assertTrue(there(BOOST_SIGN), "hold $it")
+            mainClock.advanceTimeBy(3_500)
+            waitForIdle()
+            nothingOver("hold $it")
+            runOnIdle { playing.app.onKey(Key.SPACE) }
+            mainClock.advanceTimeBy(300)
+            waitForIdle()
+            nothingOver("a second hand")
+            runOnIdle { playing.app.onTriggerHold("pad", false) }
+            waitForIdle()
+            assertEquals(2.0, playing.state.speed)
+            nothingOver("the second holds on")
+            runOnIdle { playing.app.onKeyReleased(Key.SPACE) }
+            waitForIdle()
+            assertEquals(1.0, playing.state.speed)
+        }
+    }
+
+    /** What takes a hold away takes it away as well once the picture is bare; a paused film is paused again, with its controls. */
+    @Test
+    fun aLongHoldEndsAsAShortOneDoes() = playing { playing ->
+        for ((what, end) in listOf<Pair<String, () -> Unit>>("the focus lost" to { playing.app.forgetHolds() }, "a command" to { playing.app.onKey(Key.ARROW_RIGHT); playing.app.onKeyReleased(Key.ARROW_RIGHT) }, "the session" to { playing.session.endBoost() })) {
+            runOnIdle { playing.session.setSpeed(1.5); playing.app.onTriggerHold("pad", true) }
+            mainClock.advanceTimeBy(300)
+            await(what) { playing.session.boosted }
+            mainClock.advanceTimeBy(6_000)
+            waitForIdle()
+            nothingOver(what)
+            runOnIdle(end)
+            waitForIdle()
+            assertEquals(1.5, playing.state.speed, what)
+            assertFalse(playing.session.boosted, what)
+            runOnIdle { playing.app.onTriggerHold("pad", false) }
+        }
+        runOnIdle { playing.player.pause() }
+        waitForIdle()
+        hold(ms = 6_000)
+        nothingOver("paused before")
+        assertEquals(PlayerStatus.PLAYING, playing.state.status)
+        picture().performTouchInput { up() }
+        waitForIdle()
+        assertEquals(PlayerStatus.PAUSED, playing.state.status)
+        assertTrue(named("Play") && named("Timeline"), "a paused film has its controls")
+    }
+
     /** B-365 (a gesture the system takes back is checked on a device: the desktop's test input does not deliver one): whatever takes the hold away takes the speed with it, and the finger that is still there starts nothing. */
     @Test
     fun everyWayOutOfAHoldGivesBackWhatThereWas() = playing(FakePlatform(docksVideo = true, systemVolume = true, masterVolume = FakeSystemVolume(MasterVolume(40, false)), fullscreenMode = FullscreenMode.LANDSCAPE)) { playing ->

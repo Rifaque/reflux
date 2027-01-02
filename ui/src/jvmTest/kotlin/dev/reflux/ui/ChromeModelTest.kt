@@ -5,6 +5,7 @@ import dev.reflux.ui.player.ChromeFacts
 import dev.reflux.ui.player.ChromeHold
 import dev.reflux.ui.player.ChromeMode
 import dev.reflux.ui.player.Pin
+import dev.reflux.ui.player.bare
 import dev.reflux.ui.player.chrome
 import dev.reflux.ui.player.layers
 import dev.reflux.ui.player.nextChange
@@ -94,6 +95,24 @@ class ChromeModelTest {
         assertEquals(layers.copy(timeline = false), ChromeMode.NONE.layers(), "the timeline and nothing else")
     }
 
+    /** The timeline of a hold goes after a while, and then nothing at all is over the picture. What was up is up again afterwards. */
+    @Test
+    fun aLongHoldIsTheBarePicture() {
+        val held = hold(9_000, Pin.HOLDING, Pin.PAUSED).copy(boosted = true, boostShownUntilMs = 2_500)
+        assertEquals(ChromeMode.BAR, chrome(facts(), held, 2_499))
+        for (now in listOf(2_500L, 9_500L, 3_600_000L)) assertEquals(ChromeMode.HELD, chrome(facts(), held, now))
+        assertEquals(2_500, nextChange(facts(), held, 100), "what the controls had left is not waited for")
+        assertNull(nextChange(facts(), held, 2_500))
+        assertNull(nextChange(facts(), held.copy(boostShownUntilMs = Long.MAX_VALUE), 100), "a screen reader's stays")
+        assertEquals(ChromeMode.SHOWN, chrome(facts(), held.copy(boosted = false), 60_000))
+        assertEquals(ChromeMode.HIDDEN, chrome(facts(), hold().copy(boosted = false), 60_000))
+        assertEquals(ChromeMode.FAILURE, chrome(facts(failed = true), held, 60_000), "what went wrong is said all the same")
+        assertEquals(ChromeMode.HIDDEN.layers().copy(skipOffer = false), ChromeMode.HELD.layers(), "nothing is offered over it")
+        val buffering = facts(PlayerStatus.BUFFERING, bufferingSince = 0)
+        assertEquals(600, nextChange(buffering, held, 100))
+        assertEquals(2_500, nextChange(buffering, held, 700), "one after the other")
+    }
+
     @Test
     fun aSeekOfTheViewersOwnIsNotAWaitTheyAreShownAsOne() {
         val buffering = facts(PlayerStatus.BUFFERING, bufferingSince = 0)
@@ -153,7 +172,7 @@ class ChromeModelTest {
     @Test
     fun theVolumeIndicatorIsOnlyDrawnWithTheControlsAway() {
         for (mode in ChromeMode.entries) {
-            assertEquals(mode == ChromeMode.HIDDEN, mode.layers().volume, "$mode")
+            assertEquals(mode.bare, mode.layers().volume, "$mode")
         }
         // The panel's pin keeps the controls up like an open list does, whatever the clock says.
         assertEquals(ChromeMode.SHOWN, chrome(facts(), hold(0, Pin.VOLUME_PANEL), 5_000))

@@ -64,6 +64,12 @@ class HoldForSpeedOnDeviceTest {
         val film = environment.library.movies().first { it.item.title == "Long Hold" }.item.id
         ui { app.play(film) }
         until("the film to play") { app.playback?.state?.value?.let { it.status == PlayerStatus.PLAYING && it.positionMs > 500 } == true }
+        // The last test's place in the same film is remembered: from there its end can come in the middle of this one.
+        note("begins at ${state.positionMs} ms")
+        ui { session.seekTo(0) }
+        until("the beginning") { state.status == PlayerStatus.PLAYING && state.positionMs in 300..5_000 }
+        // The first key after a finger only ends Android's touch mode, and no application hears of it.
+        instrumentation.setInTouchMode(false)
     }
 
     @After
@@ -119,6 +125,8 @@ class HoldForSpeedOnDeviceTest {
     private fun press(code: Int) = SystemClock.uptimeMillis().let { down -> send(KeyEvent.ACTION_DOWN, code, down); Thread.sleep(70); send(KeyEvent.ACTION_UP, code, down) }
 
     private fun setUp(speed: Double, playing: Boolean) {
+        // A film that waits for data for a moment is neither: play or pause would be the wrong way round.
+        until("it plays or is paused") { state.status == PlayerStatus.PLAYING || state.status == PlayerStatus.PAUSED }
         ui { session.setSpeed(speed); if (playing != (state.status == PlayerStatus.PLAYING)) session.handle(dev.reflux.core.input.SemanticAction.PLAY_PAUSE) }
         until("$speed, playing $playing") { state.speed == speed && state.status == (if (playing) PlayerStatus.PLAYING else PlayerStatus.PAUSED) }
         Thread.sleep(700)
@@ -166,6 +174,88 @@ class HoldForSpeedOnDeviceTest {
             until("$name plays", 3_000) { state.status == PlayerStatus.PLAYING }
             assertEquals(1.0, state.speed)
             holdsAndGivesBack(name) { holding(code, it) }
+        }
+    }
+
+    /** Whether the timeline of a hold is on the screen: what a screen reader would be given of it. */
+    private fun saysSo(): Boolean = "Playing at double speed" in said()
+
+    private fun said(): List<String> {
+        val found = mutableListOf<String>()
+        fun walk(node: android.view.accessibility.AccessibilityNodeInfo?) {
+            node ?: return
+            node.contentDescription?.let { found += it.toString() }
+            for (index in 0 until node.childCount) walk(node.getChild(index))
+        }
+        walk(instrumentation.uiAutomation.rootInActiveWindow)
+        return found
+    }
+
+    private fun picture(name: String) {
+        val shot = instrumentation.uiAutomation.takeScreenshot() ?: return
+        File(context.getExternalFilesDir(null), "walks").also { it.mkdirs() }.resolve("$name.png").outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
+    }
+
+    private fun finger(meanwhile: () -> Unit) {
+        val down = SystemClock.uptimeMillis()
+        val view = activity!!.window.decorView
+        fun touch(action: Int) {
+            // Said to be a finger: a touch of no kind is taken for a mouse.
+            val finger = android.view.MotionEvent.PointerProperties().apply { id = 0; toolType = android.view.MotionEvent.TOOL_TYPE_FINGER }
+            val at = android.view.MotionEvent.PointerCoords().apply { x = view.width * 0.4f; y = view.height * 0.4f; pressure = 1f; size = 1f }
+            val event = android.view.MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 1, arrayOf(finger), arrayOf(at), 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+            sending.execute { instrumentation.uiAutomation.injectInputEvent(event, false) }
+        }
+        touch(android.view.MotionEvent.ACTION_DOWN)
+        try {
+            meanwhile()
+        } finally {
+            touch(android.view.MotionEvent.ACTION_UP)
+        }
+    }
+
+    /** Held on, the timeline leaves the picture and the speed stays; what was up before is up again after (B-393). */
+    @Test
+    fun aLongHoldClearsThePicture() {
+        val inputs = listOfNotNull<Pair<String, (() -> Unit) -> Unit>>(
+            "OK" to { holding(KeyEvent.KEYCODE_DPAD_CENTER, it) }, "Space" to { holding(KeyEvent.KEYCODE_SPACE, it) }, "R2" to { holding(KeyEvent.KEYCODE_BUTTON_R2, it) },
+            ("touch" to ::finger).takeIf { !television },
+        )
+        for ((name, hold) in inputs) for (controls in listOf(false, true)) {
+            if (state.positionMs > 30_000) ui { session.seekTo(1_000) }
+            setUp(1.0, true)
+            if (controls) ui { session.touch() } else until("$name: the controls away", 8_000) { !session.controlsShown }
+            Thread.sleep(300)
+            assertEquals(controls, session.controlsShown, name)
+            val seen = java.util.Collections.synchronizedList(ArrayList<String>())
+            val from = SystemClock.uptimeMillis()
+            val watch = kotlin.concurrent.thread {
+                try {
+                    while (true) { "${state.status} ${state.speed} held ${session.boosted} by ${app.input.modality}".let { if (seen.lastOrNull()?.substringAfter(": ") != it) seen += "${SystemClock.uptimeMillis() - from}: $it" }; Thread.sleep(2) }
+                } catch (_: InterruptedException) {
+                }
+            }
+            hold {
+                runCatching { until("$name: double speed", 3_000) { session.boosted && state.speed == 2.0 } }
+                    .onFailure { picture("hold-$name-nothing"); note("$name: by ${app.input.modality}, menu ${session.menu}, ${session.presentation}, $seen"); watch.interrupt(); throw it }
+                watch.interrupt()
+                val since = SystemClock.uptimeMillis()
+                runCatching { until("$name: its timeline", 2_000) { saysSo() } }.onFailure { picture("hold-$name-missing"); note("$name says ${said()}"); throw it }
+                if (!controls) picture("hold-$name-begins")
+                until("$name: the bare picture", 5_000) { !saysSo() }
+                val gone = SystemClock.uptimeMillis() - since
+                assertTrue(gone in 2_000..3_900, "$name: for two to three seconds, not $gone ms")
+                val rate = rate()
+                if (!controls) picture("hold-$name-goes-on")
+                assertTrue(session.boosted && state.speed == 2.0 && !saysSo() && !session.controlsShown, "$name: still held")
+                assertTrue(rate in 1.7..2.3, "$name: twice the speed, not $rate")
+                note("$name, controls $controls: timeline gone after $gone ms, went on at %.2f".format(java.util.Locale.ROOT, rate))
+            }
+            val off = until("$name: its own speed", 3_000) { !session.boosted && state.speed == 1.0 }
+            Thread.sleep(400)
+            assertEquals(controls, session.controlsShown, "$name: what was up, and nothing else")
+            assertEquals(PlayerStatus.PLAYING, state.status, "$name: letting go was no press")
+            note("$name let go: back after $off ms")
         }
     }
 

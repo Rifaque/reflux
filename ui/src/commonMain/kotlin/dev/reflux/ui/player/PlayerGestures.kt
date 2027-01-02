@@ -39,10 +39,9 @@ internal const val HOLD_MOUSE_MS = 250L
  * picture it is. A tap, a click, a double one, a sideways drag and whatever a control has taken are left to what else listens.
  * Placed inside the tap detector, so that what it uses is no tap.
  *
- * @param onHeld the picture begins to be held for double speed, and is let go.
  * @param onVolume whether a finger is on the volume now.
  */
-internal fun Modifier.pictureGestures(session: PlaybackSession, changesVolume: () -> Boolean, onHeld: (Boolean) -> Unit, onVolume: (Boolean) -> Unit): Modifier = pointerInput(session) {
+internal fun Modifier.pictureGestures(session: PlaybackSession, changesVolume: () -> Boolean, onVolume: (Boolean) -> Unit): Modifier = pointerInput(session) {
     awaitEachGesture {
         val down = awaitFirstDown()
         val finger = down.type == PointerType.Touch
@@ -54,12 +53,10 @@ internal fun Modifier.pictureGestures(session: PlaybackSession, changesVolume: (
         when (withTimeoutOrNull(if (finger) HOLD_TOUCH_MS else HOLD_MOUSE_MS) { doing(down, volume) } ?: Finger.HOLD) {
             Finger.HOLD -> if (session.startBoost()) {
                 try {
-                    onHeld(true)
                     whileDown(down.id) { }
                 } finally {
                     // However it ends: let go, taken by the system, or the player gone from under it.
                     session.endBoost(PlaybackSession.POINTER)
-                    onHeld(false)
                 }
             }
             Finger.UP_OR_DOWN -> try {
