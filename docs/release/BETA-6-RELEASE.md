@@ -67,7 +67,7 @@ The [full description](../../release/store-listing.md) still holds and does not 
 
 ## Screenshots
 
-The stores show Beta 3's pictures; Beta 5 brought no new ones. Since then the player, Home, Downloads and the outline of what is selected have changed. A new set is taken from the frozen interface or close to it, so that it does not show what 2 January still changes: phone, both tablets and Google TV from emulators, Fire TV from the physical stick, with the invented library. The website's pictures are drawn by `WebsiteScreensTest` from the same state. The stores do not ask for new pictures with an update, so they do not hold the release up.
+The stores show Beta 3's pictures; Beta 5 brought no new ones. A new set is ready since 2 January: phone, both tablets and Google TV from emulators, Fire TV from a physical stick, all with a library of open films. [What it holds, and where each picture goes](../../store-assets/release-0.9.0-beta.6/README.md). Nothing is uploaded; that belongs to steps 12 and 13. The images are not in Git. The stores do not ask for new pictures with an update, so they do not hold the release up.
 
 ## What Beta 6 ships with
 

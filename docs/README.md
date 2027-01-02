@@ -57,7 +57,7 @@ One home for each fact; other documents link to it. **[ROADMAP.md](ROADMAP.md) i
 | | [release/](../release/README.md) (repository root) | Store runbooks, store listing text, publication records |
 | | [CHANGELOG.md](../CHANGELOG.md) | User-visible changes per version: the release notes' source |
 | | [SECURITY.md](../SECURITY.md) | Reporting vulnerabilities |
-| | [store-assets/](../store-assets/release-0.9.0-beta.3/README.md) | Store screenshots and listing graphics per release, with provenance |
+| | [store-assets/](../store-assets/release-0.9.0-beta.6/README.md) | Store screenshots and listing graphics per release, with provenance |
 | Decisions | [decisions/DECISIONS.md](decisions/DECISIONS.md) | Durable product and architecture decisions (append-only; superseded entries say so in place) |
 | Verification | [verification/VERIFICATION.md](verification/VERIFICATION.md) | **The verification log**: what was run, on what, with what result (Beta 2 onward) |
 | | [verification/LINUX-PLAYBACK-ACCEPTANCE.md](verification/LINUX-PLAYBACK-ACCEPTANCE.md) | **The Linux playback acceptance procedure**: the checks every Linux desktop must pass, and what depends on the distribution, desktop and GPU |

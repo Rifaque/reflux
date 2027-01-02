@@ -62,6 +62,18 @@ It says who is asking and why. Where a community has rules about promotion, its 
 >
 > **Good to know:** it is a beta. Reflux never changes your files. Leave whenever you want, on the page you joined with.
 
+## The other platforms
+
+| Platform | How a tester gets it |
+| --- | --- |
+| Fire TV (Fire OS 7 or later) | They send the e-mail address of their Amazon account and get an invitation from Amazon. On the Fire TV: Appstore Beta Hub, Reflux. Devices with Vega OS cannot run it |
+| Windows 10 or 11, 64-bit | [Download](https://reflux.rsxdevelops.dev/download#windows). Windows may warn, as Reflux is not signed by a publisher |
+| Linux, 64-bit x86 | [Download](https://reflux.rsxdevelops.dev/download#linux): Reflux Setup, the command, or the archive |
+
+Beta 5 on Windows and Linux does not update itself: Beta 6 is downloaded once. From then on Reflux says when there is a newer one and installs it when asked.
+
+Known problems, and what to try: [the notes](BETA-NOTES.md#beta-6-090-beta6). What to write in a report: [Beta 5's guide](BETA-5-TESTER-GUIDE.md#reporting-a-problem).
+
 ## Kept for the next request
 
 | Tester (a number, no name) | Device | Opted in since | Said, and when | What was changed because of it |
