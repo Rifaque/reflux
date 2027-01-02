@@ -2547,7 +2547,7 @@ The developer's order of 2 January 2027. It replaces D-37's "link first" and the
 The developer's order of 2 January 2027, a few hours after Beta 6 was published for Windows and Linux.
 
 - **The passphrases of both update keys are lost,** so no list of releases can be signed that the published Beta 6 believes. The keys are built in and cannot be changed from outside ([UPDATES.md](../release/UPDATES.md#changing-and-losing-keys)).
-- **The new keys go into Beta 6, not into `1.0.0-rc.1`.** Two keys, each with its own passphrase and its own offline copies. The old public keys are taken out: nobody can sign with them, so keeping them would serve no one and leave no spare.
+- **The new keys go into Beta 6, not into `1.0.0-rc.1`.** Two keys in the places and under the names of the old two, each with its own passphrase and its own two offline copies. The old public keys are taken out: nobody can sign with them, so keeping them would serve no one and leave no spare.
 - **It is a second build, beside the first:** tag `v0.9.0-beta.6-r2`, its own release and record ([the rule](../release/VERSIONING.md#a-second-build)). GitHub holds the first release fixed: its files cannot be exchanged, and its tag is not moved.
 - **Whoever has the first build installs the second by hand once.** The first never learns of it by itself.
 - **Updating from inside Reflux is advertised only while the signed list is on the website.** Until then the website says that it does not work yet.

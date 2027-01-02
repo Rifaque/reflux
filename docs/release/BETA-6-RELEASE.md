@@ -37,13 +37,13 @@ What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January
 13. [ ] **Asked:** Amazon, Live App Test 1: the package, Fire TV only, DRM No, the tester group ticked, the export statement by the developer. *So far: a draft with 90039, DRM No, 87 Fire TV devices and the tester group; it waits for the statement.*
 14. [x] `9ff8b531f`, [what was checked](../verification/VERIFICATION.md#beta-6-published-2027-01-02). **Asked:** the website: the publication record on `main`. Afterwards the live pages are looked at and each download's checksum is compared.
 15. [ ] *Waits for new keys: the passphrases of both are lost ([decision](../decisions/DECISIONS.md#2027-01-02--beta-6-is-built-a-second-time-with-new-update-keys)).* **Beta 6's second build and the list of releases.** In this order:
-    1. The developer makes keys 3 and 4 and opens a backup of each ([how](UPDATES.md#what-the-developer-does), steps 1 to 3).
+    1. The developer makes keys 1 and 2 anew, under the old names, and opens two backups of each ([how](UPDATES.md#what-the-developer-does), steps 1 to 3).
     2. They go into `ReleaseKeys.kt`, with `reflux.release.revision=2` and the step 4 (Android 90040, which goes to no store). CI and Packaging on that commit.
     3. The signed candidate from `beta-6`; its packages in the two virtual machines: a new install, over the first build, over Beta 5, and an update check against a list signed for the test.
     4. `main` forward, the tag `v0.9.0-beta.6-r2`, the promotion, the GitHub pre-release, its record. The first release's notes point to it.
-    5. `release_feed.py build`; the developer signs with key 3; `release_feed.py check`; the published build believes it on Windows and Linux.
+    5. `release_feed.py build`; the developer signs with the new key 1; `release_feed.py check`; the published build believes it on Windows and Linux.
     6. The pair goes into `release/feed/` and to `main`. From then on the website says that Reflux can update itself.
-    7. The old key files are removed.
+    7. The old key files, set aside before step 1, are removed once the new keys and their backups are proved and built in.
 16. [ ] The updates over the stores' Beta 5 are seen on the phone, the tablet and the Fire TV Stick.
 17. [ ] The stores' states, the documents and [BETA.md](BETA.md#builds) are brought up to date. The developer says whether the Release workflow is switched off again.
 
