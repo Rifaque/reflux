@@ -100,6 +100,7 @@ Every issue that is not closed, read from the [tracker](../BETA-BUG-TRACKER.md#c
 | [B-191](../BETA-BUG-TRACKER.md#b-191) HDR on Windows | Not verified | What an HDR display receives is not known, and Reflux claims nothing | Not rated | No such display is there | — |
 | [B-152](../BETA-BUG-TRACKER.md#b-152) A window smaller than the minimum | Open defect | On Windows above 100 %. Every page still scrolls | Low | When dragged that small | Make it larger |
 | [B-383](../BETA-BUG-TRACKER.md#b-383) Tab passes over one card | Open defect | On a long page of Settings, going round | Low | Every round | Arrow keys, Shift+Tab |
+| [B-390](../BETA-BUG-TRACKER.md#b-390) The last entry of the navigation is cut | Open defect | On a small tablet on its side, Profiles is half out of sight | Low | Always, on such a tablet | Draw the navigation up, or turn the tablet |
 | [B-229](../BETA-BUG-TRACKER.md#b-229) Search may offer a genre Home already has | Deferred | Only until Home was opened once | Low | Rare | — |
 
 ### Seen once or not again

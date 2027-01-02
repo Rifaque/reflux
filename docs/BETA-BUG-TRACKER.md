@@ -53,14 +53,14 @@
 
 As of 2027-01-02, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-390.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-391.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android fixed and measured on a Fire TV, a phone and a tablet still owed) |
 | Open, the behaviour confirmed | [B-152](#b-152), [B-200](#b-200) (fixed in part, a limitation remains), B-229, B-230, B-237, B-280, B-281, B-298 |
 | Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103, B-174, B-303 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
-| Beta 6, 2027-01-02 | Verified (Linux VM): [B-382](#b-382). Fixed: [B-384](#b-384), [B-388](#b-388). Implemented: [B-385](#b-385) to [B-387](#b-387), [B-389](#b-389). Open, Low: [B-383](#b-383) |
+| Beta 6, 2027-01-02 | Verified (Linux VM): [B-382](#b-382). Fixed: [B-384](#b-384), [B-388](#b-388). Implemented: [B-385](#b-385) to [B-387](#b-387), [B-389](#b-389). Open, Low: [B-383](#b-383), [B-390](#b-390) |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358) |
 | Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). A check put right: [B-373](#b-373) |
@@ -7313,5 +7313,16 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `UpdateControllerTest`, `UpdatesUiTest`, `UpdateDownloadsTest`, `PortableUpdateTest`, `SetupCommandTest`; [each way of installing in a VM](release/UPDATES.md#what-was-tried).
 - **Not verified:** a physical computer; the real feed, which is not signed yet; Setup's new sentence about another program.
 - **Status:** Implemented (automated, VM) · **Last updated:** 2027-01-02
+
+<a id="b-390"></a>
+### B-390: On a small tablet on its side, the navigation's last entry is cut by the screen's edge
+
+- **Kind:** Bug (layout) · **Platforms:** Android tablets about 600 dp high on their side · **Priority:** proposed Low
+- **Found:** 2027-01-02, while the store pictures were made (tablet emulator at 1920 × 1200, 320 dpi: 960 × 600 dp).
+- **What happens:** the rail's eight entries with their names are a little higher than the screen. Of the last one, Profiles, only the top of its icon is in sight, without its name.
+- **Way round:** draw the rail up, or go down with a keyboard or a controller: it comes into sight whole and works. Upright, and on a larger tablet, all of them fit.
+- **Cause:** the rail scrolls when it has more than fits ([AC-SRC-01-3](product/FEATURES.md)), which was meant for many pinned places. Here the entries every profile has are already too many, and nothing says that there is more.
+- **Fix:** not made; closer entries on a low screen would do.
+- **Status:** Open · **Last updated:** 2027-01-02
 
 The next free ID is in the [current status](#current-status).
