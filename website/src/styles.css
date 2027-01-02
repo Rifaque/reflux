@@ -313,6 +313,7 @@ dd { margin: 0; color: var(--text-2); }
 .legal li { margin: 0.6rem 0; }
 .legal li::marker { color: var(--text-3); }
 .legal > table { display: block; overflow-x: auto; max-width: 60rem; border-collapse: collapse; border-top: 1px solid var(--line-strong); margin: 1.5rem 0; font-size: 0.95rem; }
+@media (max-width: 61.99rem) { .legal > table { max-width: none; margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); padding: 0 var(--gutter); } }
 .legal th, .legal td { text-align: left; vertical-align: top; padding: 0.75rem 1.5rem 0.75rem 0; border-bottom: 1px solid var(--line); color: var(--text-2); min-width: 8rem; }
 .legal thead th { color: var(--text-3); font-weight: 600; font-size: 0.9rem; }
 @media (min-width: 62rem) { .legal > :not(.page-head) { margin-left: calc((100% - 4rem) * 5 / 13 + 4rem); } }

@@ -55,6 +55,9 @@ button, input { font-family: inherit; letter-spacing: inherit; }
 /* A choice: tabs as a row of pills, and one panel at a time once the script can change it. */
 .choice-tabs { display: none; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: 0 -4px clamp(0.85rem, 2vw, 1.25rem); overscroll-behavior-x: contain; }
 .choice-tabs::-webkit-scrollbar { display: none; }
+/* On a phone or a tablet a row that scrolls goes to both edges of the screen, and begins where the text does. Tabs inside a card stay in it. */
+@media (max-width: 61.99rem) { .choice:not(.parts, .by-platform) > .choice-tabs { --bleed: calc(50vw - 50%); margin-left: calc(-1 * var(--bleed)); margin-right: calc(-1 * var(--bleed)); padding-left: var(--bleed); padding-right: var(--bleed); scroll-padding: 0 var(--gutter); } }
+@media (max-width: 83.99rem) { .choice.road:not(.parts) > .choice-tabs { --bleed: calc(50vw - 50%); margin-left: calc(-1 * var(--bleed)); margin-right: calc(-1 * var(--bleed)); padding-left: var(--bleed); padding-right: var(--bleed); scroll-padding: 0 var(--gutter); } }
 html.js .choice-tabs { display: flex; }
 .choice-tabs button { flex: none; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; padding: 0 1.15rem; border: 0; border-radius: 999px; background: rgba(185, 205, 248, 0.09); color: var(--text-2); font: inherit; font-size: 0.95rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background var(--t-feedback), color var(--t-feedback), transform var(--t-feedback); }
 .choice-tabs button:hover { color: var(--text); background: rgba(185, 205, 248, 0.17); }
