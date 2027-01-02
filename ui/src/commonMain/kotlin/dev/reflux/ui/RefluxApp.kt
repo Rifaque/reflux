@@ -1347,7 +1347,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
 }
 
 /** What a destination is called, and how it is drawn in the navigation. */
-private fun label(app: AppState, destination: Destination.Section): String = when (destination) {
+internal fun label(app: AppState, destination: Destination.Section): String = when (destination) {
     is Destination.Pinned -> app.pins.firstOrNull { it.destination == destination }?.let { app.pins.shownName(it) }.orEmpty()
     Destination.Home -> "Home"
     Destination.Movies -> "Movies"
@@ -1643,12 +1643,15 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
             // With six pinned places a short window, or a television, has more destinations than height: the list scrolls under
             // Reflux's name, and what has focus is brought into sight (AC-SRC-01-3). Where there is room the utility area keeps the foot.
             // The ring's room at its head is taken from the space under the name, so the destinations keep their places.
-            val gap = if (style == NavigationStyle.SIDEBAR || television) 4.dp else 6.dp
+            // On a tablet too low for a rail of its places they stand closer, so that the last is not cut by the screen's edge (B-390).
+            val close = style == NavigationStyle.RAIL && with(LocalDensity.current) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() } -
+                bars.top - bars.bottom < RAIL_AROUND + (RAIL_ROW + 6.dp) * shownDestinations.size
+            val gap = if (close) 2.dp else if (style == NavigationStyle.SIDEBAR || television) 4.dp else 6.dp
             val scroll = rememberScrollState()
             Box(Modifier.weight(1f).then(if (compact) Modifier else Modifier.goesUnder(scroll)).reachingUp(if (compact) RailRingRoom else RailRingRoom - gap).focusRoom(vertical = FocusRoom - RailRingRoom)) { RailScroll { Column(
                 Modifier.fillMaxSize().semantics { testTag = NAVIGATION_RAIL }.verticalScroll(scroll).padding(vertical = FocusRoom)
                     // Where the viewer is: one lit shape with a bar at its leading edge, which travels between destinations.
-                    .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact, barAt = RAIL_ICON_CENTRE.takeIf { style == NavigationStyle.RAIL }),
+                    .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact, barAt = ((if (close) RAIL_TOP_CLOSE else RAIL_TOP) + RAIL_ICON / 2).takeIf { style == NavigationStyle.RAIL }),
                 verticalArrangement = Arrangement.spacedBy(gap),
                 horizontalAlignment = if (sidebar || wide) Alignment.Start else Alignment.CenterHorizontally,
             ) {
@@ -1684,6 +1687,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                             } else Modifier),
                         Modifier.selectionPlace(track, destination),
                         viewer,
+                        close = close,
                         unfolded = if (sidebar) unfolded else null,
                         spoken = pinned?.spokenName(),
                         drawn = pinned?.let { place -> { size, tint -> dev.reflux.ui.screens.PinGlyph(app, place, size, tint, marksAway = true) } },
@@ -1803,6 +1807,8 @@ private fun NavigationItem(
     icon: Icon, label: String, selected: Boolean, shown: NavigationLabel, busy: Boolean, modifier: Modifier = Modifier, place: Modifier = Modifier, viewer: Profile? = null,
     /** Its name for a screen reader, where that is more than [label]: what kind of place it is, and whose. */
     spoken: String? = null,
+    /** In a rail, closer to its neighbours: there is no height for more. */
+    close: Boolean = false,
     /** In a sidebar, how far it is open (0 to 1): its icon keeps its place while the edge passes over the name. */
     unfolded: (() -> Float)? = null,
     /** Drawn in place of [icon], at a size and in a tint: a pinned place's own picture. */
@@ -1886,9 +1892,9 @@ private fun NavigationItem(
             }
         } else {
             Column(
-                background.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = RAIL_TOP),
+                background.fillMaxWidth().heightIn(min = if (close) RAIL_ROW_CLOSE else RAIL_ROW).padding(vertical = if (close) RAIL_TOP_CLOSE else RAIL_TOP),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(if (close) 2.dp else 4.dp, Alignment.CenterVertically),
             ) {
                 Box(Modifier.size(RAIL_ICON), contentAlignment = Alignment.Center) { if (viewer != null) ProfileMark(viewer, RAIL_ICON, lit = selected) else if (drawn != null) drawn(RAIL_ICON, tint) else NavigationIcon(icon, RAIL_ICON, tint, moving); if (busy) BusyDot() }
                 // The rail is as wide as its longest name at the viewer's text size (railNameWidth), so this is whole.
@@ -1984,7 +1990,12 @@ private val SIDE_PANEL_MOST = 380.dp
 /** A rail's icon, over its name, and how far down the row its middle is: the mark of where the viewer is stands beside it, clear of the name. */
 private val RAIL_ICON = 22.dp
 private val RAIL_TOP = 8.dp
-private val RAIL_ICON_CENTRE = RAIL_TOP + RAIL_ICON / 2
+private val RAIL_ROW = 56.dp
+private val RAIL_ROW_CLOSE = 48.dp
+private val RAIL_TOP_CLOSE = 4.dp
+
+/** What a tablet's rail needs besides its entries: its own margins, Reflux's mark over them, and the line before the utility area. */
+private val RAIL_AROUND = 110.dp
 
 /** The ring of what is on its way, a little larger than the icon it takes the place of, and the arrow in it. */
 private val DOWNLOAD_RING_SIZE = 26.dp

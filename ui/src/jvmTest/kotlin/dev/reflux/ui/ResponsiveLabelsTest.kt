@@ -5,9 +5,13 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import dev.reflux.ui.components.CARD_CAPTION
 import dev.reflux.ui.state.Destination
 import kotlin.test.Test
@@ -89,6 +93,25 @@ class ResponsiveLabelsTest {
             }
         }
         return failures
+    }
+
+    /** B-390: what every profile has in its navigation is there whole, on a tablet too low for it at its usual distance as on any other. */
+    @Test
+    fun aLowTabletsRailShowsEveryPlaceWhole() {
+        for ((width, height) in listOf(960 to 600, 1024 to 700, 1100 to 800)) DownloadsWorld().let { world -> screen(world.world, world.platform, width, height, bars = SystemBars(top = 24.dp)) { app ->
+            with(world) { begin(app) }
+            runOnIdle { app.onSignal(dev.reflux.core.input.InputSignal.Touch) }
+            awaitText("Recently Added")
+            val rail = onNodeWithTag(NAVIGATION_RAIL, useUnmergedTree = true).fetchSemanticsNode()
+            val places = app.navigationDestinations.map { place -> onNode(hasText(label(app, place)) and hasAnyAncestor(hasTestTag(NAVIGATION_RAIL))).fetchSemanticsNode() }
+            assertEquals(8, places.size)
+            for (place in places) {
+                assertEquals(place.size.height.toFloat(), place.boundsInRoot.height, 1f, "$width x $height: $place is not cut")
+                assertTrue(place.size.height >= 48, "$width x $height: room for a finger")
+            }
+            assertTrue(places.last().boundsInRoot.bottom <= rail.boundsInRoot.bottom, "$width x $height")
+            save("rail-$width-$height")
+        } }
     }
 
     @Test
