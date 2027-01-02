@@ -5739,6 +5739,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `test_inno_setup.py`. An uninstall in the Windows VM with the setup of `5102548c`: the key was there before and is gone after.
 - **Status:** Verified (Windows VM) · **Last updated:** 2026-12-23
 
+<a id="b-251"></a>
 ### B-251: On the Fire TV, playback can stay paused after a start, a seek or near the end
 
 - **Kind:** Bug, playback · **Platforms:** Fire TV Stick 4K Plus; others not known · **Priority:** High; does not hold back Beta 4 (D-97), first in Beta 5
@@ -7349,9 +7350,12 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug (playback) · **Platforms:** Android phone; others not tried · **Priority:** proposed Medium
 - **Found:** 2027-01-02, after earbuds left and came back during a measurement: the picture was 3.6 to 7.5 s from the sound's clock.
 - **Reproduced (physical, simulated):** the sound sent from the loudspeaker to the earpiece and back, paused and while playing. Each time the clock was 3.2 to 4.1 s further than it should be. With a small film the picture goes along at once; with a 4K film it needed several seconds to catch up. **The same without the changes for B-139 and B-391.**
-- **Cause, as far as is known:** Android makes the output anew on the other device, and the four seconds it held are gone. That these seconds are not heard is concluded, not recorded.
+- **Cause:** two things together.
+  1. When the output changes, Android makes the sound track anew on the other device, throws away what the old one still held and counts it as played (`AudioTrack::restoreTrack_l`: `mPosition = mReleased`). The engine takes that counter for its clock and has nothing that notices.
+  2. The buffer holds four seconds. Since the device's own output changes the speed (B-365), Media3 makes the buffer large enough for its highest speed, eight times: 0.5 s × 8. Reflux offers no more than twice.
+- **Measured (Android 16 emulator, 2027-01-02):** within 3 to 23 ms of the change the counter of played sound went from its place to the end of what was written: +4,000 ms; +500 ms with B-365's setting off, as in Beta 5; +1,000 ms with a highest speed of two. The emulator could not open the second output, so this shows the counter's jump and not the playback after it. The jump on the phone is as long as the buffer. Beta 5 itself was not measured, and that the lost seconds are not heard follows from Android's source; it was not recorded.
 - **Way round:** jump back ten seconds.
-- **Fix:** not made; to begin again from the place the sound had reached would do. It changes playback, so it waits for the developer's word.
-- **Status:** Open · **Last updated:** 2027-01-02
+- **Fix:** proposed, not made: a buffer for twice the speed, and, when the track has been made anew, going back to the place the sound had reached. It changes playback, so it waits for the developer's word.
+- **Status:** Open, cause found · **Last updated:** 2027-01-02
 
 The next free ID is in the [current status](#current-status).
