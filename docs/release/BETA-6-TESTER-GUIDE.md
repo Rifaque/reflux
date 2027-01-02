@@ -89,7 +89,7 @@ One text for everyone. Send it once the store it speaks of has Beta 6; for Windo
 | Windows 10 or 11, 64-bit | [Download](https://reflux.rsxdevelops.dev/download#windows). Windows may warn, as Reflux is not signed by a publisher |
 | Linux, 64-bit x86 | [Download](https://reflux.rsxdevelops.dev/download#linux): Reflux Setup, the command, or the archive |
 
-Beta 5 on Windows and Linux does not update itself: Beta 6 is downloaded once. From then on Reflux says when there is a newer one and installs it when asked.
+Beta 5 on Windows and Linux does not update itself: Beta 6 is downloaded once. It cannot update itself yet either; new versions are on the website.
 
 Known problems, and what to try: [the notes](BETA-NOTES.md#beta-6-090-beta6-2-january-2027). What to write in a report: [Beta 5's guide](BETA-5-TESTER-GUIDE.md#reporting-a-problem).
 

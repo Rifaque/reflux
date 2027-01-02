@@ -14,7 +14,6 @@ What's new in each beta, written for the people testing it. The complete list of
 - **Downloads carry on after a break,** say about how long is left, and each title says where its download stands.
 - **One clear outline** shows what is selected with a remote, a controller or the keyboard.
 - **The player** is smaller and lower, and its lists stay in their panel.
-- **Windows and Linux: updates from inside Reflux.** It looks when it starts and once a day. It downloads and installs only when you ask.
 - **Android: sound and picture go on together after a pause,** and headphones that go or come no longer make the film jump. Android 17: Reflux asks before it reaches your home network.
 
 ### What to try
@@ -30,7 +29,7 @@ What's new in each beta, written for the people testing it. The complete list of
 
 ### Known issues
 
-- **Windows and Linux:** Beta 5 and earlier do not update themselves. Download Beta 6 once. From then on Reflux can do it. Until its list of releases is on the website, "Check for updates" says that it found none.
+- **Windows and Linux:** Reflux cannot update itself yet. It looks for a newer version and finds none until the list of releases is on the website. Download new versions there.
 - **Android and Fire TV:** a download whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts and when it plays. When streaming, a Jellyfin server converts the sound; Reflux does not ask Plex to.
 - **Fire TV:** the first way down through Home after a start, and a change of page, can still lag a little. With some stereo Dolby Digital Plus sound, a jump into a film's last seconds ends it.
 - **Linux:** Reflux crashed twice in testing as it was closing. Orca cannot read Reflux. Under niri a new window takes keys after the first click. One tester saw playback slow down with the sound ahead: one cause is fixed, and we do not know whether it was that one.

@@ -32,7 +32,7 @@ STAGE = alpha | beta | rc        N = 1..29
 
 The alpha and beta builds share one line (`0.9.0`), and the release candidates are pre-releases of the version they lead to (`1.0.0-rc.N`, decided 2026-12-09), so every build from the first alpha to 1.0 orders correctly in both stores, in Windows Setup and in package managers: `0.9.0-beta.3` (90033) < `0.9.0-beta.4` (90035; 90034 was a signed candidate that was not published) < `1.0.0-rc.1` (1000061) < `1.0.0` (1000099).
 
-**The version declared is `0.9.0-beta.6`** (ordered 2027-01-02; with the step left at 3 its `versionCode` is 90039). It is not released, and no package has been given that number yet. `0.9.0-beta.5` before it was ordered and released on 2026-12-26 (`versionCode` 90038, since 90035 to 90037 were Beta 4's). `0.9.0-beta.4` before it was decided on 2026-12-13 and released on 2026-12-24. The source declared `1.0.0-rc.1` from 2026-12-11 until 2026-12-13, but that version was never tagged or given to anyone outside the project, so it was not used up. Going back to the beta line is therefore not a reuse or a published downgrade. Two consequences: a private test install of `1.0.0-rc.1` must be removed before a Beta 4 build is installed over it, because its number is higher; and the changelog's `1.0.0-rc.1` section, never released, became Beta 4's. Until Beta 4 is tagged, what is made for it goes into that section, and the date in its heading is set again on the day it is released.
+**The version declared is `0.9.0-beta.6`** (ordered and released for Windows and Linux on 2027-01-02; with the step left at 3 its `versionCode` is 90039). `0.9.0-beta.5` before it was ordered and released on 2026-12-26 (`versionCode` 90038, since 90035 to 90037 were Beta 4's). `0.9.0-beta.4` before it was decided on 2026-12-13 and released on 2026-12-24. The source declared `1.0.0-rc.1` from 2026-12-11 until 2026-12-13, but that version was never tagged or given to anyone outside the project, so it was not used up. Going back to the beta line is therefore not a reuse or a published downgrade. Two consequences: a private test install of `1.0.0-rc.1` must be removed before a Beta 4 build is installed over it, because its number is higher; and the changelog's `1.0.0-rc.1` section, never released, became Beta 4's. Until Beta 4 is tagged, what is made for it goes into that section, and the date in its heading is set again on the day it is released.
 
 ## SemVer rules after 1.0
 
@@ -46,7 +46,17 @@ The alpha and beta builds share one line (`0.9.0`), and the release candidates a
 - A hotfix is a PATCH release made from the tag of the release it fixes, on a branch named `hotfix/<version>` (`hotfix/1.0.1`).
 - Only the fix goes on it; the fix is also brought to the main line (cherry-pick or merge) in the same session.
 - A hotfix to a beta or release candidate is not a patch: it is the next `beta.N` or `rc.N`.
-- A version, once given to anyone outside CI, is never rebuilt with different contents. Fix it with the next number. The one exception is an Android package replaced within Google Play's closed test (D-99, D-104, below).
+- A version, once given to anyone outside CI, is never rebuilt with different contents. Fix it with the next number. There are two exceptions: an Android package replaced within Google Play's closed test (D-99, D-104, below), and [a second build](#a-second-build) the developer has ordered.
+
+### A second build
+
+A version can be built again for the desktop, by the developer's decision for that version alone. So far only `0.9.0-beta.6` ([why](../decisions/DECISIONS.md#2027-01-02--beta-6-is-built-a-second-time-with-new-update-keys)). Nothing of the first build is changed, moved or taken away:
+
+- `reflux.release.revision=2` in `gradle.properties` declares it. Without the line a source makes the first build. The version, and every file's name, stay the same.
+- Its tag is `v<version>-r2`, on its own commit, and its GitHub release is that tag's. Its record is `release/published/<version>-r2.json`, with `"revision": 2`.
+- The website and the signed list of releases offer the newest build of a version only.
+- `reflux.android.versionCodeStep` goes up by one, since the run signs Android packages too and a number is never used twice.
+- Two builds of one version are told apart by the commit in Settings, About, by the release they came from, and by their SHA-256. Reflux offers no update between them, and Setup calls the second "already installed": a person chooses **Reinstall**.
 
 ## Android `versionCode`
 
@@ -108,7 +118,7 @@ A version is one chain, never retyped: `reflux.version` → the `release: <versi
 1. Read this document before changing `reflux.version`, `CHANGELOG.md` headings, Git tags, store listings, package metadata, or anything that computes a version.
 2. Do not change `reflux.version` unless the user explicitly asks for a build or release to be cut. Ordinary development never changes it, including when a milestone is completed; say in the report that a new `alpha.N` would be due instead.
 3. Never type a `versionCode` or a desktop package version by hand; change `reflux.version` and let the build compute them.
-4. Never reuse a version or a `versionCode`, and never rebuild a publicly published version with different contents.
+4. Never reuse a version or a `versionCode`, and never rebuild a publicly published version with different contents, but for [a second build](#a-second-build) the developer has ordered.
 5. Do add user-visible changes to `CHANGELOG.md` under `Unreleased` as part of the change that makes them.
 6. Do not create, move, or push tags, and do not push branches, unless the user explicitly asks.
 7. Make a promotion its own `release: <version>` commit containing only the version and changelog changes.

@@ -11,7 +11,7 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 | Download, check, hand-over and return (Beta 6) | Implemented for Windows Setup, the Windows zip, Reflux Setup for Linux and the Linux archive; each tried in a VM ([results](#what-was-tried)) |
 | `tools/release/release_feed.py` (build, sign, check), `check_update_keys.py` | Implemented and tested with keys made in temporary folders |
 | The parts together: feed built from records, signed, served, checked by the application, offered, refused, withdrawn | Tested as one flow with keys made in a temporary folder and a local web server (`UpdateFlowTest`). This says nothing about the real keys |
-| The update keys | Made by the developer on 2026-12-22, who holds the private halves (D-87). The two public keys are in `ReleaseKeys.kt` and pass `:core:verifyReleaseKeys`. **No feed has been signed with them yet** |
+| The update keys | **Being replaced.** The pair of 2026-12-22 (ids `d92399d7`, `a4dd47fa`) cannot sign: both passphrases are lost, and no feed was ever signed with it. The published `v0.9.0-beta.6` holds its public halves and so can believe no feed. The new pair goes into Beta 6's second build ([decision](../decisions/DECISIONS.md#2027-01-02--beta-6-is-built-a-second-time-with-new-update-keys)) |
 | The file on the website | Designed below, **not published** |
 | Windows signing | Not decided (D-41, WIN-02); nothing here depends on it |
 
@@ -23,7 +23,7 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 | Mechanism | Ed25519, a detached signature over the file's bytes, verified with the JDK | `Ed25519Verifier.kt`; `release_feed.py`, `sign` |
 | Platforms | Windows and Linux, every install kind. Android builds read no feed and are given no key | `DesktopUpdates.kt`; `AndroidPlatform.kt` (`UpdateSupport`) |
 | One identity or several | One feed and one pair of keys, `CURRENT` and `NEXT`, for all desktop platforms; either one is believed | `ReleaseKeys.kt`; `TrustedKeys` in `FeedVerifier.kt` |
-| Do they exist | Yes, since 2026-12-22. Only their public halves are in the repository | `ReleaseKeys.kt`, `CURRENT`, `NEXT` |
+| Do they exist | A pair of 2026-12-22 whose passphrases are lost; its replacement is being made (Status) | `ReleaseKeys.kt`, `CURRENT`, `NEXT` |
 | Is the public key embedded | Yes, compiled in from `ReleaseKeys`; it is never downloaded or configured at run time | `ReleaseKeys.trusted` |
 | Is the private key needed to build or run | Neither. Only to sign a finished `releases.json`, on an offline computer | `release_feed.py sign --key` |
 | Rotation | Yes, to the second built-in key; limits below ("Changing and losing keys") | `FeedVerifierTest.aChangeOfKeyWorksWithBothKeysBuiltIn` |
@@ -143,22 +143,21 @@ Two packages with different versions and one throwaway key show the whole way wi
 
 PowerShell, with the OpenSSL that Git for Windows brings and Python 3. Steps 1 to 3 and 6 run on a computer that is offline and builds nothing, with a copy of the repository; `$repo` is its folder. No private key, passphrase or copy of either goes into the repository, CI, an environment variable, a chat, a log or a cloud drive.
 
-1. Make two keys, each with its own passphrase (kept in a password manager or on paper):
+1. Make two keys, each with its own passphrase. **Save each passphrase in the password manager before the key is made**, and keep it as long as the key is in use: without it the key can never sign again.
    ```powershell
    $env:PATH = "C:\Program Files\Git\mingw64\bin;$env:PATH"
-   openssl genpkey -algorithm ED25519 -aes-256-cbc -out reflux-update-1.pem
-   openssl genpkey -algorithm ED25519 -aes-256-cbc -out reflux-update-2.pem
-   openssl pkey -in reflux-update-1.pem -pubout -out reflux-update-1.pub.pem
-   openssl pkey -in reflux-update-2.pem -pubout -out reflux-update-2.pub.pem
+   python -I $repo\tools\release\release_feed.py make reflux-update-3.pem
+   python -I $repo\tools\release\release_feed.py make reflux-update-4.pem
    ```
-2. Check the public halves and print the two lines: `python -I $repo\tools\release\check_update_keys.py reflux-update-1.pub.pem reflux-update-2.pub.pem`
-3. Keep two offline copies of each private key, on separate media in separate places, the second key apart from the first. Then remove the working copies.
+   It asks twice and shows nothing; the second time the passphrase is copied afresh from the password manager. A key is kept only if it opens, signs and verifies. `NAME.pub.pem` and `NAME.proof` are public.
+2. Check the public halves and print the two lines: `python -I $repo\tools\release\check_update_keys.py reflux-update-3.pub.pem reflux-update-4.pub.pem`
+3. Keep two offline copies of each private key, on separate media in separate places, the second key apart from the first. **Open every copy:** `release_feed.py prove <copy>`. A copy that was never opened does not count. Then remove the working copies.
 4. On the development computer, replace the `CURRENT` and `NEXT` lines in `core/src/commonMain/kotlin/dev/reflux/core/update/ReleaseKeys.kt` with the two printed lines (public, safe to carry and commit).
 5. `.\gradlew :core:verifyReleaseKeys` must pass. Commit, and build the release from that commit.
 6. Sign the feed. After publication and its record: `python -I tools\release\release_feed.py build --out build\feed`; carry `build\feed\releases.json` to the offline computer; there, in PowerShell (not the Git Bash window, where the passphrase prompt may not work):
    ```powershell
    $env:PATH = "C:\Program Files\Git\mingw64\bin;$env:PATH"
-   python -I $repo\tools\release\release_feed.py sign releases.json --key E:\reflux-update-1.pem
+   python -I $repo\tools\release\release_feed.py sign releases.json --key E:\reflux-update-3.pem
    ```
 7. Carry `releases.json.sig` back beside the file and verify it against the built-in keys: `python -I tools\release\release_feed.py check build\feed\releases.json --signature build\feed\releases.json.sig`. Publish the pair only on `ok`.
 8. Sign again before `validUntil` (120 days), release or not: an expired file is not believed.
@@ -168,13 +167,15 @@ PowerShell, with the OpenSSL that Git for Windows brings and Python 3. Steps 1 t
 ## Changing and losing keys
 
 - **Changing.** Ship a build whose `CURRENT` is the second key and whose `NEXT` is a new third one, and sign with the second from then on. A file carries one signature, so builds older than that change stop believing anything once the third key signs: they show no notice, and their owners learn of new versions from the website.
+- **A lost passphrase is a lost key.** Nothing recovers it, and the file alone is worth nothing. Once a year, and before every release, open both keys and a copy of each with `release_feed.py prove`.
 - **One key lost.** Sign with the other, and ship a build that replaces the lost one.
 - **One key exposed.** The same, but there is no revocation: installations already out trust the exposed key until they are updated. Whoever holds it and can also serve the website's file could point them at another download.
-- **Both lost.** No feed is believed by existing builds. People are told through the website and the stores; a new build carries new keys.
+- **Both lost.** No feed is believed by existing builds. People are told through the website and the stores; a new build carries new keys, and a feed signed with them is published only after that build. To older builds such a feed says "not signed by a key Reflux trusts", where no feed at all says that the website answered with status 404. This happened on 2027-01-02.
+- **Checking a signature without the tool:** the third word of `releases.json.sig`, decoded from base64, is the signature. `openssl pkeyutl -verify -pubin -inkey reflux-update-3.pub.pem -rawin -in releases.json -sigfile <that>`.
 
 ## What remains
 
-- The first signed file (steps 6 and 7). Beta 6 is published and recorded since 2027-01-02, and the unsigned file is built from its record and passes `release_feed.py check`. Both built-in keys were read from the published Windows and Linux packages: they are the developer's two public keys, and the first (id `d92399d7`) is the one to sign with. Until then a check finds no file and says so.
+- **New keys, then the first signed file,** in this order: the new pair is made, proved and backed up; it is built in; Beta 6's second build is checked and published; the feed is made from its record and signed (steps 6 and 7); the feed is checked in that build on Windows and Linux; it goes to the website. Until then a check finds no file and says so.
 - Publishing the file: the signed pair is put in `release/feed/` (`releases.json`, `releases.json.sig`) at release time; the website build (`scripts/release-data.mjs`) runs `release_feed.py check` against the records and the advisories and stops on any problem, then serves the pair as `/releases/` (AC-UPD-01-2, `release-data.test.mjs`). Without a feed there, none is served.
 - Windows signing (WIN-02, D-41, D-87).
 - **An update from a published build with the real feed.** Beta 6 is the first version that can update itself, so the first real one is from Beta 6 to what follows it. Beta 4 and Beta 5 only link to the download.
