@@ -197,10 +197,6 @@ internal object HomeRules {
             )
     }
 
-    /** [genres] for a profile whose viewing is [finished]: what the search offer guesses before Home has been made. */
-    fun genres(finished: List<LibraryEntry>, films: List<LibraryEntry>, count: Int, fromViewing: Int = 2): Pair<List<String>, Set<String>> =
-        genres(Taste.of(finished.filter { it.watched }, now = 0L), films, count, fromViewing)
-
     /** Favorites not finished, in the order they were marked. */
     fun unwatchedFavorites(favorites: List<LibraryEntry>): List<LibraryEntry> = favorites.filter { !it.watched }
 

@@ -49,7 +49,7 @@ private const val HOME_GENRE_MINIMUM = 4
  *
  * Each suggestion is asked of the same reading before it is offered, so none leads to nothing.
  */
-fun SmartReading.searchOffer(movies: Boolean = true, shows: Boolean = true, onHome: Set<String> = homeGenreRows(this.movies)): SearchOffer {
+fun SmartReading.searchOffer(movies: Boolean = true, shows: Boolean = true, onHome: Set<String> = homeGenreRows()): SearchOffer {
     val entries = buildList {
         if (movies) addAll(this@searchOffer.movies)
         if (shows) addAll(this@searchOffer.shows)
@@ -101,14 +101,14 @@ fun <T> turn(pool: List<T>, day: Long, viewer: String): List<T> {
 }
 
 /**
- * The genres Home would make a row for, by Home's own rule ([HomeRules.genres]: those of what was finished first, then the
+ * The genres Home would make a row for, by Home's own rule ([HomeRules.genres]: those of the profile's [Taste] first, then the
  * library's most common), each with at least [HOME_GENRE_MINIMUM] films. Used only before Home has been made for the profile;
  * after that [Library.genresOnHome] says what it did show, as Home may leave a row out among the others.
  */
-fun homeGenreRows(movies: List<LibraryEntry>): Set<String> {
+fun SmartReading.homeGenreRows(): Set<String> {
     val count = movies.flatMap { it.metadata?.genres.orEmpty() }.groupingBy { it }.eachCount()
-    return HomeRules.genres(movies.filter { it.watched }, movies, count = HOME_GENRE_ROWS).first.filter { (count[it] ?: 0) >= HOME_GENRE_MINIMUM }.toSet()
+    return HomeRules.genres(Taste.of(movies + shows, now), movies, count = HOME_GENRE_ROWS).first.filter { (count[it] ?: 0) >= HOME_GENRE_MINIMUM }.toSet()
 }
 
 /** The genre rows Home last showed the active profile, or by its rule when Home has not been made since Reflux opened. */
-fun Library.genresOnHome(reading: SmartReading): Set<String> = genresOnHome.value[activeProfile().value] ?: homeGenreRows(reading.movies)
+fun Library.genresOnHome(reading: SmartReading): Set<String> = genresOnHome.value[activeProfile().value] ?: reading.homeGenreRows()

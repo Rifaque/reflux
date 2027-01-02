@@ -79,6 +79,16 @@ class HomeTasteTest {
         assertTrue(rows.flatMap { it.entries }.none { it.item.title in finished }, "AC-HOME-10-2: ${rows.map { r -> r.id to r.entries.map { it.item.title } }}")
     }
 
+    /** B-229: what Search takes for Home's genres before Home was read is what Home then shows, for a viewer who only started something. */
+    @Test
+    fun searchKnowsHomesGenresBeforeHomeIsMade() = runTest {
+        shelves()
+        listOf("Comedy 0", "Comedy 1", "Comedy 2").forEach { library.stopped(film(it), 600_000, 6_000_000) }
+        val guessed = library.smartReading().homeGenreRows()
+        assertEquals(guessed, library.genresOnHome(library.smartReading()))
+        assertEquals(genreRows().map { it.title }.toSet(), guessed)
+    }
+
     @Test
     fun aGenreOnlyStartedSaysSo() = runTest {
         shelves()

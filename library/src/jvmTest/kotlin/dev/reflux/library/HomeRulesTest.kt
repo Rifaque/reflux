@@ -202,10 +202,10 @@ class HomeRulesTest {
     fun genresOfWhatTheViewerFinishedComeBeforeTheLibrarysOwn() {
         val finished = listOf(film("a", genres = listOf("Western"), watched = true), film("b", genres = listOf("Western", "War"), watched = true))
         val library = listOf("Drama", "Drama", "Drama", "Comedy", "Comedy", "Action").mapIndexed { i, g -> film("l$i", genres = listOf(g)) }
-        val (genres, own) = HomeRules.genres(finished, library, count = 4)
+        val (genres, own) = HomeRules.genres(Taste.of(finished, now = 0), library, count = 4)
         assertEquals(listOf("Western", "War", "Drama", "Comedy"), genres)
         assertEquals(setOf("Western", "War"), own)
-        assertEquals(emptyList(), HomeRules.genres(emptyList(), listOf(film("x")), count = 4).first, "a library without genres has no genre rows")
-        assertEquals(listOf("Drama", "Comedy", "Action"), HomeRules.genres(emptyList(), library, count = 4).first, "a new profile has the library's own")
+        assertEquals(emptyList(), HomeRules.genres(Taste.NONE, listOf(film("x")), count = 4).first, "a library without genres has no genre rows")
+        assertEquals(listOf("Drama", "Comedy", "Action"), HomeRules.genres(Taste.NONE, library, count = 4).first, "a new profile has the library's own")
     }
 }

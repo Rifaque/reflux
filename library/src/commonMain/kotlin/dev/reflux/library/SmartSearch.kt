@@ -36,6 +36,7 @@ class SmartReading internal constructor(private val library: Library, private va
     val movies: List<LibraryEntry> by lazy { library.movies() }
     val shows: List<LibraryEntry> by lazy { library.shows() }
     private val episodes: List<LibraryEntry> by lazy { library.episodeEntries() }
+    internal val now: Long = library.now()
     private val catalog by lazy { library.catalogFacts() }
 
     /** As [Library.smartSearch]. */
