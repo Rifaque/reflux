@@ -69,21 +69,41 @@ The [full description](../../release/store-listing.md) still holds and does not 
 
 The stores show Beta 3's pictures; Beta 5 brought no new ones. Since then the player, Home, Downloads and the outline of what is selected have changed. A new set is taken from the frozen interface or close to it, so that it does not show what 2 January still changes: phone, both tablets and Google TV from emulators, Fire TV from the physical stick, with the invented library. The website's pictures are drawn by `WebsiteScreensTest` from the same state. The stores do not ask for new pictures with an update, so they do not hold the release up.
 
-## Open issues: a proposal
+## What Beta 6 ships with
 
-For the developer's decision. "Defer" means a known issue of Beta 6.
+Every issue that is not closed, read from the [tracker](../BETA-BUG-TRACKER.md#current-status) on 2 January 2027. None is rated Blocker or Critical, none loses data, and **none stands against the release**. Severity is the tracker's, or a proposal where it has none.
 
-| Issue | Proposal | Why |
-| --- | --- | --- |
-| [B-371](../BETA-BUG-TRACKER.md#b-371) A subtitle line missing after a jump into it (Android) | Fixed on 2026-12-28 | Checked on a tablet and a Fire TV Stick |
-| [B-359](../BETA-BUG-TRACKER.md#b-359) A menu in the corner on a very busy computer | Fixed on 2026-12-28 | By automated tests |
-| [B-372](../BETA-BUG-TRACKER.md#b-372), [B-376](../BETA-BUG-TRACKER.md#b-376) Tests that failed now and then | Fixed on 2026-12-28 | One was a real fault, the other the test's |
-| [B-316](../BETA-BUG-TRACKER.md#b-316), [B-317](../BETA-BUG-TRACKER.md#b-317), [B-375](../BETA-BUG-TRACKER.md#b-375) Controller, volume bar, held trigger | A minute each by hand | Built, and seen only with simulated input |
-| [B-341](../BETA-BUG-TRACKER.md#b-341), [B-200](../BETA-BUG-TRACKER.md#b-200) What still lags on Fire TV | Defer | Much better than Beta 5; the rest is a larger work |
-| [B-139](../BETA-BUG-TRACKER.md#b-139) Sound ahead of the picture (Linux) | Defer | The case that could be reproduced is fixed; the tester's needs the tester |
-| [B-300](../BETA-BUG-TRACKER.md#b-300) A crash on Linux while closing | Defer | Twice in virtual machines, not at will; no data was lost |
-| [B-298](../BETA-BUG-TRACKER.md#b-298) A first click under niri | Defer | As far as is known not Reflux's own |
-| [B-383](../BETA-BUG-TRACKER.md#b-383) Tab leaves out a card that is scrolled away | Defer | The arrow keys and Shift+Tab reach it |
-| B-280, B-281 Screen readers on tablets and Linux | Defer to 1.0's work | Larger; not new |
-| [B-152](../BETA-BUG-TRACKER.md#b-152), B-174, B-229, B-230, B-237 | Defer | Known in Beta 5, low, with a way round |
-| B-206, B-231, B-240, B-252, B-257 and the others not reproduced | Leave open | Nothing to put right without a new sighting |
+### Fixed, a check still owed
+
+| Issue | Who notices, and what | Severity | How often | Way round | For the release |
+| --- | --- | --- | --- | --- | --- |
+| [B-139](../BETA-BUG-TRACKER.md#b-139) Sound ahead of the picture | After a pause on Android the picture came late. Fixed, and measured on a Fire TV (18 pauses). Where a computer decodes too slowly: fixed. What the first tester on Linux had is not known | High | After every pause, before the fix | Seek once | **Owed: a phone with a speaker and with Bluetooth, and a tablet.** If one fails, the layer is taken out again and the known issue stays |
+| [B-290](../BETA-BUG-TRACKER.md#b-290) Android 17 and the home network | Sources at home could not be reached until a permission was given. Reflux now asks | High | Everyone with Android 17 is asked once | The system's settings | Seen on a phone with a debug build. Owed: an update from the store, which only the release itself can show |
+| [B-326](../BETA-BUG-TRACKER.md#b-326) A sign-in that followed a redirect | Nobody is known to have met it | High (security) | Only with a server that sends the player elsewhere | — | Fixed; automated and on an emulator. No server that redirects is available |
+| [B-325](../BETA-BUG-TRACKER.md#b-325) A server's other address | Implemented; against a real server in a container | Medium | — | A new sign-in | Owed: over the internet |
+| [B-388](../BETA-BUG-TRACKER.md#b-388), [B-389](../BETA-BUG-TRACKER.md#b-389) Subtitle names; updates | [Updates](UPDATES.md#what-was-tried) were tried in virtual machines | Medium | — | The website's download | The first real update will be the one after Beta 6 |
+
+[B-382](../BETA-BUG-TRACKER.md#b-382) (a password asked for at the start on Linux) is **fixed and verified** in a virtual machine and is no longer open.
+
+### Open defects and known limitations
+
+| Issue | Kind | Who notices, and what | Severity | How often | Way round |
+| --- | --- | --- | --- | --- | --- |
+| [B-300](../BETA-BUG-TRACKER.md#b-300) A crash on Linux while closing | Open defect, not reproduced | Likely at the end of a session, when the display goes first. Nothing was lost | Medium | Twice, in virtual machines; not again in more than 200 attempts | Start again |
+| [B-298](../BETA-BUG-TRACKER.md#b-298) The first click under niri | Outside Reflux, as far as is known | A new window takes no keys until it is clicked. Any Java window does the same | Medium | Always, under niri only; not tried with Reflux itself | Click once |
+| [B-230](../BETA-BUG-TRACKER.md#b-230) A download without sound | Known limitation | A download whose sound the device cannot decode is silent. **Reflux says so before and at playback.** Decoders exist in the code and are left out of every release until their licence and patents are settled | Medium | Always, with such a file on such a device | Stream it from a server that converts, or choose another version |
+| [B-237](../BETA-BUG-TRACKER.md#b-237) A jump into the last seconds ends the film | Open defect, probably Fire OS | Only with quiet stereo E-AC-3 sent undecoded to the television. The end of the credits is missed; the film counts as watched | Low | Often in the last six seconds, never before | Do not jump there |
+| [B-200](../BETA-BUG-TRACKER.md#b-200) Late frames on a Fire TV Stick | Deferred | Changing pages is not quite even. Much better than in Beta 5; the rest means drawing Home in another way | Medium | Always, slightly | — |
+| [B-341](../BETA-BUG-TRACKER.md#b-341) Home when scrolled down on a Fire TV | Accepted by the developer | As above | High when found | Slight since its fixes | — |
+| [B-280](../BETA-BUG-TRACKER.md#b-280) TalkBack starts at the navigation | Known limitation, accessibility | On a tablet, or a phone on its side, a new page is read from "Home" on | Low | Always | Touch the page |
+| [B-281](../BETA-BUG-TRACKER.md#b-281) No screen reader on Linux | Platform limitation, accessibility | Orca sees nothing of Reflux. Said on the website | Medium | Always | Windows or Android |
+| [B-191](../BETA-BUG-TRACKER.md#b-191) HDR on Windows | Not verified | What an HDR display receives is not known, and Reflux claims nothing | Not rated | No such display is there | — |
+| [B-152](../BETA-BUG-TRACKER.md#b-152) A window smaller than the minimum | Open defect | On Windows above 100 %. Every page still scrolls | Low | When dragged that small | Make it larger |
+| [B-383](../BETA-BUG-TRACKER.md#b-383) Tab passes over one card | Open defect | On a long page of Settings, going round | Low | Every round | Arrow keys, Shift+Tab |
+| [B-229](../BETA-BUG-TRACKER.md#b-229) Search may offer a genre Home already has | Deferred | Only until Home was opened once | Low | Rare | — |
+
+### Seen once or not again
+
+Nothing to put right without a new sighting; none stops a release. Kept open or watched: B-015, B-081, B-094, B-096, B-101, B-130, B-135, B-148, B-149, B-161, B-164, B-165, B-202, B-215, B-231, B-240, B-252, B-257, B-283. Without the device that shows it: B-088. Measured and not urgent: B-006, B-022. Checks owed on equipment that is not there, or from earlier betas: B-183, B-185, B-203, B-205, B-207, B-208, B-219, B-220, B-225, B-251, B-285, B-293, B-084, B-142. Outside Reflux: B-121, B-122. Deferred: B-056, F-003, F-005; F-004 sends nothing, by design.
+
+**To be tried once by hand,** a minute each: [B-316](../BETA-BUG-TRACKER.md#b-316), [B-317](../BETA-BUG-TRACKER.md#b-317), [B-375](../BETA-BUG-TRACKER.md#b-375) (controller, volume bar, held trigger).

@@ -5038,6 +5038,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not verified:** an update over the published Beta 3 on a physical device.
 - **Status:** Fixed (automated, emulator) · **Last updated:** 2026-12-13
 
+<a id="b-191"></a>
 ### B-191: Windows: whether HDR is put out is not known
 
 - **Kind:** Technical investigation; not verified · **Platforms:** Windows
@@ -5468,6 +5469,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `PageMotionTest` 15 of 15, 3 of 3 runs; every relation now moves 0.0 px across and down where it should not, at 1440 and 412 wide. Windows development machine, toolkit tests.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-17
 
+<a id="b-229"></a>
 ### B-229: Before Home is made, Search can guess Home's genre rows differently
 
 - **Kind:** Found (inconsistency, by code review) · **Platforms:** All (shared)
@@ -5478,6 +5480,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix, when taken:** build the same `Taste` in `homeGenreRows` from the films (finished and started) and the shows, or make Search wait for Home's first reading. Deferred by the developer (2026-12-17): not part of H3.
 - **Status:** Open (deferred) · **Last updated:** 2026-12-17
 
+<a id="b-230"></a>
 ### B-230: A downloaded episode can play without sound where streaming it had sound
 
 - **Kind:** Reported (the developer, 2026-12-19: a downloaded episode fails to play, with an error about audio transcoding) · **Platforms:** Android (phone and tablet); possibly Fire TV and Google TV without a receiver
@@ -5586,6 +5589,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Verification (physical, 2026-12-20):** Nothing Phone (2a), Pad 7 and Fire TV Stick 4K Plus; a 60 s film that did not start before plays on the Pad 7. Not listened to by a person.
 - **Status:** Verified (physical), except by ear · **Last updated:** 2026-12-20
 
+<a id="b-237"></a>
 ### B-237: A seek into the last seconds of a film with stereo E-AC-3 can end it at once on the Fire TV
 
 - **Kind:** Found (`CodecMatrixOnDeviceTest` on the Fire TV, 2026-12-20) · **Platforms:** Fire TV Stick 4K Plus, where the television takes E-AC-3 undecoded · **Priority:** Low, provisional
@@ -6015,6 +6019,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `OfflineTest.aCopyPausedOrRemovedAsItsTurnComesIsNotMade`.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-23
 
+<a id="b-280"></a>
 ### B-280: With TalkBack, a page that opens is read from the navigation
 
 - **Kind:** Usability, accessibility · **Platforms:** Android tablets, and phones on their side, with a screen reader · **Priority:** Low
@@ -6024,6 +6029,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** none in Beta 4. Every task can be done.
 - **Status:** Open · **Last updated:** 2026-12-23
 
+<a id="b-281"></a>
 ### B-281: On Linux no screen reader can read Reflux
 
 - **Kind:** Limitation, accessibility · **Platforms:** Linux · **Priority:** Medium

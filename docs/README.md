@@ -42,7 +42,7 @@ One home for each fact; other documents link to it. **[ROADMAP.md](ROADMAP.md) i
 | Beta and release | [release/BETA.md](release/BETA.md) | The beta programme: builds, where the known issues are, what the beta must still prove for 1.0, beta operations, and where the records of closed versions are |
 | | [release/BETA-NOTES.md](release/BETA-NOTES.md) | What testers read about each beta |
 | | [release/BETA-5-TESTER-GUIDE.md](release/BETA-5-TESTER-GUIDE.md) | Beta 5: installing, known problems by platform, reporting a problem |
-| | [release/BETA-6-RELEASE.md](release/BETA-6-RELEASE.md) | Beta 6: the release as prepared: what could stop it, the day's order, the stores' texts, a proposal for the open issues |
+| | [release/BETA-6-RELEASE.md](release/BETA-6-RELEASE.md) | Beta 6: the release as prepared: what could stop it, the day's order, the stores' texts, what it ships with |
 | | [release/BETA-6-TESTER-GUIDE.md](release/BETA-6-TESTER-GUIDE.md) | Beta 6: finding testers, joining, and what they are asked; for use after the release |
 | | [release/BETA-6-DEVICE-CHECKS.md](release/BETA-6-DEVICE-CHECKS.md) | Beta 6 in development: what physical devices still have to show, telling the builds apart, reporting, and use until 1 January |
 | | [release/RELEASE.md](release/RELEASE.md) | The release process, platform matrix, signing, artifacts, checklists |
