@@ -61,14 +61,16 @@ const beta4 = [
   ['Subtitles your way', 'Size, height, colour, background, outline, and shadow, kept for each profile.'],
   ['Search that forgives', 'One mistake in a word of five letters or more still finds the title, after everything that matches as typed.'],
   ['New in your library', 'Notifications for new films and episodes, off until you turn them on, with quiet hours.'],
-  ['Updates on a computer', beta6Out ? 'Reflux tells you about a newer version and, when you say so, downloads and installs it. From a package manager or as a Flatpak, it is updated there.' : 'Windows and Linux can check for a newer Reflux, off until you turn it on. You download and install it yourself.'],
+  ['Updates on a computer', beta6Out ? 'Reflux tells you about a newer version and, when you say so, downloads and installs it. Reflux that came as a package is still updated by its package manager.' : 'Windows and Linux can check for a newer Reflux, off until you turn it on. You download and install it yourself.'],
   ['Steam', 'On Windows and Linux, Settings can add Reflux to your Steam library, for Big Picture mode and a Steam Deck.'],
 ]
 
 /** And Beta 5, in the same way. */
 const beta5 = [
   ['Take your downloads along', 'Export several copies to a folder of your choice, or share them with another app on Android. The copies in Reflux stay.'],
-  ['Volume and speed by finger', 'On a phone or a tablet, draw a finger up or down the right half of the picture for the volume, or hold it for double speed.'],
+  beta6Out
+    ? ['Volume by finger', 'On a phone or a tablet, draw a finger up or down the right half of the picture.']
+    : ['Volume and speed by finger', 'On a phone or a tablet, draw a finger up or down the right half of the picture for the volume, or hold it for double speed.'],
   ['One Setup', 'On Windows and Linux, Reflux Setup installs, updates, repairs and removes Reflux, in a window or with one command.'],
 ]
 
@@ -76,7 +78,10 @@ const beta5 = [
 const beta6 = [
   ['Double speed while you hold', 'Hold the picture, Space, a controller’s right trigger or a remote’s OK. Let go, and the film is as it was.'],
   ['Home in your order', 'Drag its rows, and the genres under them, or pick them up with a remote. Any row can be removed and put back.'],
-  ['Collections, a page', 'Sorted, filtered and searched like Movies and Shows, wherever in the navigation you want it.'],
+  ['Collections, sorted', 'Sort, filter and search them like Movies and Shows, and put the page where you want it in the navigation.'],
+  ['Downloads that carry on', 'After a break they go on, and say about how long is left.'],
+  ['Your languages, in order', 'Up to three for the sound and three for the subtitles, for each profile.'],
+  ['One server, two addresses', 'Give a Jellyfin server the address you use away from home, without its password. Reflux first makes sure that it is the same server.'],
 ]
 
 const contents = [['library', 'One library'], ['versions', 'Versions'], ['find', 'Finding things'], ['home', 'Home'], ['player', 'The player'], ['remote', 'In your hand'], ['offline', 'Offline'], ['profiles', 'Profiles']]

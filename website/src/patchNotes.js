@@ -15,8 +15,9 @@ export function shortName(version) {
 }
 
 /** A sentence short enough for a search result (40 to 170 characters, as check-dist holds every description to). */
-export function describe(note) {
-  const full = note.summary.length < 40 ? `${note.summary} What changed in Reflux ${note.version}.` : note.summary
+export function describe(note, status) {
+  const said = note.summary.length < 40 ? `${note.summary} What changed in Reflux ${note.version}.` : note.summary
+  const full = status === 'upcoming' ? `${NOTE_STATUS.upcoming}. ${said}` : said
   if (full.length <= 170) return full
   const cut = full.slice(0, 168)
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.]$/, '')}…`

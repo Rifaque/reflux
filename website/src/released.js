@@ -1,7 +1,7 @@
 // Whether a version is out, from the publication records (release/published/*.json through release-data.mjs), never
 // typed on a page: the site shows a feature as current only once a build that has it can be downloaded
 // (the Phase 4 brief: "Nothing is published as a current feature on the website until it is in a downloadable build").
-import release from './generated/release.json'
+import release from './generated/release.json' with { type: 'json' }
 import { releasedIn } from '../scripts/release-lib.mjs'
 
 /** Nothing about Beta 3 is on the site until its record is (or a later one): adding the record switches it on. */

@@ -63,7 +63,7 @@ Amazon Appstore:
 • One clear outline shows what is selected
 ```
 
-The [full description](../../release/store-listing.md) still holds and does not change. Neither text names the desktop's updates: the stores update their own. What testers read is in [BETA-NOTES.md](BETA-NOTES.md#beta-6-090-beta6); the website's patch notes are `website/src/patch-notes/beta-6.json` and appear with the publication record.
+The [full description](../../release/store-listing.md) still holds and does not change. Neither text names the desktop's updates: the stores update their own. What testers read is in [BETA-NOTES.md](BETA-NOTES.md#beta-6-090-beta6); the website's patch notes are `website/src/patch-notes/beta-6.json`. They are on the site as soon as they are on `main`, marked "Not released yet" and without a download; the publication record makes them the current release's.
 
 ## Screenshots
 

@@ -1,7 +1,7 @@
 // What each thing you would do is, on each thing you might be holding (docs/product/INPUT_MODEL.md, "Controller mapping").
-// It describes the published build: what changes with Beta 3 is here only once its record is (src/released.js).
+// It describes the published build: what a beta changes is here only once its record is (src/released.js).
 import { Matrix } from './components.jsx'
-import { beta3Out } from './released.js'
+import { beta3Out, beta6Out } from './released.js'
 
 const columns = ['To', 'TV remote', 'Controller', 'Keyboard and mouse', 'Touch']
 const rows = [
@@ -10,6 +10,7 @@ const rows = [
   ['Reach the navigation', 'Left', 'Y or Triangle, and again to return', 'Ctrl+1 to Ctrl+6', 'The bar, or the rail'],
   ['Look closer at a title', 'Menu', 'X or Square', 'Right-click', 'Long press'],
   ['Move through a film', 'Left and Right', 'Right stick, scene by scene', 'J and L, or the timeline', 'Drag the timeline'],
+  ...(beta6Out ? [['Double speed, while held', 'OK', 'RT or R2', 'Space, or the mouse on the picture', 'A finger on the picture']] : []),
   ...(beta3Out ? [['Shrink the sidebar', 'A TV has a rail instead', 'Start (≡)', 'Click the Reflux name', 'Tap the Reflux name']] : []),
 ]
 

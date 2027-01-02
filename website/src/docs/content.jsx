@@ -363,6 +363,9 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
     <>
       <h2>Add a source</h2>
       <p>Open <strong>Sources</strong> and choose <strong>Add media</strong>. Pick a folder, or enter a server's or share's address. For Jellyfin, sign in with your user name and password; for Plex, your Plex account, a token, or nothing where your server allows your network. Passwords are used to sign in and are not kept.</p>
+      {beta6Out && <p>On Android 17, Android asks before an app may reach your home network. Reflux says why first; Android calls it <strong>nearby devices</strong>.</p>}
+      {beta6Out && <h2>A server's other address</h2>}
+      {beta6Out && <p>A Jellyfin server can have a second address, such as the one for away from home: choose <strong>Add another address</strong> on its card under Sources. You stay signed in. Reflux first makes sure that the same server answers there; where it cannot tell, it asks you to sign in.</p>}
       <h2>Each source's own page</h2>
       <p>Every source, and every library of a server, has its own page under Sources with everything on it, whether or not it is in your library. So has each folder at the top of a folder or a share. Pin any of them and it has a place of its own beside Movies and Shows.</p>
       <p>Reflux uses four words for four things. A <strong>source</strong> is a place Reflux is connected to: a server, a share, or a folder on this device. A <strong>library</strong> is what a server calls one. A <strong>folder</strong> is a folder of a source. A <strong>collection</strong> is {beta5Out ? 'films that belong together: one your server has, or a film series Reflux finds' : 'films and shows you put together in Reflux'}.</p>
@@ -382,10 +385,13 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <p>Reflux plays your file as it is whenever the device can. When it cannot and the file is on a Jellyfin server, Reflux asks the server to change only what it must: the sound alone if only the sound is the problem, the picture only when the device cannot decode it. Local files and shares are played by the device alone; what it cannot play is said, not hidden.</p>
       <h2>{beta4Out ? 'Playback details' : 'Info'}</h2>
       <p id={beta4Out ? 'info' : undefined}>While something plays, {beta4Out ? <><strong>Playback details</strong>, under Advanced in the player's options, say</> : <>the player's <strong>Info</strong> list says</>} how it is playing: the original file or a conversion, the decoder in hardware or software, the sound, the subtitles, and whether that is what was planned.</p>
+      {beta6Out && <h2>Double speed, and the next episode</h2>}
+      {beta6Out && <p>Hold the picture with a finger or the mouse, Space on a keyboard, RT or R2 on a controller, or OK on a remote: the film plays at double speed until you let go, a paused one too.</p>}
+      {beta6Out && <p><strong>Play the next episode</strong>, in Settings, Playback, decides what happens when an episode ends. Turned off, the next one is offered and waits for you.</p>}
       <h2>Resuming</h2>
       <p>Progress belongs to the title, not the file: resume on any copy of the same cut, on any device that shares the source. A different cut (an extended edition) starts at the right place for it, and Reflux says so. <strong>From the start</strong> keeps your place until the new playback is under way.</p>
       <h2>Offline</h2>
-      <p>Keep a film, an episode, or a season for watching without its source from its page. <strong>Downloads</strong> lists everything kept, on its way, or unfinished. {beta4Out ? 'On Android, downloads continue with Reflux closed; on a computer, while Reflux is open.' : 'Downloads continue while Reflux is open.'}</p>
+      <p>Keep a film, an episode, or a season for watching without its source from its page. <strong>Downloads</strong> lists everything kept, on its way, or unfinished. {beta4Out ? 'On Android, downloads continue with Reflux closed; on a computer, while Reflux is open.' : 'Downloads continue while Reflux is open.'}{beta6Out && ' Where Android stopped one in the background, it goes on when you open Reflux again. Each says about how long is left.'}</p>
       {beta5Out && <p>Choose several copies to export, share or remove them together. <strong>Export</strong> copies them to a folder of your choice (not on Fire TV, which has no folder picker); on Android, <strong>Share</strong> hands a copy to another app. The copies in Reflux stay where they are.</p>}
     </>
   ),
@@ -401,6 +407,8 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <p>Turn <strong>Online metadata &amp; artwork</strong> off in Settings and Reflux sends Trakt nothing and fetches no new pictures from it. What it already found stays, your servers and files still describe your titles, and Identify waits until you turn it back on. See <Link to="/privacy">Privacy</Link>.</p>
       <h2>Identify</h2>
       <p>When Reflux has a title wrong, open its page and choose <strong>Identify</strong>: search, pick the right one, and Reflux remembers it through rescans, keeping your progress, favourites, and chosen version. <strong>Let Reflux identify it</strong> undoes it.</p>
+      {beta6Out && <h2>Arranging Home</h2>}
+      {beta6Out && <p>Open <strong>Settings → Appearance → Home</strong> and drag the rows into your order; with a remote or a controller, pick a row up, move it and put it down. <strong>Remove from Home</strong> takes a row away. Nothing is deleted, and it can be put back. There you also choose whether a title is shown only once. How often the large picture changes, or that it stays, is under Appearance.</p>}
       <h2>Nothing changes on your disk</h2>
       <p>Your library, corrections, and choices are Reflux's own. It never renames, moves, tags, or deletes your files.</p>
     </>
@@ -430,7 +438,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <h2>A title plays without sound</h2>
       <p>The device cannot decode its audio (DTS or TrueHD on most phones and TVs). Reflux says so on screen. If the file is on a Jellyfin server, Reflux asks the server to convert the sound; from a folder or a share, choose another audio track or another version.</p>
       <h2>A server says it cannot be reached</h2>
-      <p>Check that the device is on the same network and the server is awake. Reflux keeps the server's titles in your library while it is away and picks them up when it answers again. If the server stopped accepting Reflux's sign-in, its row under Sources asks you to sign in again.</p>
+      <p>Check that the device is on the same network and the server is awake. Reflux keeps the server's titles in your library while it is away and picks them up when it answers again. If the server stopped accepting Reflux's sign-in, its row under Sources asks you to sign in again.{beta6Out && <> On Android 17, allow Reflux to reach your home network: Android’s Settings → Apps → Reflux → Permissions → Nearby devices.</>}</p>
       <h2>Installing</h2>
       <p>Windows' security warning, Linux's playback engine, and joining the Android and Fire TV betas each have their own page under <strong>Installation</strong>: <Link to="/docs/install/windows">Windows</Link>, <Link to="/docs/install/linux">Linux</Link>, <Link to="/docs/install/android">Android</Link>, <Link to="/docs/install/android-tv">Android TV</Link>, <Link to="/docs/install/fire-tv">Fire TV</Link>.</p>
       <h2>Sending a support report</h2>

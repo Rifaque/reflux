@@ -30,8 +30,8 @@
       "items": [
         "Arrange Home by dragging its rows, and put genres in the order you want. With a remote or a controller, pick a row up, move it and put it down.",
         "\"Show each title once\" leaves a film or show out of a row when a row above it has it. It is off unless you want it.",
-        "Collections has a page that can be sorted, filtered and searched. It can stand among your pinned places, or be hidden.",
-        "You choose how often the large picture changes by itself, or that it stays.",
+        "Collections can be sorted, filtered and searched like Movies and Shows. Its page can stand among your pinned places, or be hidden.",
+        "You choose how often the large picture changes by itself, or that it stays. Swiping from one to the next blends them.",
         "After an update a notice offers what is new, and the notes open over the page."
       ]
     },
@@ -39,7 +39,7 @@
       "title": "Updates on Windows and Linux",
       "items": [
         "Reflux looks for a newer version when it starts and once a day. Nothing is downloaded or installed until you ask, and Settings, About turns the checks off.",
-        "From a package manager or as a Flatpak, Reflux is still updated there."
+        "Reflux that came as a package is still updated by its package manager."
       ]
     },
     {
@@ -47,6 +47,19 @@
       "items": [
         "A download says about how long it will still take.",
         "A title's page shows whether it is not downloaded, downloading, paused, stopped or on this device, and offers what you can do."
+      ]
+    },
+    {
+      "title": "Sources",
+      "items": [
+        "A Jellyfin server you are signed in to can be given another address, such as the one for away from home, without its password. Reflux first makes sure that the same server answers there."
+      ]
+    },
+    {
+      "title": "Settings",
+      "items": [
+        "Audio languages and subtitle languages have a page each, with up to three languages in the order you want.",
+        "In Settings, Appearance, Navigation you drag places into order."
       ]
     }
   ],
@@ -77,6 +90,16 @@
         "Recently Added fills the width of the page: with little new, the titles added before follow.",
         "Choosing several downloads keeps the posters, and the head of the page is tidier on every screen."
       ]
+    },
+    {
+      "title": "Settings and Sources",
+      "items": [
+        "Settings are grouped in cards that say whether they are this profile's or for everyone on this device.",
+        "Poster size, cards, captions, and what happens to a watched download are chosen from pictures of how they look on your device.",
+        "On a TV, Interface size has smaller steps, down to 70%. Everywhere the page is laid out for a new size at once.",
+        "Which sources guests and other profiles see is now under Privacy, and \"Add Reflux to Steam\" under Integrations.",
+        "A source's addresses are easier to read and to take out, and removing a source asks in a window that names it."
+      ]
     }
   ],
   "fixed": [
@@ -105,7 +128,13 @@
         "Posters stay in place when you come back to a page, instead of loading again.",
         "Back from a title you found in Search returns to it in the results.",
         "The sounds of the menus no longer go on after you stop moving.",
-        "Phones and tablets: the first tap after opening Reflux no longer makes the buttons grow under the finger."
+        "Phones and tablets: the first tap after opening Reflux no longer makes the buttons grow under the finger.",
+        "On a small tablet held on its side all places of the navigation are in sight.",
+        "With a larger interface size the arrows through the suggestions no longer cover the buttons beside them.",
+        "On a long page of settings, Tab goes round to the first row again.",
+        "After a click opens a page, Enter no longer opens something in the sidebar.",
+        "Unpinning the library you are in takes you Home, and leaves nothing behind in the sidebar.",
+        "Focus stays with a download as it starts and finishes."
       ]
     },
     {
@@ -113,6 +142,18 @@
       "items": [
         "Small text is smooth, without jagged edges.",
         "Reflux goes on when the graphics driver restarts or the graphics card is switched, where it could close before."
+      ]
+    },
+    {
+      "title": "Linux",
+      "items": [
+        "Reflux's window no longer waits for the keyring's question after an update from an early beta."
+      ]
+    },
+    {
+      "title": "Security",
+      "items": [
+        "When a server sends Reflux on to another one, your sign-in stays with your server."
       ]
     }
   ],
@@ -143,10 +184,10 @@
   ],
   "knownIssues": [
     { "text": "Fire TV: the first way down through Home after a start, the sidebar's opening and a change of page can still lag a little.", "kind": "release" },
-    { "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts. Jellyfin and Plex convert the sound when streaming.", "kind": "release" },
+    { "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts and when it plays. When streaming, a Jellyfin server converts the sound; Reflux does not ask Plex to.", "kind": "release" },
     { "text": "Fire TV: with some stereo Dolby Digital Plus sound, jumping into the last few seconds of a film can end it.", "kind": "release" },
     { "text": "Android: when the sound moves to other headphones or a speaker, the film can stand still or fall behind for one to three seconds, and then goes on from where you were.", "kind": "release" },
-    { "text": "On a tablet, TalkBack reads a new page from the navigation on. Touch the page to go to it.", "kind": "release" },
+    { "text": "On a tablet, or a phone on its side, TalkBack reads a new page from the navigation on. Touch the page to go to it.", "kind": "release" },
     { "text": "Linux: Reflux crashed twice in testing as it was closing.", "kind": "release" },
     { "text": "Linux: a tester reported playback slowing and sound running ahead during a film. One cause, a computer too slow for the film, is fixed. We do not know whether it was that tester's.", "kind": "release" },
     { "text": "Linux: the picture jumps to the mini-player and back in one step.", "kind": "platform" },

@@ -2,8 +2,9 @@
 // and the search engines all read this one list (docs/release/WEBSITE.md).
 import { DOC_PAGES } from './docs/pages.js'
 import { TOPICS } from './topics.js'
-import { describe } from './patchNotes.js'
+import { describe, noteStatus } from './patchNotes.js'
 import NOTES from './generated/patch-notes.json' with { type: 'json' }
+import release from './generated/release.json' with { type: 'json' }
 
 export const SITE = 'https://reflux.rsxdevelops.dev'
 
@@ -23,7 +24,7 @@ export const routes = [
   ...DOC_PAGES.map((p) => ({ path: p.path, title: p.title, description: p.summary })),
   { path: '/roadmap', title: 'Roadmap', description: 'Where Reflux is going: 1.0, the proposals for 1.1 to 1.5, a web client for 2.0, and ideas still being explored.' },
   { path: '/patch-notes', title: 'Patch notes', description: 'What changed in each release of Reflux, newest first: what was added, changed and fixed, and what is still open.' },
-  ...NOTES.map((n) => ({ path: `/patch-notes/${n.slug}`, title: `${n.name} patch notes`, description: describe(n) })),
+  ...NOTES.map((n) => ({ path: `/patch-notes/${n.slug}`, title: `${n.name} patch notes`, description: describe(n, noteStatus(n.version, release.published)) })),
   { path: '/support', title: 'Support', description: 'Get help with Reflux, report a problem, and send feedback.' },
   { path: '/privacy', title: 'Privacy', description: 'What Reflux keeps on your device, what it sends and to whom, and what this website does.' },
   { path: '/license', title: 'License', description: 'Reflux is free and open-source software under the GNU GPL, version 3 or later: its notice, the full license, and what stays under its own terms.' },

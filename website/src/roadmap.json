@@ -137,7 +137,7 @@
           "summary": "Make sure the right language is chosen every time, from every source.",
           "details": ["Including fallback languages and subtitles that follow the audio you hear."],
           "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
-          "today": "Reflux has language preferences and chooses tracks from them. Beta 4 adds separate preferences for each profile."
+          "today": "Reflux has language preferences and chooses tracks from them. Beta 4 adds separate preferences for each profile. Beta 6 adds up to three languages in order, for the sound and for the subtitles."
         },
         {
           "title": "Playback progress and Continue Watching",
@@ -246,7 +246,7 @@
             "A collection is a group of separate films. It is not automatically a playlist."
           ],
           "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
-          "today": "Reflux has a Collections page with your server's collections and the film series it finds."
+          "today": "Reflux has a Collections page with your server's collections and the film series it finds. Beta 6 adds sorting, filters and search to it."
         }
       ],
       "notInScope": ["A bundle of unrelated cosmetic changes"]

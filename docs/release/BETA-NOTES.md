@@ -31,7 +31,7 @@ What's new in each beta, written for the people testing it. The complete list of
 ### Known issues
 
 - **Windows and Linux:** Beta 5 and earlier do not update themselves. Download Beta 6 once. From then on Reflux can do it.
-- **Android and Fire TV:** a download whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts and when it plays. Jellyfin and Plex convert the sound when streaming.
+- **Android and Fire TV:** a download whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts and when it plays. When streaming, a Jellyfin server converts the sound; Reflux does not ask Plex to.
 - **Fire TV:** the first way down through Home after a start, and a change of page, can still lag a little. With some stereo Dolby Digital Plus sound, a jump into a film's last seconds ends it.
 - **Linux:** Reflux crashed twice in testing as it was closing. Orca cannot read Reflux. Under niri a new window takes keys after the first click. One tester saw playback slow down with the sound ahead: one cause is fixed, and we do not know whether it was that one.
 - **Windows:** not signed by a publisher, so Windows may warn. Above 100% scaling the window can be made too small. Narrator cannot read Reflux; NVDA and JAWS can.

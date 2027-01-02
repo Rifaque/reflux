@@ -122,7 +122,7 @@ export default function Testing() {
               <li>Download {setup ? 'the installer (or the zip)' : 'the zip'} from <Link to="/download#windows">Download</Link> and check its SHA-256 there.</li>
               <li>{setup ? 'Run the installer, and open Reflux from the Start menu. With the zip instead, extract it' : 'Extract it'} to a folder you will keep (for example, Documents\Reflux) and open <code>Reflux.exe</code>.</li>
               <li>If Windows says “Windows protected your PC”, choose More info → Run anyway, once.</li>
-              <li>To update, {setup ? 'run the newer installer; or ' : ''}download the newer zip, extract it to a new folder, and delete the old one. Your library is kept.</li>
+              <li>{beta6Out ? 'From Beta 6, Reflux updates itself when you ask it to. By hand: ' : 'To update, '}{setup ? 'run the newer installer; or ' : ''}download the newer zip, extract it to a new folder, and delete the old one. Your library is kept.</li>
             </ol>
             {windows && <p className="small muted">{setup ? `${setup.name}, or ${windows.name}.` : `${windows.name}. There is no installer yet.`}</p>}
           </Platform>
@@ -132,7 +132,7 @@ export default function Testing() {
               <ol className="plain numbered small">
                 <li>Download Reflux Setup from <Link to="/download#linux">Download</Link> and check its SHA-256.</li>
                 <li>Allow it to run (<code>chmod +x</code>, or in the file’s properties) and open it. It installs Reflux, and says what is missing.</li>
-                <li>To update, open the newer Setup. It also repairs, reinstalls and uninstalls. Your library is kept.</li>
+                <li>{beta6Out ? 'From Beta 6, Reflux updates itself when you ask it to. By hand: ' : 'To update, '}open the newer Setup. It also repairs, reinstalls and uninstalls. Your library is kept.</li>
                 <li>One command in a terminal does the same, and the tar.gz runs without installing: see the <Link to="/docs/install/linux">Linux guide</Link>.</li>
               </ol>
             ) : <ol className="plain numbered small">

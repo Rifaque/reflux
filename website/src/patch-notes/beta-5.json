@@ -176,7 +176,7 @@
       "kind": "release"
     },
     {
-      "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts. Jellyfin and Plex convert the sound when streaming.",
+      "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts. When streaming, a Jellyfin server converts the sound; Reflux does not ask Plex to.",
       "kind": "release"
     },
     {

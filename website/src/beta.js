@@ -16,13 +16,13 @@ export const TIMELINE = [
     ? [beta5Out ? 'Done' : 'Now', 'Beta 4', 'Pinned places, sorting and filters, new pages, and profiles for a household.', true]
     : ['In progress', 'Beta 4', 'Being built and tested. It is not out yet.'],
   ...(beta5Out ? [[beta6Out ? 'Done' : 'Now', 'Beta 5', 'Steadier films on Fire TV, clearer player controls, downloads to take along, and one Setup for Linux.', true]] : []),
-  ...(beta6Out ? [['Now', 'Beta 6', 'A smoother Fire TV, double speed by holding, a Home you arrange by dragging, and downloads that carry on.', true]] : []),
+  ...(beta6Out ? [['Now', 'Beta 6', 'A smoother Fire TV, double speed by holding, a Home you arrange by dragging, and downloads that carry on.', true]] : beta5Out ? [['In progress', 'Beta 6', 'Built and being tested. It is not out yet.']] : []),
   ['Planned', 'The release candidate', 'No new features: everything tested again, and only faults fixed.'],
   ['Planned', 'Reflux 1.0', 'Published once it works well on every platform and Google and Amazon have approved it.'],
 ]
 
 export const V1_WINDOW =
-  `Reflux 1.0 comes after ${beta6Out ? 'Beta 6' : beta5Out ? 'Beta 5' : 'Beta 4'} and a release candidate, when everything it does works well on every platform and both stores have approved it. ` +
+  `Reflux 1.0 comes after ${beta5Out ? 'Beta 6' : 'Beta 4'} and a release candidate, when everything it does works well on every platform and both stores have approved it. ` +
   'No date is promised: it depends on what testers find and on each platform’s checks. The roadmap says what comes after.'
 
 /** A bug report's skeleton, for the e-mail link and the page alike. */

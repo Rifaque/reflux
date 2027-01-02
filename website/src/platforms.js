@@ -2,6 +2,10 @@
 // page (docs/ROADMAP.md, Platforms; docs/release/RELEASE.md; docs/product/PLAYBACK.md, section 17). Plain data, so the pages and
 // their tests share it and the facts are said once.
 import { installerFile, packageFile } from './availability.js'
+import { beta6Out } from './released.js'
+
+/** From Beta 6 a computer's Reflux looks for a newer one by itself (docs/release/UPDATES.md). */
+const updatesItself = beta6Out ? ['Tells you about a newer Reflux, and installs it when you ask'] : []
 
 /** The five platforms. `column` is the column of the compatibility table that stands for it. */
 export const platformList = (latest) => [
@@ -42,16 +46,16 @@ export const SHOWN = {
     title: 'A desk, a window, a whole library.',
     lead: 'The full sidebar, a wide grid, and a player that fills the window. Use it with a mouse, from the keyboard, or lean back with a controller.',
     shots: ['desktop-home', 'desktop-versions'], caption: 'Reflux’s desktop interface.',
-    does: ['Plays everything in the table below, sound included: the playback engine comes with it', 'Mouse, keyboard, and Xbox or PlayStation controllers', 'A mini-player while you browse, and fullscreen when you do not'],
-    later: ['Can check for a newer Reflux, off until you turn it on', 'Can add itself to your Steam library'],
+    does: ['Plays everything in the table below, sound included: the playback engine comes with it', 'Mouse, keyboard, and Xbox or PlayStation controllers', 'A mini-player while you browse, and fullscreen when you do not', ...updatesItself],
+    later: [...(beta6Out ? [] : ['Can check for a newer Reflux, off until you turn it on']), 'Can add itself to your Steam library'],
     hand: 3, limits: ['HDR films are shown tone-mapped to SDR for now', 'Not signed by a publisher yet, so Windows may warn before it first opens'],
   },
   linux: {
     title: 'At home on your desktop.',
     lead: 'The same library and the same player as on Windows, in a window your desktop draws. It uses your distribution’s own libmpv to play.',
     shots: ['desktop-movies', 'desktop-player'], caption: 'Reflux’s desktop interface, the same on Linux and Windows.',
-    does: ['Runs on X11, and on Wayland through XWayland', 'Mouse, keyboard, and Xbox or PlayStation controllers', 'Needs no root access when run from the archive'],
-    later: ['Can check for a newer Reflux, off until you turn it on', 'Can add itself to your Steam library'],
+    does: ['Runs on X11, and on Wayland through XWayland', 'Mouse, keyboard, and Xbox or PlayStation controllers', 'Needs no root access when run from the archive', ...updatesItself],
+    later: [...(beta6Out ? [] : ['Can check for a newer Reflux, off until you turn it on']), 'Can add itself to your Steam library'],
     hand: 3, limits: ['What it plays follows how your distribution built libmpv: Fedora’s, for one, has no HEVC', 'x86-64 only'],
   },
   android: {
