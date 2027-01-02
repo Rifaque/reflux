@@ -130,14 +130,16 @@ class CodecMatrixOnDeviceTest {
                     TAG,
                     "${kind.file}: ${kind.codec} ${kind.channels} ch; sound ${if (state.audioUnavailable) "NONE" else "yes"}; " +
                         "decoder ${decoder?.name ?: "none"} (${when (decoder?.hardware) { true -> "hardware"; false -> "software"; null -> "unknown" }}); " +
-                        "cpu ${"%.1f".format(cpu)}% of a core; clock moved $moved ms in 4 s, with $sound buffers of sound; after seek at ${sought.positionMs} ms; unsupported ${state.unsupportedAudioCodecs}",
+                        "cpu ${"%.1f".format(cpu)}% of a core; clock moved $moved ms in 4 s, with $sound buffers of sound, $soundBefore before; after seek at ${sought.positionMs} ms; unsupported ${state.unsupportedAudioCodecs}",
                 )
                 when {
                     decodes && state.audioUnavailable -> wrong += "${kind.file}: said to decode ${kind.codec}, played without sound (${state.unsupportedAudioCodecs})"
                     // Uncompressed sound goes to the output as it is: no decoder takes it, and none is named.
                     decodes && decoder == null && kind.codec != AudioCodec.PCM && kind.codec !in capabilities.audioPassthrough -> wrong += "${kind.file}: sound, but no decoder said it took it"
                     !decodes && !state.audioUnavailable -> wrong += "${kind.file}: nothing here decodes ${kind.codec}, and silence was not said"
-                    decodes && (sound <= 0 || soundOn <= 0) -> wrong += "${kind.file}: played, and no sound reached the output ($sound buffers in 4 s, $soundOn after the seek)"
+                    // An undecoded film may be taken whole in its first second: then what went out before the four seconds is its sound.
+                    decodes && ((if (decoder == null) soundAtSeek else sound) <= 0 || soundOn <= 0) ->
+                        wrong += "${kind.file}: played, and no sound reached the output ($soundBefore buffers before, $sound in 4 s, $soundOn after the seek)"
                     moved !in 3_000..5_000 -> wrong += "${kind.file}: four seconds of playing moved the clock $moved ms"
                     // Hardware first: what the device decodes itself is never handed to the software decoder.
                     kind.codec !in capabilities.softwareAudioDecoders && decoder?.name?.startsWith("ffmpeg") == true ->

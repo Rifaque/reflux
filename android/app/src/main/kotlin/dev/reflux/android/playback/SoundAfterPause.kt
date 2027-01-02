@@ -2,8 +2,10 @@
 
 package dev.reflux.android.playback
 
+import android.media.AudioDeviceInfo
 import android.media.AudioTimestamp
 import android.media.AudioTrack
+import android.os.Build
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.audio.AudioOutput
@@ -36,6 +38,8 @@ private class PausedOutput(private val output: AudioTrackAudioOutput) : Forwardi
     override fun pause() {
         place.pause()
         super.pause()
+        // Once paused, Android starts an output again only when its four seconds are full, which took a second with six-channel sound.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) track.startThresholdInFrames = 1
     }
 
     override fun stop() {
@@ -57,7 +61,7 @@ private class PausedOutput(private val output: AudioTrackAudioOutput) : Forwardi
 
     override fun getPositionUs(): Long {
         val own = super.getPositionUs()
-        if (track.playState != AudioTrack.PLAYSTATE_PLAYING) return own
+        if (track.playState != AudioTrack.PLAYSTATE_PLAYING) return place.held ?: own
         return place.at(now(), own, ::reading)
     }
 
@@ -65,10 +69,16 @@ private class PausedOutput(private val output: AudioTrackAudioOutput) : Forwardi
         val rate = track.sampleRate
         val head = (track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) * 1_000_000 / rate
         val said = track.getTimestamp(stamp)
-        return SoundAfterPause.Reading(head, if (said) stamp.framePosition * 1_000_000 / rate else null, stamp.nanoTime / 1_000, track.routedDevice?.id)
+        val device = track.routedDevice
+        return SoundAfterPause.Reading(head, if (said) stamp.framePosition * 1_000_000 / rate else null, stamp.nanoTime / 1_000, device?.id, device?.type in BLUETOOTH)
     }
 
     private fun now() = System.nanoTime() / 1_000
+
+    private companion object {
+        // By number: the last two are newer than the oldest Android there is a build for.
+        val BLUETOOTH = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_HEARING_AID, 26, 27, 30)
+    }
 }
 
 /**
@@ -78,12 +88,21 @@ private class PausedOutput(private val output: AudioTrackAudioOutput) : Forwardi
  *
  * While playing, the delay between what the output has taken and what it has presented is measured. After a pause the place is what the output
  * has taken less that delay, until its own times have stayed on one line. Once Media3 has found the same line, its place is used again.
+ *
+ * A line that makes the delay another one than before is believed over Bluetooth only, whose delay can change. Anywhere else the output's
+ * count is what went wrong: after a pause of seconds a tablet left out some 180 ms of six-channel sound that was heard (recorded with a
+ * microphone), and once said it had presented more than it was given. The measured delay is then kept until the sound begins anew.
+ *
  * A difference is closed by at most a tenth of the speed, as Media3 does. Without a measured delay, or after the sound went to another
  * device, Media3's place is used throughout. Times are in microseconds.
  */
 internal class SoundAfterPause {
-    /** What the output had taken, and presented at [presentedAtUs] if it says, and the device it plays on. */
-    class Reading(val takenUs: Long, val presentedUs: Long?, val presentedAtUs: Long, val device: Int?)
+    /** What the output had taken, and presented at [presentedAtUs] if it says, and the device it plays on, whose delay may [change]. */
+    class Reading(val takenUs: Long, val presentedUs: Long?, val presentedAtUs: Long, val device: Int?, val change: Boolean = false)
+
+    /** While paused: where the sound was, if Media3's place was not the one in use. */
+    var held: Long? = null
+        private set
 
     private val delays = ArrayDeque<Long>()
     private var device: Int? = null
@@ -92,6 +111,7 @@ internal class SoundAfterPause {
     private var readUs = 0L
 
     private var leading = false
+    private var change = false
     private var begunWith: Long? = null
     private val taken = ArrayDeque<Long>()
     private val presented = ArrayDeque<Pair<Long, Long>>()
@@ -101,17 +121,20 @@ internal class SoundAfterPause {
     fun play(nowUs: Long) {
         playedUs = nowUs
         readUs = 0
+        held = null
         leading = delays.isNotEmpty()
         begin()
     }
 
     fun pause() {
+        held = lastPlaceUs.takeIf { leading }
         leading = false
     }
 
     /** From here on Media3's place is the one: the end of the sound is told by its own rules. */
     fun letGo() {
         leading = false
+        held = null
         delays.clear()
     }
 
@@ -137,7 +160,7 @@ internal class SoundAfterPause {
             }
             return ownUs
         }
-        if (nowUs - readUs >= READ_US) {
+        if (nowUs - readUs >= if (nowUs - playedUs < SOON_US) READ_US else READ_LATER_US) {
             readUs = nowUs
             val read = reading()
             if (read.device != device) {
@@ -145,6 +168,7 @@ internal class SoundAfterPause {
                 leading = false
                 return ownUs
             }
+            change = read.change
             val first = begunWith ?: read.takenUs.also { begunWith = it }
             // Until the output takes more, nothing moves. Its steps are some tens of milliseconds: the mean of several is taken.
             if (read.takenUs != first || taken.isNotEmpty()) taken.addLimited(wall(read.takenUs) - nowUs, TAKEN)
@@ -155,12 +179,13 @@ internal class SoundAfterPause {
         }
         val delay = delays.sorted()[delays.size / 2]
         val head = begunWith ?: return ownUs
-        if (taken.isEmpty()) return media(wall(head) - delay).coerceAtLeast(0)
-
-        val line = line()
-        val own = line != null && abs(wall(ownUs) - nowUs - line) <= AGREED_US
-        val targetUs = if (own) ownUs else media(nowUs + (line ?: (taken.average().toLong() - delay)))
         val last = lastPlaceUs
+        if (taken.isEmpty()) return (if (last != null) last + media(nowUs - lastUs) else media(wall(head) - delay)).coerceAtLeast(0)
+
+        val kept = taken.average().toLong() - delay
+        val line = line()?.takeIf { change || abs(it - kept) <= SAME_US }
+        val own = line != null && abs(wall(ownUs) - nowUs - line) <= AGREED_US
+        val targetUs = if (own) ownUs else media(nowUs + (line ?: kept))
         val placeUs = if (last == null || abs(targetUs - last) > JUMP_US) targetUs else {
             val step = media(nowUs - lastUs)
             targetUs.coerceIn(last + step - step / 10, last + step + step / 10)
@@ -208,11 +233,14 @@ internal class SoundAfterPause {
         const val SETTLED_US = 1_000_000L
         const val MEASURE_US = 250_000L
         const val READ_US = 20_000L
+        const val SOON_US = 2_000_000L
+        const val READ_LATER_US = 75_000L
         const val FRESH_US = 300_000L
         const val LONGEST_US = 3_000_000L
         const val LINE_US = 500_000L
         const val SPREAD_US = 20_000L
         const val AGREED_US = 25_000L
+        const val SAME_US = 50_000L
         const val JUMP_US = 1_000_000L
         const val LINE = 6
         const val DELAYS = 9

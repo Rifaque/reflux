@@ -121,6 +121,27 @@ class PlaybackOnDeviceTest {
         }
     }
 
+    /** The sound output starts again after a pause only when it is full or has been told that no more comes. */
+    @Test
+    fun aPauseInTheLastSecondsDoesNotKeepTheFilmFromEnding() {
+        val world = world("last seconds")
+        val clip = world.clip("clip.mp4")
+        val player = player(world)
+        player.load(PlaybackRequest(PlaybackTarget(world.tree.open(clip.path)), "Clip"))
+        player.await("playback to start") { it.status == PlayerStatus.PLAYING && it.positionMs > 300 }
+        for (left in listOf(5_500L, 3_500L, 2_000L)) {
+            player.seekTo(180_000 - left)
+            player.await("$left ms before the end") { it.status == PlayerStatus.PLAYING && it.positionMs > 180_400 - left }
+            player.pause()
+            player.await("the pause") { it.status == PlayerStatus.PAUSED }
+            Thread.sleep(500)
+            val held = player.state.value.positionMs
+            player.play()
+            if (left > 2_000L) player.await("to play on, $left ms before the end") { it.positionMs > held + 500 }
+            else player.await("the end") { it.status == PlayerStatus.ENDED }
+        }
+    }
+
     @Test
     fun theEnginePlaysSeeksAndEnds() {
         val world = world("engine")

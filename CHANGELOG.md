@@ -24,6 +24,7 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - On a computer, a change of the volume with the controls hidden shows an upright bar at the right, as on Android.
 - Holding the picture for double speed starts and stops almost at once, and works on a paused film. Hold the picture with a finger or the mouse, Space on a keyboard, RT on a controller or OK on a remote. Only the timeline stays on the picture, with "2×" on it.
 - Android and Fire TV: after a pause, sound and picture go on together.
+- Android and Fire TV: a large film on the device plays on after a pause.
 - The player's controls stay and work while it waits for data.
 - With the controls hidden, a seek key shows only the timeline and how far it went.
 - The picture moves evenly to the mini-player and back, on Windows as well.

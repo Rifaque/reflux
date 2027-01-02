@@ -25,7 +25,12 @@ import kotlin.test.assertTrue
  * The film's clock keeps to the sound that has left the device through pauses, short, long, and one after another (B-139). The
  * engine's clock, which the picture follows, is compared with the output's own account of the frames it has presented
  * (`AudioTrack.getTimestamp`): what lies between the two may not change across a pause. Bluetooth's and a television's own delay is seen
- * only as far as the system reports it. Without sound to be heard: the volume is nothing.
+ * only as far as the system reports it. As good as without sound: the volume is
+ * next to nothing. With none at all a tablet took its loudspeaker to rest after eight seconds, and the sound stood still for some 170 ms.
+ *
+ * The output's account can be wrong. With six-channel sound a tablet left some 180 ms out of its count after a pause of seconds, or said it
+ * had presented more than it was given; a microphone showed that the sound had kept its delay to what the output had taken. So where the
+ * two disagree and the output is not a Bluetooth one, the clock is compared with what the output has taken, and the log says so.
  *
  * The generated clip by default; a film in the application's files on the shared storage with `-e syncFilm name.mkv`. Logged as "RefluxPause".
  */
@@ -54,13 +59,15 @@ class SoundAfterPauseOnDeviceTest {
             val end = SystemClock.elapsedRealtime() + 10_000
             while (field.get(player) == null && SystemClock.elapsedRealtime() < end) Thread.sleep(2)
             val engine = field.get(player) as ExoPlayer
-            instrumentation.runOnMainSync { engine.volume = 0f }
+            instrumentation.runOnMainSync { engine.volume = 0.002f }
             player.await("the film to play") { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 }
             val track = assertNotNull(trackOf(engine), "the engine's sound output")
             Thread.sleep(3_000)
             val before = settled(engine, track)
+            val beforeTaken = (1..20).map { Thread.sleep(50); overTaken(engine, track) }.median()
             Log.i("RefluxPause", "${film.name}: ${track.sampleRate} Hz, format ${track.audioFormat}, buffer ${track.bufferSizeInFrames * 1_000L / track.sampleRate} ms, to a Bluetooth output ${track.routedDevice?.type in BLUETOOTH}")
-            val shifts = ArrayList<Double>()
+            val worst = ArrayList<Double>()
+            val failed = ArrayList<String>()
             for (pauseMs in listOf(50L, 300L, 1_000L, 4_000L, 100L, 100L)) {
                 val stamp = AudioTimestamp()
                 player.pause()
@@ -68,20 +75,37 @@ class SoundAfterPauseOnDeviceTest {
                 player.play()
                 val resumed = SystemClock.elapsedRealtime()
                 val readings = ArrayList<Pair<Long, Double>>()
+                val overTaken = ArrayList<Pair<Long, Double>>()
                 val traced = ArrayList<String>()
+                var impossible = 0
+                val bluetooth = track.routedDevice?.type in BLUETOOTH
                 while (SystemClock.elapsedRealtime() - resumed < 3_000) {
                     raw(engine, track, stamp, resumed)?.let { traced += it }
-                    between(engine, track, stamp)?.let { readings += SystemClock.elapsedRealtime() - resumed to it - before }
+                    overTaken += SystemClock.elapsedRealtime() - resumed to overTaken(engine, track) - beforeTaken
+                    if (saysMoreThanItTook(track, stamp)) impossible++
+                    else between(engine, track, stamp)?.let { readings += SystemClock.elapsedRealtime() - resumed to it - before }
                     Thread.sleep(50)
                 }
                 assertTrue(trackOf(engine) === track, "one output through the pause")
                 Log.i("RefluxPause", "trace $pauseMs ms: ${traced.filterIndexed { index, _ -> index < 12 || index % 5 == 0 }.joinToString(" ")}")
-                fun at(from: Long, to: Long) = readings.filter { it.first in from..to }.map { it.second }.takeIf { it.isNotEmpty() }?.median()
-                val settled = assertNotNull(at(2_000, 3_000), "the output says where it is")
-                shifts += settled
-                Log.i("RefluxPause", "${film.name}, $pauseMs ms: the clock ahead of the sound by ${listOf(at(0, 250), at(250, 500), at(500, 1_000), at(1_000, 2_000), settled).joinToString(" ") { it?.let { ms -> "%.0f".format(ms) } ?: "-" }} ms")
+                fun List<Pair<Long, Double>>.parts() = PARTS.map { part -> filter { it.first in part }.map { it.second }.takeIf { it.isNotEmpty() }?.median() }
+                fun List<Double?>.said() = joinToString(" ") { it?.let { ms -> "%.0f".format(ms) } ?: "-" }
+                val toPresented = readings.parts()
+                val toTaken = overTaken.parts()
+                Log.i("RefluxPause", "${film.name}, $pauseMs ms: the clock ahead of the sound by ${toPresented.said()} ms; of what the output has taken, less the delay before: ${toTaken.said()} ms; $impossible readings of more presented than taken")
+                // From half a second after Play on.
+                worst += PARTS.indices.drop(2).map { at ->
+                    val byTaken = assertNotNull(toTaken[at], "the output says what it has taken")
+                    val byPresented = toPresented[at]
+                    // How far the output's own delay is from the one before the pause.
+                    val miscounts = byPresented == null && impossible > 0 || byPresented != null && abs(byPresented - byTaken) > 50
+                    if (miscounts) Log.w("RefluxPause", "$pauseMs ms, ${PARTS[at]}: the output's count changed by ${byPresented?.let { it - byTaken }} ms")
+                    val shift = if (miscounts && !bluetooth) byTaken else assertNotNull(byPresented, "the output says where it is")
+                    abs(shift).also { if (it > 60) failed += "$pauseMs ms, ${PARTS[at]}: $shift ms" }
+                }
             }
-            assertTrue(shifts.all { abs(it) <= 60.0 }, "the clock moved against the sound across a pause: $shifts")
+            assertTrue(failed.isEmpty(), "the clock moved against the sound across a pause: $failed")
+            Log.i("RefluxPause", "${film.name}: at most ${"%.0f".format(worst.max())} ms from half a second after Play")
         } finally {
             player.close()
             instrumentation.runOnMainSync { activity.finish() }
@@ -110,6 +134,22 @@ class SoundAfterPauseOnDeviceTest {
         return result
     }
 
+    /** The engine's place less what the output has taken from Reflux: it keeps the output's delay, so it may not change across a pause either. */
+    private fun overTaken(engine: ExoPlayer, track: AudioTrack): Double {
+        var result = 0.0
+        instrumentation.runOnMainSync { result = engine.currentPosition - (track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) * 1_000.0 / track.sampleRate }
+        return result
+    }
+
+    /** An output cannot have presented what it has not taken. A tablet said so after a pause, and then the same place for seconds. */
+    private fun saysMoreThanItTook(track: AudioTrack, stamp: AudioTimestamp): Boolean {
+        var result = false
+        instrumentation.runOnMainSync {
+            result = track.getTimestamp(stamp) && stamp.framePosition > (track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) + track.sampleRate / 10
+        }
+        return result
+    }
+
     /** For the log: milliseconds since Play, then the engine's place, the output's head, and its timestamp, each less that time. */
     private fun raw(engine: ExoPlayer, track: AudioTrack, stamp: AudioTimestamp, resumed: Long): String? {
         var result: String? = null
@@ -122,6 +162,8 @@ class SoundAfterPauseOnDeviceTest {
         }
         return result
     }
+
+    private val PARTS = listOf(0L..250L, 250L..500L, 500L..1_000L, 1_000L..2_000L, 2_000L..3_000L)
 
     private fun List<Double>.median() = sorted()[size / 2]
 

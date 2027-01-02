@@ -27,6 +27,7 @@ import androidx.media3.datasource.DataSourceException
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlaybackException
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -529,6 +530,9 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
     }
 
     private fun create(): ExoPlayer = ExoPlayer.Builder(application, SubtitleRenderers(application, refusedDecoders))
+        // A file on the device: Media3 loads some 30 MB and no more until one second is left. The sound output holds four, and starts again after a
+        // pause only when it is full. A large film paused in between stood still for good, each waiting for the other.
+        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMsForLocalPlayback(6_000, 50_000, 1_000, 1_000).build())
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
         .setHandleAudioBecomingNoisy(outputs.pausesWhenLost)
         .setSeekBackIncrementMs(10_000)

@@ -15,6 +15,7 @@ class SoundAfterPauseTest {
         var speed = 1f
         var playing = 0L
         var device = 1
+        var bluetooth = false
         var found: Long? = 0
         var reads = 0
 
@@ -35,7 +36,7 @@ class SoundAfterPauseTest {
             reads++
             // Taken in steps of 40 ms, as a mixer does.
             val off = says(playing)
-            return SoundAfterPause.Reading(((media.toLong() / 40) * 40 + 20) * 1_000, off?.let { ((heard() + it - 5 * speed) * 1_000).toLong() }, (now - 5) * 1_000, device)
+            return SoundAfterPause.Reading(((media.toLong() / 40) * 40 + 20) * 1_000, off?.let { ((heard() + it - 5 * speed) * 1_000).toLong() }, (now - 5) * 1_000, device, bluetooth)
         }
 
         fun again(media3: Long? = null) {
@@ -73,6 +74,49 @@ class SoundAfterPauseTest {
         val reads = output.reads
         assertTrue(output.run(1_000).worst() < 1)
         assertTrue(output.reads - reads <= 5, "Media3's place is used again")
+    }
+
+    @Test
+    fun aCountThatLeavesSoundOutIsNotFollowed() {
+        for (wrong in listOf(-180L, 11_600L)) {
+            var counts = 0L
+            val output = Output(220, 40, says = { counts }).started()
+            counts = wrong
+            output.again(media3 = wrong)
+            assertTrue(output.run(20_000).worst() <= 45, "off by $wrong")
+            output.speed = 2f
+            output.place.speed(2f)
+            output.run(2_000)
+            assertTrue(output.run(1_000).worst() <= 90, "off by $wrong, at twice the speed")
+            output.again(media3 = wrong)
+            assertTrue(output.run(5_000).worst() <= 90, "off by $wrong, after another pause")
+        }
+    }
+
+    @Test
+    fun overBluetoothADelayThatChangedIsFollowed() {
+        var delay = 0L
+        val output = Output(200, 50, says = { delay }).started()
+        output.bluetooth = true
+        delay = -150
+        output.again(media3 = -150)
+        assertEquals(-150.0, output.run(4_000).last().second, 10.0)
+    }
+
+    @Test
+    fun whilePausedThePlaceStaysWhereTheSoundWas() {
+        var counts = 0L
+        val output = Output(220, 40, says = { counts }).started()
+        output.place.pause()
+        assertEquals(null, output.place.held, "Media3's place was in use")
+        counts = -180
+        output.again(media3 = -180)
+        output.run(3_000)
+        val heard = output.heard()
+        output.place.pause()
+        assertEquals(heard, output.place.held!! / 1_000.0, 45.0)
+        output.place.play(output.now * 1_000)
+        assertEquals(null, output.place.held)
     }
 
     @Test
