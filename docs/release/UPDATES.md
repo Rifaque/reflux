@@ -11,7 +11,7 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 | Download, check, hand-over and return (Beta 6) | Implemented for Windows Setup, the Windows zip, Reflux Setup for Linux and the Linux archive; each tried in a VM ([results](#what-was-tried)) |
 | `tools/release/release_feed.py` (build, sign, check), `check_update_keys.py` | Implemented and tested with keys made in temporary folders |
 | The parts together: feed built from records, signed, served, checked by the application, offered, refused, withdrawn | Tested as one flow with keys made in a temporary folder and a local web server (`UpdateFlowTest`). This says nothing about the real keys |
-| The update keys | **Being replaced.** The pair of 2026-12-22 (ids `d92399d7`, `a4dd47fa`) cannot sign: both passphrases are lost, and no feed was ever signed with it. The published `v0.9.0-beta.6` holds its public halves and so can believe no feed. The new pair takes the same names, `reflux-update-1` and `reflux-update-2`, and is told from the old one by its key ids; it goes into Beta 6's second build ([decision](../decisions/DECISIONS.md#2027-01-02--beta-6-is-built-a-second-time-with-new-update-keys)) |
+| The update keys | Made by the developer on 2027-01-02, who holds the private halves (D-87), each with two offline copies that were opened. Their public halves are in `ReleaseKeys.kt` from Beta 6's second build on ([below](#the-two-keys)). **No feed has been signed with them yet** |
 | The file on the website | Designed below, **not published** |
 | Windows signing | Not decided (D-41, WIN-02); nothing here depends on it |
 
@@ -23,12 +23,21 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 | Mechanism | Ed25519, a detached signature over the file's bytes, verified with the JDK | `Ed25519Verifier.kt`; `release_feed.py`, `sign` |
 | Platforms | Windows and Linux, every install kind. Android builds read no feed and are given no key | `DesktopUpdates.kt`; `AndroidPlatform.kt` (`UpdateSupport`) |
 | One identity or several | One feed and one pair of keys, `CURRENT` and `NEXT`, for all desktop platforms; either one is believed | `ReleaseKeys.kt`; `TrustedKeys` in `FeedVerifier.kt` |
-| Do they exist | A pair of 2026-12-22 whose passphrases are lost; its replacement is being made (Status) | `ReleaseKeys.kt`, `CURRENT`, `NEXT` |
+| Do they exist | Yes, since 2027-01-02. Only their public halves are in the repository | `ReleaseKeys.kt`, `CURRENT`, `NEXT` |
 | Is the public key embedded | Yes, compiled in from `ReleaseKeys`; it is never downloaded or configured at run time | `ReleaseKeys.trusted` |
 | Is the private key needed to build or run | Neither. Only to sign a finished `releases.json`, on an offline computer | `release_feed.py sign --key` |
 | Rotation | Yes, to the second built-in key; limits below ("Changing and losing keys") | `FeedVerifierTest.aChangeOfKeyWorksWithBothKeysBuiltIn` |
 | Effect of the first key on existing installations | None. The newest published version, `v0.9.0-beta.3`, has no update check and holds no key | that tag's source tree |
 | Does the application build and run without it | Yes. It says it cannot check, offers no switch and asks nothing | `DesktopUpdates.support`, `UpdateStatus.NoKey` |
+
+### The two keys
+
+| File | Use | Key id | SHA-256 of the raw public key |
+| --- | --- | --- | --- |
+| `reflux-update-1` (`CURRENT`) | Signs every feed | `db50dd54` | `db50dd54164881bb9aa9572e80815e4ba86b42e4e170413cf148999f55fd9d17` |
+| `reflux-update-2` (`NEXT`) | The spare: signs only once the first is lost or retired | `d9d2c016` | `d9d2c01655f4c8c57d16e86f9e53a2b3eb4f6a03a02ecad4507e8cc84657bede` |
+
+They took the names of the pair of 2026-12-22 (ids `d92399d7` and `a4dd47fa`), whose passphrases are lost. That pair never signed a feed, and only the first build of `0.9.0-beta.6`, `0.9.0-beta.5` and `0.9.0-beta.4` hold it: none of them can believe a feed. Their owners install the second build by hand once.
 
 ## Kinds of build
 
