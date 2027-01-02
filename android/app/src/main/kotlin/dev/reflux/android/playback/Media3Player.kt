@@ -239,7 +239,10 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
             publish()
         }
         override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) = publish()
-        override fun onPositionDiscontinuity(oldPosition: EnginePlayer.PositionInfo, newPosition: EnginePlayer.PositionInfo, reason: Int) = publish()
+        override fun onPositionDiscontinuity(oldPosition: EnginePlayer.PositionInfo, newPosition: EnginePlayer.PositionInfo, reason: Int) {
+            moves++
+            publish()
+        }
 
         override fun onVideoSizeChanged(videoSize: VideoSize) {
             if (videoSize.width > 0 && videoSize.height > 0) {
@@ -529,7 +532,37 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         return true
     }
 
-    private fun create(): ExoPlayer = ExoPlayer.Builder(application, SubtitleRenderers(application, refusedDecoders))
+    /** How often the place in the film was changed by anything but time: a seek, the viewer's or the system's, or another film. */
+    private var moves = 0
+
+    /** When the film last went back for sound that was lost; the oldest first. */
+    private val returns = ArrayDeque<Long>()
+
+    /**
+     * The sound went to another device and what the output still held is gone (B-392): the film goes back to where the sound was. Only if nobody
+     * has gone anywhere else. A seek asked for before this reaches the playback thread before the message does and has emptied [output]
+     * by then; one asked for after it is seen in [moves].
+     */
+    private fun soundLost(output: WaitingOutput) {
+        main.post {
+            val player = engine ?: return@post
+            val before = moves
+            player.createMessage { _, _ -> if (output.waiting) main.post { returnToSound(player, output, before) } }.send()
+        }
+    }
+
+    private fun returnToSound(player: ExoPlayer, output: WaitingOutput, before: Int) {
+        if (closed || player !== engine || moves != before || !output.waiting) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        while (returns.isNotEmpty() && now - returns.first() > RETURNS_WITHIN_MS) returns.removeFirst()
+        // A stream that cannot seek would start over. An output that is made anew over and over would hold the film in one place.
+        if (seekableOf(player) != true || returns.size >= RETURNS) return output.carryOn()
+        returns.addLast(now)
+        // Just before the place: asked to go to where it is, the engine does nothing.
+        player.seekTo((player.currentPosition - RETURN_BEFORE_MS).coerceAtLeast(0))
+    }
+
+    private fun create(): ExoPlayer = ExoPlayer.Builder(application, SubtitleRenderers(application, refusedDecoders, ::soundLost))
         // A file on the device: Media3 loads some 30 MB and no more until one second is left. The sound output held four then (B-392), and starts again after a
         // pause only when it is full. A large film paused in between stood still for good, each waiting for the other.
         .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMsForLocalPlayback(6_000, 50_000, 1_000, 1_000).build())
@@ -696,6 +729,11 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         /** Three seconds of passes: a subtitle file on a share is read in them, and a line in a local one is there in the first few. */
         private const val PAUSED_PASS_MS = 50L
         private const val PAUSED_PASSES = 60
+
+        /** Going back for lost sound: how far before the place it had reached, and how often within how long. */
+        private const val RETURN_BEFORE_MS = 50L
+        private const val RETURNS = 8
+        private const val RETURNS_WITHIN_MS = 20_000L
 
         /** This much of the film read and waiting is enough for a decoder to give a picture from. */
         private const val DECODABLE_MS = 2_000L
@@ -866,7 +904,7 @@ internal class SystemControls(
  * in software where the build has it (B-230, [SoftwareAudio]). Its renderer comes after the platform's, so a hardware decoder, or passthrough to a receiver,
  * is still chosen whenever there is one; and a platform decoder that fails to start gives way to the next.
  */
-private class SubtitleRenderers(context: Context, refused: Set<String>) : androidx.media3.exoplayer.DefaultRenderersFactory(context) {
+private class SubtitleRenderers(context: Context, refused: Set<String>, private val soundLost: (WaitingOutput) -> Unit) : androidx.media3.exoplayer.DefaultRenderersFactory(context) {
     init {
         setMediaCodecSelector { mimeType, secure, tunneling ->
             androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, secure, tunneling).filter { it.name !in refused }
@@ -881,7 +919,7 @@ private class SubtitleRenderers(context: Context, refused: Set<String>) : androi
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink =
         androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context).setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
-            .setAudioOutputProvider(PausedOutputs(androidx.media3.exoplayer.audio.audioTrackOutputs(context, SteadyTracks, dev.reflux.core.playback.PlaybackController.SPEEDS.max().toFloat()))).build()
+            .setAudioOutputProvider(PausedOutputs(androidx.media3.exoplayer.audio.audioTrackOutputs(context, SteadyTracks, dev.reflux.core.playback.PlaybackController.SPEEDS.max().toFloat()), soundLost)).build()
 
     override fun buildAudioRenderers(
         context: Context,

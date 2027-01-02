@@ -6,6 +6,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioTimestamp
 import android.media.AudioTrack
 import android.os.Build
+import android.util.Log
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.audio.AudioOutput
@@ -13,24 +14,44 @@ import androidx.media3.exoplayer.audio.AudioOutputProvider
 import androidx.media3.exoplayer.audio.AudioTrackAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
+import java.nio.ByteBuffer
 import kotlin.math.abs
 
-/** Decoded sound keeps its place through a pause ([SoundAfterPause], B-139). Sound sent on undecoded, offloaded or tunnelled is left as it is. */
-internal class PausedOutputs(outputs: AudioOutputProvider) : ForwardingAudioOutputProvider(outputs) {
+/**
+ * Decoded sound keeps its place through a pause ([SoundAfterPause], B-139) and when it goes to another device ([RebuiltOutput], B-392), of
+ * which [lost] is told on the playback thread. Sound sent on undecoded, offloaded or tunnelled is left as it is: Android does not make such
+ * an output anew but fails it, and Media3 begins again from its place.
+ */
+internal class PausedOutputs(outputs: AudioOutputProvider, private val lost: (WaitingOutput) -> Unit) : ForwardingAudioOutputProvider(outputs) {
     override fun getAudioOutput(config: AudioOutputProvider.OutputConfig): AudioOutput {
         val output = super.getAudioOutput(config)
-        return if (output is AudioTrackAudioOutput && Util.isEncodingLinearPcm(config.encoding) && !config.isOffload && !config.isTunneling) PausedOutput(output) else output
+        return if (output is AudioTrackAudioOutput && Util.isEncodingLinearPcm(config.encoding) && !config.isOffload && !config.isTunneling) PausedOutput(output, config, lost) else output
     }
 }
 
-/** Media3's [output], whose place is Media3's own but for the moments after a pause. */
-private class PausedOutput(private val output: AudioTrackAudioOutput) : ForwardingAudioOutput(output) {
+/** Media3's [output], whose place is Media3's own but for the moments after a pause, and after it was made anew. */
+private class PausedOutput(private val output: AudioTrackAudioOutput, config: AudioOutputProvider.OutputConfig, private val lost: (WaitingOutput) -> Unit) :
+    ForwardingAudioOutput(output), WaitingOutput {
     private val track: AudioTrack = output.audioTrack
+    private val frameBytes = Util.getPcmFrameSize(config.encoding, Integer.bitCount(config.channelMask))
+    private val rebuilt = RebuiltOutput()
+    private var writtenBytes = 0L
+    private var placeUs = 0L
+    private var waitingSinceUs = 0L
+
+    @Volatile
+    override var waiting = false
+        private set
     private val stamp = AudioTimestamp()
     private val place = SoundAfterPause()
     private var stopped = false
 
+    override fun carryOn() {
+        waiting = false
+    }
+
     override fun play() {
+        rebuilt.play(now())
         super.play()
         if (!stopped) place.play(now())
     }
@@ -38,6 +59,8 @@ private class PausedOutput(private val output: AudioTrackAudioOutput) : Forwardi
     override fun pause() {
         place.pause()
         super.pause()
+        look()
+        rebuilt.pause()
         // Once paused, Android starts an output again only when its four seconds are full, which took a second with six-channel sound.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) track.startThresholdInFrames = 1
     }
@@ -50,6 +73,10 @@ private class PausedOutput(private val output: AudioTrackAudioOutput) : Forwardi
 
     override fun flush() {
         stopped = false
+        waiting = false
+        writtenBytes = 0
+        placeUs = 0
+        rebuilt.reset()
         place.reset()
         super.flush()
     }
@@ -57,9 +84,47 @@ private class PausedOutput(private val output: AudioTrackAudioOutput) : Forwardi
     override fun setPlaybackParameters(playbackParams: PlaybackParameters) {
         super.setPlaybackParameters(playbackParams)
         place.speed(output.playbackParameters.speed)
+        rebuilt.speed(output.playbackParameters.speed)
     }
 
+    override fun release() {
+        waiting = false
+        super.release()
+    }
+
+    /** While waiting nothing is taken: it is from after the gap, and would be heard. */
+    override fun write(buffer: ByteBuffer, encodedAccessUnitCount: Int, presentationTimeUs: Long): Boolean {
+        if (waits()) return false
+        val before = buffer.remaining()
+        return super.write(buffer, encodedAccessUnitCount, presentationTimeUs).also { writtenBytes += before - buffer.remaining() }
+    }
+
+    /** The output is asked first and looked at after: either may be what makes Android notice the other device. */
     override fun getPositionUs(): Long {
+        if (waits()) return placeUs
+        val position = position()
+        look()
+        if (!waiting) placeUs = position
+        return placeUs
+    }
+
+    private fun look() {
+        if (stopped || waiting) return
+        val rate = track.sampleRate
+        val gone = rebuilt.lost(now(), head(rate), writtenBytes / frameBytes * 1_000_000 / rate) ?: return
+        Log.w("RefluxPlayer", "The sound went to another output, which dropped ${gone / 1_000} ms of it")
+        waitingSinceUs = now()
+        waiting = true
+        lost(this)
+    }
+
+    /** Should nobody go back, the film goes on without what was lost: it may not stand still. */
+    private fun waits(): Boolean {
+        if (waiting && now() - waitingSinceUs > LONGEST_WAIT_US) waiting = false
+        return waiting
+    }
+
+    private fun position(): Long {
         val own = super.getPositionUs()
         if (track.playState != AudioTrack.PLAYSTATE_PLAYING) return place.held ?: own
         return place.at(now(), own, ::reading)
@@ -67,15 +132,19 @@ private class PausedOutput(private val output: AudioTrackAudioOutput) : Forwardi
 
     private fun reading(): SoundAfterPause.Reading {
         val rate = track.sampleRate
-        val head = (track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) * 1_000_000 / rate
+        val head = head(rate)
         val said = track.getTimestamp(stamp)
         val device = track.routedDevice
         return SoundAfterPause.Reading(head, if (said) stamp.framePosition * 1_000_000 / rate else null, stamp.nanoTime / 1_000, device?.id, device?.type in BLUETOOTH)
     }
 
+    private fun head(rate: Int) = (track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) * 1_000_000 / rate
+
     private fun now() = System.nanoTime() / 1_000
 
     private companion object {
+        const val LONGEST_WAIT_US = 1_500_000L
+
         // By number: the last two are newer than the oldest Android there is a build for.
         val BLUETOOTH = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_HEARING_AID, 26, 27, 30)
     }
