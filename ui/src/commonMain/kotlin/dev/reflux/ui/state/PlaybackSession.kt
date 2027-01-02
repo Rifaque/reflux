@@ -1087,8 +1087,9 @@ class PlaybackSession internal constructor(
         val place = whereTheViewerIs()
         when (subtitle) {
             SubtitleChoice.Off -> remember(SubtitlePreference.OFF)
-            is SubtitleChoice.Explicit -> fileSubtitles()?.firstOrNull { it.position == subtitle.index && it.external == subtitle.external }
-                ?.let { remember(SubtitlePreference(false, it.language, it.forced, it.hearingImpaired)) }
+            is SubtitleChoice.Explicit -> fileSubtitles()?.let { all ->
+                all.firstOrNull { it.position == subtitle.index && it.external == subtitle.external }?.let { remember(SubtitlePreference.of(it, all)) }
+            }
             else -> Unit
         }
         controller?.stop(final = false)
@@ -1098,6 +1099,9 @@ class PlaybackSession internal constructor(
         )
     }
 
+    private fun trackOptions(tracks: List<PlayerTrack>, selected: (PlayerTrack) -> Boolean): List<MenuOption> =
+        tracks.zip(Formatting.tracks(tracks)) { track, name -> MenuOption(name, selected = selected(track)) }
+
     fun options(menu: PlayerMenu, state: PlayerState = player.state.value): List<MenuOption> = when (menu) {
         PlayerMenu.EPISODES -> episodeOptions()
         PlayerMenu.CHAPTERS -> {
@@ -1106,15 +1110,15 @@ class PlaybackSession internal constructor(
                 MenuOption(chapter.title?.takeIf { it.isNotBlank() } ?: "Chapter ${index + 1}", Formatting.clock(chapter.startMs), index == current)
             }
         }
-        PlayerMenu.AUDIO -> fileAudio()?.map { MenuOption(Formatting.track(it), selected = it.position == current?.planned?.audioIndex) }
-            ?: state.audioTracks.map { MenuOption(Formatting.track(it), selected = it.id == state.selectedAudioId) }
+        PlayerMenu.AUDIO -> fileAudio()?.let { trackOptions(it) { track -> track.position == current?.planned?.audioIndex } }
+            ?: trackOptions(state.audioTracks) { it.id == state.selectedAudioId }
         PlayerMenu.SUBTITLES -> if (sidecarsUnreadable(state)) listOf(MenuOption(Problems.SIDECARS_UNREADABLE)) else (fileSubtitles()?.let { tracks ->
             val planned = current?.planned
             listOf(MenuOption("Off", selected = planned?.subtitleIndex == null)) +
-                tracks.map { MenuOption(Formatting.track(it), selected = it.position == planned?.subtitleIndex && it.external == planned?.subtitleExternal) }
+                trackOptions(tracks) { it.position == planned?.subtitleIndex && it.external == planned?.subtitleExternal }
         } ?: (
             listOf(MenuOption("Off", selected = state.selectedSubtitleId == null)) +
-                state.subtitleTracks.map { MenuOption(Formatting.track(it), selected = it.id == state.selectedSubtitleId) }
+                trackOptions(state.subtitleTracks) { it.id == state.selectedSubtitleId }
             )) + MenuOption(SUBTITLE_APPEARANCE, "Size, colour, place", opens = true)
         PlayerMenu.SUBTITLE_STYLE -> styleLines(state).map { it.second }
         PlayerMenu.INFO -> report(state).map { MenuOption(it.text, it.heading) } + capabilityLines(state)
@@ -1641,7 +1645,7 @@ class PlaybackSession internal constructor(
         touch()
         val chosen = trackId?.let { id -> player.state.value.subtitleTracks.firstOrNull { it.id == id } ?: return app.notify(Problems.TRACK_GONE) }
         player.selectSubtitle(trackId)
-        remember(if (chosen == null) SubtitlePreference.OFF else SubtitlePreference(false, chosen.language, chosen.forced, chosen.hearingImpaired))
+        remember(SubtitlePreference.of(chosen, player.state.value.subtitleTracks))
     }
 
     /** Keeps what the viewer chose for this work's subtitles, as theirs: the next episode and the next version start from it. */

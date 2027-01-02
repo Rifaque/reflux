@@ -73,6 +73,27 @@ class SubtitlePreferenceTest {
         assertEquals(2, plan(second, SubtitlePreference(false, "eng").choice()).subtitleIndex, "ISO 639-1 and 639-2 are the same language")
     }
 
+    /** B-388: a film with three tracks that all say English and nothing else, of which the viewer picked the third. */
+    @Test
+    fun ofTracksDescribedAlikeTheOneChosenIsFoundAgain() {
+        val three = version(listOf(track("en"), track("en"), track("en")))
+        val offered = List(3) { PlayerTrack("$it", TrackType.SUBTITLE, "en", position = it) }
+        val kept = SubtitlePreference.decode(SubtitlePreference.of(offered[2], offered).encode())!!
+        assertEquals(2, plan(three, kept.choice()).subtitleIndex)
+        assertEquals(0, plan(version(listOf(track("en"))), kept.choice()).subtitleIndex, "a version with one has only that")
+        // The place only decides between tracks that fit: never another language, and never the forced one.
+        assertEquals(1, plan(version(listOf(track("fr"), track("en"), track("en", forced = true))), kept.choice()).subtitleIndex)
+        // Where one track fits, no place is kept.
+        val told = listOf(offered[0], offered[1].copy(hearingImpaired = true))
+        assertEquals(SubtitlePreference(false, "en", hearingImpaired = true), SubtitlePreference.of(told[1], told))
+        assertEquals(SubtitlePreference.OFF, SubtitlePreference.of(null, offered))
+        // What an earlier Reflux kept reads as before, and a file beside the film is not the film's own track.
+        assertEquals(SubtitlePreference(false, "en"), SubtitlePreference.decode("on;lang=en;forced=0;sdh=0"))
+        val beside = SubtitlePreference(false, "en", position = 1, external = true)
+        assertEquals(beside, SubtitlePreference.decode(beside.encode()))
+        assertEquals(0, plan(three, beside.choice()).subtitleIndex)
+    }
+
     @Test
     fun forcedAndHearingImpairedAreMatchedBeforeTheFirstInTheLanguage() {
         val v = version(listOf(track("en", sdh = true), track("en", forced = true), track("en")))

@@ -140,6 +140,15 @@ class FormattingTest {
         assertEquals("0.5×", Formatting.speed(0.5))
     }
 
+    /** B-388: what can't be told apart by its name is told apart by its number, and nothing is made up about what is in it. */
+    @Test
+    fun tracksThatReadAlikeAreNumbered() {
+        fun english(id: String, title: String? = null, forced: Boolean = false) = PlayerTrack(id, TrackType.SUBTITLE, language = "eng", title = title, forced = forced)
+        assertEquals(listOf("English · Track 1", "English · Track 2", "English · Track 3"), Formatting.tracks(List(3) { english("s:$it:0") }))
+        assertEquals(listOf("English · Signs", "English · Forced", "English · Track 3", "English · Track 4"), Formatting.tracks(listOf(english("1", "Signs"), english("2", forced = true), english("3"), english("4"))))
+        assertEquals(listOf("English", "Track 2"), Formatting.tracks(listOf(english("1"), PlayerTrack("s:4:0", TrackType.SUBTITLE))))
+    }
+
     @Test
     fun datesYearsSeasonNamesAndOriginalTitles() {
         assertEquals("Jan 20, 2008", Formatting.date(dev.reflux.core.model.CalendarDate(2008, 1, 20)))

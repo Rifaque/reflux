@@ -276,8 +276,19 @@ object Formatting {
         if (query.text.isNotBlank()) add("“${query.text}”")
     }
 
+    /**
+     * The names of a picker's tracks. Two that would read alike say which they are, in the file's order, as other tools count them: what
+     * is in them is not known from the file's description, so nothing more is said (B-388). One without a name is its number.
+     */
+    fun tracks(tracks: List<PlayerTrack>): List<String> {
+        val names = tracks.map(::described)
+        return names.mapIndexed { index, name -> if (name.isNotEmpty() && names.count { it == name } == 1) name else listOf(name, "Track ${index + 1}").filter { it.isNotEmpty() }.joinToString(" · ") }
+    }
+
     /** An audio or subtitle track in a picker: `English · 5.1 · Director's commentary`. */
-    fun track(track: PlayerTrack): String {
+    fun track(track: PlayerTrack): String = described(track).ifEmpty { "Track ${track.id}" }
+
+    private fun described(track: PlayerTrack): String {
         val language = track.language?.let { languageDisplayName(it) ?: it.uppercase() }
         val title = track.title?.takeIf { it.isNotBlank() && !it.equals(language, ignoreCase = true) }
         return listOfNotNull(
@@ -286,7 +297,7 @@ object Formatting {
             title,
             "Forced".takeIf { track.forced },
             "SDH".takeIf { track.hearingImpaired },
-        ).joinToString(" · ").ifEmpty { "Track ${track.id}" }
+        ).joinToString(" · ")
     }
 
     fun speed(speed: Double): String {

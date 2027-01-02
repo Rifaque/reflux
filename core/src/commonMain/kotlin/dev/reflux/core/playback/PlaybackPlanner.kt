@@ -21,7 +21,10 @@ sealed interface SubtitleChoice {
     data object Off : SubtitleChoice
     data object Automatic : SubtitleChoice
     data class Explicit(val index: Int, val external: Boolean = false) : SubtitleChoice
-    data class Preferred(val language: String?, val forced: Boolean, val hearingImpaired: Boolean) : SubtitleChoice
+    data class Preferred(
+        val language: String?, val forced: Boolean, val hearingImpaired: Boolean,
+        val position: Int? = null, val external: Boolean = false,
+    ) : SubtitleChoice
 }
 
 /**
