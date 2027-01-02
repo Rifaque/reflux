@@ -3397,3 +3397,36 @@ On `beta-6` after `1266cd250`.
 - **The sound after a pause** ([B-139](../BETA-BUG-TRACKER.md#b-139)): three runs on a Fire TV Stick (**physical**, simulated, no volume), passed ([numbers](../engineering/PLAYBACK-SYNC-INVESTIGATION.md#made-2027-01-02)).
 - **Renders looked at:** the choices in Settings on a phone, a tablet, a computer and a television; the swipe between two suggestions; Recently Added at several widths.
 - **Not run:** the phone and the tablet (not at hand); the keyring's question in the Ubuntu VM.
+
+### Updates from inside Reflux, in two VMs (2027-01-02)
+
+On `c59c7cc71` with the updater uncommitted. Two trial versions, 0.9.0-beta.5 and 0.9.0-beta.6, a throwaway key and a server on the host ([how](../release/UPDATES.md#trying-an-update)). Nothing here is a published build, the real feed or a physical computer. The pages were worked by keyboard.
+
+**Windows 11, VM, Defender on:**
+
+| Install | What was done | Result |
+| --- | --- | --- |
+| Setup | The notice came by itself; the connection was cut at 20 and at 40 MB | Went on from there; "Update now"; the new version open after 10 to 17 s; a changed setting kept |
+| Setup | One byte of the file changed on the server | Refused and deleted; "Try again" then worked |
+| Setup | Another program held one of Reflux's files | Setup waited, and went on once it was let go; held on to, it gave up after about 80 s, and the old version opened and said why |
+| Setup | Cancelled half-way | The old version put back whole, opened, and said so |
+| Zip, in a folder with a space | Updated | About 7 s; a file of the person's own in the folder stayed |
+| Zip | A held file; a folder that cannot be written | Taken back whole after about 67 s; refused before anything was downloaded |
+| The PowerShell command | Installed by it, then updated from inside Reflux | Passed |
+
+Defender reported nothing in any of these. The helper of the test itself, when it was started from the Run box, was stopped by Defender as in December; started from a PowerShell window it was not.
+
+**Ubuntu 26.04, GNOME, VM:** Reflux ran in a view of the system with an empty `/opt`, because this VM has the `.deb` of Beta 4 installed and Setup changes nothing beside it.
+
+| Install | What was done | Result |
+| --- | --- | --- |
+| Setup | The connection cut at 20 and at 40 MB | Went on from there; the new version open about 11 s after "Update now" |
+| The terminal command | The folder around Reflux could not be written | The old version stayed, opened and said why; once it could be written, "Try again" updated it |
+| Archive, in a folder with a space | Updated | About 6 s; a file of the person's own stayed; the menu entry still right |
+| Archive | A folder that cannot be written | Refused before anything was downloaded |
+
+Not in these runs: a library with sources, places and downloads (an update does not touch the data folder, and only a changed setting was looked at); a step that fails in the middle of an archive's update on Linux (tests only); the install command's own HTTPS check was taken out for the test server.
+
+### Old sign-ins and GNOME's keyring, in the Ubuntu VM (2027-01-02)
+
+[B-382](../BETA-BUG-TRACKER.md#b-382), on the same trial build: two made-up WebDAV sign-ins written into the library as an early version left them, and no keyring yet. **Window before the answer:** there, with the films read. **Refused:** both as they were, asked once. **Answered:** both in the keyring, no copy of the password in the library's files. **Next start:** both read.

@@ -7,7 +7,7 @@ This page holds Beta 6's scope, its state and its stability record. Issues are i
 ## Purpose
 
 - A long development phase after Beta 5: what testers and daily use show, what earlier betas still owe, and the features the developer adds to it.
-- Its release is prepared once [two days of real use in a row have shown no new bug](#stability) and the developer says so; 2 January 2027 was the date aimed at.
+- Its release day is 2 January 2027 ([the rule](#stability)), step by step on the developer's word.
 
 **Beta 5** (`0.9.0-beta.5`) is closed and with testers. Its [record](BETA-5.md), builds and tag are not changed by this work. **1.0.0** is reached through the release candidates, against [its own criteria](V1.0.md#criteria). Beta 6 may become the final beta, depending on its qualification and the developer's decision. Nothing here says that it is.
 
@@ -220,6 +220,18 @@ Until then two calendar days in a row of real use without a new bug came first (
 | --- | --- | --- | --- | --- | --- | --- |
 | Not frozen | | | | | | |
 
+## Updates, subtitles and the last additions
+
+Ordered by the developer on 2 January 2027, after Phase 8.
+
+| What | Issue | State | Still owed |
+| --- | --- | --- | --- |
+| Reflux on a computer looks for a newer version and installs it when asked | [B-389](../../BETA-BUG-TRACKER.md#b-389) | Implemented; [each way of installing tried in a VM](../../release/UPDATES.md#what-was-tried) | The signed list of releases; an update from the published Beta 6 |
+| Subtitle tracks with the same name | [B-388](../../BETA-BUG-TRACKER.md#b-388) | Fixed | A look on a device |
+| The sound after a pause on Android | [B-139](../../BETA-BUG-TRACKER.md#b-139) | Fixed on a Fire TV (**physical**) | A phone and a tablet |
+| Old sign-ins and the keyring on Linux | [B-382](../../BETA-BUG-TRACKER.md#b-382) | Verified (Linux VM) | — |
+| Recently Added, the choices in Settings, Home's large picture | [B-384](../../BETA-BUG-TRACKER.md#b-384) to [B-387](../../BETA-BUG-TRACKER.md#b-387) | Implemented | The swipe on a phone in the hand |
+
 ## Working on it
 
 - Try a build with a library of its own, never the everyday one: [A development build beside the everyday Reflux](../../release/RELEASE.md#a-development-build-beside-the-everyday-reflux).
@@ -243,7 +255,7 @@ As of 2027-01-02.
 
 ## The plan to the release
 
-The developer's, of 2026-12-28. It approves the plan and its preparation, and nothing that is published. **Since 2026-12-29 [two days of use without a new bug](#stability) come first; the dates below are the earliest, not a promise.**
+The developer's, of 2026-12-28. It approves the plan and its preparation, and nothing that is published. Two days of use without a new bug, asked for on 2026-12-29, no longer come first ([the rule](#stability)).
 
 | When | What |
 | --- | --- |

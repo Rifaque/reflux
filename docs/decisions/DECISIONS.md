@@ -2522,6 +2522,21 @@ The developer's plan for the rest of Beta 6 ([in full](../roadmap/releases/BETA-
 - **Recently Added is as long as the page is wide,** not eight ([B-385](../BETA-BUG-TRACKER.md#b-385)).
 - **How often Home's suggestions change is each profile's choice** ([B-387](../BETA-BUG-TRACKER.md#b-387)). Eight seconds stays the usual.
 
+### Desktop updates from inside Reflux
+
+The developer's order of 2 January 2027. It replaces D-37's "link first" and the part of D-85 that left checks off until they are turned on. How it works is in [UPDATES.md](../release/UPDATES.md).
+
+- **Reflux looks for a newer version when it starts and once a day,** and when asked. A switch in Settings, About, turns the first two off. What is sent stays as it was: nothing about the person or the device.
+- **Nothing is downloaded or installed by itself.** Each takes a press of its own.
+- **The signed list of releases stays the only thing believed.** No server of Reflux's own and no second list is added.
+- **Reflux replaces only what Reflux Setup, or a person with an archive, put there.** The stores, a package manager and a Flatpak go on doing their own.
+- **A way of installing is called supported only after it was tried by itself.**
+
+### Subtitle tracks that say the same of themselves
+
+- **Beta 6 tells them apart and remembers which one was chosen** ([B-388](../BETA-BUG-TRACKER.md#b-388)).
+- **Showing two subtitle tracks at once is not in Beta 6.** The reasons are in the same entry. It needs a decision of its own.
+
 ## 2026-12-13 to 24: Beta 4, D-01 to D-104
 
 The numbered decisions of the Beta 4 programme, moved here whole when it closed. "Stage", "Phase" and "Run" are its own divisions ([record](../history/BETA-4.md)).

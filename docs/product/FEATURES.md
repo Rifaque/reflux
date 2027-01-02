@@ -3702,11 +3702,11 @@ Accepted when:
 | Origin | V1.3 (desktop update notifications) |
 | Problem | A desktop user learns of a new version only by visiting the website. |
 | Objective | A quiet notice, only for people who asked for it. |
-| Status today | Missing |
-| Evidence | No code asks for versions; PRIVACY.md promises that nothing is sent |
-| Tests today | None |
-| Tests missing | Off means silence; versions in order; skipped versions |
-| Required behaviour | Off until chosen. Then at most once a day while Reflux runs, and on "Check now". The request carries no version, platform or identifier. The notice says the version and what changed, with Download, Later and Skip. |
+| Status today | Implemented; checks are on since Beta 6 |
+| Evidence | `UpdateController`; [UPDATES.md](../release/UPDATES.md) |
+| Tests today | `UpdateControllerTest`, `UpdateCheckerTest`, `UpdatesUiTest` |
+| Tests missing | The published feed, once it is signed |
+| Required behaviour | Changed on 2027-01-02: when Reflux starts, once a day while it runs, and on "Check for updates"; a switch turns the first two off. The request carries no version, platform or identifier. A short notice says the version and leads to Settings, where it stays offered. Nothing is downloaded until it is asked for. |
 | Platforms | Windows, Linux |
 | Depends on | [UPD-01](#upd-01-release-information-the-application-can-trust), [PERS-06](#pers-06-settings-structure-and-search) |
 | Security and privacy | PRIVACY.md, the website and the settings text say the same before it ships |
@@ -3715,13 +3715,13 @@ Accepted when:
 | Complexity | Medium |
 | Risk | Low |
 | Priority | P1: the committed item of V1.3 |
-| Decisions open | Asked once or only in Settings, [D-37](../decisions/DECISIONS.md#beta-4-programme) |
+| Decisions open | None: [decided on 2027-01-02](../decisions/DECISIONS.md#desktop-updates-from-inside-reflux) |
 | Plan | Approved. Phase 8 (Updates and distribution), workstream 10 (updates and distribution) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
 
-- **AC-UPD-02-1** With it off, no request leaves, shown by a recorded run.
+- **AC-UPD-02-1** With it off, no request leaves by itself, shown by a recorded run.
 - **AC-UPD-02-2** `0.9.0-beta.3 < 1.0.0-rc.1 < 1.0.0 < 1.0.1 < 1.1.0-beta.1` orders correctly and no lower version is ever offered.
 
 ### UPD-03 Updating on Windows
@@ -3731,11 +3731,11 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Updating means finding, downloading and running an installer by hand. |
 | Objective | One choice: Reflux fetches and checks the installer, closes, hands over and comes back. |
-| Status today | Partially implemented |
-| Evidence | The installer updates in place, restores the old files on failure and never closes a running Reflux (RELEASE.md) |
-| Tests today | The installer's lifecycle runs |
-| Tests missing | Download, check, hand-over, return, each failure |
-| Required behaviour | The file is downloaded, its size and SHA-256 compared with the signed information, and Setup is started where the person sees it. Reflux starts again afterwards. The zip gets the notice and a link. Windows' own warnings for an unsigned file are explained, never avoided. |
+| Status today | Implemented in Beta 6 |
+| Evidence | [How an update is put in place](../release/UPDATES.md#how-an-update-is-put-in-place) |
+| Tests today | `UpdateDownloadsTest`, `PortableUpdateTest`; the whole way and its failures in a Windows VM |
+| Tests missing | An update from a published build with the real feed |
+| Required behaviour | The file is downloaded, its size and SHA-256 compared with the signed information, and Setup is started where the person sees it. Reflux starts again afterwards. The zip replaces its own files (since Beta 6). Windows' own warnings for an unsigned file are explained, never avoided. |
 | Platforms | Windows |
 | Depends on | [UPD-01](#upd-01-release-information-the-application-can-trust), [UPD-02](#upd-02-check-and-notice), [UPD-09](#upd-09-recovery-backup-before-the-library-changes), [SEC-03](#sec-03-integrity-of-updates) |
 | Security and privacy | Only the file named by the signed information is run, and nothing is done to quiet SmartScreen |
@@ -3744,9 +3744,9 @@ Accepted when:
 | Complexity | Large |
 | Risk | High: closing one program to start another can fail half-way |
 | Priority | P2: the notice with a link already serves people |
-| Decisions open | Hand-over in 1.0 or a link first, [D-37](../decisions/DECISIONS.md#beta-4-programme) |
+| Decisions open | None: built in Beta 6 ([2027-01-02](../decisions/DECISIONS.md#desktop-updates-from-inside-reflux)) |
 | Plan | Approved. Phase 8 (Updates and distribution), workstream 10 (updates and distribution) |
-| Scope disposition | In 1.0; its depth waits for D-37 |
+| Scope disposition | In 1.0 |
 
 Accepted when:
 
@@ -3761,11 +3761,11 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Four formats, no repository, and a package manager that owns the files. |
 | Objective | The right advice for the way Reflux was installed. |
-| Status today | Missing |
+| Status today | Implemented: advice for packages (Beta 4); Reflux Setup and the archive update from inside Reflux (Beta 6) |
 | Evidence | A packaged copy carries `lib/installed-by-package`; no apt, dnf or AUR repository exists |
-| Tests today | Package lifecycle runs in containers |
-| Tests missing | The advice for each format |
-| Required behaviour | The notice names the new version, the file for this format and the command. Reflux never runs a package manager and never changes files it does not own. Repositories are a separate decision of Part 9 and later. |
+| Tests today | Package lifecycle runs in containers; `eachLinuxFormatShowsItsOwnFileAndCommand`; Setup and the archive in an Ubuntu VM |
+| Tests missing | The advice in a real package |
+| Required behaviour | What Reflux Setup or a person put there, Reflux replaces when asked. For a package the notice names the new version, the file for this format and the command. Reflux never runs a package manager and never changes files it does not own. Repositories are a separate decision of Part 9 and later. |
 | Platforms | Linux |
 | Depends on | [UPD-02](#upd-02-check-and-notice) |
 | Security and privacy | No elevation is ever asked for |
@@ -3982,7 +3982,7 @@ Accepted when:
 Accepted when:
 
 - **AC-UPD-11-1** A flagged test release shows the standing notice and never interrupts playback.
-- **AC-UPD-11-2** A skipped version comes back after seven days only if it is a security fix.
+- **AC-UPD-11-2** A skipped version comes back after seven days only if it is a security fix. (Since Beta 6 no version can be skipped; the notice of any comes back after a week.)
 
 ### UPD-12 A release line for Beta 4
 

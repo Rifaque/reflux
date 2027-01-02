@@ -53,14 +53,14 @@
 
 As of 2027-01-02, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-388.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-390.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
 | Open, rated High | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android fixed and measured on a Fire TV, a phone and a tablet still owed) |
 | Open, the behaviour confirmed | [B-152](#b-152), [B-200](#b-200) (fixed in part, a limitation remains), B-229, B-230, B-237, B-280, B-281, B-298 |
 | Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103, B-174, B-303 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
-| Beta 6, 2027-01-02 | Fixed: [B-382](#b-382), [B-384](#b-384). Implemented: [B-385](#b-385) to [B-387](#b-387). Open, Low: [B-383](#b-383) |
+| Beta 6, 2027-01-02 | Verified (Linux VM): [B-382](#b-382). Fixed: [B-384](#b-384), [B-388](#b-388). Implemented: [B-385](#b-385) to [B-387](#b-387), [B-389](#b-389). Open, Low: [B-383](#b-383) |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358) |
 | Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). A check put right: [B-373](#b-373) |
@@ -7152,16 +7152,17 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What it does not do:** nothing is lost. A move that fails, or is not answered, leaves the sign-in as it was, working, and is tried again at the next start. After one answered start it does not come back.
 - **Fix (2027-01-02, approved by the developer):** the start gives nothing to a keyring that can ask. The sign-ins are moved after the window is shown (`DesktopEnvironment.startKeyringWatch`, `SourceConnections.sealStored`). Each one stays as it was, and works, until the keyring has taken it; only then is the old copy removed. The first refusal ends the round, and the next start tries again. What was left of old copies in the library's file is erased after the move, and once more at the next start. A background check never asks.
 - **Tests:** `KeyringWatchTest`: the window does not wait, a refusal keeps the sign-in, an unanswered question keeps it, a removed source is not written back.
-- **Not verified:** in the Ubuntu VM with GNOME's own question.
-- **Status:** Fixed (automated) · **Last updated:** 2027-01-02
+- **Verified (Linux VM), 2027-01-02,** with two made-up sign-ins and GNOME's own question: Reflux's window and its library were there while the question stood open. Refused, both sign-ins stayed as they were, and Reflux did not ask again until its next start. Answered, both moved, and no copy of the password was left in the library's files. The start after it read both shares from the keyring.
+- **Status:** Verified (Linux VM) · **Last updated:** 2027-01-02
 
 <a id="b-383"></a>
 ### B-383: Tab, going round a long page of settings, leaves out what is scrolled away above
 
 - **Kind:** Bug (keyboard) · **Platforms:** those with a keyboard · **Priority:** proposed Low
 - **Found:** 2027-01-02, by `KeyboardTasksTest.lookingAfterReflux`, once Appearance had one more setting.
-- **What happens:** after the last control Tab goes round to the navigation and then to the first row that is drawn. Rows that are scrolled away above it are not drawn, and Tab goes on downward from there. Shift+Tab and the arrow keys reach them.
-- **Since when:** it follows from drawing only what is in sight; any page longer than the window has it. Not measured in Beta 5.
+- **What happens:** after the last control Tab goes round to the navigation and comes back to the page at its second card, not its first, once both are scrolled away above. The first card (Home, Navigation) is then left out on every round. Shift+Tab and the arrow keys reach it.
+- **Cause, as far as it is known:** the page keeps its scrolled-away cards (`StaysInReach`), and the list puts the second before the first when neither is in sight; focus follows that order. Keeping them in another order did not change it, and was taken out again.
+- **Since when:** it needs two cards out of sight above; Appearance has them since B-387's setting became a card of its own.
 - **The test** now goes back to that row with Shift+Tab.
 - **Status:** Open · **Last updated:** 2027-01-02
 
@@ -7201,5 +7202,30 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `HeroIntervalTest` (the times, what is kept, no edge at three sizes), `HeroSwipeTest`, `HeroHoldTest`.
 - **Not verified:** the swipe's smoothness on a phone in the hand.
 - **Status:** Implemented (automated) · **Last updated:** 2027-01-02
+
+<a id="b-388"></a>
+### B-388: Subtitle tracks with the same name cannot be told apart, and the choice comes back as another one
+
+- **Kind:** Bug · **Platforms:** All · **Priority:** Medium
+- **Reported:** 2027-01-02, the developer, with a film whose subtitles looked incomplete.
+- **The file:** three text tracks, all English, all with the same title, all marked as default, none as forced or for the hard of hearing. By their lines they are not the same: one has a few lines spread over the film, as for foreign dialogue only; one has the whole dialogue; one has that dialogue and the sounds. None is empty or broken. So the file leaves out what would tell them apart.
+- **What Reflux did wrong:** the list showed three equal entries. A choice was kept by language and kind alone, so the next time the first of the three came back, the one with few lines.
+- **Fix:** tracks that would read the same are numbered ("English · Track 2"). A choice also keeps the track's place among those like it, and whether it came from a file beside the film. Where that place does not exist, as in another episode, language and kind decide as before. Choices kept earlier are read as they are.
+- **Not done:** guessing from the lines which track is which; marking a track as forced because it is short. A wrong guess would hide a person's subtitles.
+- **Two tracks at once** was looked into, as such a file could use it. Not in Beta 6: libmpv's second track has no care for lines that meet and little styling, Media3 shows one text track, picture subtitles (PGS, VobSub) cannot be put together as text, and the two engines would come out different. It needs a way of drawing subtitles of its own.
+- **Tests:** `SubtitlePreferenceTest`, `FormattingTest`.
+- **Not verified:** the list with such a film on a device.
+- **Status:** Fixed (automated) · **Last updated:** 2027-01-02
+
+<a id="b-389"></a>
+### B-389: Updating Reflux on a computer is done by hand
+
+- **Kind:** Feature (UPD-02, UPD-03, UPD-04) · **Platforms:** Windows, Linux
+- **Ordered:** 2027-01-02, the developer ([decision](decisions/DECISIONS.md#desktop-updates-from-inside-reflux)).
+- **Now:** Reflux looks for a newer version when it starts and once a day, and a short notice leads to Settings, About. There Download fetches and checks the file, and "Update now" closes Reflux, puts the new version in place and opens it again. An update that fails leaves the old version, which says why ([how](release/UPDATES.md#how-an-update-is-put-in-place)).
+- **Found while it was tried:** with the arrow keys one came to "What changes" and not to Download. Fixed. Another program that holds one of Reflux's files made Setup say that Reflux is open. It now says what it is.
+- **Tests:** `UpdateControllerTest`, `UpdatesUiTest`, `UpdateDownloadsTest`, `PortableUpdateTest`, `SetupCommandTest`; [each way of installing in a VM](release/UPDATES.md#what-was-tried).
+- **Not verified:** a physical computer; the real feed, which is not signed yet; Setup's new sentence about another program.
+- **Status:** Implemented (automated, VM) · **Last updated:** 2027-01-02
 
 The next free ID is in the [current status](#current-status).

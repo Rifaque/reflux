@@ -1,6 +1,6 @@
 # Beta 6: preparing the release
 
-What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January 2027 ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)). Nothing here has been done or published. **It begins only after [two days of use without a new bug](../roadmap/releases/BETA-6.md#stability) and on the developer's word, whatever the date.** The process is [RELEASE.md](RELEASE.md#releasing-a-version-the-unified-process-phase-4)'s; this is its order for the day.
+What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January 2027 ([the plan](../roadmap/releases/BETA-6.md#the-plan-to-the-release)). Nothing here has been done or published. **2 January 2027 is the release day ([decided](../decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)); each step marked Asked waits for the developer's word.** The process is [RELEASE.md](RELEASE.md#releasing-a-version-the-unified-process-phase-4)'s; this is its order for the day.
 
 ## What could stop a release on one day
 
@@ -15,6 +15,7 @@ What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January
 | `main` is protected | Low | A fast-forward, as for Beta 5; no force |
 | The website is deployed by the push of the release's record to `main` | Low | Its checks run on the branch first |
 | A new permission in the package: Android 17's home network | Low. 90035 and 90036 had it and were approved | Its sentence is in [google-play.md](../../release/google-play.md) |
+| The signed list of releases for the desktop's updates | Certain, and new | Only the developer can sign it, offline, with one of the two update keys (step 15). Without it Beta 6 works, and says that it found no list of releases |
 | A serious fault found on the day | Not known | Another date is proposed |
 
 ## The day, in order
@@ -35,8 +36,9 @@ What the release of `0.9.0-beta.6` needs, prepared from 2026-12-28 for 2 January
 12. [ ] **Asked:** Google Play, Closed testing - Alpha: the bundle, the text below, sent for review, published once approved. **The testers stay the same and nobody is taken off the list**: it would start their 14 days again.
 13. [ ] **Asked:** Amazon, Live App Test 1: the package, Fire TV only, DRM No, the tester group ticked, the export statement by the developer.
 14. [ ] **Asked:** the website: the publication record on `main`. Afterwards the live pages are looked at and each download's checksum is compared.
-15. [ ] The updates over the stores' Beta 5 are seen on the phone, the tablet and the Fire TV Stick.
-16. [ ] The stores' states, the documents and [BETA.md](BETA.md#builds) are brought up to date. The developer says whether the Release workflow is switched off again.
+15. [ ] **The list of releases,** after the record is made: `release_feed.py build`; the developer signs `releases.json` on the offline computer ([how](UPDATES.md#what-the-developer-does), steps 6 and 7); `release_feed.py check`; the pair goes into `release/feed/`. **Asked:** it goes to `main` with the website. Then a Beta 6 looks for updates and says that it is up to date. It can go out with step 14 or after it.
+16. [ ] The updates over the stores' Beta 5 are seen on the phone, the tablet and the Fire TV Stick.
+17. [ ] The stores' states, the documents and [BETA.md](BETA.md#builds) are brought up to date. The developer says whether the Release workflow is switched off again.
 
 ## What's new for the stores (en-US)
 
@@ -81,6 +83,7 @@ For the developer's decision. "Defer" means a known issue of Beta 6.
 | [B-139](../BETA-BUG-TRACKER.md#b-139) Sound ahead of the picture (Linux) | Defer | The case that could be reproduced is fixed; the tester's needs the tester |
 | [B-300](../BETA-BUG-TRACKER.md#b-300) A crash on Linux while closing | Defer | Twice in virtual machines, not at will; no data was lost |
 | [B-298](../BETA-BUG-TRACKER.md#b-298) A first click under niri | Defer | As far as is known not Reflux's own |
+| [B-383](../BETA-BUG-TRACKER.md#b-383) Tab leaves out a card that is scrolled away | Defer | The arrow keys and Shift+Tab reach it |
 | B-280, B-281 Screen readers on tablets and Linux | Defer to 1.0's work | Larger; not new |
 | [B-152](../BETA-BUG-TRACKER.md#b-152), B-174, B-229, B-230, B-237 | Defer | Known in Beta 5, low, with a way round |
 | B-206, B-231, B-240, B-252, B-257 and the others not reproduced | Leave open | Nothing to put right without a new sighting |

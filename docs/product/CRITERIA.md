@@ -40,14 +40,16 @@ The historical closures are not changed by this register. Where a later record m
 
 **Counted again 2026-12-27:** the tables below had not followed the last changes to the rows and are now counted from them. No row moved. Beta 5's criteria are not in this register: they are in [BETA-5.md](../roadmap/releases/BETA-5.md#state).
 
+**Updated 2027-01-02** (updates from inside Reflux, Beta 6): three rows moved, AC-UPD-03-1 to -3, which had been put off until after Beta 4. AC-UPD-11-2 is met in another way than it was written: there is no "Skip" any more.
+
 | Group | Levels | Criteria |
 | --- | --- | --- |
 | Complete | 9, 10 | 234 |
-| Implemented, evidence owed | 7, 8 | 173 |
+| Implemented, evidence owed | 7, 8 | 176 |
 | Implemented, not adequately tested | 5, 6 | 2 |
 | In progress / partial | 4 | 4 |
 | Not started | 1, 2 | 1 |
-| Deferred / superseded | 11 | 53 |
+| Deferred / superseded | 11 | 50 |
 | Blocked | 12 | 6 |
 | **All** | | **473** |
 
@@ -65,7 +67,7 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 5 | 9 | 22 | 1 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 17 | 0 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 2 | 8 | 0 | 0 | 0 | 20 | 0 | 30 |
-| Phase 8 | 2 | 14 | 0 | 0 | 0 | 3 | 2 | 21 |
+| Phase 8 | 2 | 17 | 0 | 0 | 0 | 0 | 2 | 21 |
 | Phase 9 | 0 | 7 | 0 | 1 | 0 | 6 | 0 | 14 |
 | Phase 10 | 0 | 7 | 0 | 3 | 1 | 1 | 0 | 12 |
 
@@ -418,11 +420,11 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-PERS-06-3 | PERS-06 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: `aRemoteReachesEveryRow` |  |  |
 | AC-UPD-01-1 | UPD-01 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `FeedVerifierTest`, `UpdateCheckerTest` |  | Key custody and the place of urgency, [D-37](DECISIONS.md#pe |
 | AC-UPD-01-2 | UPD-01 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `release-data.mjs` runs `release_feed.py check` and stops the build; `release-data.test.mjs` passed in [CI run 51090399045](https://github.com/Rifaque/reflux/actions/runs/51090399045), 2026-12-22, `9e52de12` | — |  |
-| AC-UPD-02-1 | UPD-02 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `UpdateControllerTest.withChecksOffNoRequestEverLeaves`, `UpdatesUiTest.checksAreOffUntilTurnedOn...` | A recorded run on a platform | Asked once or only in Settings, [D-37](DECISIONS.md#pending- |
+| AC-UPD-02-1 | UPD-02 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2027-01-02: `UpdateControllerTest.turnedOffRefluxAsksNothingByItselfButThePersonStillCan` | A recorded run on a platform | Asked once or only in Settings, [D-37](DECISIONS.md#pending- |
 | AC-UPD-02-2 | UPD-02 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `ReleaseVersionTest.theVersioningPolicysOrderHolds` |  | Asked once or only in Settings, [D-37](DECISIONS.md#pending- |
-| AC-UPD-03-1 | UPD-03 | Phase 8 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: link first (D-37); install kind detected (`DesktopUpdatesTest`) | Not built (was level 4); after Beta 4. Installer hand-over not built: download, hash, Setup exit codes, Windows VM | D-86; D-41 signing and key custody |
-| AC-UPD-03-2 | UPD-03 | Phase 8 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: link first (D-37); install kind detected (`DesktopUpdatesTest`) | Not built (was level 4); after Beta 4. Installer hand-over not built: download, hash, Setup exit codes, Windows VM | D-86; D-41 signing and key custody |
-| AC-UPD-03-3 | UPD-03 | Phase 8 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: link first (D-37); install kind detected (`DesktopUpdatesTest`) | Not built (was level 4); after Beta 4. Installer hand-over not built: download, hash, Setup exit codes, Windows VM | D-86; D-41 signing and key custody |
+| AC-UPD-03-1 | UPD-03 | Phase 8 | Beta 6 (2027-01-02) | 7 Targeted tests passed | 2027-01-02: an update in a Windows VM, a changed setting kept; no sources or places were in it: [VM runs](../verification/VERIFICATION.md#updates-from-inside-reflux-in-two-vms-2027-01-02) | An update from a published build |  |
+| AC-UPD-03-2 | UPD-03 | Phase 8 | Beta 6 (2027-01-02) | 7 Targeted tests passed | 2027-01-02: Setup cancelled and a held file in a Windows VM: [VM runs](../verification/VERIFICATION.md#updates-from-inside-reflux-in-two-vms-2027-01-02) | An update from a published build |  |
+| AC-UPD-03-3 | UPD-03 | Phase 8 | Beta 6 (2027-01-02) | 7 Targeted tests passed | 2027-01-02: `UpdateDownloadsTest.whatIsNotThePublishedFileIsDeletedAndNeverReady`, and in a Windows VM: [VM runs](../verification/VERIFICATION.md#updates-from-inside-reflux-in-two-vms-2027-01-02) | An update from a published build |  |
 | AC-UPD-04-1 | UPD-04 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `eachLinuxFormatShowsItsOwnFileAndCommand`, `linuxFormatsAreToldApartByTheirDistribution` | Checked in the containers |  |
 | AC-UPD-05-1 | UPD-05 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 9 Physical verified | 2026-12-19: store builds say who updates them and ask no network (`aStoreBuildNeverAsksTheNetwork`). 2026-12-23, Pad 7, physical: Google Play updated its Beta 3 to 90035 with the library, places, downloads, sign-in and settings kept; 2026-12-24, phone, physical: the same ([VERIFICATION.md](../verification/VERIFICATION.md#the-upgrade-on-the-phone-and-the-pad-7-physical)) | — | Confirm not using the library, [D-37](DECISIONS.md#pending-d |
 | AC-UPD-06-1 | UPD-06 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 9 Physical verified | 2026-12-24: the store's Beta 3 to the signed 90036 through the Appstore, on the Fire TV Stick; library and place kept (VERIFICATION.md) | — |  |
@@ -435,8 +437,8 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-UPD-09-4 | UPD-09 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: A: `aDamagedCopyStopsTheChangeBeforeItBegins` |  |  |
 | AC-UPD-10-1 | UPD-10 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `UpdateControllerTest.anUpgradeIsNoticedOnceAndANewInstallationNever`; the line is in Settings and under Home's hero |  |  |
 | AC-UPD-10-2 | UPD-10 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `ChangelogTest` (desktop resource from CHANGELOG.md) | No test compares the generated resource with the changelog; Android has no What's new text |  |
-| AC-UPD-11-1 | UPD-11 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `UpdateControllerTest.laterAndSkipPutTheLineAwayAndSecurityComesBackInAWeek`, `UpdateCheckerTest.noticesComeBackAsTheRulesSay`; standing line under Home's hero |  |  |
-| AC-UPD-11-2 | UPD-11 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `UpdateControllerTest.laterAndSkipPutTheLineAwayAndSecurityComesBackInAWeek`, `UpdateCheckerTest.noticesComeBackAsTheRulesSay`; standing line under Home's hero |  |  |
+| AC-UPD-11-1 | UPD-11 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2027-01-02: `UpdateControllerTest.aSecurityFixSaysSo`, `UpdateCheckerTest.aNoticeIsShownOnceAWeekForEachVersion`; it stands in Settings until it is installed |  |  |
+| AC-UPD-11-2 | UPD-11 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2027-01-02: `UpdateControllerTest.aSecurityFixSaysSo`, `UpdateCheckerTest.aNoticeIsShownOnceAWeekForEachVersion`; nothing can be skipped: a notice comes back after a week, of any version |  |  |
 | AC-UPD-12-1 | UPD-12 | Phase 0 | Run 1 | 7 Targeted tests passed | The workflow and its tests pass; an Android-only candidate was signed and verified on 2026-12-20 (run 50623524690) and published nothing. The Release rehearsal with every package passed on 2026-12-22 (run 51090398757) | The signed candidate with every platform, 90035 |  |
 | AC-UPD-12-2 | UPD-12 | Phase 0 | Run 1 | 7 Targeted tests passed | Run 1: Partly met. The number is above Beta 3's (A). VM: [the published Beta 3's library opened by Beta 4](../../../verification/VERIFICATI | carried by Run 1's closure into Run 2; in no later record |  |
 | AC-UPD-12-3 | UPD-12 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: A: `tools/release/test_release_workflow.py` |  |  |

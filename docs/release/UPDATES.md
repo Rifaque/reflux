@@ -1,6 +1,6 @@
 # Updates: the signed release information
 
-How Reflux learns that a newer version exists, how it knows the answer is the project's, and what it does about it. The product records are UPD-01 to UPD-11 and SEC-03 in `docs/roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md`; the choices are D-37 and, provisionally, D-85; who makes and holds the keys is D-87. The versioning rules are [VERSIONING.md](VERSIONING.md), the release procedure [RELEASE.md](RELEASE.md), and what the check sends [PRIVACY.md](PRIVACY.md).
+How Reflux learns that a newer version exists, how it knows the answer is the project's, and what it does about it. The product records are UPD-01 to UPD-11 and SEC-03 in `docs/roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md`; the choices are D-37 and, since Beta 6, [the decision of 2027-01-02](../decisions/DECISIONS.md#desktop-updates-from-inside-reflux); who makes and holds the keys is D-87. The versioning rules are [VERSIONING.md](VERSIONING.md), the release procedure [RELEASE.md](RELEASE.md), and what the check sends [PRIVACY.md](PRIVACY.md).
 
 ## Status
 
@@ -8,12 +8,12 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 | --- | --- |
 | Format, canonical form, signature check, version order, channels, decision | Implemented and tested with keys made inside the tests (`core`, `dev.reflux.core.update`) |
 | Check, notice, Settings, About, "What's new" | Implemented (`ui`, `UpdateController`); desktop only checks, stores never do |
+| Download, check, hand-over and return (Beta 6) | Implemented for Windows Setup, the Windows zip, Reflux Setup for Linux and the Linux archive; each tried in a VM ([results](#what-was-tried)) |
 | `tools/release/release_feed.py` (build, sign, check), `check_update_keys.py` | Implemented and tested with keys made in temporary folders |
 | The parts together: feed built from records, signed, served, checked by the application, offered, refused, withdrawn | Tested as one flow with keys made in a temporary folder and a local web server (`UpdateFlowTest`). This says nothing about the real keys |
 | The update keys | Made by the developer on 2026-12-22, who holds the private halves (D-87). The two public keys are in `ReleaseKeys.kt` and pass `:core:verifyReleaseKeys`. **No feed has been signed with them yet** |
 | The file on the website | Designed below, **not published** |
 | Windows signing | Not decided (D-41, WIN-02); nothing here depends on it |
-| Hand-over to the Windows installer | Not built: link first (D-37); see "What remains" |
 
 ## How it is built (checked 2026-12-22)
 
@@ -36,7 +36,8 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 | --- | --- | --- |
 | Run from sources or a test | The built-in pair, not used | A development build: nothing shown, nothing asked |
 | A package with the placeholders in place of the keys, `-Preflux.allowPlaceholderUpdateKey=true` | Placeholders | Settings and About say the build cannot check; no switch, no request, even where an earlier build had checks on |
-| Release or candidate | Two real, different public keys, or packaging fails | Off until the viewer turns checks on |
+| Release or candidate | Two real, different public keys, or packaging fails | Checks are on, and can be turned off |
+| A trial of updates, `-Preflux.updateTrial=<address>,<public key>` | Those two, and the built-in keys not | Asks that address. Every start says so in the log. Gradle refuses the property on GitHub, so no published build can have it |
 
 `:core:verifyReleaseKeys` (`ReleaseKeysCheck.kt`) is the gate, and `packageDesktopArchive` depends on it, as do the installer and `.deb` tasks through it. It refuses placeholders, one key beside one placeholder, the same key twice, text that is not base64 of 32 bytes, a private key or PEM text, a point that is no usable Ed25519 key, and the RFC 8032 test vectors. The rehearsal property lets only the two placeholders through. No check can tell a 32-byte private seed from a public key in every case, so take the lines from `check_update_keys.py`, fed from the public key files.
 
@@ -73,28 +74,70 @@ Each refusal gives no notice and no download, and says why in Settings in plain 
 
 - Channels (UPD-07): stable (releases), release candidates (adds `rc`), beta (adds `beta`). A pre-release build starts on its own channel, a release build on stable. `0.9.0-beta.3 < 0.9.0-beta.4 < 1.0.0-rc.1 < 1.0.0 < 1.0.1 < 1.1.0-beta.1`; build metadata never takes part.
 - Kinds (UPD-08), from the running version to the offered one: patch (short notes, "your library is not changed"), minor (notes in full, "a copy of your library is kept"), major (a warning and a link to what changes), pre-release (marked).
-- A security fix (UPD-11) shows a notice that says "Security update" in words, stays in Settings until dealt with, and after "Later" or "Skip" returns to the quiet line after seven days. An ordinary version put away with "Later" returns after a day, one skipped never. Nothing is forced and nothing is switched remotely.
+- A security fix (UPD-11) shows a notice that says "Security update" in words, stays in Settings until dealt with, and stands in Settings until it is installed. Nothing is forced and nothing is switched remotely.
+- **The notice** is said once for each version, as Reflux's other notices are, and again after a week while the version is not installed. It is not shown over a film, while a PIN is asked for, or to someone who does not look after this device (a guest). "See update" opens Settings, About, where the version stays offered. There is no "Skip": nothing more is asked of a person who does nothing.
 
 ## What is sent
 
-Off until the viewer turns it on in Settings (Updates); nothing is sent before that, including by "Check now" (which is only offered once it is on). Then at most one check a day while Reflux runs and on "Check now": two plain `GET`s, `releases.json` and `releases.json.sig`, with the fixed user agent `Reflux-update-check` and no version, platform, language, device, profile or identifier. The whole file is fetched and the decision is made on the device. The recipient is the website's host, which sees an IP address and the user agent (see [PRIVACY.md](PRIVACY.md), "Over the network"). The believed file is kept on the device to decide again offline; it is believed afresh each time it is read.
+When Reflux starts, once a day while it runs, and on "Check for updates": two plain `GET`s, `releases.json` and `releases.json.sig`, with the fixed user agent `Reflux-update-check` and no version, platform, language, device, profile or identifier. The whole file is fetched and the decision is made on the device. The recipient is the website's host, which sees an IP address and the user agent (see [PRIVACY.md](PRIVACY.md), "Over the network"). "Look for updates automatically" in Settings, About, turns the first two off; then only the button asks. A start does not wait for the answer. An update's own file is fetched only when the person chooses Download, from the address in the signed file, with the user agent `Reflux-update`. The believed file is kept on the device to decide again offline; it is believed afresh each time it is read.
 
 ## Per platform
 
 | Install | Who updates | What Reflux shows |
 | --- | --- | --- |
 | Google Play, Amazon Appstore (UPD-05, UPD-06) | The store | "Updated through Google Play." / "the Amazon Appstore." in About and Settings. No request, no APK downloaded, Play's in-app update library not used |
-| Windows Setup | The person | The notice, Download opens the installer's address in the browser (link first, D-37). The hash is in the signed file for the hand-over that is not built yet |
-| Windows zip | The person | The notice with the archive's link |
+| Windows Setup, also from the PowerShell command | Reflux, when asked | Download, then "Update now": Reflux closes, Setup runs in sight and opens the new one |
+| Windows zip | Reflux, when asked | The same; Reflux replaces its own files in the folder it is in |
+| Reflux Setup for Linux, also from the terminal command | Reflux, when asked | The same, by the downloaded Setup, without a window of its own |
 | Linux `.deb`, `.rpm`, Arch package | The package manager | The file and the command (`sudo apt install ./…`, `sudo dnf install ./…`, `sudo pacman -U ./…`), to read and copy. Reflux never runs a package manager or asks for elevation |
-| Linux archive | The person | The notice with the archive's link and the steps |
-| AppImage (`APPIMAGE`, running from `APPDIR`) | The person | The new file's link: make it executable and run it in place of the old one |
+| Linux archive | Reflux, when asked | As the Windows zip |
+| The portable AppImage of Beta 4 (`APPIMAGE`, running from `APPDIR`) | The person | It is retired: the release's page, and that Reflux Setup takes its place |
 | Flatpak (`FLATPAK_ID` or `/.flatpak-info`) | Flatpak, or the person | Both cases, since the sandbox does not say which: from a repository, `flatpak update dev.rsxdevelops.reflux`; from a bundle file, download the new bundle and `flatpak install --reinstall` it |
 | A development build | Nobody | Nothing is asked or shown |
 
 **Since Beta 5** Reflux Setup for Linux has a kind of its own, and the `.deb`, RPM, Arch package, Flatpak and portable AppImage are retired ([LINUX-SETUP.md](LINUX-SETUP.md#moving-people-over)). A Reflux installed in a retired way is told that the release has no file for it, with a link to the release's page. Reflux still runs no package manager; Setup may, for a missing library, after the system's own prompt.
 
 The kind of install is read from the files around the launcher (`DesktopUpdates`): Setup leaves `unins000.exe`; a package leaves `lib/installed-by-package`, and `/etc/os-release` names the family.
+
+## How an update is put in place
+
+Nothing below happens without two presses, "Download" and "Update now".
+
+1. **Whether it can be done is asked first.** A Reflux that cannot write to its own folder, or runs from a folder that is no Reflux of its own, says so before anything is downloaded.
+2. **The download** (`UpdateDownloads.kt`) goes to `updates/` in the data folder, over HTTPS only, redirects included. It is a `.part` until it is whole. A connection that breaks is gone on with from where it was, three times by itself and then by "Try again"; "Pause" and a restart of Reflux keep what is here. It needs room for the file and 50 MB more.
+3. **The check.** Size and SHA-256 must be those of the signed file. A file with one wrong byte is deleted and never run. It is checked again right before it is used.
+4. **The hand-over** (`DesktopInstaller.kt`). Reflux writes down which version it hands over, starts the next step, and closes as it does from its window, so that playback, downloads and the library end in order.
+   - **Windows Setup** gets `/AFTERCLOSE=1`. It waits for Reflux to close, sets the old files aside as always, and opens Reflux at its end: the new one, or the old one put back.
+   - **Setup for Linux** runs as `--update --after-close --report=<file>` from the downloaded AppImage, unpacked into the data folder, so FUSE is not needed. It tries the new Reflux before it takes the old one's place.
+   - **An archive** (`PortableUpdate.kt`) is unpacked into `.update/next` in Reflux's own folder and a copy of Reflux there takes over (`--finish-update`). It moves the old files to `.update/old`, the new ones in, and opens Reflux. A step that fails takes back every step before it. Files that are not Reflux's stay. The folder keeps its name, so one called after its version goes on being called that.
+5. **The return.** The Reflux that starts compares its version with the one written down. It was updated, or it says "was not installed" and why, in the notice and in Settings. What was downloaded is then deleted.
+
+The library is not part of any of this. Where a new version changes its format, the backup of UPD-09 is made by that version's first start, as after any update.
+
+**Windows' own warnings.** The files are not signed (D-41), and Reflux does nothing to quiet Windows. A file Reflux downloads carries no mark of the web, as with any program's own updater, so SmartScreen did not ask in the VM. That says nothing about other computers or other virus scanners.
+
+## What was tried
+
+In the Windows and the Ubuntu VM on 2027-01-02, from a trial 0.9.0-beta.5 to a trial 0.9.0-beta.6 ([runs](../verification/VERIFICATION.md#updates-from-inside-reflux-in-two-vms-2027-01-02)). **None of it was on a physical computer, and none of it used the real keys or the real website.**
+
+| Install | Update | Failures |
+| --- | --- | --- |
+| Windows Setup | Passed | Connection cut twice, a changed file, a file another program holds, Setup cancelled: passed |
+| Windows, by the PowerShell command | Passed | As Setup, not repeated |
+| Windows zip | Passed | A held file, a folder that cannot be written: passed |
+| Linux Setup | Passed | Connection cut twice: passed |
+| Linux, by the terminal command | Passed | A folder that cannot be written, then tried again: passed |
+| Linux archive | Passed | A folder that cannot be written: passed. Taking back a failed step: in tests only |
+| `.deb`, RPM, Arch package, Flatpak, portable AppImage | Not done by Reflux, by design | What they are told is tested in code only |
+
+## Trying an update
+
+Two packages with different versions and one throwaway key show the whole way without the website or the real keys.
+
+1. Make a key (`openssl genpkey -algorithm ED25519`) and take the base64 of its raw public half.
+2. Build both versions with `-Preflux.updateTrial=http://<address>,<public key>` and a different `-Preflux.version=`. Only here is plain HTTP believed, and only for that address.
+3. Put the newer files and a `releases.json` signed with that key in a folder, and serve it. The server must answer `Range`.
+4. Install the older one in a VM, never on a computer with a Reflux in use: both are the same program to Windows.
 
 ## What the developer does
 
@@ -133,7 +176,7 @@ PowerShell, with the OpenSSL that Git for Windows brings and Python 3. Steps 1 t
 
 - The first signed file (steps 6 and 7), once the release is published and recorded. Until then a check finds no file and says so.
 - Publishing the file: the signed pair is put in `release/feed/` (`releases.json`, `releases.json.sig`) at release time; the website build (`scripts/release-data.mjs`) runs `release_feed.py check` against the records and the advisories and stops on any problem, then serves the pair as `/releases/` (AC-UPD-01-2, `release-data.test.mjs`). Without a feed there, none is served.
-- Windows hand-over (UPD-03): download to the data folder, compare size and SHA-256 with the signed file, delete on one changed byte, close, run Setup visibly, restart. Not built, because it runs a downloaded program and needs the library backup path, Setup's exit codes and a Windows VM to be proven; the signed file already carries the size and digest it needs.
 - Windows signing (WIN-02, D-41, D-87).
-- AppImage and Flatpak: the update text has been tested in code, not in a real AppImage or Flatpak.
+- **An update from a published build with the real feed.** Beta 6 is the first version that can update itself, so the first real one is from Beta 6 to what follows it. Beta 4 and Beta 5 only link to the download.
+- The packages of a package manager and the Flatpak: their text has been tested in code, not in a real one.
 - Android's "What's new" text (the desktop build reads its changelog section in; an Android build step is not done) and device runs on every platform.
