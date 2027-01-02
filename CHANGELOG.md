@@ -22,9 +22,10 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 
 - On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture: frames that come too late are skipped.
 - On a computer, a change of the volume with the controls hidden shows an upright bar at the right, as on Android.
-- Holding the picture for double speed starts and stops almost at once, and works on a paused film. Hold the picture with a finger or the mouse, Space on a keyboard, RT on a controller or OK on a remote. Only the timeline stays on the picture, with "2×" on it.
+- Holding the picture for double speed starts and stops almost at once, and works on a paused film. Hold the picture with a finger or the mouse, Space on a keyboard, RT on a controller or OK on a remote. Only the timeline is on the picture, with "2×" on it, and after two and a half seconds it goes too; the film stays at double speed until you let go.
 - Android and Fire TV: after a pause, sound and picture go on together.
 - Android and Fire TV: a large film on the device plays on after a pause.
+- Android: when headphones go or come, the film goes on from where you were instead of some seconds further.
 - The player's controls stay and work while it waits for data.
 - With the controls hidden, a seek key shows only the timeline and how far it went.
 - The picture moves evenly to the mini-player and back, on Windows as well.
@@ -48,6 +49,8 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - The sounds of the menus no longer go on after you stop moving.
 - In Settings, Left and Right change a value such as Interface size with a controller, a remote and a keyboard. Left no longer jumps to the sidebar.
 - While something plays, Up and Down on a controller change the volume. Y and Menu open the player's options, and X skips an intro, a recap or credits. A TV remote works as before.
+- On a small tablet held on its side all places of the navigation are in sight.
+- On a long page of settings, Tab goes round to the first row again.
 - Unpinning the library you are in takes you Home, and an unpinned library leaves nothing behind in the sidebar.
 - Pin is beside sort and view on a library's page, and a pinned library's menu says which library it is for.
 - On a TV more of the sidebar fits on the screen, and nothing runs over the Reflux name when it scrolls.

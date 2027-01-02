@@ -297,6 +297,8 @@ There is no custom `RemoteAction` (the media session supplies controls); no PiP 
 ## 7. The chrome model
 
 > **Changed on 2026-12-28 (B-364 to B-366).** LOADING is opening only. A wait for data once playing is a sign beside what is drawn (`waits()`), and takes no control away; the pin WAITING keeps controls that are up. BAR is a new mode: the timeline alone, for a picture held for double speed and for a seek key with the controls away. The pin SEEK_HOLD became `ChromeHold.seekHeld`. Where the text below, section 12 and the criteria say otherwise, this and `ChromeModel.kt` hold.
+>
+> **Added on 2027-01-02 ([B-393](../BETA-BUG-TRACKER.md#b-393)).** HELD is the picture alone, for a hold for double speed that has shown its timeline for 2.5 s (`Motion.HOLD_SHOWN_MS`): nothing is offered over it either, and failures, a wait for data and a change of the volume are still shown. The moment comes from `nextChange`, as every other does; it says nothing about the speed, which is the hold's own. The pin HOLDING brings back the controls that were up when the hold began, for every input. For a screen reader the timeline stays.
 
 ### 7.1 Modes and layers
 

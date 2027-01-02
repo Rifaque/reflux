@@ -21,7 +21,7 @@
     {
       "title": "Playback",
       "items": [
-        "Double speed while you hold: a finger or the mouse on the picture, Space, a controller's right trigger, or a remote's OK. It works on a paused film too.",
+        "Double speed while you hold: a finger or the mouse on the picture, Space, a controller's right trigger, or a remote's OK. It works on a paused film too. After a moment the picture is clear, and the speed stays until you let go.",
         "\"Play the next episode\" in Settings, Playback. Turned off, the next episode is offered and waits for you."
       ]
     },
@@ -94,6 +94,7 @@
         "On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture.",
         "Android and Fire TV: after a pause, sound and picture go on together.",
         "Android and Fire TV: a large film on the device plays on after a pause.",
+        "Android: when headphones go or come, the film goes on from where you were.",
         "Android and Fire TV: after a jump into the middle of a subtitle line, the line is shown.",
         "Subtitle tracks with the same name are numbered, and the one you chose is the one that comes back."
       ]

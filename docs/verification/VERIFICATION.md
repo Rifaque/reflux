@@ -3420,6 +3420,23 @@ Android 17, Android 16 and Fire OS; debug builds that are not shrunk, beside the
 - **Found:** [B-391](../BETA-BUG-TRACKER.md#b-391) (fixed) and [B-392](../BETA-BUG-TRACKER.md#b-392) (open).
 - **Not run:** six-channel AC-3 on the phone, which has no decoder; a receiver; a real film of full length; the signed build.
 
+### The sound on another output, and a long hold, physical (2027-01-02)
+
+On `d9f92e3f1` with [B-392](../BETA-BUG-TRACKER.md#b-392) and [B-393](../BETA-BUG-TRACKER.md#b-393) uncommitted; the same three devices, debug builds that are not shrunk, simulated input, media made for the test.
+
+| Check | Phone | Tablet | Fire TV Stick |
+| --- | --- | --- | --- |
+| Sound to the earpiece and back, `OutputChangeOnDeviceTest` (3), with a small film and with one in 4K | Passed, both; [numbers](../BETA-BUG-TRACKER.md#b-392) | Not applicable: no earpiece | Not applicable |
+| The sound after a pause, `SoundAfterPauseOnDeviceTest`, at most from 0.5 s on (60 ms allowed) | 18 ms; 4K film 10 ms | 6 ms; 4K 11 ms; AC-3, six channels 29 ms | 25 ms; 4K 13 ms |
+| `SubtitlesStayOnDeviceTest`, `SoundAndPictureOnDeviceTest`, `SeekabilityOnDeviceTest` (3), `PlaybackOnDeviceTest` (10) | Passed | Passed | Passed |
+| `CodecMatrixOnDeviceTest` (4) | Passed | Passed | Passed |
+| `HoldForSpeedOnDeviceTest` (5) | Passed | Passed | Passed |
+
+- **The whole check** on the same code (Windows 11, **physical**): passed, 3,615 tests, 85 skipped.
+- **Before the runs that count,** `HoldForSpeedOnDeviceTest` failed on all three devices, each time by the test itself: a film that went on from the last test's place, a made-up touch of no kind, and the first key after a touch ([B-393](../BETA-BUG-TRACKER.md#b-393)).
+- **Two builds:** the third and fourth lines ran before the limit on returns went from four to eight and before the long hold was made; the others ran after. `SubtitlesStayOnDeviceTest` and the sound after a pause ran with both, the first not again on the Fire TV Stick.
+- **Not run:** earbuds that go and come; a receiver; the signed build.
+
 ### Updates from inside Reflux, in two VMs (2027-01-02)
 
 On `c59c7cc71` with the updater uncommitted. Two trial versions, 0.9.0-beta.5 and 0.9.0-beta.6, a throwaway key and a server on the host ([how](../release/UPDATES.md#trying-an-update)). Nothing here is a published build, the real feed or a physical computer. The pages were worked by keyboard.

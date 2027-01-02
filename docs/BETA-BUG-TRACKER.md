@@ -53,14 +53,14 @@
 
 As of 2027-01-02, after the stabilisation of Beta 6 ([its scope and state](roadmap/releases/BETA-6.md)). Read from the entries' own statuses; what is not of Beta 6 was not tested again for it. An entry says more than its line here, and wins where the two differ.
 
-**The next free ID is B-393.** This is the only place that names it; whoever takes it changes it here.
+**The next free ID is B-394.** This is the only place that names it; whoever takes it changes it here.
 
 | Disposition | IDs |
 | --- | --- |
-| Open, rated High | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android fixed and measured on a phone, a tablet and a Fire TV), [B-391](#b-391) (a large film stands still after a pause: fixed) |
-| Open, the behaviour confirmed | [B-152](#b-152), [B-200](#b-200) (fixed in part, a limitation remains), B-229, B-230, B-237, B-280, B-281, B-298 |
+| Rated High, fixed | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android fixed and measured on a phone, a tablet and a Fire TV), [B-391](#b-391) (a large film stands still after a pause: fixed) |
+| Open, the behaviour confirmed | [B-200](#b-200) (fixed in part, a limitation remains), B-230 (decoders left out on purpose), B-280, B-281, B-298. Accepted as limitations: [B-152](#b-152), B-237 |
 | Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103, B-174, B-303 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
-| Beta 6, 2027-01-02 | Verified (Linux VM): [B-382](#b-382). Fixed: [B-384](#b-384), [B-388](#b-388). Implemented: [B-385](#b-385) to [B-387](#b-387), [B-389](#b-389). Verified (physical): [B-391](#b-391). Open: [B-392](#b-392), and, Low, [B-383](#b-383), [B-390](#b-390) |
+| Beta 6, 2027-01-02 | Verified (Linux VM): [B-382](#b-382). Fixed: [B-384](#b-384), [B-388](#b-388). Implemented: [B-385](#b-385) to [B-387](#b-387), [B-389](#b-389). Verified (physical): [B-391](#b-391), [B-393](#b-393), and [B-392](#b-392) but for Bluetooth. Fixed (automated): B-229, [B-383](#b-383), [B-390](#b-390) |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358) |
 | Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). A check put right: [B-373](#b-373) |
@@ -70,12 +70,12 @@ As of 2027-01-02, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Beta 6, television sizes, Settings, pictures and sounds | Implemented: [B-342](#b-342), [B-343](#b-343), [B-344](#b-344). Fixed: [B-346](#b-346) and [B-347](#b-347) (choices of Library that did nothing), [B-340](#b-340) (posters read again), [B-345](#b-345) (menu sounds that trail). Fixed in part: [B-341](#b-341) (Home on a Fire TV) |
 | Beta 6, sidebar and What's New | Implemented: [B-331](#b-331) to [B-333](#b-333), [B-338](#b-338). Fixed: [B-107](#b-107) (a test), [B-061](#b-061) (a lost graphics device on Windows), B-271, B-297, [B-335](#b-335), [B-336](#b-336), [B-337](#b-337), [B-339](#b-339), [B-330](#b-330), [B-334](#b-334), B-221 (the Fire TV's lag). Fixed, verified on a phone: B-290 (Android 17 and the home network) |
 | Beta 6, Phase 2 (Downloads) | Implemented: [B-319](#b-319) to [B-321](#b-321), [B-323](#b-323). Fixed: [B-318](#b-318), [B-322](#b-322) |
-| Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Implemented, not yet tried by hand: [B-316](#b-316), B-317 |
+| Beta 6, Phase 1 | Closed by the developer's decision: [B-310](#b-310). Fixed: B-311 to B-315. Verified by hand: [B-316](#b-316), B-317 |
 | Being looked into | [B-006](#b-006), [B-022](#b-022), B-191, B-257 |
 | Open, seen twice in automated runs, not at will | [B-300](#b-300) (a crash on Linux around the moment of quitting) |
 | Open or watched, not reproduced | B-231, B-240, B-252, B-202, B-215, B-283, [B-015](#b-015), [B-081](#b-081), [B-094](#b-094), [B-096](#b-096), [B-101](#b-101), [B-130](#b-130), [B-135](#b-135), [B-148](#b-148), [B-149](#b-149), [B-161](#b-161), [B-164](#b-164), [B-165](#b-165) |
 | Blocked: no device that shows it | [B-088](#b-088) |
-| Fixed, a check still owed (named in the entry or in Beta 5's state) | On a device: B-183, B-185, B-203, B-205, B-207, B-208, B-219, B-220, B-225, B-251 (a receiver), B-285 (a share), B-293. On a physical Linux computer: [B-084](#b-084) (Hyprland), [B-142](#b-142) (an 8BitDo). Others: B-044, B-089, F-002 |
+| Fixed, a check still owed (named in the entry or in Beta 5's state) | On a device: B-185, B-203, B-205, B-219, B-220, B-251 (a receiver), B-285 (a share), B-293. On a physical Linux computer: [B-084](#b-084) (Hyprland), [B-142](#b-142) (an 8BitDo). Others: B-044, B-089, F-002 |
 | Deferred, or a feature not started | [B-056](#b-056), [F-003](#f-003); [F-005](#f-005); [F-004](#f-004) (in progress by design: nothing is sent) |
 | Outside Reflux | [B-121](#b-121), [B-122](#b-122) |
 
@@ -3991,7 +3991,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
   - **Changed:** except over Bluetooth, whose delay can change, a count that contradicts the delay measured before the pause is not followed. The microphone then: within 14 ms, and within 26 ms with the final code.
   - **Results with the final code:** within 60 ms from half a second after Play on everything measured, but for three runs on the tablet, which puts its loudspeaker to rest when a test plays without volume ([numbers](engineering/PLAYBACK-SYNC-INVESTIGATION.md#made-2027-01-02)).
 - **Tests:** `SoundAfterPauseTest` (the rules, on the JVM); `SoundAfterPauseOnDeviceTest` measures it on a device and fails where the fault stays. Where the output's count is the one that is wrong, the test compares with what the output has taken, and logs that it did
-- **Status:** Fixed for a decoder that is too slow. After a pause on Android: Verified (physical: a phone with its loudspeaker and with Bluetooth, a tablet, a Fire TV Stick; debug builds, media made for the test). The first tester's own case is not known, so the entry stays open · **Last updated:** 2027-01-02
+- **Status:** Fixed for a decoder that is too slow. After a pause on Android: Verified (physical: a phone with its loudspeaker and with Bluetooth, a tablet, a Fire TV Stick; debug builds, media made for the test). Measured again after [B-392](#b-392)'s change: 29 ms at most on the three devices. The first tester's own case is not known: nothing more can be done for it without a new report · **Last updated:** 2027-01-02
 
 <a id="b-140"></a>
 ### B-140: The Downloads page was sometimes blank, then worked again
@@ -4129,7 +4129,8 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Desktop window (layout) · **Priority:** Low (every page stays usable: the content scrolls) · **Platforms:** Windows at a scale above 100 % (seen at 150 % in the VM); Linux applies its own scale (B-063) and was not examined here
 - **How found:** the RC 1 Part 2 completion pass, 2026-12-06, `Reflux-QA-Windows-11` (VM, 1920 × 1080, 150 %), the pointer resize for B-150: dragging the corner far inward stopped at 900 × 600 *physical* pixels, 600 × 400 at 150 %, where Reflux asks for a minimum of 900 × 600 (`window.minimumSize`, `Main.kt`). At that size the PIN gate's "Forgot PIN" was cut at the bottom; the wheel scrolled it into view (`b152-smallest-window-at-150-forgot-pin-cut.png`, `b152-page-scrolls-forgot-pin-reachable.png`).
 - **Investigation:** giving the minimum in the screen's pixels (900 × 600 times the scale) was tried and rejected the same day: the first window was again too tall for the work area (-8,-32 to 1289,705 at 150 %) and the drag made the window larger, not smaller (`b152-attempt-scaled-minimum-oversized.png`, `logs/d2/b152-build.txt`, `window.txt`). The toolkit applies the minimum in its own units when it sizes the window and in physical pixels when Windows limits a drag, so no single value is right for both. The attempt was reverted and the B-150 build put back; nothing of it is in the source.
-- **Status:** Open. The minimum enforced while dragging is the one asked for divided by the scale. A fix would have to answer Windows' `WM_GETMINMAXINFO` with the scaled size itself, without changing the size the toolkit gives the window; not attempted in this pass.
+- **Decided against, 2027-01-02:** answering Windows with the scaled size is possible and would do harm. Windows holds the half of a screen that a window is snapped to against the same least size: at 150 % a 1920-pixel screen gives a half 960 pixels, and 900 × 1.5 is 1,350, so Reflux could no longer be put beside another window on a common laptop. Since [B-291](#b-291) the pages have a layout for 480 × 360, so the 600 × 400 that a drag can reach is usable.
+- **Status:** Accepted limitation, on purpose · **Last updated:** 2027-01-02. Before that: Open. The minimum enforced while dragging is the one asked for divided by the scale. A fix would have to answer Windows' `WM_GETMINMAXINFO` with the scaled size itself, without changing the size the toolkit gives the window; not attempted in this pass.
 
 <a id="b-153"></a>
 ### B-153: Android: a controller's left stick moves focus twice a push, and races when held
@@ -5482,7 +5483,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **When it can differ:** only when Search is opened before Home has been read in the process for that profile, and only if started works (or shows) change the profile's top two genres, or a genre row would not survive Home's rules (too few unfinished works, the overlap and row-start rules).
 - **What the viewer could see:** a suggestion for a genre Home also has a row for (a duplicate), or one held back for a genre Home does not show. It lasts until Home is read, which happens behind the kept Home at every start (HOME-11). The guess could already be wrong in the second way before HOME-10.
 - **Fix, when taken:** build the same `Taste` in `homeGenreRows` from the films (finished and started) and the shows, or make Search wait for Home's first reading. Deferred by the developer (2026-12-17): not part of H3.
-- **Status:** Open (deferred) · **Last updated:** 2026-12-17
+- **Fix (2027-01-02):** the guess is made from the same taste as Home's rows: films and shows, finished and started, with their dates (`homeGenreRows` in `SearchOffer.kt`). Home's other rules (few works left, works in other rows) can still leave a row out that the guess has.
+- **Tests:** `HomeTasteTest.searchKnowsHomesGenresBeforeHomeIsMade`, for a viewer who has only started films.
+- **Status:** Fixed (automated) · **Last updated:** 2027-01-02
 
 <a id="b-230"></a>
 ### B-230: A downloaded episode can play without sound where streaming it had sound
@@ -5602,7 +5605,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause (likely):** all the sound that is left fits into the output's buffer, and Fire OS then reports it as played (`AudioTrack: startup glitch detected`, 5.4 s at once). Not confirmed in Fire OS.
 - **Effect:** the end of the credits is skipped; the film counts as watched, as it would.
 - **The test's own clips** are 30 s since, so that it seeks into the middle of a film.
-- **Status:** Open, known issue; no fix planned for Beta 4 · **Last updated:** 2026-12-20
+- **2027-01-02:** still so by its nature. Reflux hands this sound on undecoded and has only Fire OS's word for how much was played; the watch over a changed output ([B-392](#b-392)) is for decoded sound. Decoding it on the stick instead would take Dolby away from every receiver for the sake of the last seconds of a film.
+- **Status:** Accepted limitation of Fire OS (measured) · **Last updated:** 2027-01-02
 
 ### B-238: After a film from far along Continue Watching is played and left, nothing on Home shows focus
 
@@ -6033,7 +6037,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What happens:** the page's title is said when it opens, and TalkBack then stands on the first item of the window, "Home" in the navigation. Going on by swipes, eight more items come before the page. Touching the page goes straight to it. Coming back from a page or from Android's folder picker often finds the item it was opened from.
 - **Cause:** the item that was read is gone with the page before, and the reader begins at the window's first. The toolkit gives an application no way to say where reading should begin.
 - **Fix:** none in Beta 4. Every task can be done.
-- **Status:** Open · **Last updated:** 2026-12-23
+- **2027-01-02:** looked at again. An application can ask for the reader's place itself, through Android's own interface for the page's tree. That would move TalkBack at every change of page, for everyone who uses it, and needs trying with a person who does. Proposed for after Beta 6; not decided.
+- **Status:** Open, known limitation · **Last updated:** 2027-01-02
 
 <a id="b-281"></a>
 ### B-281: On Linux no screen reader can read Reflux
@@ -6182,6 +6187,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Still owed:** the same through an update from the store.
 - **Status:** Fixed; verified on the phone with a debug build, and on emulator · **Last updated:** 2026-12-28
 
+<a id="b-291"></a>
 ### B-291: Linux: under niri, Reflux keeps a size of its own and is drawn too large
 
 - **Kind:** Bug, window · **Platforms:** Linux with a tiling compositor (niri, through xwayland-satellite) · **Priority:** Medium
@@ -7253,10 +7259,11 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug (keyboard) · **Platforms:** those with a keyboard · **Priority:** proposed Low
 - **Found:** 2027-01-02, by `KeyboardTasksTest.lookingAfterReflux`, once Appearance had one more setting.
 - **What happens:** after the last control Tab goes round to the navigation and comes back to the page at its second card, not its first, once both are scrolled away above. The first card (Home, Navigation) is then left out on every round. Shift+Tab and the arrow keys reach it.
-- **Cause, as far as it is known:** the page keeps its scrolled-away cards (`StaysInReach`), and the list puts the second before the first when neither is in sight; focus follows that order. Keeping them in another order did not change it, and was taken out again.
+- **Cause:** Tab takes the first of what the list has laid out, and a list lays out what is scrolled away above from the nearest up, the second card before the first. **As first written:** the page keeps its scrolled-away cards (`StaysInReach`), and the list puts the second before the first when neither is in sight; focus follows that order. Keeping them in another order did not change it, and was taken out again.
 - **Since when:** it needs two cards out of sight above; Appearance has them since B-387's setting became a card of its own.
-- **The test** now goes back to that row with Shift+Tab.
-- **Status:** Open · **Last updated:** 2027-01-02
+- **Fix (2027-01-02):** Tab that comes into the page from outside goes to its first row (`SettingsCategoryScreen`).
+- **Tests:** `KeyboardTasksTest.lookingAfterReflux` goes round the end with Tab again, where it had gone back with Shift+Tab.
+- **Status:** Fixed (automated) · **Last updated:** 2027-01-02
 
 <a id="b-384"></a>
 ### B-384: Home's suggestions could stop changing by themselves after Home was scrolled
@@ -7328,8 +7335,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What happens:** the rail's eight entries with their names are a little higher than the screen. Of the last one, Profiles, only the top of its icon is in sight, without its name.
 - **Way round:** draw the rail up, or go down with a keyboard or a controller: it comes into sight whole and works. Upright, and on a larger tablet, all of them fit.
 - **Cause:** the rail scrolls when it has more than fits ([AC-SRC-01-3](product/FEATURES.md)), which was meant for many pinned places. Here the entries every profile has are already too many, and nothing says that there is more.
-- **Fix:** not made; closer entries on a low screen would do.
-- **Status:** Open · **Last updated:** 2027-01-02
+- **Fix (2027-01-02):** where the rail's places do not all fit at their usual distance they stand closer, each still 48 dp high for a finger. With many pinned places the rail scrolls as before.
+- **Tests:** `ResponsiveLabelsTest.aLowTabletsRailShowsEveryPlaceWhole` at 960 × 600 under a status bar, 1024 × 700 and 1100 × 800; the pictures were looked at.
+- **Status:** Fixed (automated) · **Last updated:** 2027-01-02
 
 <a id="b-391"></a>
 ### B-391: A large film on the device stands still for good after a pause
@@ -7355,7 +7363,34 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
   2. The buffer holds four seconds. Since the device's own output changes the speed (B-365), Media3 makes the buffer large enough for its highest speed, eight times: 0.5 s × 8. Reflux offers no more than twice.
 - **Measured (Android 16 emulator, 2027-01-02):** within 3 to 23 ms of the change the counter of played sound went from its place to the end of what was written: +4,000 ms; +500 ms with B-365's setting off, as in Beta 5; +1,000 ms with a highest speed of two. The emulator could not open the second output, so this shows the counter's jump and not the playback after it. The jump on the phone is as long as the buffer. Beta 5 itself was not measured, and that the lost seconds are not heard follows from Android's source; it was not recorded.
 - **Way round:** jump back ten seconds.
-- **Fix:** proposed, not made: a buffer for twice the speed, and, when the track has been made anew, going back to the place the sound had reached. It changes playback, so it waits for the developer's word.
-- **Status:** Open, cause found · **Last updated:** 2027-01-02
+- **Fix (both parts approved by the developer, 2027-01-02):**
+  1. The buffer is made for twice the speed, the highest Reflux has (`AudioTracks.kt`): one second at the usual speed.
+  2. The output recognises that it was made anew, by a count that goes at once to the end of what was written (`RebuiltOutput.kt`). It then stands at the place the sound had reached and takes nothing more, and the film goes back there once (`Media3Player.soundLost`). It does not where the viewer has gone elsewhere meanwhile, nor in a stream that cannot seek: that goes on without the lost second. Nor more than eight times in 20 s, and nobody waits longer than 1.5 s.
+- **Measured (physical, a phone, loudspeaker to earpiece and back, eight changes with each film, playing and paused), the clock against where it should be:**
+
+  | Build | Small film | 4K film |
+  | --- | --- | --- |
+  | Before | 3.9 to 8.0 s ahead | up to 8.0 s ahead, 1,246 pictures dropped |
+  | The buffer alone | 0.2 to 2.2 s ahead | up to 2.0 s ahead, 727 dropped |
+  | Both | never ahead; 0.1 to 1.5 s behind while the phone moves the sound | never ahead; 0.2 to 2.8 s behind, 11 dropped |
+
+  One return for each change, no interruption of the sound, the picture within 105 ms of it. Six changes 1,500, 400 and 100 ms apart leave the film in its place. Of the viewer's own jumps at 16 moments around a change none was undone. A plain jump takes 0.3 s where it took 0.8 s, since there is less to throw away.
+- **A limit that was too low:** with four returns in 10 s the last of six quick changes of a 4K film jumped. With eight in 20 s it does not.
+- **Nothing else got worse:** the sound after a pause ([B-139](#b-139)), a large film ([B-391](#b-391)), the hold for double speed ([B-365](#b-365)), subtitles, seeking, and every kind of sound passed again on the phone, the tablet and the Fire TV Stick ([results](verification/VERIFICATION.md#the-sound-on-another-output-and-a-long-hold-physical-2027-01-02)).
+- **Not covered:** sound that goes undecoded to a receiver. Android fails such an output instead of making it anew, and the engine starts again from its own place.
+- **Not done yet:** earbuds that really go and come with this build. The changes were made by software on the phone.
+- **Tests:** `RebuiltOutputTest` (7, on the JVM); `OutputChangeOnDeviceTest` (3; each fails on the build before).
+- **Status:** Fixed; Verified (physical, one phone, loudspeaker and earpiece); Bluetooth outstanding · **Last updated:** 2027-01-02
+
+<a id="b-393"></a>
+### B-393: Held for double speed, the timeline stays over the picture
+
+- **Kind:** Improvement (PLAY-22) · **Platforms:** All
+- **Asked for:** 2027-01-02, by the developer: after two to three seconds of a hold the timeline is to go, and the speed is to stay until the button is let go.
+- **Now:** the timeline with "2×" is there for 2.5 s and fades. Then there is nothing over the picture, not even an offer to skip. What was up before the hold is up again when it ends, for every input; until now that was so for a finger and a mouse only. After a long hold the controls fade in. With a screen reader the timeline stays.
+- **Made as:** one more mode of the player's one chrome model, whose single deadline it uses ([PLAYER-SPEC.md, 7](engineering/PLAYER-SPEC.md#7-the-chrome-model)). It does not touch the speed.
+- **Tests:** `ChromeModelTest`, `PlayerFeedbackTest` (a finger, Space, OK and the trigger, each with the controls up and away; held for a minute; holds one after another; a second hand; the focus lost, a command, a paused film). `HoldForSpeedOnDeviceTest.aLongHoldClearsThePicture` (**physical**, simulated input): on a phone, a tablet and a Fire TV Stick the timeline was gone 2.8 s after the speed, its fading included, the film went on at 1.98 to 2.01 by its own clock, and its speed was back within 30 ms.
+- **Found on the way, in the tests:** a film remembered its place from one test to the next and could end in the middle of the following one; each now starts at the beginning. On a phone or tablet Android keeps the first key after a touch for itself, pressed or held.
+- **Status:** Implemented; Verified (physical: phone, tablet, Fire TV Stick; debug builds) · **Last updated:** 2027-01-02
 
 The next free ID is in the [current status](#current-status).

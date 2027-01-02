@@ -229,6 +229,9 @@ Ordered by the developer on 2 January 2027, after Phase 8.
 | Reflux on a computer looks for a newer version and installs it when asked | [B-389](../../BETA-BUG-TRACKER.md#b-389) | Implemented; [each way of installing tried in a VM](../../release/UPDATES.md#what-was-tried) | The signed list of releases; an update from the published Beta 6 |
 | Subtitle tracks with the same name | [B-388](../../BETA-BUG-TRACKER.md#b-388) | Fixed | A look on a device |
 | The sound after a pause on Android | [B-139](../../BETA-BUG-TRACKER.md#b-139) | Fixed on a phone, a tablet and a Fire TV (**physical**); with it [B-391](../../BETA-BUG-TRACKER.md#b-391), a large film that stood still after a pause | Nothing |
+| The sound on another output during a film | [B-392](../../BETA-BUG-TRACKER.md#b-392) | Fixed on a phone (**physical**, loudspeaker and earpiece) | Bluetooth earbuds |
+| A clear picture while double speed is held | [B-393](../../BETA-BUG-TRACKER.md#b-393) | Implemented; verified on a phone, a tablet and a Fire TV (**physical**) | — |
+| The navigation on a low tablet, Tab round a long page, Search's guess at Home's genres | [B-390](../../BETA-BUG-TRACKER.md#b-390), [B-383](../../BETA-BUG-TRACKER.md#b-383), B-229 | Fixed (automated) | — |
 | Old sign-ins and the keyring on Linux | [B-382](../../BETA-BUG-TRACKER.md#b-382) | Verified (Linux VM) | — |
 | Recently Added, the choices in Settings, Home's large picture | [B-384](../../BETA-BUG-TRACKER.md#b-384) to [B-387](../../BETA-BUG-TRACKER.md#b-387) | Implemented | The swipe on a phone in the hand |
 
