@@ -60,7 +60,7 @@ As of 2027-01-02, after the stabilisation of Beta 6 ([its scope and state](roadm
 | Rated High, fixed | [B-139](#b-139) (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android fixed and measured on a phone, a tablet and a Fire TV), [B-391](#b-391) (a large film stands still after a pause: fixed) |
 | Open, the behaviour confirmed | [B-200](#b-200) (fixed in part, a limitation remains), B-230 (decoders left out on purpose), B-280, B-281, B-298. Accepted as limitations: [B-152](#b-152), B-237 |
 | Brought up to date on 2026-12-29, history kept | Verified: B-031, B-100, B-103, B-174, B-303 (Linux VM), B-104 (physical Linux), B-206, B-284 (physical devices). Closed, as decided: B-216. Superseded: B-218 by [B-343](#b-343). Fixed (automated): B-040, B-247 to B-249, B-253, B-254, B-258 |
-| Beta 6, 2027-01-02 | Verified (Linux VM): [B-382](#b-382). Fixed: [B-384](#b-384), [B-388](#b-388). Implemented: [B-385](#b-385) to [B-387](#b-387), [B-389](#b-389). Verified (physical): [B-391](#b-391), [B-393](#b-393), and [B-392](#b-392) but for Bluetooth. Fixed (automated): B-229, [B-383](#b-383), [B-390](#b-390) |
+| Beta 6, 2027-01-02 | Verified (Linux VM): [B-382](#b-382). Fixed: [B-384](#b-384), [B-388](#b-388). Implemented: [B-385](#b-385) to [B-387](#b-387), [B-389](#b-389). Verified (physical): [B-391](#b-391), [B-392](#b-392), [B-393](#b-393). Fixed (automated): B-229, [B-383](#b-383), [B-390](#b-390) |
 | Beta 6, Phase 3 | Implemented: [B-324](#b-324), [B-325](#b-325), [B-327](#b-327) to [B-329](#b-329). Fixed: B-306, [B-326](#b-326) |
 | Beta 6, Phase 5 (controller sizes and focus) | Implemented: [B-356](#b-356), [B-357](#b-357). Fixed: [B-358](#b-358) |
 | Beta 6, Phase 7 (player, Downloads and Home) | Fixed: [B-364](#b-364) to [B-366](#b-366), [B-368](#b-368), [B-370](#b-370), [B-374](#b-374). Implemented: [B-367](#b-367), [B-369](#b-369), [B-375](#b-375). Closed, not a Reflux fault: [B-363](#b-363). A check put right: [B-373](#b-373) |
@@ -7299,8 +7299,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported:** 2027-01-02, the developer.
 - **Now:** "Change the featured title" in Settings, Appearance, for each profile: off, or after 5, 8 (as before), 12, 20 or 30 seconds. While a finger moves from one picture to the next, the two blend over a soft band instead of meeting at a line.
 - **Tests:** `HeroIntervalTest` (the times, what is kept, no edge at three sizes), `HeroSwipeTest`, `HeroHoldTest`.
-- **Not verified:** the swipe's smoothness on a phone in the hand.
-- **Status:** Implemented (automated) · **Last updated:** 2027-01-02
+- **The swipe on a phone (physical, simulated, 2027-01-02, the shrunk build, 120 Hz):** 7 of 630 frames late in the first six swipes, none of 1,174 in the next six ([record](verification/VERIFICATION.md#movement-on-a-phone-physical-2027-01-02)).
+- **Status:** Implemented; Verified (physical, a phone) · **Last updated:** 2027-01-02
 
 <a id="b-388"></a>
 ### B-388: Subtitle tracks with the same name cannot be told apart, and the choice comes back as another one
@@ -7313,8 +7313,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not done:** guessing from the lines which track is which; marking a track as forced because it is short. A wrong guess would hide a person's subtitles.
 - **Two tracks at once** was looked into, as such a file could use it. Not in Beta 6: libmpv's second track has no care for lines that meet and little styling, Media3 shows one text track, picture subtitles (PGS, VobSub) cannot be put together as text, and the two engines would come out different. It needs a way of drawing subtitles of its own.
 - **Tests:** `SubtitlePreferenceTest`, `FormattingTest`.
-- **Not verified:** the list with such a film on a device.
-- **Status:** Fixed (automated) · **Last updated:** 2027-01-02
+- **Seen in the Ubuntu QA VM (2027-01-02), the packaged build:** a film with two English tracks of one name listed them as "Track 1" and "Track 2". The second was chosen, Reflux closed and started again, and the second was shown and ticked.
+- **Status:** Fixed; Verified (Linux VM), automated elsewhere · **Last updated:** 2027-01-02
 
 <a id="b-389"></a>
 ### B-389: Updating Reflux on a computer is done by hand
@@ -7378,9 +7378,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **A limit that was too low:** with four returns in 10 s the last of six quick changes of a 4K film jumped. With eight in 20 s it does not.
 - **Nothing else got worse:** the sound after a pause ([B-139](#b-139)), a large film ([B-391](#b-391)), the hold for double speed ([B-365](#b-365)), subtitles, seeking, and every kind of sound passed again on the phone, the tablet and the Fire TV Stick ([results](verification/VERIFICATION.md#the-sound-on-another-output-and-a-long-hold-physical-2027-01-02)).
 - **Not covered:** sound that goes undecoded to a receiver. Android fails such an output instead of making it anew, and the engine starts again from its own place.
-- **Not done yet:** earbuds that really go and come with this build. The changes were made by software on the phone.
-- **Tests:** `RebuiltOutputTest` (7, on the JVM); `OutputChangeOnDeviceTest` (3; each fails on the build before).
-- **Status:** Fixed; Verified (physical, one phone, loudspeaker and earpiece); Bluetooth outstanding · **Last updated:** 2027-01-02
+- **With Bluetooth earbuds (physical, the same phone, 2027-01-02),** taken out and put back by hand for two and a half minutes: eight changes, seven returns (the first change came before there was anything to lose). The film was never ahead: 0.4 to 1.4 s behind after the earbuds came. The sound was not interrupted beyond the change, four pictures were dropped, and at the end the picture was within 56 ms. Reflux paused when the earbuds went, as it should, and the film stood still while paused.
+- **Tests:** `RebuiltOutputTest` (7, on the JVM); `OutputChangeOnDeviceTest` (3; each fails on the build before, and a fourth for headphones in somebody's hand, `-e byHand seconds`).
+- **Status:** Fixed; Verified (physical, one phone: loudspeaker, earpiece, Bluetooth earbuds; a debug build) · **Last updated:** 2027-01-02
 
 <a id="b-393"></a>
 ### B-393: Held for double speed, the timeline stays over the picture
@@ -7389,7 +7389,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Asked for:** 2027-01-02, by the developer: after two to three seconds of a hold the timeline is to go, and the speed is to stay until the button is let go.
 - **Now:** the timeline with "2×" is there for 2.5 s and fades. Then there is nothing over the picture, not even an offer to skip. What was up before the hold is up again when it ends, for every input; until now that was so for a finger and a mouse only. After a long hold the controls fade in. With a screen reader the timeline stays.
 - **Made as:** one more mode of the player's one chrome model, whose single deadline it uses ([PLAYER-SPEC.md, 7](engineering/PLAYER-SPEC.md#7-the-chrome-model)). It does not touch the speed.
-- **Tests:** `ChromeModelTest`, `PlayerFeedbackTest` (a finger, Space, OK and the trigger, each with the controls up and away; held for a minute; holds one after another; a second hand; the focus lost, a command, a paused film). `HoldForSpeedOnDeviceTest.aLongHoldClearsThePicture` (**physical**, simulated input): on a phone, a tablet and a Fire TV Stick the timeline was gone 2.8 s after the speed, its fading included, the film went on at 1.98 to 2.01 by its own clock, and its speed was back within 30 ms.
+- **Tests:** `ChromeModelTest`, `PlayerFeedbackTest` (a finger, Space, OK and the trigger, each with the controls up and away; held for a minute; holds one after another; a second hand; the focus lost, a command, a paused film). `HoldForSpeedOnDeviceTest.aLongHoldClearsThePicture` (**physical**, simulated input): on a phone, a tablet and a Fire TV Stick the timeline was gone 2.8 s after the speed, its fading included, the film went on at 1.98 to 2.01 by its own clock, and its speed was back within 30 ms. In the Ubuntu QA VM (packaged build, Space) the same was seen: the timeline, then the bare picture at double speed, then as before.
 - **Found on the way, in the tests:** a film remembered its place from one test to the next and could end in the middle of the following one; each now starts at the beginning. On a phone or tablet Android keeps the first key after a touch for itself, pressed or held.
 - **Status:** Implemented; Verified (physical: phone, tablet, Fire TV Stick; debug builds) · **Last updated:** 2027-01-02
 

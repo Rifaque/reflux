@@ -3435,7 +3435,29 @@ On `d9f92e3f1` with [B-392](../BETA-BUG-TRACKER.md#b-392) and [B-393](../BETA-BU
 - **The whole check** on the same code (Windows 11, **physical**): passed, 3,615 tests, 85 skipped.
 - **Before the runs that count,** `HoldForSpeedOnDeviceTest` failed on all three devices, each time by the test itself: a film that went on from the last test's place, a made-up touch of no kind, and the first key after a touch ([B-393](../BETA-BUG-TRACKER.md#b-393)).
 - **Two builds:** the third and fourth lines ran before the limit on returns went from four to eight and before the long hold was made; the others ran after. `SubtitlesStayOnDeviceTest` and the sound after a pause ran with both, the first not again on the Fire TV Stick.
-- **Not run:** earbuds that go and come; a receiver; the signed build.
+- **Bluetooth earbuds, on the phone, taken out and put back by hand:** passed, eight changes in two and a half minutes ([numbers](../BETA-BUG-TRACKER.md#b-392)).
+- **Not run:** a receiver; the signed build.
+
+### Movement on a phone, physical (2027-01-02)
+
+The shrunk debug build of `62f7e63a5`, compiled by Android as after a night, on Android 17 at 120 Hz with a real library; swipes and taps made by the system, counted with `dumpsys gfxinfo`. Two rounds.
+
+| What | Late frames, first round | Second round | 95th percentile |
+| --- | --- | --- | --- |
+| Six swipes between Home's suggestions | 7 of 630 | 0 of 1,174 | 18, 17 ms |
+| Home, down and up | 1 of 1,950 | 0 of 1,942 | 12, 13 ms |
+| To Movies and back | 0 of 1,002 | 0 of 1,012 | 15, 13 ms |
+| Movies, down and up | 0 of 2,200 | 0 of 2,196 | 12 ms |
+
+"Late" is Android's count of frames that missed their deadline. A slower phone was not measured.
+
+### The packaged build in the Ubuntu VM (2027-01-02)
+
+The Linux archive of `5320e87af`, built in WSL, with a library of its own; GNOME on Wayland, the integrated renderer (`linux-mpv-gl-integrated`); worked by keyboard, looked at in pictures. A **VM**, which decodes in software.
+
+- A folder added, a film played, no picture dropped, sound and picture together by mpv's own count.
+- The long hold ([B-393](../BETA-BUG-TRACKER.md#b-393)), subtitle tracks of one name and the choice after a restart ([B-388](../BETA-BUG-TRACKER.md#b-388)): as meant.
+- **Seen, not a fault of Reflux:** a subtitle line already running when its track is switched on appears only if mpv has read it; the next line always does.
 
 ### Updates from inside Reflux, in two VMs (2027-01-02)
 

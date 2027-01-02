@@ -2520,6 +2520,9 @@ The developer's plan for the rest of Beta 6 ([in full](../roadmap/releases/BETA-
 - **Each step is asked for by itself:** the version and Android's version code; the Release workflow; the tag; the release on GitHub; the merge to `main`; Google Play; Amazon; the website.
 - **Approved: a small layer over Android's sound output** for the sound after a pause ([B-139](../BETA-BUG-TRACKER.md#b-139)). No fixed waits; playing on, seeking and speed keep their way. It stays only if the measurements on the devices pass.
 - **Approved: old unprotected sign-ins move into the keyring after the window is shown** ([B-382](../BETA-BUG-TRACKER.md#b-382)). Each stays as it is until the keyring has it.
+- **Beta 6 is the last beta.** `1.0.0-rc.1` follows it; there is no Beta 7. What is still open after Beta 6 is judged again in the release candidate's first step, and not put off in silence.
+- **Approved: the sound on another output** ([B-392](../BETA-BUG-TRACKER.md#b-392)): a buffer made for twice the speed, and going back once to the last place heard when the output was made anew. A viewer's own jump always wins. Should the second part do harm, the first stays alone.
+- **Ordered: a clear picture during a long hold for double speed** ([B-393](../BETA-BUG-TRACKER.md#b-393)).
 - **Accepted: a phone's new episode list** ([B-181](../BETA-BUG-TRACKER.md#b-181-phone-the-episode-list-is-crowded)).
 - **Recently Added is as long as the page is wide,** not eight ([B-385](../BETA-BUG-TRACKER.md#b-385)).
 - **How often Home's suggestions change is each profile's choice** ([B-387](../BETA-BUG-TRACKER.md#b-387)). Eight seconds stays the usual.

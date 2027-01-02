@@ -100,7 +100,7 @@ Every issue that is not closed, read from the [tracker](../BETA-BUG-TRACKER.md#c
 | [B-281](../BETA-BUG-TRACKER.md#b-281) No screen reader on Linux | Platform limitation, accessibility | Orca sees nothing of Reflux. Said on the website | Medium | Always | Windows or Android |
 | [B-191](../BETA-BUG-TRACKER.md#b-191) HDR on Windows | Not verified | What an HDR display receives is not known, and Reflux claims nothing | Not rated | No such display is there | — |
 | [B-152](../BETA-BUG-TRACKER.md#b-152) A window smaller than the minimum | Accepted, on purpose | On Windows above 100 %. A larger minimum would keep Reflux from half of the screen; every page has a layout for that size | Low | When dragged that small | Make it larger |
-| [B-392](../BETA-BUG-TRACKER.md#b-392) The film jumps when the sound changes its output | Fixed | When headphones went or came the film was some four seconds further. It now stays in its place | Medium | Every time, before the fix | Not tried yet with Bluetooth earbuds |
+| [B-392](../BETA-BUG-TRACKER.md#b-392) The film jumps when the sound changes its output | Fixed | When headphones went or came the film was some four seconds further. It now stays in its place | Medium | Every time, before the fix | — |
 
 ### Seen once or not again
 

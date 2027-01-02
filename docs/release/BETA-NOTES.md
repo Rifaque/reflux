@@ -9,19 +9,20 @@ What's new in each beta, written for the people testing it. The complete list of
 ### Highlights
 
 - **Fire TV and Android TV keep up with the remote.** Home, Movies and Shows move much more smoothly, and Reflux starts sooner.
-- **Double speed while you hold:** the picture, Space, a controller's right trigger, or a remote's OK. Let go, and the film is as it was.
+- **Double speed while you hold:** the picture, Space, a controller's right trigger, or a remote's OK. After a moment nothing is over the picture. Let go, and the film is as it was.
 - **Arrange Home by dragging its rows.** Recently Added fills the page, and you choose how often the large picture changes, or that it stays.
 - **Downloads carry on after a break,** say about how long is left, and each title says where its download stands.
 - **One clear outline** shows what is selected with a remote, a controller or the keyboard.
 - **The player** is smaller and lower, and its lists stay in their panel.
 - **Windows and Linux: updates from inside Reflux.** It looks when it starts and once a day. It downloads and installs only when you ask.
-- **Android: sound and picture go on together after a pause.** Android 17: Reflux asks before it reaches your home network.
+- **Android: sound and picture go on together after a pause,** and headphones that go or come no longer make the film jump. Android 17: Reflux asks before it reaches your home network.
 
 ### What to try
 
 - On a phone or a tablet, with its speaker and with Bluetooth: pause a film ten times and go on. Are the lips right each time?
 - On a television: hold a direction through Movies. Is the remote quick, and do you always see what is selected?
 - Hold for double speed, on a film and on a paused film.
+- On a phone: take your earbuds out during a film and put them back. Does it go on from where you were?
 - Start a long download, put the device away, and come back.
 - Arrange Home, close Reflux, and open it again.
 - A film with several subtitles in one language: choose the second, leave, and come back.
@@ -35,7 +36,6 @@ What's new in each beta, written for the people testing it. The complete list of
 - **Linux:** Reflux crashed twice in testing as it was closing. Orca cannot read Reflux. Under niri a new window takes keys after the first click. One tester saw playback slow down with the sound ahead: one cause is fixed, and we do not know whether it was that one.
 - **Windows:** not signed by a publisher, so Windows may warn. Above 100% scaling the window can be made too small. Narrator cannot read Reflux; NVDA and JAWS can.
 - **TalkBack on a tablet** reads a new page from the navigation. Touch the page to go to it.
-- In Settings, Tab can pass over the first card of a long page. The arrow keys and Shift+Tab reach it.
 
 ## Beta 5 (`0.9.0-beta.5`, 26 December 2026)
 

@@ -54,7 +54,7 @@ What the beta still has to prove for the [V1.0 criteria](../roadmap/releases/V1.
 3. **An upgrade test** from one beta to the next keeping library, profiles, and downloads (criterion 11): first possible with Beta 2 over Beta 1.
 4. **Platform decisions:** G-WIN (Windows signing; the installer exists since Beta 3), the Linux formats (the Ubuntu `.deb` is RC 1 Part 2's, for 26.04 first; the tarball stays; an RPM and an Arch package since Part 8), Watch Next certification.
 5. **Beta 5:** what Beta 4's use showed, and Reflux Setup for Linux ([its gates](../roadmap/releases/BETA-5.md#gates)).
-6. **Beta 6:** in development ([scope, state and stability record](../roadmap/releases/BETA-6.md)). It may become the final beta, depending on its qualification and the developer's decision.
+6. **Beta 6:** in development ([scope, state and stability record](../roadmap/releases/BETA-6.md)). It is the last beta ([decided on 2027-01-02](../decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)).
 7. **The release candidates:** a freeze, store reviews, a full regression, the website's 1.0 state ([the steps](../roadmap/releases/V1.0.md#the-release-candidates)).
 
 **Exit:** no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report.

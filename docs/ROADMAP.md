@@ -87,13 +87,13 @@ What the code does is said in other words, those of [FEATURES.md](product/FEATUR
 
 ## Beta 6
 
-**Status:** In development since 2026-12-27; not released. Everything ordered for it is built; what is left are checks on devices and the release itself. **Scope, state, next steps and the stability record:** [BETA-6.md](roadmap/releases/BETA-6.md). It may become the final beta, depending on its qualification and the developer's decision.
+**Status:** In development since 2026-12-27; not released. Everything ordered for it is built; its checks on devices are done, and what is left is the release itself. **Scope, state, next steps and the stability record:** [BETA-6.md](roadmap/releases/BETA-6.md). It is the last beta: `1.0.0-rc.1` follows ([decided on 2027-01-02](decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)).
 
 ## Release candidates
 
 **Status:** Planned; not started. The programme called RC 1 ran from 2026-12-04 to 2026-12-12 in Parts 1 to 8.10, and published nothing. Its work is Beta 4's baseline. A signed candidate was built on 2026-12-11 and is not release material.
 
-The future `1.0.0-rc.1` is a separate programme. The developer opens it after the last beta: when Beta 6 has met its [qualification](roadmap/releases/BETA-6.md#stability) and the developer has decided that no further beta follows. It needs its own freeze, full regression, upgrade and store qualification, and publication gates. [Its steps](roadmap/releases/V1.0.md#the-release-candidates) are with 1.0.
+The future `1.0.0-rc.1` is a separate programme. The developer opens it after Beta 6, the last beta ([decided on 2027-01-02](decisions/DECISIONS.md#2027-01-02--beta-6-released-on-this-day-what-goes-in-with-it)). It needs its own freeze, full regression, upgrade and store qualification, and publication gates. [Its steps](roadmap/releases/V1.0.md#the-release-candidates) are with 1.0.
 
 ## V1.0: stable
 

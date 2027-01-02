@@ -78,7 +78,7 @@ Built on 2026-12-28.
 
 Counted on 2026-12-27 before Phase 3: of the 49 items, 14 were built, one was closed by decision (34), one is testing that goes on throughout (44) and one was research (25). That left 32 items to build, and beside them three open issues that belong to none of them (B-300, B-306, B-271).
 
-Phase 3 built 18 items and fixed B-306. The stabilisation of 2026-12-28 built items 3 to 7, 10 to 12, 33, 41 to 43 and 47. By the table above that is 45 of the 49 built; 25 is research, done, and 44 goes on throughout. **Two items and one issue are left:** 8 (blurry text) and 9 (slow movement on a phone), which both need a physical device, and B-300, which has not been reproduced. B-200, B-206 and B-221 are part of item 9; what was done for them so far is in their entries.
+Phase 3 built 18 items and fixed B-306. The stabilisation of 2026-12-28 built items 3 to 7, 10 to 12, 33, 41 to 43 and 47. By the table above that is 45 of the 49 built; 25 is research, done, and 44 goes on throughout. Item 9 (slow movement on a phone) was measured on 2027-01-02 and is not slow. **Not reproduced:** 8 (blurry text) and B-300. B-200, B-206 and B-221 are part of item 9; what was done for them so far is in their entries.
 
 After that, on the developer's word of the same day: a television's sizes, the Collections page, Settings for each device, pictures in memory, menu sounds and the choices of Library that did nothing ([B-340](../../BETA-BUG-TRACKER.md#b-340) to [B-347](../../BETA-BUG-TRACKER.md#b-347)), and item 25.
 
@@ -137,7 +137,7 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | 6 | The menu of a pinned library | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
 | 7 | The collapsed sidebar (low) | Implemented: its icons are drawn a fifth larger once their names are gone | — |
 | 8 | Blurry text | Looked into, not reproduced: see [below](#blurry-text-item-8) | — |
-| 9 | Slow movement on a phone | To be measured on a device | — |
+| 9 | Slow movement on a phone | Measured, not slow: [8 late frames of 12,106](../../verification/VERIFICATION.md#movement-on-a-phone-physical-2027-01-02) | — |
 | 10 | The Browse buttons | Implemented | [B-331](../../BETA-BUG-TRACKER.md#b-331) |
 | 11 | What's New as a notice for about 10 s, with its own window and a link to the notes | Implemented | [B-333](../../BETA-BUG-TRACKER.md#b-333) |
 | 12 | That notice by controller and remote: it takes focus while it is shown, no permanent shortcut | Implemented | [B-333](../../BETA-BUG-TRACKER.md#b-333) |
@@ -184,17 +184,17 @@ Decided on 2026-12-27: the caption choices are kept; What's New has no permanent
 | Stage | What happens | Ends when | State |
 | --- | --- | --- | --- |
 | 1 Foundation (Phase 0) | The branch, the record of open issues, the safeguards, a check that packages without publishing | The branch is pushed, and CI and the packaging check pass on it | **Complete** 2026-12-27 ([record](#phase-0-the-foundation-complete)) |
-| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | **Under way**: [Phase 1](#phase-1), [Phase 2](#phase-2-downloads), [Phase 3](#phase-3-sources-and-settings), [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion) |
-| 3 Qualification | The full checks, the owed ones the developer asks for, an update from Beta 5, on the frozen commit ([the rule](#stability)) | The rule is met and the results are recorded | Not started |
-| 4 Release decision | The developer decides whether it is released, and whether it is the last beta | Released, or sent back to development | Not started |
+| 2 Development | The scope is set, built and tested, item by item | The developer says the scope is complete | **Complete** 2027-01-02: [Phase 1](#phase-1), [Phase 2](#phase-2-downloads), [Phase 3](#phase-3-sources-and-settings), [Phase 4](#phase-4-navigation-homes-own-page-text-and-motion) |
+| 3 Qualification | The full checks, the owed ones the developer asks for, an update from Beta 5, on the frozen commit ([the rule](#stability)) | The rule is met and the results are recorded | **Under way**: the devices are done on `62f7e63a5` ([results](../../verification/VERIFICATION.md#the-sound-on-another-output-and-a-long-hold-physical-2027-01-02)) |
+| 4 Release decision | The developer approves each step of the release; it is the last beta | Released, or sent back to development | Not started |
 
 ## Known issues and checks still owed
 
 None of this is solved by opening Beta 6.
 
 - **Open issues:** the [tracker's current status](../../BETA-BUG-TRACKER.md#current-status). Rated High: B-139 (sound ahead of the picture: fixed for a decoder that is too slow; after a pause on Android [a fix is made](../../engineering/PLAYBACK-SYNC-INVESTIGATION.md#made-2027-01-02) and measured on a phone, a tablet and a Fire TV).
-- **[B-300](../../BETA-BUG-TRACKER.md#b-300)**, a crash in Skia on Linux around the moment Reflux is told to quit, is open. The packaging check met it again on 2026-12-27; it passes all the same and keeps the report.
-- **What Beta 5 was released without** ([its state](BETA-5.md#state), [its gates](BETA-5.md#gates)): the update through Google Play seen on a device; B-290 on a phone with Android 17; Linux on a physical computer; a 5 GB copy with the screen off; exports looked at by hand; headphones pulled out; and the rest of its [list for a phone and a tablet](BETA-5.md#what-a-phone-and-a-tablet-still-have-to-show).
+- **[B-300](../../BETA-BUG-TRACKER.md#b-300)**, a crash in Skia on Linux around the moment Reflux is told to quit, is open and rare. The packaging check met it again on 2026-12-27; it passes all the same and keeps the report.
+- **What Beta 5 was released without** ([its state](BETA-5.md#state), [its gates](BETA-5.md#gates)): the update through Google Play seen on a device; B-290 on a phone with Android 17; Linux on a physical computer; a 5 GB copy with the screen off; exports looked at by hand; headphones pulled out (done on 2027-01-02, [B-392](../../BETA-BUG-TRACKER.md#b-392)); and the rest of its [list for a phone and a tablet](BETA-5.md#what-a-phone-and-a-tablet-still-have-to-show).
 - **Criteria without full evidence:** [CRITERIA.md](../../product/CRITERIA.md), criterion by criterion.
 - **Playback by touch:** Beta 5's workstream 9 was not started, because its list was never made.
 
@@ -227,13 +227,13 @@ Ordered by the developer on 2 January 2027, after Phase 8.
 | What | Issue | State | Still owed |
 | --- | --- | --- | --- |
 | Reflux on a computer looks for a newer version and installs it when asked | [B-389](../../BETA-BUG-TRACKER.md#b-389) | Implemented; [each way of installing tried in a VM](../../release/UPDATES.md#what-was-tried) | The signed list of releases; an update from the published Beta 6 |
-| Subtitle tracks with the same name | [B-388](../../BETA-BUG-TRACKER.md#b-388) | Fixed | A look on a device |
+| Subtitle tracks with the same name | [B-388](../../BETA-BUG-TRACKER.md#b-388) | Fixed; seen in the Ubuntu VM | — |
 | The sound after a pause on Android | [B-139](../../BETA-BUG-TRACKER.md#b-139) | Fixed on a phone, a tablet and a Fire TV (**physical**); with it [B-391](../../BETA-BUG-TRACKER.md#b-391), a large film that stood still after a pause | Nothing |
-| The sound on another output during a film | [B-392](../../BETA-BUG-TRACKER.md#b-392) | Fixed on a phone (**physical**, loudspeaker and earpiece) | Bluetooth earbuds |
-| A clear picture while double speed is held | [B-393](../../BETA-BUG-TRACKER.md#b-393) | Implemented; verified on a phone, a tablet and a Fire TV (**physical**) | — |
+| The sound on another output during a film | [B-392](../../BETA-BUG-TRACKER.md#b-392) | Fixed; verified on a phone (**physical**: loudspeaker, earpiece, Bluetooth earbuds) | — |
+| A clear picture while double speed is held | [B-393](../../BETA-BUG-TRACKER.md#b-393) | Implemented; verified on a phone, a tablet and a Fire TV (**physical**), seen in the Ubuntu VM | — |
 | The navigation on a low tablet, Tab round a long page, Search's guess at Home's genres | [B-390](../../BETA-BUG-TRACKER.md#b-390), [B-383](../../BETA-BUG-TRACKER.md#b-383), B-229 | Fixed (automated) | — |
 | Old sign-ins and the keyring on Linux | [B-382](../../BETA-BUG-TRACKER.md#b-382) | Verified (Linux VM) | — |
-| Recently Added, the choices in Settings, Home's large picture | [B-384](../../BETA-BUG-TRACKER.md#b-384) to [B-387](../../BETA-BUG-TRACKER.md#b-387) | Implemented | The swipe on a phone in the hand |
+| Recently Added, the choices in Settings, Home's large picture | [B-384](../../BETA-BUG-TRACKER.md#b-384) to [B-387](../../BETA-BUG-TRACKER.md#b-387) | Implemented; the swipe measured on a phone | — |
 
 ## Working on it
 
