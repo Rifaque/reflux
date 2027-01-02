@@ -27,7 +27,6 @@ What is being made for Beta 6. It is not in a downloadable build yet.
 - The player's controls stay and work while it waits for data.
 - With the controls hidden, a seek key shows only the timeline and how far it went.
 - The picture moves evenly to the mini-player and back, on Windows as well.
-
 - The player's controls are smaller and stand at the bottom edge, with the buttons under the timeline. On a phone and a tablet the shade behind them reaches the edges of the screen.
 - The player's lists stay inside their panel: long lists of chapters scroll beneath the tabs, long subtitle names fit, and all speeds are in sight at once.
 - Android and Fire TV: after a jump into the middle of a subtitle line, the line is shown.

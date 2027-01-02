@@ -14,7 +14,8 @@
     "Hold the picture, Space, a controller's right trigger or a remote's OK for double speed. Let go, and the film is as it was.",
     "Drag Home's rows into the order you want, and remove any of them.",
     "Downloads carry on after a break, and say about how long is left.",
-    "With a remote, a controller or the keyboard, one clear outline shows what is selected."
+    "With a remote, a controller or the keyboard, one clear outline shows what is selected.",
+    "Windows and Linux: Reflux tells you about a newer version, and installs it when you ask."
   ],
   "added": [
     {
@@ -30,7 +31,15 @@
         "Arrange Home by dragging its rows, and put genres in the order you want. With a remote or a controller, pick a row up, move it and put it down.",
         "\"Show each title once\" leaves a film or show out of a row when a row above it has it. It is off unless you want it.",
         "Collections has a page that can be sorted, filtered and searched. It can stand among your pinned places, or be hidden.",
+        "You choose how often the large picture changes by itself, or that it stays.",
         "After an update a notice offers what is new, and the notes open over the page."
+      ]
+    },
+    {
+      "title": "Updates on Windows and Linux",
+      "items": [
+        "Reflux looks for a newer version when it starts and once a day. Nothing is downloaded or installed until you ask, and Settings, About turns the checks off.",
+        "From a package manager or as a Flatpak, Reflux is still updated there."
       ]
     },
     {
@@ -65,6 +74,7 @@
       "title": "Home and Downloads",
       "items": [
         "On a computer the first row of Home is whole under the picture, and more posters fit beside each other.",
+        "Recently Added fills the width of the page: with little new, the titles added before follow.",
         "Choosing several downloads keeps the posters, and the head of the page is tidier on every screen."
       ]
     }
@@ -82,7 +92,9 @@
       "title": "Playback",
       "items": [
         "On a computer that is too slow for a film, the sound no longer runs further and further ahead of the picture.",
-        "Android and Fire TV: after a jump into the middle of a subtitle line, the line is shown."
+        "Android and Fire TV: after a pause, sound and picture go on together.",
+        "Android and Fire TV: after a jump into the middle of a subtitle line, the line is shown.",
+        "Subtitle tracks with the same name are numbered, and the one you chose is the one that comes back."
       ]
     },
     {
@@ -110,7 +122,8 @@
       "platform": "Android phones and tablets",
       "items": [
         "Android 17: Reflux asks for permission to reach your home network, and says why first.",
-        "Search opens faster on a phone."
+        "Search opens faster on a phone.",
+        "On a phone a season's episodes are easier to look through. What an episode is about is behind its button."
       ]
     },
     {
@@ -135,6 +148,7 @@
     { "text": "Linux: the picture jumps to the mini-player and back in one step.", "kind": "platform" },
     { "text": "On Linux under niri, a new window takes keys only after the first click in it.", "kind": "platform" },
     { "text": "Windows: above 100% display scaling, the window can be dragged smaller than intended. Pages scroll.", "kind": "release" },
+    { "text": "Windows and Linux: Beta 5 and earlier do not update themselves. Download Beta 6 once; from then on Reflux can do it.", "kind": "release" },
     { "text": "Windows: the installer and zip are not publisher-signed, so Windows may warn you.", "kind": "platform" },
     { "text": "On Windows, Narrator cannot read Reflux; NVDA and JAWS are given every control. On Linux, Orca cannot read it.", "kind": "unsupported" },
     { "text": "Sound passthrough and HDR output have not been tested with a receiver or an HDR display.", "kind": "release" },

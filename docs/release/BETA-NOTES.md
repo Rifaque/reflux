@@ -2,6 +2,41 @@
 
 What's new in each beta, written for the people testing it. The complete list of changes is [CHANGELOG.md](../../CHANGELOG.md) (the stores' "What's new" comes from it); the programme and its gates are [BETA.md](BETA.md); tracker IDs are kept out of these notes on purpose.
 
+## Beta 6 (`0.9.0-beta.6`)
+
+**Prepared, not released.** Until it is, Beta 5 below is the newest. How each platform gets it is added on the day.
+
+### Highlights
+
+- **Fire TV and Android TV keep up with the remote.** Home, Movies and Shows move much more smoothly, and Reflux starts sooner.
+- **Double speed while you hold:** the picture, Space, a controller's right trigger, or a remote's OK. Let go, and the film is as it was.
+- **Arrange Home by dragging its rows.** Recently Added fills the page, and you choose how often the large picture changes, or that it stays.
+- **Downloads carry on after a break,** say about how long is left, and each title says where its download stands.
+- **One clear outline** shows what is selected with a remote, a controller or the keyboard.
+- **The player** is smaller and lower, and its lists stay in their panel.
+- **Windows and Linux: updates from inside Reflux.** It looks when it starts and once a day. It downloads and installs only when you ask.
+- **Android: sound and picture go on together after a pause.** Android 17: Reflux asks before it reaches your home network.
+
+### What to try
+
+- On a phone or a tablet, with its speaker and with Bluetooth: pause a film ten times and go on. Are the lips right each time?
+- On a television: hold a direction through Movies. Is the remote quick, and do you always see what is selected?
+- Hold for double speed, on a film and on a paused film.
+- Start a long download, put the device away, and come back.
+- Arrange Home, close Reflux, and open it again.
+- A film with several subtitles in one language: choose the second, leave, and come back.
+- A controller, on any device: the trigger, the volume by Up and Down, and the volume bar.
+
+### Known issues
+
+- **Windows and Linux:** Beta 5 and earlier do not update themselves. Download Beta 6 once. From then on Reflux can do it.
+- **Android and Fire TV:** a download whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts and when it plays. Jellyfin and Plex convert the sound when streaming.
+- **Fire TV:** the first way down through Home after a start, and a change of page, can still lag a little. With some stereo Dolby Digital Plus sound, a jump into a film's last seconds ends it.
+- **Linux:** Reflux crashed twice in testing as it was closing. Orca cannot read Reflux. Under niri a new window takes keys after the first click. One tester saw playback slow down with the sound ahead: one cause is fixed, and we do not know whether it was that one.
+- **Windows:** not signed by a publisher, so Windows may warn. Above 100% scaling the window can be made too small. Narrator cannot read Reflux; NVDA and JAWS can.
+- **TalkBack on a tablet** reads a new page from the navigation. Touch the page to go to it.
+- In Settings, Tab can pass over the first card of a long page. The arrow keys and Shift+Tab reach it.
+
 ## Beta 5 (`0.9.0-beta.5`, 26 December 2026)
 
 **Windows and Linux** are on the website's [Download page](https://reflux.rsxdevelops.dev/download) (a GitHub pre-release). **Google Play:** 90038 since 2026-12-27, on Closed testing - Alpha, for invited testers. **Fire TV:** 90038 since 2026-12-27, in Live App Test 1, for invited testers. How to install, the known problems by platform and how to report one: [the guide for testers](https://github.com/Rifaque/reflux/blob/main/docs/release/BETA-5-TESTER-GUIDE.md).
